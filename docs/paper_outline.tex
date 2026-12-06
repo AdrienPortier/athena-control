@@ -1,0 +1,110 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage[margin=2.5cm]{geometry}
+
+\newtheorem{remark}{Remark}
+\newtheorem{proposition}{Proposition}
+
+\title{Learned-Value Stochastic Control for High-Dimensional Grand-Strategy Simulation:\\
+Methodology, Comparative Analysis, and Existence of Optimal Policies}
+\author{Adrien Portier}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We formalize strategic planning in a deterministic, seed-reproducible grand-strategy simulator (\textbf{Athena}, repository \texttt{athena-control}) as a finite-horizon stochastic control problem under imperfect information. Because exact simulation is computationally expensive on CPU, standard model-free reinforcement learning and hand-crafted intermediate reward functions both fail---the former by sample complexity, the latter by specification gaming. We introduce a closed-loop learned-value framework that estimates $V_\phi(\mathbf{x}_t, t) \approx E[\bar{Z}_T \mid \mathbf{x}_t, t]$ from full-horizon trajectories using episode-grouped hyperparameter calibration (\texttt{GroupKFold}), bootstrap epistemic uncertainty for Upper Confidence Bound (UCB) short-horizon filtering, and anti-Goodhart full-horizon re-injection. We compare alternative optimization paradigms, justify our methodological choice, and analyze the existence and (non-)uniqueness of optimal policies in the presence of threshold discontinuities and strategic equifinality.
+\end{abstract}
+
+\section{Introduction and Problem Formulation}
+\label{sec:intro}
+
+Let $(\Omega, \mathcal{F}, P)$ denote the probability space indexing opponent and event randomness through a seed $S$. A campaign evolves on discrete days $t \in \{0, \dots, T\}$ over a high-dimensional state $\mathbf{s}_t$ (provinces, factories, equipment stocks, divisions, air and naval assets, intelligence networks, occupation states). The decision maker observes a filtered snapshot $\mathbf{o}_t$ and follows a parameterized policy $\pi_{\boldsymbol{\theta}}$ with decision vector $\boldsymbol{\theta} \in \Theta$ spanning industrial allocation, per-equipment production, research priorities, laws, intelligence/occupation directives, and coastal/border defense.
+
+\subsection{Bolza Trajectory-Averaged Objective and Risk Sensitivity}
+Evaluating a policy solely on a binary terminal event at $T = 1948$ is informative but costly; truncating at an intermediate horizon $T$ (e.g., $1943$) creates a horizon-truncation bias if two policies share the same territorial progress but differ drastically in remaining military-industrial strength. Conversely, adding arbitrary hand-crafted intermediate rewards can alter the optimal policy: Ng, Harada, and Russell (1999) showed that potential-based transformations $F(s,a,s') = \gamma \Phi(s') - \Phi(s)$ are necessary and sufficient for policy invariance.
+
+To capture both territorial conquest and durable wartime stability without ad-hoc absolute weights, we define an instantaneous relative score $s(\mathbf{x}_t) \in [0, 1]$ combining weighted major-enemy capitulation/VP progress $P_{\mathrm{VP}}(\mathbf{x}_t)$, relative military superiority $p_{\mathrm{mil}}(\mathbf{x}_t) = r_{\mathrm{mil}}^3/(1+r_{\mathrm{mil}}^3)$, and relative industrial superiority $p_{\mathrm{ind}}(\mathbf{x}_t) = r_{\mathrm{ind}}^3/(1+r_{\mathrm{ind}}^3)$ against all remaining belligerents and external major powers:
+\[
+s(\mathbf{x}_t) = 0.50\, P_{\mathrm{VP}}(\mathbf{x}_t) + 0.25\, p_{\mathrm{mil}}(\mathbf{x}_t) + 0.25\, p_{\mathrm{ind}}(\mathbf{x}_t).
+\]
+Following the average-reward perspective of Mahadevan (1996), we combine terminal and wartime-averaged performance in a Bolza functional ($\lambda \in [0,1]$):
+\[
+\bar{Z}_T(\boldsymbol{\theta}, S) =
+\begin{cases}
+1 & \text{if joint victory occurs before } T, \\
+0 & \text{if the player capitulates before } T, \\
+(1-\lambda)\, s(\mathbf{x}_T) + \lambda\, \frac{1}{|\mathcal{T}_{\mathrm{war}}|} \sum_{t \in \mathcal{T}_{\mathrm{war}}} s(\mathbf{x}_t) & \text{otherwise.}
+\end{cases}
+\]
+To penalize fragile policies that collapse on adverse seeds, we evaluate $\boldsymbol{\theta}$ through a risk-sensitive mean--CVaR criterion (Chow et al., 2015):
+\begin{equation}
+\label{eq:objective}
+J(\boldsymbol{\theta}) = (1-\eta)\, E\bigl[\bar{Z}_T(\boldsymbol{\theta}, S)\bigr] + \eta\, \mathrm{CVaR}_{\alpha}\bigl(\bar{Z}_T(\boldsymbol{\theta}, S)\bigr), \qquad \eta \in [0,1],\; \alpha \in (0,1).
+\end{equation}
+
+\section{The Athena Simulator}
+\label{sec:simulator}
+
+The simulator (\textbf{Athena}) parses local campaign data dynamically without hard-coding unit or map tables, executes deterministic daily/weekly/monthly transitions, and hashes both source mechanics and local inputs (\texttt{mechanics\_fingerprint}, \texttt{game\_inputs\_fingerprint}) for reproducibility. Reconstructed mechanics not directly specified in data files are isolated in explicit module-level \texttt{ASSUMPTIONS}. External validation against the proprietary game executable is outside the scope of this study.
+
+\section{Comparative Analysis of Optimization Methods}
+\label{sec:methods}
+
+Table~\ref{tab:methods} contrasts five candidate optimization paradigms under the computational constraint of an exact CPU simulator ($\sim 10$--$20$~min per full trajectory).
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}p{3.1cm}p{2.3cm}p{4.3cm}p{4.3cm}@{}}
+\toprule
+Method & Sample budget & Strengths & Limitations in Athena \\
+\midrule
+Exact Dynamic Programming & Intractable & Global optimality certificate & Continuous/combinatorial state $\mathbf{x}_t$ and scripted non-Markovian events \\
+Model-Free / Model-Based RL (PPO, MuZero) & $10^4$--$10^6$ runs & Discovers sequential policies from sparse terminal labels & Prohibitive wall-clock cost without simplifying or GPU-vectorizing the engine \\
+Black-Box Search (CEM, CMA-ES, Coordinate) & $10^2$--$10^3$ runs & Derivative-free, direct on exact engine & Wastes full-horizon compute on weak early branches; blind to intermediate state $\mathbf{x}_t$ \\
+Hand-Crafted Surrogate / Fast Proxy & $10^3$--$10^4$ runs & Millisecond evaluation & High risk of misalignment and specification gaming \\
+\textbf{Learned Value $V_\phi$ + UCB + Re-injection (ours)} & $\mathbf{20}$--$\mathbf{100}$ \textbf{runs} & Exploits full monthly state $\mathbf{x}_t$; self-corrects via anti-Goodhart validation; interpretable & Accuracy depends on trajectory diversity and episode-grouped calibration \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of optimization approaches for high-cost exact campaign simulation.}
+\label{tab:methods}
+\end{table}
+
+\subsection{Why We Adopt Closed-Loop Learned-Value Control}
+Our method extracts a monthly state vector $\mathbf{x}_t \in \mathbb{R}^{55}$ and fits an episode-bootstrapped gradient-boosted ensemble $V_\phi(\mathbf{x}_t, t) \approx E[\bar{Z}_T \mid \mathbf{x}_t, t]$ with hyperparameters calibrated strictly via episode-grouped cross-validation (\texttt{GroupKFold}). Short-horizon candidates are ranked by $\mathrm{UCB}(\mathbf{x}_t) = \hat{V}(\mathbf{x}_t, t) + \beta \hat{\sigma}(\mathbf{x}_t, t)$, and the top candidates are systematically validated to full horizon and re-injected into the training set. This directly mitigates Goodhart's law while preserving $100\%$ of the exact engine dynamics.
+
+\section{Existence and Uniqueness of an Optimal Policy}
+\label{sec:existence}
+
+\begin{proposition}[Existence on Finite or Compact Policy Spaces]
+If $\Theta$ is finite (discrete grid of strategic choices), then $\arg\max_{\boldsymbol{\theta} \in \Theta} J(\boldsymbol{\theta})$ is nonempty. On a compact mixed space $\Theta \subset \mathbb{R}^p \times \mathcal{D}$, existence holds if $J$ is upper semicontinuous on $\Theta$.
+\end{proposition}
+
+\begin{remark}[Non-Uniqueness, Discontinuities, and Strategic Equifinality]
+In contrast to existence, \textbf{uniqueness of $\boldsymbol{\theta}^*$ cannot be guaranteed in general}:
+\begin{enumerate}
+    \item \emph{Non-concavity and hard thresholds}: engine mechanics contain sharp discontinuities (e.g., world-tension guarantee gate at $0.25$, amphibious landing safety gate at $0.60$, collaboration operation network threshold at $50$, capitulation limits). Thus $J(\boldsymbol{\theta})$ is neither concave nor everywhere continuous.
+    \item \emph{Strategic equifinality}: structurally distinct policies (e.g., early military mobilization with rapid territorial push vs.\ sustained civilian build-up with collaboration and industrial mass) can achieve statistically indistinguishable values of $J(\boldsymbol{\theta})$ within multi-seed uncertainty.
+    \item \emph{Empirical characterization}: rather than claiming a unique global optimum, the empirical protocol characterizes the \emph{near-optimal Rashomon set} $\{\boldsymbol{\theta} \in \Theta : J(\boldsymbol{\theta}) \ge J(\hat{\boldsymbol{\theta}}^*) - \varepsilon\}$ via multi-seed CVaR confidence intervals and local ablation.
+\end{enumerate}
+\end{remark}
+
+\section{Preliminary Empirical Results}
+\label{sec:results}
+
+In an initial 10-episode closed-loop test ($1936 \to 1943$, single seed, historical mode), a single anti-Goodhart re-injection cycle reduced out-of-fold \texttt{GroupKFold} RMSE from $0.2098$ to $0.1524$ and raised episode-level Spearman rank correlation from $-0.19$ to $+0.53$. The UCB-selected policy (\texttt{r4\_earlier\_mil\_switch}) improved the VP terminal score by $+36\%$ over the reconstructed AI baseline ($0.545$ vs.\ $0.401$), while the extended relative metric $Z_T$ highlighted the competitive industrial-military basin of \texttt{08\_four\_year\_plan\_collab}---illustrating strategic equifinality between early offensive tempo and industrial mass. Full multi-seed experiments with the calibrated Bolza--CVaR pipeline are left for the complete experimental section.
+
+\section*{References}
+\begin{itemize}
+    \item Chow, Y., Tamar, A., Mannor, S., \& Pavone, M. (2015). Risk-Sensitive and Robust Decision-Making: a CVaR Optimization Approach. \emph{Advances in Neural Information Processing Systems (NIPS)}, 28, 1522--1530.
+    \item Mahadevan, S. (1996). Average Reward Reinforcement Learning: Foundations, Algorithms, and Empirical Results. \emph{Machine Learning}.
+    \item Ng, A. Y., Harada, D., \& Russell, S. J. (1999). Policy Invariance Under Reward Transformations: Theory and Application to Reward Shaping. \emph{Proceedings of ICML 1999}.
+\end{itemize}
+
+\end{document}
