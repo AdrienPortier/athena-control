@@ -233,6 +233,7 @@ def run_best_video_and_tree(brief_path, fast_preview=True, war_stride=3):
                         troops[p] = (tag, (cur[1] if cur and cur[0] == tag else 0) + 1)
             now = dashboard.state(w)
             now["air"] = dashboard.air_state(w)
+            now["battles"] = dashboard.battles_state(w, "GER")
             now["ethiopia"] = w.at_war("ITA", "ETH") and dict(
                 ITA=w.countries["ITA"].casualties, ETH=w.countries["ETH"].casualties
             )
@@ -278,7 +279,7 @@ def run_best_video_and_tree(brief_path, fast_preview=True, war_stride=3):
     with open(tmp_pkl, "wb") as f:
         pickle.dump(rec_data, f, protocol=pickle.HIGHEST_PROTOCOL)
     try:
-        dashboard.video(tmp_pkl, mp4_path, seconds=90, hold=3, peace_repeat=4, fast_preview=fast_preview)
+        dashboard.video(tmp_pkl, mp4_path, seconds=140, hold=3, peace_repeat=4, fast_preview=fast_preview, max_mb=9.5)
     finally:
         if os.path.exists(tmp_pkl):
             os.remove(tmp_pkl)

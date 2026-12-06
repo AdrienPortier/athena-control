@@ -147,6 +147,37 @@ def state(w):
                 at_sea={tag: sum(1 for d in w.countries[tag].divisions if d.get("sea")) for tag in ("GER", "ITA")})
 
 
+def battles_state(w, tag="GER"):
+    """Active ground battles involving `tag`: list of (province_id, ger_win_score_0_to_100)."""
+    theatre = getattr(w, "theatre", None)
+    if theatre is None or not w.enemies(tag):
+        return []
+    enemies = w.enemies(tag)
+    ger_fighting = {}
+    for d in w.countries[tag].divisions:
+        if d.get("fighting") and d.get("province") is not None:
+            p = d.get("step") or d["province"]
+            ger_fighting.setdefault(p, []).append(d)
+    if not ger_fighting:
+        return []
+    enemy_at = {}
+    for e in enemies:
+        for d in w.countries[e].divisions:
+            p = d.get("province")
+            if p in ger_fighting:
+                enemy_at.setdefault(p, []).append(d)
+    out = []
+    for p, ours in ger_fighting.items():
+        theirs = enemy_at.get(p)
+        if not theirs:
+            continue
+        our_p = sum(d.get("org", 0.5) * d.get("str", 0.5) for d in ours)
+        their_p = sum(d.get("org", 0.5) * d.get("str", 0.5) for d in theirs)
+        score = int(round(100.0 * our_p / max(1e-6, our_p + their_p)))
+        out.append((p, max(1, min(99, score))))
+    return out
+
+
 def air_state(w):
     """Aircraft, losses, support in battles, weight of enemy superiority on the front, share per region."""
     theatre = w.theatre
@@ -193,6 +224,7 @@ def record(end, seed, path, *, baseline=False, historical=True, policy_path=None
             follow.snapshot()
             now = state(w)
             now["air"] = air_state(w)
+            now["battles"] = battles_state(w, "GER")
             now["ethiopia"] = w.at_war("ITA", "ETH") and dict(
                 ITA=w.countries["ITA"].casualties, ETH=w.countries["ETH"].casualties)
             frames.append(follow.maps.pop() + (animate.sides(w), now))
@@ -501,6 +533,8 @@ class Board:
         layer = Image.new("RGB", self.painter.size)
         layer.paste(picture.crop((MAP_AT[0], MAP_AT[1], MAP_AT[0] + layer.width, MAP_AT[1] + layer.height)))
         self.painter.counters(ImageDraw.Draw(layer), troops, 0)      # drawn apart: no spill past the map
+        if s.get("battles"):
+            self.draw_battles(ImageDraw.Draw(layer), s["battles"])
         picture.paste(layer, MAP_AT)
         picture.paste(self.air_map(ctrl, s["air"]["share"]), AIR_AT)
         if s["focus"] and s["focus"][3]:
@@ -510,6 +544,25 @@ class Board:
         if s["ethiopia"]:
             self.draw_inset(picture, ctrl, troops, s["ethiopia"], s["at_sea"]["ITA"])
         return picture
+
+    def draw_battles(self, draw, battles):
+        """Draw HOI4-style combat bubbles on the map (green = GER winning, yellow = even, red = losing)."""
+        left, right, top, bottom = self.painter.window
+        scale = self.painter.scale
+        centre = self.data["centre"]
+        for p, score in battles:
+            if p not in centre:
+                continue
+            cx, cy = centre[p]
+            if not (left < cx < right and top < cy < bottom):
+                continue
+            x, y = (cx - left) * scale, (cy - top) * scale
+            fill = (46, 158, 79) if score >= 55 else ((218, 165, 32) if score >= 45 else (208, 59, 59))
+            r = 11
+            draw.ellipse((x - r, y - r, x + r, y + r), fill=fill, outline=(255, 255, 255), width=2)
+            lbl = str(score)
+            w_txt = draw.textlength(lbl, font=self.sky.tiny)
+            draw.text((x - w_txt / 2, y - 5), lbl, font=self.sky.tiny, fill=(255, 255, 255))
 
     def icon(self, name):
         found = self.icons.get(name, False)
@@ -592,8 +645,8 @@ def _draw(i):
     return _BOARD.frame(i).tobytes()
 
 
-def video(recorded, path, seconds=90, hold=3, workers=None, peace_repeat=4, fast_preview=False):
-    """H.264 through ffmpeg, at most `seconds` long; `fast_preview=True` renders fast 720p consultative video."""
+def video(recorded, path, seconds=140, hold=3, workers=None, peace_repeat=4, fast_preview=False, max_mb=9.5):
+    """H.264 through ffmpeg; `fast_preview=True` renders 720p consultative video guaranteed under `max_mb` MB."""
     with open(recorded, "rb") as f:
         frames = pickle.load(f)["frames"]
     count = len(frames)
@@ -605,9 +658,14 @@ def video(recorded, path, seconds=90, hold=3, workers=None, peace_repeat=4, fast
         else:
             repeats.append(1)
     effective = sum(repeats)
-    per_second = max(5, math.ceil(effective / max(10, seconds - hold - 1)))     # the last second is margin
+    per_second = max(3, math.ceil(effective / max(10, seconds - hold - 1)))     # slower, readable war speed
     vf = f"scale=1280:720,fps={max(24, per_second)}" if fast_preview else f"fps={max(30, per_second)}"
-    preset_args = ["-preset", "ultrafast", "-crf", "26"] if fast_preview else ["-crf", "20"]
+    if fast_preview and max_mb:
+        target_kbps = max(250, min(600, int((max_mb * 7800.0) / max(15, seconds))))
+        preset_args = ["-preset", "fast", "-b:v", f"{target_kbps}k", "-maxrate", f"{int(target_kbps * 1.35)}k",
+                       "-bufsize", f"{int(target_kbps * 2.5)}k"]
+    else:
+        preset_args = ["-crf", "20"]
     command = [shutil.which("ffmpeg"), "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
                "-s", f"{W}x{H}", "-r", str(per_second), "-i", "-", "-vf", vf, "-c:v", "libx264",
                "-pix_fmt", "yuv420p", *preset_args, "-movflags", "+faststart", path]

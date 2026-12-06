@@ -227,6 +227,7 @@ class AirWar:
         self.disrupt = {}                  # (region, victim) -> share of its supply the logistic strikes cut
         self.rail = Counter()              # state id -> levels of railway and infrastructure bombed
         self.struck = Counter()            # tag -> logistic strike points received
+        self._prev_air = {}                # tag -> set of regions where `tag` flew yesterday
 
     # ------------------------------------------------------------------ bases and reach
     def bases(self, tag):
@@ -320,6 +321,11 @@ class AirWar:
         self.bomb(groups, factories)
         self.logistics(groups, fronts)
         self.accidents(flying)
+        prev = {}
+        for grp in groups:
+            if grp["n"] >= 1:
+                prev.setdefault(grp["tag"], set()).add(grp["region"])
+        self._prev_air = prev
         self.after_day(groups)
 
     def available(self, tag):
@@ -389,10 +395,12 @@ class AirWar:
             mission = MISSION[role]
             if role == FIGHTER:
                 weights = dict(land)
-                for r, v in strategic.items():            # escort and home defence
-                    weights[r] = weights.get(r, 0.0) + 0.2 * v
-                for r in own:                             # enemy aircraft can come over the homeland
-                    weights[r] = weights.get(r, 0.0) + 0.03 * FRONT_WEIGHT
+                for r, v in strategic.items():            # escort only if we actually send bombers or enemy flies there
+                    if r in land or any(r in self._prev_air.get(e, ()) for e in self.enemies[tag]):
+                        weights[r] = weights.get(r, 0.0) + 0.2 * v
+                for r in own:                             # home defence only where enemy aircraft actually appeared
+                    if r in land or any(r in self._prev_air.get(e, ()) for e in self.enemies[tag]):
+                        weights[r] = weights.get(r, 0.0) + 0.03 * FRONT_WEIGHT
             elif role == CAS:
                 weights = dict(land)
             elif role == TACTICAL:
