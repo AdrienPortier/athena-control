@@ -67,9 +67,10 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the full system diagram, daily/weekly
 │   ├── intel.py / occupation.py / operations.py # Intelligence, compliance, collaboration
 │   ├── industry.py / forces.py / research.py / focus.py
 │   ├── player.py        # Parametric policy interface (decision vector theta)
-│   ├── value_learner.py # State extractor x_t, GroupKFold V_phi ensemble, UCB loop
+│   ├── checkpoints.py   # Period-based state checkpoint tree (deviations & multi-agent ready)
+│   ├── value_learner.py # State extractor x_t, GroupKFold V_phi ensemble, Bolza/CVaR, UCB loop
 │   ├── optimise.py      # Full-horizon lexicographic campaign evaluator
-│   └── dashboard.py / opti_visuals.py # Replay and diagnostic visualization
+│   └── dashboard.py / opti_visuals.py # Fast consultative (720p) & HD replay visualization
 └── tests/               # Unit and integration test suite
 ```
 

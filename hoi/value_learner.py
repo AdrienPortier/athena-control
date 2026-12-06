@@ -259,8 +259,28 @@ def cvar_score(values, alpha=0.25, eta=0.30):
 
 
 # ------------------------------------------------------------------ simulation worker
+def is_domination_victory(w, x_t, tag="GER", min_mil_ratio=1.5, min_ind_ratio=1.8):
+    """True once GER has defeated all active enemies and holds clear military & industrial domination."""
+    enemies = w.enemies(tag)
+    if enemies and any(not w.countries[e].capitulated and w.owned.get(e) for e in enemies):
+        return False
+    return (
+        x_t.get("cap_pol", 0.0) >= 1.0
+        and x_t.get("cap_fra", 0.0) >= 1.0
+        and x_t.get("rel_mil_ratio", 0.0) >= min_mil_ratio
+        and x_t.get("rel_ind_ratio", 0.0) >= min_ind_ratio
+    )
+
+
 def simulate_trajectory(args):
-    """Run one Engine simulation and collect monthly x_t + pure terminal outcome Z."""
+    """Run one Engine simulation and collect monthly x_t + Bolza outcome Z_bar_T.
+
+    Stops early upon:
+      - German capitulation (Z = 0),
+      - Joint ENG + SOV capitulation (Z = 1),
+      - Total defeat of active enemies + military/industrial domination (Z = 1),
+      - Deadline `end` (e.g. 1945-01-01 or 1946-01-01).
+    """
     name, strategy, seed, end_iso, historical = args
     t0 = time.perf_counter()
     end = dt.date.fromisoformat(end_iso) if isinstance(end_iso, str) else end_iso
@@ -281,6 +301,7 @@ def simulate_trajectory(args):
     states = []
     cap_dates = {}
     survived = True
+    dominated = False
 
     while w.date < end:
         before = len(engine.capitulations)
@@ -293,7 +314,11 @@ def simulate_trajectory(args):
         if ger.capitulated or not w.owned.get("GER"):
             survived = False
         if w.date.day == 1:
-            states.append((str(w.date), extract_state_features(w, engine.theatre, "GER")))
+            x_now = extract_state_features(w, engine.theatre, "GER")
+            states.append((str(w.date), x_now))
+            if survived and is_domination_victory(w, x_now, "GER"):
+                dominated = True
+                break
         if not survived:
             break
         if "ENG" in cap_dates and "SOV" in cap_dates:
@@ -303,7 +328,7 @@ def simulate_trajectory(args):
     if not states or states[-1][0] != str(w.date):
         states.append((str(w.date), final_x))
 
-    won_joint = bool(survived and "ENG" in cap_dates and "SOV" in cap_dates)
+    won_joint = bool(survived and (("ENG" in cap_dates and "SOV" in cap_dates) or dominated))
     z = terminal_outcome(final_x, survived, won_joint, states=states, lam=0.30)
     elapsed = time.perf_counter() - t0
 

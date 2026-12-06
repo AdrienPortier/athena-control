@@ -193,12 +193,15 @@ class Theatre:
                 self.ctrl[p] = tag
         self._ctrl_rev = rev
         self._borders_dirty = True
+        self._map_rev = getattr(self, "_map_rev", 0) + 1
 
     def take(self, p, tag):
         w = self.w
         loser = self.ctrl.get(p)
         self.held[p] = tag
         self.ctrl[p] = tag
+        if loser != tag:
+            self._map_rev = getattr(self, "_map_rev", 0) + 1
         cache = getattr(self, "_borders_cache", None)
         if cache is not None and not getattr(self, "_borders_dirty", True):
             if loser != tag:
@@ -683,6 +686,18 @@ class Theatre:
                         demand[d["province"]] += self.stats(country, d["template"])["supply"]
             if not demand:
                 continue
+            mrev = getattr(self, "_map_rev", 0)
+            sig = (mrev, frozenset(usable), tuple(sorted(demand.items())))
+            scache = getattr(self, "_supply_cache", None)
+            if scache is None:
+                scache = self._supply_cache = {}
+            cached = scache.get(group)
+            if cached is not None and cached[0] == sig:
+                ratios = cached[1]
+                for p, r in ratios.items():
+                    self.ratios[group, p] = r
+                self.supply_log[group] = (sum(demand.values()), sum(demand[p] * ratios[p] for p in demand))
+                continue
             capitals = {}
             for member in sorted(group):
                 home = self.home(w.countries[member])
@@ -732,6 +747,7 @@ class Theatre:
                                 deficits.pop(p, None)
                             else:
                                 deficits[p] = rem
+            scache[group] = (sig, ratios)
             for p, r in ratios.items():
                 self.ratios[group, p] = r
             self.supply_log[group] = (sum(demand.values()), sum(demand[p] * ratios[p] for p in demand))
@@ -1171,36 +1187,40 @@ class Theatre:
     def find_pockets(self, fighters):
         """Each fighting coalition's provinces that no longer reach its capitals nor a port (see ASSUMPTIONS)."""
         w = self.w
-        self.pockets = {}
-        for tag in sorted(fighters):
-            group = self.coalition(tag)
-            if group in self.pockets:
-                continue
-            usable = set(group)
-            for member in group:
-                usable |= self.friends(member)
-            homes = {self.home(w.countries[m]) for m in group if m in w.countries and w.owned.get(m)} - {None}
-            self.pockets[group] = out = set()
-            if not homes:
-                continue
-            enemies = set().union(*(w.enemies(m) for m in group))
-            mine = {p for p, t in self.ctrl.items() if t in usable}
-            seen = set()
-            for start in sorted(homes) + sorted(mine):
-                if start in seen or start not in mine:
+        pkey = (getattr(self, "_map_rev", 0), frozenset(fighters))
+        if getattr(self, "_pockets_key", None) != pkey:
+            self.pockets = {}
+            near_get = self.geo.near.get
+            for tag in sorted(fighters):
+                group = self.coalition(tag)
+                if group in self.pockets:
                     continue
-                piece, queue = {start}, [start]
-                while queue:
-                    p = queue.pop()
-                    for q in self.geo.near.get(p, ()):
-                        if q in mine and q not in piece:
-                            piece.add(q)
-                            queue.append(q)
-                seen |= piece
-                if start in homes or piece & homes or len(piece) > POCKET_MAX:
+                usable = set(group)
+                for member in group:
+                    usable |= self.friends(member)
+                homes = {self.home(w.countries[m]) for m in group if m in w.countries and w.owned.get(m)} - {None}
+                self.pockets[group] = out = set()
+                if not homes:
                     continue
-                if any(self.ctrl.get(q) in enemies for p in piece for q in self.geo.near.get(p, ())) and not self.ports(piece):
-                    out |= piece
+                enemies = set().union(*(w.enemies(m) for m in group))
+                mine = {p for p, t in self.ctrl.items() if t in usable}
+                seen = set()
+                for start in sorted(homes) + sorted(mine):
+                    if start in seen or start not in mine:
+                        continue
+                    piece, queue = {start}, [start]
+                    while queue:
+                        p = queue.pop()
+                        for q in near_get(p, ()):
+                            if q in mine and q not in piece:
+                                piece.add(q)
+                                queue.append(q)
+                    seen |= piece
+                    if start in homes or piece & homes or len(piece) > POCKET_MAX:
+                        continue
+                    if any(self.ctrl.get(q) in enemies for p in piece for q in near_get(p, ())) and not self.ports(piece):
+                        out |= piece
+            self._pockets_key = pkey
         for tag in fighters:
             cut = self.pockets.get(self.coalition(tag), ())
             for d in w.countries[tag].divisions:

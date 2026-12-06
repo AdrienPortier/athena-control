@@ -173,7 +173,8 @@ def air_state(w):
                 weight=weight, share=share)
 
 
-def record(end, seed, path, *, baseline=False, historical=True, policy_path=None, stop_on_majors_defeated=True):
+def record(end, seed, path, *, baseline=False, historical=True, policy_path=None, stop_on_majors_defeated=True,
+           war_stride=1):
     validate_selection(baseline, policy_path)
     follow = Follow(seed, historical=historical, baseline=baseline, policy_path=policy_path)
     w, geo = follow.w, follow.engine.theatre.geo
@@ -187,7 +188,8 @@ def record(end, seed, path, *, baseline=False, historical=True, policy_path=None
             and all(w.countries[t].capitulated or not w.exists(t) for t in ("ENG", "SOV"))
             and all(w.countries[e].capitulated or not w.is_major(e) for e in w.enemies("GER"))
         )
-        if last is None or war or w.date.day == 1 or majors_down:
+        war_tick = war and (last is None or (w.date - last).days >= max(1, int(war_stride)))
+        if last is None or war_tick or w.date.day == 1 or majors_down:
             follow.snapshot()
             now = state(w)
             now["air"] = air_state(w)
@@ -590,8 +592,8 @@ def _draw(i):
     return _BOARD.frame(i).tobytes()
 
 
-def video(recorded, path, seconds=90, hold=3, workers=None, peace_repeat=4):
-    """H.264 through ffmpeg, at most `seconds` long; monthly peace frames are repeated so pre-war passes slower."""
+def video(recorded, path, seconds=90, hold=3, workers=None, peace_repeat=4, fast_preview=False):
+    """H.264 through ffmpeg, at most `seconds` long; `fast_preview=True` renders fast 720p consultative video."""
     with open(recorded, "rb") as f:
         frames = pickle.load(f)["frames"]
     count = len(frames)
@@ -604,9 +606,11 @@ def video(recorded, path, seconds=90, hold=3, workers=None, peace_repeat=4):
             repeats.append(1)
     effective = sum(repeats)
     per_second = max(5, math.ceil(effective / max(10, seconds - hold - 1)))     # the last second is margin
+    vf = f"scale=1280:720,fps={max(24, per_second)}" if fast_preview else f"fps={max(30, per_second)}"
+    preset_args = ["-preset", "ultrafast", "-crf", "26"] if fast_preview else ["-crf", "20"]
     command = [shutil.which("ffmpeg"), "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
-               "-s", f"{W}x{H}", "-r", str(per_second), "-i", "-", "-vf", f"fps={max(30, per_second)}", "-c:v", "libx264",
-               "-pix_fmt", "yuv420p", "-crf", "20", "-movflags", "+faststart", path]
+               "-s", f"{W}x{H}", "-r", str(per_second), "-i", "-", "-vf", vf, "-c:v", "libx264",
+               "-pix_fmt", "yuv420p", *preset_args, "-movflags", "+faststart", path]
     process = subprocess.Popen(command, stdin=subprocess.PIPE)
     workers = workers or max(1, min(8, (os.cpu_count() or 2) - 2))
     with (multiprocessing.Pool(workers, _load, (recorded,)) if workers > 1 else contextlib.nullcontext()) as pool:

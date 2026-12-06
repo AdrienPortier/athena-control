@@ -160,8 +160,8 @@ def render_iterations_chart(brief_path, out_png):
     print(f"Saved iterations chart: {out_png}", flush=True)
 
 
-def run_best_video_and_tree(brief_path):
-    """Single Engine pass for best strategy -> dashboard video + HOI4 horizontal focus/tech tree."""
+def run_best_video_and_tree(brief_path, fast_preview=True, war_stride=3):
+    """Single Engine pass for best strategy -> dashboard video (fast consultative by default)."""
     with open(brief_path, encoding="utf-8") as f:
         data = json.load(f)
 
@@ -196,7 +196,8 @@ def run_best_video_and_tree(brief_path):
             all(w.countries[t].capitulated or not w.exists(t) for t in ("ENG", "SOV"))
             and all(w.countries[e].capitulated or not w.is_major(e) for e in w.enemies("GER"))
         )
-        if last is None or war or w.date.day == 1 or majors_down:
+        war_tick = war and (last is None or (w.date - last).days >= max(1, int(war_stride)))
+        if last is None or war_tick or w.date.day == 1 or majors_down:
             ctrl = dict(engine.theatre.ctrl)
             troops = {}
             for tag, c in w.countries.items():
@@ -252,7 +253,7 @@ def run_best_video_and_tree(brief_path):
     with open(tmp_pkl, "wb") as f:
         pickle.dump(rec_data, f, protocol=pickle.HIGHEST_PROTOCOL)
     try:
-        dashboard.video(tmp_pkl, mp4_path, seconds=90, hold=3, peace_repeat=4)
+        dashboard.video(tmp_pkl, mp4_path, seconds=90, hold=3, peace_repeat=4, fast_preview=fast_preview)
     finally:
         if os.path.exists(tmp_pkl):
             os.remove(tmp_pkl)
