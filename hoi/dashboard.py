@@ -1,0 +1,667 @@
+"""Video of one simulated world: the map beside Germany's state variables.
+
+Run from sim/:  python -m hoi.dashboard [end date] [seed] [draw]
+Add --mode historical|non_historical and --policy <search.json>, or --baseline for a diagnostic.
+The saved recording supplies policy provenance in draw mode; --policy cannot replace it.
+Records one frame a month in peace and one a day while Germany is at war into
+output/tableau_<seed>.pickle, then writes output/tableau_<seed>.mp4. With `draw`, only the video is
+redrawn from the recorded file. Everything shown comes from the state and the journal of the run.
+"""
+import collections
+import contextlib
+import datetime as dt
+import glob
+import math
+import multiprocessing
+import os
+import pickle
+import re
+import shutil
+import subprocess
+import sys
+import types
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.dates as mdates
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.lines import Line2D
+from matplotlib.patches import Rectangle
+from PIL import Image, ImageDraw
+
+import gamedata as g
+from clausewitz import get
+
+from . import animate, focus as focuses, fuel, industry
+from .air import regions as air_regions
+from .plots import EUROPE, INK, MUTED, OUTPUT, SURFACE, Follow, policy_caption, run_parser, validate_selection
+
+W, H = 2400, 1080
+SIDE, SIDE_WIDTH = 1928, 460      # the right column: focus, fuel, air superiority
+AIR_AT, AIR_SCALE = (SIDE, 650), SIDE_WIDTH / (EUROPE[1] - EUROPE[0])
+AIR_MINE, AIR_EVEN, AIR_THEIRS = (42, 120, 214), (216, 215, 210), (227, 73, 72)
+MAP_SCALE = 1.2                   # the Europe window (1100 x 750) drawn at 1320 x 900: 57 % of the screen
+MAP_AT = (8, 110)
+INSET_AT, INSET_WIDTH = (998, 122), 320       # the Ethiopian war, over the Soviet interior (top right)
+EAST_AFRICA = (550, 559, 844)                 # Eritrea, Somaliland, Jubaland: the Italian side of that war
+GRID = "#e5e4e0"
+SLOTS = ["#2a78d6", "#008300", "#e87ba4", "#eda100", "#1baf7a", "#eb6834", "#4a3aa7", "#e34948"]
+ITEMS = {"infantry_equipment": "Équip. d'infanterie", "support_equipment": "Équip. de soutien",
+         "artillery_equipment": "Artillerie", "light_tank_chassis": "Chars légers", "medium_tank_chassis": "Chars moyens",
+         "motorized_equipment": "Camions", "mechanized_equipment": "Semi-chenillés", "train_equipment": "Trains",
+         "anti_tank_equipment": "Antichars", "anti_air_equipment": "DCA", "small_plane_airframe": "Chasseurs",
+         "small_plane_cas_airframe": "Appui au sol", "medium_plane_airframe": "Bombardiers moy."}
+UNITS = {"Infanterie-Division": "Infanterie", "Panzer-Division": "Panzer", "Infanterie-Division (mot.)": "Motorisée",
+         "Kavallerie-Brigade": "Cavalerie", "Gebirgs-Brigade": "Montagne"}
+ORDER = ["infantry_equipment", "support_equipment", "artillery_equipment", "motorized_equipment", "light_tank_chassis",
+         "medium_tank_chassis", "small_plane_airframe", "small_plane_cas_airframe", "medium_plane_airframe"]
+DEAD = [("GER", "Allemagne", "#666057"), ("POL", "Pologne", "#d6668b"), ("FRA", "France", "#3971e4"),
+        ("ENG", "Royaume-Uni", "#c8385a"), ("ITA", "Italie", "#437f3f"), ("SOV", "URSS", "#7d0d18")]
+
+
+_NAMES = {}
+
+
+def localised(key):
+    """The game's French name of a key (focus names), `$other$` references resolved."""
+    if not _NAMES:
+        line = re.compile(r'^\s*([A-Za-z0-9_.\-]+):\d*\s+"(.*)"')
+        for path in sorted(glob.glob(g.path("localisation", "french", "**", "*.yml"), recursive=True)):
+            with open(path, encoding="utf-8-sig", errors="replace") as f:
+                for found in map(line.match, f):
+                    if found:
+                        _NAMES[found[1]] = found[2]
+    text = _NAMES.get(key, key)
+    for _ in range(3):
+        text = re.sub(r"\$([A-Za-z0-9_.\-]+)\$", lambda m: _NAMES.get(m[1], m[1]), text)
+    return text
+
+
+def current_focus(w, c):
+    """(French name, days done, days needed, icon) of the focus in progress, or None."""
+    if c.focus is None:
+        return None
+    icon = get(focuses.body_of(w, c, c.focus) or [], "icon")
+    return (localised(c.focus), c.focus_days, focuses.duration(w, c, c.focus),
+            icon if isinstance(icon, str) else None)
+
+
+def equipment_name(w, c, line):
+    """What the line really builds: the variant's name, else the country's name for the model."""
+    found = industry.line_design(w, c, line)
+    model = line.get("model") or (found or {}).get("model")
+    if model is None:
+        return ""
+    modules = line.get("modules")
+    for name in reversed(list(c.variants)):
+        v = c.variants[name]
+        if v["model"] == model and not v["obsolete"] and (not modules or v["modules"] == modules):
+            return localised(name)
+    for key in (f"{c.original_tag}_{model}_short", f"{c.original_tag}_{model}", f"{model}_short", model):
+        text = localised(key)
+        if text != key:
+            return text
+    return model
+
+
+_SPRITES = {}
+
+
+def icon_picture(name):
+    """The game's picture of a sprite (focus icons), or None."""
+    if not _SPRITES:
+        pair = re.compile(r'name\s*=\s*"([^"]+)"\s*[\r\n\s]*texture[fF]ile\s*=\s*"([^"]+)"')
+        for path in glob.glob(g.path("interface", "*.gfx")):
+            with open(path, encoding="utf-8-sig", errors="replace") as f:
+                _SPRITES.update(pair.findall(f.read()))
+    found = _SPRITES.get(name)
+    if not found:
+        return None
+    try:
+        return Image.open(g.path(*[part for part in found.split("/") if part])).convert("RGBA")
+    except (OSError, ValueError, NotImplementedError):
+        return None
+
+
+def state(w):
+    """Germany's state variables today."""
+    c = w.countries["GER"]
+    lines, weighted = collections.Counter(), collections.Counter()
+    models = collections.defaultdict(collections.Counter)
+    for line in c.lines:
+        models[line["item"]][equipment_name(w, c, line)] += line["factories"]
+        lines[line["item"]] += line["factories"]
+        weighted[line["item"]] += line["factories"] * line["efficiency"]
+    done = [n for n, d in c.done.items() if d.year > 1935]
+    return dict(focus=current_focus(w, c), last_focus=localised(max(done, key=c.done.get)) if done else None,
+                civ=c.eco.get("civ", 0), mil=c.eco.get("mil", 0), dock=c.eco.get("dock", 0),
+                consumer=c.eco.get("consumer", 0), lines=dict(lines),
+                models={item: found.most_common(1)[0][0] for item, found in models.items()}, stock=dict(c.equipment + c.air), produced=dict(c.produced),
+                efficiency={k: weighted[k] / n for k, n in lines.items() if n},
+                efficiency_cap=industry.efficiency_cap(c.eco) if c.eco else 0.5,
+                divs=dict(collections.Counter(d["template"] for d in c.divisions)), training=len(c.training),
+                dead={tag: w.countries[tag].casualties for tag, _, _ in DEAD},
+                fuel=fuel.stock(w, c), fuel_cap=fuel.capacity(w, c), fuel_burn=c.fuel_burn,
+                fuel_gain=fuel.gain_per_day(w, c),
+                at_sea={tag: sum(1 for d in w.countries[tag].divisions if d.get("sea")) for tag in ("GER", "ITA")})
+
+
+def air_state(w):
+    """Aircraft, losses, support in battles, weight of enemy superiority on the front, share per region."""
+    theatre = w.theatre
+    air = theatre.air
+    enemies = w.enemies("GER")
+    camps = dict(ger=["GER"], foes=sorted(enemies))
+    weight = {}
+    for camp, tags in camps.items():
+        found = []
+        for tag in tags:
+            others = w.enemies(tag)
+            for d in w.countries[tag].divisions:
+                p = d["province"]
+                if p is None or not any(theatre.ctrl.get(n) in others for n in theatre.geo.near.get(p, ())):
+                    continue
+                found.append(air.pressure(tag, p, theatre.stats(w.countries[tag], d["template"])["air_attack"]))
+        weight[camp] = sum(found) / len(found) if found else 0.0
+    share = {r: (1 - air.advantage("GER", r)) / 2 for r, side in air.superiority.items()
+             if enemies and sum(side.values()) >= 1 and any(t == "GER" or t in enemies for t in side)}
+    return dict(stock=sum(w.countries["GER"].air.values()), lost=air.lost["GER"],
+                foes_lost=sum(air.lost[t] for t in camps["foes"]), bombed=air.bombed["GER"],
+                supported={c: sum(air.supported[t] for t in tags) for c, tags in camps.items()},
+                flown={c: sum(air.flown[t] for t in tags) for c, tags in camps.items()},
+                weight=weight, share=share)
+
+
+def record(end, seed, path, *, baseline=False, historical=True, policy_path=None, stop_on_majors_defeated=True):
+    validate_selection(baseline, policy_path)
+    follow = Follow(seed, historical=historical, baseline=baseline, policy_path=policy_path)
+    w, geo = follow.w, follow.engine.theatre.geo
+    theatre = east_africa(w, geo)
+    frames, last = [], None
+    while w.date < end:
+        follow.engine.day()
+        war = bool(w.enemies("GER"))
+        majors_down = (
+            stop_on_majors_defeated
+            and all(w.countries[t].capitulated or not w.exists(t) for t in ("ENG", "SOV"))
+            and all(w.countries[e].capitulated or not w.is_major(e) for e in w.enemies("GER"))
+        )
+        if last is None or war or w.date.day == 1 or majors_down:
+            follow.snapshot()
+            now = state(w)
+            now["air"] = air_state(w)
+            now["ethiopia"] = w.at_war("ITA", "ETH") and dict(
+                ITA=w.countries["ITA"].casualties, ETH=w.countries["ETH"].casualties)
+            frames.append(follow.maps.pop() + (animate.sides(w), now))
+            last = w.date
+            if w.date.day == 1 and w.date.month == 1:
+                print(w.date, flush=True)
+        if majors_down:
+            break
+    names = animate.french_names()
+    factions = {f.id: next((animate.FACTION_NAMES[kind] for tag, kind in
+                            (("GER", "axis"), ("ENG", "allies"), ("SOV", "comintern")) if tag in f.members),
+                           "faction de " + names.get(f.leader, f.leader)) for f in w.factions.values()}
+    events = [(r[0], animate.EVENTS[r[3]].format(names.get(r[1], r[1]), factions.get(r[4], names.get(r[4], r[4]))))
+              for r in w.journal.rows if r[3] in animate.EVENTS]
+    # what the painter needs, so the video can be redrawn without running the world again
+    data = dict(frames=frames, events=events, end=end, policy=follow.policy_info,
+                aliases={t: (c.cosmetic or c.original_tag, c.government)
+                         for t, c in w.countries.items() if c.original_tag != t},
+                region_of={p: r for r, ps in air_regions().items() for p in ps}, provinces=dict(w.c.provinces), land=set(geo.land),
+                centre=dict(geo.centre), journal=list(w.journal.rows), ethiopia=theatre,
+                regions={r: (float(x), float(y)) for r, (x, y) in follow.engine.theatre.air.centre.items()})
+    with open(path, "wb") as f:
+        pickle.dump(data, f, protocol=pickle.HIGHEST_PROTOCOL)
+    return data
+
+
+def east_africa(w, geo):
+    """Land provinces of the Ethiopian theatre, read at the start of the game."""
+    states = {i for i in w.owned["ETH"]} | set(EAST_AFRICA)
+    return [p for i in states for p in w.states[i].provinces if p in geo.land]
+
+
+def aliases(painter, made):
+    """Give the countries founded during the game (Vichy...) the name and colour of what they are."""
+    with open(g.path("common", "countries", "cosmetic.txt"), encoding="utf-8-sig") as f:
+        text = f.read()
+    for tag, (like, government) in made.items():
+        key = f"{like}_{government}"
+        painter.names[tag] = localised(key) if localised(key) != key else localised(like)
+        found = re.search(r"^%s = \{\s*color = rgb\s*\{\s*(\d+)\s+(\d+)\s+(\d+)" % like, text, re.M)
+        if found:
+            painter.colours[tag] = tuple(map(int, found.groups()))
+        elif like in painter.colours:
+            painter.colours[tag] = painter.colours[like]
+
+
+def readable(text):
+    """Names the game computes while playing (`[GER.GetTheUSSRName]`), written out."""
+    text = re.sub(r"\[[^\]]*USSR[^\]]*\]", "l'URSS", text)
+    return re.sub(r"\[([A-Z]{3})\.[^\]]*\]", lambda m: localised(m[1]), text)
+
+
+def number(value):
+    return f"{value:,.0f}".replace(",", " ")
+
+
+class Board:
+    def __init__(self, data):
+        animate.VIEWS["tableau"] = (EUROPE, MAP_SCALE)
+        world = types.SimpleNamespace(c=types.SimpleNamespace(provinces=data["provinces"]))
+        geo = types.SimpleNamespace(land=data["land"], centre=data["centre"])
+        self.painter = animate.Painter(world, geo, "tableau")
+        xs, ys = zip(*(data["centre"][p] for p in data["ethiopia"]))
+        left, right, top, bottom = int(min(xs)) - 12, int(max(xs)) + 12, int(min(ys)) - 12, int(max(ys)) + 12
+        animate.VIEWS["ethiopie"] = ((left, right, top, bottom), INSET_WIDTH / (right - left))
+        self.inset = animate.Painter(world, geo, "ethiopie")
+        self.inset.view = "front"                              # counters with their number
+        self.inset_theatre = set(data["ethiopia"])
+        self.icons = {}
+        animate.VIEWS["air"] = (EUROPE, AIR_SCALE)
+        self.sky = animate.Painter(world, geo, "air")
+        table = np.zeros(self.sky.ids[-1] + 1, dtype=np.int32)
+        for p in self.sky.ids:
+            table[p] = data["region_of"].get(p, 0)
+        self.sky_region = table[self.sky.prov]                  # strategic region of every pixel
+        for painter in (self.painter, self.inset):
+            aliases(painter, data.get("aliases", {}))
+        self.data = data
+        frames = data["frames"]
+        states = [f[4] for f in frames]
+        self.dates = [f[0] for f in frames]
+        self.states = states
+        # fixed categories, order and scales for the whole video
+        made = {k for s in states for k, n in s["lines"].items() if n}
+        self.items = sorted(made, key=lambda k: (ORDER.index(k) if k in ORDER else len(ORDER), k))
+        self.rates = {k: [0.0] for k in self.items}          # pieces delivered per day between two records
+        for i in range(1, len(frames)):
+            days = (self.dates[i] - self.dates[i - 1]).days or 1
+            for k in self.items:
+                j, span = i - 1, days
+                least = 30 if "airframe" in k else 7        # few pieces a day: average over some days at least
+                while j and span < least:
+                    j -= 1
+                    span = (self.dates[i] - self.dates[j]).days
+                self.rates[k].append((states[i]["produced"].get(k, 0) - states[j]["produced"].get(k, 0)) / span)
+        self.units = sorted({k for s in states for k in s["divs"]},
+                            key=lambda k: -max(s["divs"].get(k, 0) for s in states))[:7]
+        self.unit_max = max(1, max(s["divs"].get(k, 0) for s in states for k in self.units))
+        self.factory_max = 1.2 * max(max(s["civ"], s["mil"], s["dock"]) for s in states)
+        self.dead_max = 1.08 * max(1, max(v for s in states for v in s["dead"].values())) / 1000
+    def frame(self, i):
+        date, ctrl, troops, who, s = self.data["frames"][i]
+        fig = plt.figure(figsize=(W / 100, H / 100), dpi=100, facecolor=SURFACE)
+
+        def text(x, y, string, size=11, colour=INK, **kw):           # pixels from the top left
+            fig.text(x / W, 1 - y / H, string, fontsize=size, color=colour, va="baseline", **kw)
+
+        def box(x, y, width, height, title):
+            ax = fig.add_axes([x / W, 1 - (y + height) / H, width / W, height / H])
+            ax.set_facecolor(SURFACE)
+            ax.set_title(title, loc="left", fontsize=12, color=INK, fontweight="bold")
+            ax.spines[["top", "right", "left"]].set_visible(False)
+            ax.spines["bottom"].set_color(GRID)
+            ax.tick_params(colors=MUTED, length=0, labelsize=9)
+            return ax
+
+        text(14, 46, f"Allemagne — {date:%d/%m/%Y}", 22, fontweight="bold")
+        provenance, mode = policy_caption(self.data.get("policy")).split(" · ", 1)
+        text(14, 74, provenance, 8.5, MUTED)
+        text(14, 94, mode, 8.5, MUTED)
+        tiles = [("Usines civiles", number(s["civ"]), f"dont {s['consumer']} biens de conso."),
+                 ("Usines militaires", number(s["mil"]), f"{sum(s['lines'].values())} sur une ligne"),
+                 ("Chantiers navals", number(s["dock"]), ""),
+                 ("Divisions", number(sum(s["divs"].values())), f"{s['training']} en formation"),
+                 ("Morts", number(s["dead"]["GER"] / 1000) + " k", "cumul Allemagne"),
+                 ("Avions", number(s["air"]["stock"]),
+                  f"{number(s['air']['lost'])} perdus · ennemis : {number(s['air']['foes_lost'])}")]
+        for n, (label, value, note) in enumerate(tiles):
+            x = 500 + n * 202
+            text(x, 28, label, 11, MUTED)
+            text(x, 66, value, 26, fontweight="bold")
+            text(x, 87, note, 9, MUTED)
+
+        dates = self.dates[:i + 1]
+
+        def years(ax, high):
+            ax.set_xlim(self.dates[0], self.data["end"])
+            ax.xaxis.set_major_locator(mdates.YearLocator())
+            ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
+            ax.set_ylim(0, high)
+            ax.grid(axis="y", color=GRID)
+            ax.set_axisbelow(True)
+
+        # production lines, one row per item, as in the game
+        text(1342, 128, "Production", 13, fontweight="bold")
+        text(1342, 722, "Efficacité : vert = acquise, rouge = encore à gagner", 9, MUTED)
+        for x, label in ((1488, "usines"), (1545, "pièces par jour"), (1730, "produit au total"), (1848, "en stock")):
+            text(x, 128, label, 9, MUTED)
+        row = min(74, 570 // max(1, len(self.items)))
+        cap = s["efficiency_cap"]
+        full = max(1.0, max(x["efficiency_cap"] for x in self.states))        # what the whole bar stands for
+
+        def bar(x, y, width, height, colour):                                # pixels from the top left
+            fig.add_artist(Rectangle((x / W, 1 - (y + height) / H), width / W, height / H, color=colour, lw=0,
+                                     transform=fig.transFigure))
+        for n, key in enumerate(self.items):
+            top = 142 + n * row
+            used = s["lines"].get(key, 0)
+            colour = SLOTS[n % len(SLOTS)]
+            fig.add_artist(Line2D([1342 / W, 1912 / W], [1 - top / H] * 2, color=GRID, lw=1))
+            model = s["models"].get(key, "")
+            text(1342, top + 14, ITEMS.get(key, key), 8.5, MUTED)
+            text(1342, top + 28, model if len(model) <= 22 else model[:21] + "…", 9.5 if len(model) <= 16 else 7.8, INK if used else MUTED,
+                 fontweight="bold")
+            now_eff = s["efficiency"].get(key, 0.0)
+            bar(1342, top + 35, 128, 10, "#d9d8d3")                           # beyond the cap: not reachable yet
+            if used:
+                bar(1342, top + 35, 128 * cap / full, 10, "#d03b3b")          # still to be gained
+                bar(1342, top + 35, 128 * min(now_eff, cap) / full, 10, "#2e9e4f")
+                bar(1342 + 128 * cap / full - 1, top + 32, 2, 16, INK)        # the cap
+            text(1342, top + 60, f"{100 * now_eff:.0f} % / max {100 * cap:.0f} %" if used else "arrêtée", 8.5, MUTED)
+            text(1524, top + 43, str(used), 20, INK if used else MUTED, fontweight="bold", ha="right")
+            ax = fig.add_axes([1545 / W, 1 - (top + row - 7) / H, 170 / W, (row - 14) / H])
+            ax.axis("off")
+            ax.fill_between(dates, self.rates[key][:i + 1], color=colour, alpha=0.25, lw=0)
+            ax.plot(dates, self.rates[key][:i + 1], color=colour, lw=1.6)
+            ax.set_xlim(self.dates[0], self.data["end"])
+            top_rate = max(1e-9, max(self.rates[key]))
+            ax.set_ylim(0, 1.1 * top_rate)
+            now = self.rates[key][i]
+            text(1545, top + 14, f"{now:.2f}" if now < 1 else f"{now:.1f}" if now < 10 else number(now), 9, INK)
+            text(1790, top + 40, number(s["produced"].get(key, 0)), 11, ha="right")
+            text(1900, top + 40, number(s["stock"].get(key, 0)), 11, ha="right")
+
+        ax = box(1378, 755, 325, 116, "Usines")
+        for key, label, colour in (("civ", "civiles", SLOTS[0]), ("mil", "militaires", SLOTS[5]),
+                                   ("dock", "navales", SLOTS[4])):
+            ax.plot(dates, [x[key] for x in self.states[:i + 1]], color=colour, lw=2, label=label)
+        years(ax, self.factory_max * 1.15)
+        ax.legend(frameon=False, fontsize=8, loc="upper left", ncol=3)
+
+        ax = box(1792, 755, 85, 116, "")
+        ax.set_title("Divisions par type", loc="right", fontsize=12, color=INK, fontweight="bold")
+        counts = [s["divs"].get(k, 0) for k in self.units]
+        ax.barh([UNITS.get(k, k) for k in self.units], counts, color=SLOTS[6], height=0.65)
+        ax.invert_yaxis()
+        ax.set_xticks([])
+        ax.set_xlim(0, self.unit_max * 1.35)
+        for y, v in enumerate(counts):
+            ax.text(v + self.unit_max * 0.04, y, number(v), va="center", fontsize=9, color=INK)
+
+        fig.add_artist(Line2D([(SIDE - 10) / W] * 2, [1 - 10 / H, 1 - 1070 / H], color=GRID, lw=1.5))
+
+        # national focus in progress, framed as in the game
+        fig.add_artist(Rectangle(((SIDE - 4) / W, 1 - 146 / H), (SIDE_WIDTH + 8) / W, 138 / H, fill=False,
+                                 edgecolor=INK, lw=1.4, transform=fig.transFigure))
+        bar(SIDE - 4, 8, SIDE_WIDTH + 8, 28, "#2b2b27")
+        text(SIDE + SIDE_WIDTH / 2, 28, "PRIORITÉ NATIONALE", 12, "#f2e6bf", fontweight="bold", ha="center")
+        inside = SIDE + 92
+        if s["focus"]:
+            label, done, need, _ = s["focus"]
+            label = readable(label)
+            left = max(0, int(np.ceil(need - done)))
+            text(inside, 60, label if len(label) <= 38 else label[:37] + "…", 11.5, fontweight="bold")
+            width = SIDE + SIDE_WIDTH - 6 - inside
+            share = min(1.0, done / need)
+            bar(inside, 72, width, 20, "#d9d8d3")
+            bar(inside, 72, width * share, 20, "#2e9e4f")
+            text(inside + width / 2, 87, f"{100 * share:.0f} %", 9.5, fontweight="bold", ha="center")
+            s_ = "s" if left > 1 else ""
+            text(inside, 112, f"{left} jour{s_} restant{s_} sur {need:.0f} · fin le "
+                 f"{date + dt.timedelta(days=left):%d/%m/%Y}", 10)
+        else:
+            text(inside, 80, "aucune", 12, MUTED)
+        if s["last_focus"]:
+            text(inside, 136, f"Précédente : {readable(s['last_focus'])}"[:60], 8.5, MUTED)
+
+        # fuel: stock against capacity, and what the reserve gains or loses a day
+        net = s["fuel_gain"] - s["fuel_burn"]
+        full_tank = s["fuel"] >= s["fuel_cap"] - 1 and net > 0
+        share = s["fuel"] / s["fuel_cap"] if s["fuel_cap"] else 0.0
+        text(SIDE, 180, "Carburant", 13, fontweight="bold")
+        text(SIDE + SIDE_WIDTH, 180, f"{number(s['fuel'] / 1000)} k / {number(s['fuel_cap'] / 1000)} k  "
+             f"({100 * share:.0f} %)", 10.5, ha="right")
+        bar(SIDE, 192, SIDE_WIDTH, 18, "#d9d8d3")
+        bar(SIDE, 192, SIDE_WIDTH * min(1.0, share), 18, "#2e9e4f" if share > 0.25 else "#d03b3b")
+        sign = "+" if net >= 0 else "−"
+        text(SIDE, 244, f"{sign}{number(abs(net))} / jour", 24, "#1f7a3d" if net >= 0 else "#b02a2a",
+             fontweight="bold")
+        note = ("réserve pleine : le surplus est perdu" if full_tank else
+                "la réserve augmente" if net > 0 else
+                "réserve vide" if s["fuel"] < 1 else
+                f"réserve vide dans {number(s['fuel'] / -net)} jours à ce rythme" if net < 0 else "à l'équilibre")
+        text(SIDE, 286, note, 9.5, INK)
+        text(SIDE, 266, f"entrées +{number(s['fuel_gain'])} par jour · consommation −{number(s['fuel_burn'])} par jour",
+             10, MUTED)
+        ax = box(SIDE + 40, 322, SIDE_WIDTH - 42, 108, "")
+        ax.set_title("Réserve (milliers)", loc="left", fontsize=10, color=INK)
+        ax.fill_between(dates, [x["fuel"] / 1000 for x in self.states[:i + 1]], color=SLOTS[4], alpha=0.25, lw=0)
+        ax.plot(dates, [x["fuel"] / 1000 for x in self.states[:i + 1]], color=SLOTS[4], lw=1.8)
+        years(ax, 1.1 * max(x["fuel_cap"] for x in self.states) / 1000)
+        ax = box(SIDE + 40, 470, SIDE_WIDTH - 42, 110, "")
+        ax.set_title("Débit net par jour", loc="left", fontsize=10, color=INK)
+        flows = np.array([x["fuel_gain"] - x["fuel_burn"] for x in self.states[:i + 1]])
+        ax.fill_between(dates, np.maximum(flows, 0), color="#2e9e4f", lw=0.6)
+        ax.fill_between(dates, np.minimum(flows, 0), color="#d03b3b", lw=0.6)
+        years(ax, 1.0)
+        reach = 1.1 * max(1.0, max(abs(x["fuel_gain"] - x["fuel_burn"]) for x in self.states))
+        ax.set_ylim(-reach, reach)
+        ax.axhline(0, color=MUTED, lw=0.8)
+
+        text(SIDE, 632, "Supériorité aérienne par région", 13, fontweight="bold")
+        legend = AIR_AT[1] + self.sky.size[1] + 26
+        for n, (colour, label) in enumerate((("#2a78d6", "Allemagne"), ("#d8d7d2", "disputée"),
+                                             ("#e34948", "ennemis"), ("#f1f0ec", "pas d'avions"))):
+            bar(SIDE + n * 118, legend - 11, 13, 13, colour)
+            text(SIDE + n * 118 + 19, legend, label, 9.5)
+        text(SIDE, legend + 22, "Le chiffre est la part allemande de la supériorité dans la région.", 9, MUTED)
+
+        ax = box(1378, 925, 527, 123, "Morts cumulés (milliers)")
+        for tag, label, colour in DEAD:
+            ax.plot(dates, [x["dead"][tag] / 1000 for x in self.states[:i + 1]], color=colour, lw=2, label=label)
+        years(ax, self.dead_max)
+        ax.legend(frameon=False, fontsize=8, loc="upper left", ncol=3)
+
+        camp, members, war = who
+        name = self.painter.name
+
+        def listed(names, limit):
+            if not names:
+                return "aucun"
+            return ", ".join(names[:limit]) + (f" et {len(names) - limit} autres" if len(names) > limit else "")
+
+        def of(kind):
+            return [name(t, gov) + (" (satellite)" if subject else "")
+                    for t, gov, subject, gone in sorted(members[kind], key=lambda m: (m[2], m[3], m[0] != "ITA"))
+                    if not gone]
+
+        majors = ["FRA", "ENG", "SOV", "POL", "USA", "ITA"]
+        enemies = sorted(war, key=lambda e: majors.index(e[0]) if e[0] in majors else len(majors))
+        text(14, 1030, f"Axe, avec l'Allemagne : {listed(of('axis'), 4)}", 11)
+        text(14, 1051, f"En guerre contre l'Allemagne : {listed([name(t, gov) for t, gov in enemies], 3)}", 11)
+        past = [e for e in self.data["events"] if e[0] <= date and
+                ("rejoint" not in e[1] or e[1].rsplit(": ", 1)[-1] in animate.FACTION_NAMES.values())][-2:]
+        a = s["air"]
+        text(SIDE, 1038, f"Batailles au sol appuyées (jours) : Allemagne {number(a['supported']['ger'])}, "
+             f"ennemis {number(a['supported']['foes'])}", 9.5)
+        text(SIDE, 1058, f"Malus de supériorité adverse au front : Allemagne {100 * a['weight']['ger']:.0f} %, "
+             f"ennemis {100 * a['weight']['foes']:.0f} %", 9.5)
+        text(14, 1072, "    ·    ".join(f"{when:%d/%m/%Y}  {what}" for when, what in past), 10.5, MUTED)
+
+        fig.canvas.draw()
+        picture = Image.frombuffer("RGBA", (W, H), fig.canvas.buffer_rgba()).convert("RGB")
+        plt.close(fig)
+        picture.paste(self.painter.map(ctrl), MAP_AT)
+        layer = Image.new("RGB", self.painter.size)
+        layer.paste(picture.crop((MAP_AT[0], MAP_AT[1], MAP_AT[0] + layer.width, MAP_AT[1] + layer.height)))
+        self.painter.counters(ImageDraw.Draw(layer), troops, 0)      # drawn apart: no spill past the map
+        picture.paste(layer, MAP_AT)
+        picture.paste(self.air_map(ctrl, s["air"]["share"]), AIR_AT)
+        if s["focus"] and s["focus"][3]:
+            icon = self.icon(s["focus"][3])
+            if icon:
+                picture.paste(icon, (SIDE + 42 - icon.width // 2, 90 - icon.height // 2), icon)
+        if s["ethiopia"]:
+            self.draw_inset(picture, ctrl, troops, s["ethiopia"], s["at_sea"]["ITA"])
+        return picture
+
+    def icon(self, name):
+        found = self.icons.get(name, False)
+        if found is False:
+            found = icon_picture(name)
+            if found:
+                found.thumbnail((82, 82), Image.LANCZOS)
+            self.icons[name] = found
+        return found
+
+    def air_map(self, ctrl, share):
+        """Europe by strategic region, coloured by who holds the sky (blue Germany, red its enemies)."""
+        land = np.zeros(self.sky.ids[-1] + 1, dtype=bool)
+        owner = np.zeros(self.sky.ids[-1] + 1, dtype=np.int32)
+        for p in self.sky.ids:
+            if p in self.sky.geo.land:
+                land[p] = True
+                owner[p] = self.sky.numbers.setdefault(ctrl.get(p), len(self.sky.numbers) + 1)
+        regions = self.sky_region
+        on_land = land[self.sky.prov]
+        picture = np.where(on_land[..., None], (241, 240, 236), (196, 212, 226)).astype(np.uint8)
+        for region, value in share.items():
+            end, weight = (AIR_MINE, 2 * value - 1) if value >= 0.5 else (AIR_THEIRS, 1 - 2 * value)
+            colour = np.array(AIR_EVEN) * (1 - weight) + np.array(end) * weight
+            here = regions == region
+            picture[here & on_land] = colour
+            picture[here & ~on_land] = (colour + np.array((196, 212, 226)) * 2) / 3     # sea: paler
+        for grid, colour in ((regions, (255, 255, 255)), (owner[self.sky.prov], (60, 60, 56))):
+            edge = np.zeros(grid.shape, dtype=bool)
+            edge[:, 1:] |= grid[:, 1:] != grid[:, :-1]
+            edge[1:, :] |= grid[1:, :] != grid[:-1, :]
+            picture[edge] = colour
+        image = Image.fromarray(picture)
+        draw = ImageDraw.Draw(image)
+        left, right, top, bottom = self.sky.window
+        for region, value in share.items():
+            if region not in self.data["regions"]:
+                continue
+            x, y = self.data["regions"][region]
+            if not (left < x < right and top < y < bottom):
+                continue
+            x, y = (x - left) * self.sky.scale, (y - top) * self.sky.scale
+            label = f"{100 * value:.0f}"
+            width = draw.textlength(label, font=self.sky.tiny)
+            draw.text((x - width / 2, y - 6), label, font=self.sky.tiny, fill=(255, 255, 255),
+                      stroke_width=2, stroke_fill=(30, 30, 28))
+        if not share:
+            draw.text((8, 8), "pas de guerre aérienne", font=self.sky.small, fill=animate.rgb(INK))
+        return image
+
+    def draw_inset(self, picture, ctrl, troops, dead, at_sea=0):
+        inset = self.inset.map(ctrl)
+        here = {p: v for p, v in troops.items() if p in self.inset_theatre and v[0] in ("ITA", "ETH")}
+        self.inset.counters(ImageDraw.Draw(inset), here, 0)
+        count = {tag: sum(n for t, n in here.values() if t == tag) for tag in ("ITA", "ETH")}
+        x, y = INSET_AT
+        w, h = inset.size
+        draw = ImageDraw.Draw(picture)
+        draw.rectangle((x - 4, y - 4, x + w + 3, y + h + 72), fill=animate.rgb(SURFACE), outline=animate.rgb(INK), width=2)
+        draw.text((x + 4, y + 2), "Guerre d'Éthiopie", font=self.painter.big, fill=animate.rgb(INK))
+        picture.paste(inset, (x, y + 32))
+        for i, (tag, label) in enumerate((("ITA", "Italie"), ("ETH", "Éthiopie"))):
+            line = y + h + 36 + 15 * i
+            draw.rectangle((x + 4, line + 2, x + 15, line + 13), fill=self.painter.colour(tag), outline=animate.rgb(MUTED))
+            sailing = f" (+{at_sea} en mer)" if tag == "ITA" and at_sea else ""
+            draw.text((x + 22, line), f"{label} : {count[tag]} divisions{sailing}, {dead[tag] / 1000:.0f} k morts",
+                      font=self.painter.small, fill=animate.rgb(INK))
+
+
+_BOARD = None
+
+
+def _load(recorded):
+    global _BOARD
+    with open(recorded, "rb") as f:
+        _BOARD = Board(pickle.load(f))
+
+
+def _draw(i):
+    return _BOARD.frame(i).tobytes()
+
+
+def video(recorded, path, seconds=90, hold=3, workers=None, peace_repeat=4):
+    """H.264 through ffmpeg, at most `seconds` long; monthly peace frames are repeated so pre-war passes slower."""
+    with open(recorded, "rb") as f:
+        frames = pickle.load(f)["frames"]
+    count = len(frames)
+    repeats = []
+    for i in range(count):
+        if peace_repeat > 1 and count > 1:
+            gap = (frames[i + 1][0] - frames[i][0]).days if i + 1 < count else (frames[i][0] - frames[i - 1][0]).days
+            repeats.append(peace_repeat if gap > 5 else 1)
+        else:
+            repeats.append(1)
+    effective = sum(repeats)
+    per_second = max(5, math.ceil(effective / max(10, seconds - hold - 1)))     # the last second is margin
+    command = [shutil.which("ffmpeg"), "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
+               "-s", f"{W}x{H}", "-r", str(per_second), "-i", "-", "-vf", f"fps={max(30, per_second)}", "-c:v", "libx264",
+               "-pix_fmt", "yuv420p", "-crf", "20", "-movflags", "+faststart", path]
+    process = subprocess.Popen(command, stdin=subprocess.PIPE)
+    workers = workers or max(1, min(8, (os.cpu_count() or 2) - 2))
+    with (multiprocessing.Pool(workers, _load, (recorded,)) if workers > 1 else contextlib.nullcontext()) as pool:
+        if pool is None:
+            _load(recorded)
+        pictures = pool.imap(_draw, range(count), chunksize=2) if pool else map(_draw, range(count))
+        for i, picture in enumerate(pictures):
+            n_write = repeats[i] + (per_second * hold if i == count - 1 else 0)
+            for _ in range(n_write):
+                process.stdin.write(picture)
+            if (i + 1) % 100 == 0:
+                print(f"Rendu : {i + 1}/{count} images", flush=True)
+    Image.frombytes("RGB", (W, H), picture).save(os.path.splitext(path)[0] + "_fin.png")
+    process.stdin.close()
+    if process.wait():
+        raise RuntimeError("ffmpeg failed")
+    return path
+
+
+def main(end=dt.date(1940, 7, 1), seed=1, draw=False, baseline=False, *, historical=True, policy_path=None):
+    validate_selection(baseline, policy_path)
+    if draw and policy_path is not None:
+        raise ValueError("--policy sélectionne une nouvelle partie ; le redessin utilise la politique enregistrée")
+    os.makedirs(OUTPUT, exist_ok=True)
+    suffix = "" if historical else "_non_historical"
+    recorded = os.path.join(OUTPUT, f"tableau_{seed}{suffix}.pickle")
+    if draw:
+        with open(recorded, "rb") as f:
+            data = pickle.load(f)
+        info = data.get("policy", {})
+        mode = "historical" if historical else "non_historical"
+        if info.get("mode") not in (None, mode) or (not historical and info.get("mode") is None):
+            raise ValueError("Le mode de l'enregistrement ne correspond pas au mode demandé")
+        if baseline and info.get("kind") != "heuristic_baseline":
+            raise ValueError("L'enregistrement n'est pas un diagnostic baseline identifié")
+    else:
+        data = record(end, seed, recorded, baseline=baseline, historical=historical, policy_path=policy_path)
+    path = video(recorded, os.path.join(OUTPUT, f"tableau_{seed}{suffix}.mp4"))
+    print(len(data["frames"]), "images", round(os.path.getsize(path) / 1e6, 1), "Mo", path)
+    for when, what in data["events"]:
+        print(when, what)
+    return path
+
+
+def cli(argv=None):
+    parser = run_parser(__doc__, tail="draw")
+    args = parser.parse_args(argv)
+    draw = args.draw or args.action == "draw"
+    if draw and args.policy is not None:
+        parser.error("--policy ne s'applique pas au redessin d'un enregistrement")
+    return main(args.end, args.seed, draw, args.baseline,
+                historical=args.mode == "historical", policy_path=args.policy)
+
+
+if __name__ == "__main__":
+    from .repro import pin
+    pin()
+    cli()

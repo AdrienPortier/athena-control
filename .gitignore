@@ -1,0 +1,30 @@
+# Simulation outputs, media, caches
+output/
+cache/
+*.pickle
+*.pkl
+*.mp4
+*.png
+*.gif
+*.tmp
+*.bak*
+
+# Python / pytest
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Local environment / IDE
+.env
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

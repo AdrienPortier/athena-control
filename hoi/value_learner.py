@@ -1,0 +1,589 @@
+"""Learned value function V_phi(x_t, t) ≈ E[Z | x_t, t] from real simulator trajectories.
+
+Instead of hand-crafting intermediate reward weights (which induces reward hacking),
+the only training label is the pure terminal war outcome Z of full simulations.
+Monthly state vectors x_t are extracted from the engine and mapped to Z via a
+grouped-by-episode cross-validated ensemble, providing:
+  - an objective medium-term evaluator V_hat(x_t, t) with epistemic uncertainty sigma_hat,
+  - learned feature importances & signed linear effects showing what actually drives victory,
+  - a closed-loop anti-Goodhart search (short runs scored by V_hat -> top candidates
+    validated to full horizon -> re-injected into V_phi).
+
+CLI:
+    python -m hoi.value_learner --brief --workers 6
+"""
+import argparse
+import datetime as dt
+import json
+import math
+import multiprocessing
+import os
+import time
+from collections import Counter
+
+import numpy as np
+from scipy.stats import spearmanr
+from sklearn.ensemble import GradientBoostingRegressor
+from sklearn.linear_model import Ridge
+from sklearn.model_selection import GroupKFold
+from sklearn.preprocessing import StandardScaler
+
+from .plots import OUTPUT
+
+
+# ------------------------------------------------------------------ state extractor
+def extract_state_features(w, theatre, tag="GER"):
+    """Extract a rich numeric state vector x_t from the live World and Theatre."""
+    from . import forces, fuel, intel, navy, operations
+
+    c = w.countries[tag]
+    eco = c.eco or {}
+    civ = float(eco.get("civ", 0.0))
+    mil = float(eco.get("mil", 0.0))
+    dock = float(eco.get("dock", 0.0))
+    consumer = float(eco.get("consumer", 0.0))
+    free_civ = max(0.0, civ - consumer)
+
+    lines = c.lines or []
+    total_line_fac = sum(line.get("factories", 0) for line in lines)
+    avg_line_eff = (
+        sum(line.get("factories", 0) * line.get("efficiency", 0.0) for line in lines) / total_line_fac
+        if total_line_fac > 0 else 0.0
+    )
+
+    cap = max(0.0, float(fuel.capacity(w, c)))
+    if cap > 0.0:
+        default_fr = float(w.c.defines.get("NCountry", {}).get("STARTING_FUEL_RATIO", 0.5))
+        stk = default_fr * cap if c.fuel is None else max(0.0, min(cap, float(c.fuel)))
+        fuel_ratio = stk / cap
+    else:
+        fuel_ratio = 1.0
+
+    divs = c.divisions or []
+    n_divs = len(divs)
+    armor_divs = sum(
+        1 for d in divs
+        if any(tok in d.get("template", "").lower() for tok in ("panzer", "tank", "armor", "motor", "mech"))
+    )
+    avg_str = sum(d.get("str", 1.0) for d in divs) / n_divs if n_divs else 0.0
+    avg_org = sum(d.get("org", 1.0) for d in divs) / n_divs if n_divs else 0.0
+    avg_lack = sum(d.get("lack", 0.0) for d in divs) / n_divs if n_divs else 0.0
+
+    # Air
+    air_map = c.air or {}
+    fighters = float(air_map.get("small_plane_airframe", 0.0))
+    cas_planes = float(air_map.get("small_plane_cas_airframe", 0.0))
+    nav_bombers = float(air_map.get("small_plane_naval_bomber_airframe", 0.0))
+    med_bombers = float(air_map.get("medium_plane_airframe", 0.0))
+    total_planes = float(sum(air_map.values()))
+
+    # Navy
+    surf_p, sub_p = navy.power(c.fleet, w, c)
+    convoys = float(c.equipment.get("convoy", 0.0))
+    safety_fn = getattr(navy, "safety", None)
+    ger_safety = float(safety_fn(w, tag, w.enemies(tag))) if callable(safety_fn) else 1.0
+    eng_safety = float(safety_fn(w, "ENG", w.enemies("ENG"))) if callable(safety_fn) and w.exists("ENG") else 1.0
+
+    # Intel & occupation
+    has_ag = 1.0 if intel.has_agency(c) else 0.0
+    n_ops = float(len(intel.state(c).get("operatives", [])))
+    occ_y = c.occupation_yield or {}
+    occ_civ = float(occ_y.get("civ", 0.0))
+    occ_mil = float(occ_y.get("mil", 0.0))
+    occ_ids = w.occupied_by.get(tag, [])
+    if occ_ids:
+        mean_com = sum(w.occupied[i]["com"] for i in occ_ids if i in w.occupied) / len(occ_ids)
+        mean_res = sum(w.occupied[i]["res"] for i in occ_ids if i in w.occupied) / len(occ_ids)
+    else:
+        mean_com = mean_res = 0.0
+    collab_pol = float(operations.collaboration_bonus(w, tag, "POL"))
+    collab_fra = float(operations.collaboration_bonus(w, tag, "FRA"))
+    collab_eng = float(operations.collaboration_bonus(w, tag, "ENG"))
+    collab_sov = float(operations.collaboration_bonus(w, tag, "SOV"))
+
+    # Territorial & coastal security
+    ctrl = theatre.ctrl if theatre is not None and theatre.ctrl else {}
+    div_provs = {d["province"] for d in divs if d.get("province") is not None}
+    coast_provs = [p for p in (theatre.sea.coast if theatre is not None else ()) if ctrl.get(p) == tag]
+    coastal_total = len(coast_provs)
+    coastal_guarded = sum(1 for p in coast_provs if p in div_provs)
+    coastal_guard_ratio = coastal_guarded / coastal_total if coastal_total else 1.0
+
+    core_lost = 0
+    if ctrl:
+        for sid in w.owned.get(tag, ()):
+            st = w.states[sid]
+            if tag in st.cores:
+                for p in st.provinces:
+                    if p in ctrl and ctrl[p] != tag:
+                        core_lost += 1
+
+    # Enemy progress & capitulations
+    enemies = w.enemies(tag)
+    vp_prog = {}
+    cap_flag = {}
+    for target in ("POL", "FRA", "ENG", "SOV"):
+        tc = w.countries.get(target)
+        if tc is None or not w.owned.get(target):
+            cap_flag[target] = 1.0
+            vp_prog[target] = 1.0
+        elif tc.capitulated:
+            cap_flag[target] = 1.0
+            vp_prog[target] = 1.0
+        else:
+            cap_flag[target] = 0.0
+            vp_prog[target] = float(theatre.surrender_progress(target)) if (theatre is not None and ctrl) else 0.0
+
+    months = (w.date.year - 1936) * 12 + (w.date.month - 1) + (w.date.day - 1) / 30.0
+    return {
+        "months": float(months),
+        "at_war": 1.0 if enemies else 0.0,
+        "n_enemies": float(len(enemies)),
+        "tension": float(w.tension),
+        "civ": civ,
+        "mil": mil,
+        "dock": dock,
+        "consumer": consumer,
+        "free_civ": free_civ,
+        "total_factories": civ + mil + dock,
+        "avg_line_eff": float(avg_line_eff),
+        "fuel_ratio": float(fuel_ratio),
+        "manpower_k": max(0.0, float(forces.manpower_free(w, c))) / 1000.0,
+        "divisions": float(n_divs),
+        "armor_divisions": float(armor_divs),
+        "avg_div_str": float(avg_str),
+        "avg_div_org": float(avg_org),
+        "avg_div_lack": float(avg_lack),
+        "casualties_k": float(c.casualties) / 1000.0,
+        "fighters": fighters,
+        "cas_planes": cas_planes,
+        "nav_bombers": nav_bombers,
+        "med_bombers": med_bombers,
+        "total_planes": total_planes,
+        "surface_power": float(surf_p),
+        "submarines": float(sub_p),
+        "convoys": convoys,
+        "ger_navy_safety": ger_safety,
+        "eng_navy_safety": eng_safety,
+        "has_agency": has_ag,
+        "n_operatives": n_ops,
+        "occ_civ": occ_civ,
+        "occ_mil": occ_mil,
+        "occ_states": float(len(occ_ids)),
+        "mean_compliance": float(mean_com),
+        "mean_resistance": float(mean_res),
+        "collab_pol": collab_pol,
+        "collab_fra": collab_fra,
+        "collab_eng": collab_eng,
+        "collab_sov": collab_sov,
+        "coastal_guarded": float(coastal_guarded),
+        "coastal_guard_ratio": float(coastal_guard_ratio),
+        "core_provinces_lost": float(core_lost),
+        "vp_prog_pol": vp_prog["POL"],
+        "vp_prog_fra": vp_prog["FRA"],
+        "vp_prog_eng": vp_prog["ENG"],
+        "vp_prog_sov": vp_prog["SOV"],
+        "cap_pol": cap_flag["POL"],
+        "cap_fra": cap_flag["FRA"],
+        "cap_eng": cap_flag["ENG"],
+        "cap_sov": cap_flag["SOV"],
+    }
+
+
+def terminal_outcome(final_x, survived, won_joint):
+    """Pure terminal war outcome Z in [0, 1] without any hand-crafted intermediate weights.
+
+    - German capitulation -> 0.0
+    - Joint ENG + SOV capitulation -> 1.0
+    - Unresolved at horizon -> pure terminal war-victory progress across major enemies.
+    """
+    if not survived:
+        return 0.0
+    if won_joint:
+        return 1.0
+    return float(
+        0.15 * max(final_x["cap_pol"], final_x["vp_prog_pol"])
+        + 0.25 * max(final_x["cap_fra"], final_x["vp_prog_fra"])
+        + 0.30 * max(final_x["cap_eng"], final_x["vp_prog_eng"])
+        + 0.30 * max(final_x["cap_sov"], final_x["vp_prog_sov"])
+    )
+
+
+# ------------------------------------------------------------------ simulation worker
+def simulate_trajectory(args):
+    """Run one Engine simulation and collect monthly x_t + pure terminal outcome Z."""
+    name, strategy, seed, end_iso, historical = args
+    t0 = time.perf_counter()
+    end = dt.date.fromisoformat(end_iso) if isinstance(end_iso, str) else end_iso
+
+    from .ai import AI
+    from .engine import Engine
+    from .player import Player
+    from .setup import new_world
+    from .world import Settings
+
+    w = new_world(Settings(seed=seed, historical=historical, player="GER"), journal=False)
+    ai = AI(w)
+    policy = Player(ai, strategy)
+    engine = Engine(w, ai, {"GER": policy})
+    engine.start()
+
+    ger = w.countries["GER"]
+    states = []
+    cap_dates = {}
+    survived = True
+
+    while w.date < end:
+        before = len(engine.capitulations)
+        engine.day()
+        for c_date, loser, victor in engine.capitulations[before:]:
+            if loser == "GER":
+                survived = False
+            if loser in ("POL", "FRA", "ENG", "SOV") and loser not in cap_dates:
+                cap_dates[loser] = str(c_date)
+        if ger.capitulated or not w.owned.get("GER"):
+            survived = False
+        if w.date.day == 1:
+            states.append((str(w.date), extract_state_features(w, engine.theatre, "GER")))
+        if not survived:
+            break
+        if "ENG" in cap_dates and "SOV" in cap_dates:
+            break
+
+    final_x = extract_state_features(w, engine.theatre, "GER")
+    if not states or states[-1][0] != str(w.date):
+        states.append((str(w.date), final_x))
+
+    won_joint = bool(survived and "ENG" in cap_dates and "SOV" in cap_dates)
+    z = terminal_outcome(final_x, survived, won_joint)
+    elapsed = time.perf_counter() - t0
+
+    return {
+        "name": name,
+        "strategy": strategy,
+        "seed": seed,
+        "historical": historical,
+        "end": str(end),
+        "final_date": str(w.date),
+        "elapsed_s": round(elapsed, 2),
+        "survived": survived,
+        "won_joint": won_joint,
+        "capitulations": cap_dates,
+        "z": round(z, 5),
+        "final_x": final_x,
+        "states": states,
+    }
+
+
+# ------------------------------------------------------------------ learned value function
+class ValueModel:
+    """Ensemble V_phi(x_t, t) ≈ E[Z | x_t, t] with GroupKFold CV and bootstrap uncertainty."""
+
+    def __init__(self, n_boot=12, seed=42):
+        self.n_boot = n_boot
+        self.seed = seed
+        self.feature_names = []
+        self.models = []
+        self.scaler = None
+        self.ridge = None
+        self.cv_metrics = {}
+        self.importances = []
+
+    def _build_dataset(self, episodes, min_month=6.0):
+        rows, y, groups = [], [], []
+        feat_names = sorted(episodes[0]["final_x"].keys())
+        for ep_idx, ep in enumerate(episodes):
+            z = float(ep["z"])
+            for _, x in ep["states"]:
+                if x["months"] < min_month:
+                    continue
+                rows.append([float(x[k]) for k in feat_names])
+                y.append(z)
+                groups.append(ep_idx)
+        return feat_names, np.asarray(rows, dtype=float), np.asarray(y, dtype=float), np.asarray(groups, dtype=int)
+
+    def fit(self, episodes, min_month=6.0):
+        feat_names, X, y, groups = self._build_dataset(episodes, min_month=min_month)
+        self.feature_names = feat_names
+        n_eps = len(set(groups))
+        if n_eps < 3:
+            raise ValueError("Need at least 3 episodes to fit ValueModel with GroupKFold CV")
+
+        # 1. Out-of-fold GroupKFold evaluation (strictly grouped by episode -> no leakage)
+        n_splits = min(5, n_eps)
+        gkf = GroupKFold(n_splits=n_splits)
+        oof = np.zeros_like(y)
+        for tr, va in gkf.split(X, y, groups):
+            m = GradientBoostingRegressor(
+                n_estimators=60, max_depth=3, learning_rate=0.07, subsample=0.8, random_state=self.seed
+            )
+            m.fit(X[tr], y[tr])
+            oof[va] = np.clip(m.predict(X[va]), 0.0, 1.0)
+
+        rmse = float(np.sqrt(np.mean((oof - y) ** 2)))
+        var_y = float(np.var(y))
+        r2 = float(1.0 - np.mean((oof - y) ** 2) / var_y) if var_y > 1e-12 else 0.0
+
+        # Episode-level rank correlation at last observed state
+        ep_true, ep_pred = [], []
+        for ep_idx in sorted(set(groups)):
+            mask = groups == ep_idx
+            ep_true.append(float(y[mask][-1]))
+            ep_pred.append(float(oof[mask][-1]))
+        rho = float(spearmanr(ep_true, ep_pred).statistic) if len(set(ep_true)) > 1 else 0.0
+        if not math.isfinite(rho):
+            rho = 0.0
+        self.cv_metrics = {
+            "n_episodes": n_eps,
+            "n_states": int(len(y)),
+            "oof_rmse": round(rmse, 4),
+            "oof_r2": round(r2, 4),
+            "oof_episode_spearman": round(rho, 4),
+        }
+
+        # 2. Bootstrap ensemble (resampled by episode!) for mean + epistemic std
+        rng = np.random.default_rng(self.seed)
+        ep_ids = np.array(sorted(set(groups)))
+        self.models = []
+        imp_acc = np.zeros(len(feat_names), dtype=float)
+        for b in range(self.n_boot):
+            sampled = rng.choice(ep_ids, size=len(ep_ids), replace=True)
+            idx = np.concatenate([np.where(groups == eid)[0] for eid in sampled])
+            m = GradientBoostingRegressor(
+                n_estimators=60, max_depth=3, learning_rate=0.07, subsample=0.8, random_state=self.seed + b
+            )
+            m.fit(X[idx], y[idx])
+            self.models.append(m)
+            imp_acc += m.feature_importances_
+        imp_acc /= max(1, len(self.models))
+
+        # 3. Standardized Ridge for clean signed directional effects
+        self.scaler = StandardScaler().fit(X)
+        self.ridge = Ridge(alpha=25.0).fit(self.scaler.transform(X), y)
+
+        self.importances = sorted(
+            [
+                {
+                    "feature": k,
+                    "gbdt_importance": round(float(imp), 4),
+                    "linear_coef": round(float(coef), 4),
+                }
+                for k, imp, coef in zip(feat_names, imp_acc, self.ridge.coef_)
+            ],
+            key=lambda row: -row["gbdt_importance"],
+        )
+        return self
+
+    def predict(self, x_dict):
+        """Return (mean_V, std_V) in [0, 1] for a state dict x_t."""
+        vec = np.asarray([[float(x_dict[k]) for k in self.feature_names]], dtype=float)
+        preds = np.array([float(np.clip(m.predict(vec)[0], 0.0, 1.0)) for m in self.models])
+        return float(preds.mean()), float(preds.std())
+
+
+# ------------------------------------------------------------------ brief portfolio & loop
+def brief_seed_portfolio():
+    """8 contrasted German strategies exercising all new engine levers."""
+    base_prod_modern = {
+        "infantry_equipment": 2.5,
+        "artillery_equipment": 1.2,
+        "support_equipment": 0.6,
+        "motorized_equipment": 0.6,
+        "medium_tank_chassis": 2.2,
+        "light_tank_chassis": 0.0,
+        "small_plane_airframe": 3.0,
+        "small_plane_cas_airframe": 1.8,
+        "small_plane_naval_bomber_airframe": 0.6,
+        "medium_plane_airframe": 0.0,
+    }
+    prod_air_sea = dict(base_prod_modern, small_plane_airframe=3.8, small_plane_naval_bomber_airframe=1.5, medium_tank_chassis=1.5)
+    prod_armor_heavy = dict(base_prod_modern, medium_tank_chassis=3.5, motorized_equipment=1.0, small_plane_airframe=2.2, small_plane_cas_airframe=1.5)
+    prod_inf_art = dict(base_prod_modern, infantry_equipment=3.8, artillery_equipment=2.2, medium_tank_chassis=1.2, small_plane_airframe=2.2)
+
+    intel_collab = dict(base=1.0, war=1.5, front=1.0, occupied=3.0, resistance=1.0, counter=1.0, operations=3.0)
+
+    return [
+        ("01_baseline_ai", dict(economy="ai", civ_until="1937-07-01", production="ai")),
+        ("02_growth_modern_panzer3", dict(
+            economy="growth", civ_until="1937-07-01", refineries=12,
+            production_weights=base_prod_modern, upgrade_panzer_to_medium=True,
+            research_priorities=dict(industry=2.5, armor=2.5, air_equipment=2.0),
+            law_priorities=dict(war_economy=10.0, extensive_conscription=5.0),
+        )),
+        ("03_collab_coastal_guard", dict(
+            economy="growth", civ_until="1938-01-01", refineries=12,
+            production_weights=base_prod_modern, upgrade_panzer_to_medium=True,
+            create_agency=True, intel_priorities=intel_collab,
+            occupation_law="civilian_oversight",
+            coastal_garrison_share=0.12, neutral_threat_floor=0.35,
+            research_priorities=dict(industry=2.5, armor=2.5, air_equipment=2.0),
+            law_priorities=dict(war_economy=10.0, extensive_conscription=5.0),
+        )),
+        ("04_harsh_occ_early_mil", dict(
+            economy="growth", civ_until="1936-10-01", refineries=8,
+            production_weights=prod_armor_heavy, upgrade_panzer_to_medium=True,
+            create_agency=True, intel_priorities=intel_collab,
+            occupation_law="harsh_quotas",
+            coastal_garrison_share=0.08, neutral_threat_floor=0.25,
+            research_priorities=dict(armor=3.0, industry=2.0, air_equipment=2.0),
+            law_priorities=dict(war_economy=10.0, extensive_conscription=6.0),
+        )),
+        ("05_late_civ_boom_air_sea", dict(
+            economy="growth", civ_until="1938-07-01", refineries=14, dockyards_build=12,
+            production_weights=prod_air_sea, upgrade_panzer_to_medium=True,
+            create_agency=True, intel_priorities=intel_collab,
+            occupation_law="civilian_oversight",
+            coastal_garrison_share=0.15, neutral_threat_floor=0.40,
+            research_priorities=dict(industry=3.0, air_equipment=2.5, armor=2.0),
+            law_priorities=dict(war_economy=10.0, extensive_conscription=5.0),
+        )),
+        ("06_early_ussr_1940", dict(
+            economy="growth", civ_until="1937-01-01", refineries=10,
+            ussr_date="1940-09-01",
+            production_weights=prod_inf_art, upgrade_panzer_to_medium=True,
+            create_agency=True, intel_priorities=intel_collab,
+            occupation_law="local_police_force",
+            coastal_garrison_share=0.10, neutral_threat_floor=0.45,
+            research_priorities=dict(industry=2.0, infantry_weapons=2.0, armor=2.0, air_equipment=2.0),
+            law_priorities=dict(war_economy=10.0, extensive_conscription=6.0),
+        )),
+        ("07_late_ussr_1942_sealion", dict(
+            economy="growth", civ_until="1938-01-01", refineries=12, dockyards_build=16,
+            ussr_date="1942-06-01",
+            production_weights=prod_air_sea, upgrade_panzer_to_medium=True,
+            create_agency=True, intel_priorities=intel_collab,
+            occupation_law="civilian_oversight",
+            coastal_garrison_share=0.15, neutral_threat_floor=0.35,
+            research_priorities=dict(industry=2.5, air_equipment=3.0, naval_equipment=1.5, armor=2.0),
+            law_priorities=dict(war_economy=10.0, extensive_conscription=5.0),
+        )),
+        ("08_four_year_plan_collab", dict(
+            economy="ai", civ_until="1937-07-01", refineries=16,
+            production_weights=base_prod_modern, upgrade_panzer_to_medium=True,
+            create_agency=True, intel_priorities=intel_collab,
+            occupation_law="civilian_oversight",
+            coastal_garrison_share=0.12, neutral_threat_floor=0.35,
+            research_priorities=dict(industry=2.5, armor=2.5, air_equipment=2.0),
+            law_priorities=dict(war_economy=10.0, extensive_conscription=5.0),
+        )),
+    ]
+
+
+def propose_refinements(best_ep):
+    """Create 6 targeted variations around the best Phase 1 strategy."""
+    base = dict(best_ep["strategy"])
+    pw = dict(base.get("production_weights") or {
+        "infantry_equipment": 2.5, "artillery_equipment": 1.2, "support_equipment": 0.6,
+        "motorized_equipment": 0.6, "medium_tank_chassis": 2.2, "light_tank_chassis": 0.0,
+        "small_plane_airframe": 3.0, "small_plane_cas_airframe": 1.8,
+        "small_plane_naval_bomber_airframe": 0.6, "medium_plane_airframe": 0.0,
+    })
+    return [
+        ("r1_more_fighters_cas", dict(base, production_weights=dict(pw, small_plane_airframe=4.0, small_plane_cas_airframe=2.5))),
+        ("r2_more_panzers_motor", dict(base, production_weights=dict(pw, medium_tank_chassis=3.8, motorized_equipment=1.2))),
+        ("r3_more_dockyards_nav", dict(base, dockyards_build=18, production_weights=dict(pw, small_plane_naval_bomber_airframe=1.8))),
+        ("r4_earlier_mil_switch", dict(base, civ_until="1937-01-01")),
+        ("r5_later_civ_switch", dict(base, civ_until="1938-07-01")),
+        ("r6_strong_coastal_intel", dict(
+            base, create_agency=True, occupation_law="civilian_oversight",
+            coastal_garrison_share=0.18, neutral_threat_floor=0.45,
+            intel_priorities=dict(base=1.0, war=1.5, front=1.0, occupied=3.5, resistance=1.0, counter=1.0, operations=3.5),
+        )),
+    ]
+
+
+def run_brief_learning(workers=6, full_end="1943-06-01", short_end="1941-07-01", historical=True, seed=1):
+    """Run a brief end-to-end value-learning pass: collect -> fit V_phi -> refine -> validate."""
+    t_start = time.perf_counter()
+    portfolio = brief_seed_portfolio()
+    n_workers = max(1, min(workers, len(portfolio)))
+
+    print(f"[Phase 1] Running {len(portfolio)} contrasted full simulations up to {full_end} on {n_workers} workers...", flush=True)
+    jobs = [(name, strat, seed, full_end, historical) for name, strat in portfolio]
+    with multiprocessing.Pool(processes=n_workers) as pool:
+        episodes = pool.map(simulate_trajectory, jobs)
+
+    episodes.sort(key=lambda e: -e["z"])
+    for ep in episodes:
+        print(f"  {ep['name']:26s} Z={ep['z']:.3f} won={ep['won_joint']} caps={ep['capitulations']} ({ep['elapsed_s']:.0f}s)", flush=True)
+
+    print("[Phase 2] Fitting learned value function V_phi(x_t, t) with episode-grouped CV...", flush=True)
+    vm = ValueModel(n_boot=12, seed=42).fit(episodes)
+    print(f"  CV metrics: {vm.cv_metrics}", flush=True)
+    print("  Top 8 learned features:", flush=True)
+    for row in vm.importances[:8]:
+        print(f"    {row['feature']:22s} imp={row['gbdt_importance']:.4f}  linear={row['linear_coef']:+.4f}", flush=True)
+
+    # Phase 3: short runs scored by V_phi + UCB, then full validation of top 2 (anti-Goodhart)
+    cands = propose_refinements(episodes[0])
+    print(f"[Phase 3] Scoring {len(cands)} refinements on short horizon ({short_end}) via V_phi...", flush=True)
+    short_jobs = [(name, strat, seed, short_end, historical) for name, strat in cands]
+    with multiprocessing.Pool(processes=min(n_workers, len(short_jobs))) as pool:
+        short_eps = pool.map(simulate_trajectory, short_jobs)
+
+    scored = []
+    for ep in short_eps:
+        v_mean, v_std = vm.predict(ep["final_x"])
+        ucb = v_mean + 0.5 * v_std
+        scored.append({"name": ep["name"], "strategy": ep["strategy"], "v_mean": round(v_mean, 4),
+                       "v_std": round(v_std, 4), "ucb": round(ucb, 4), "short_elapsed_s": ep["elapsed_s"]})
+        print(f"  {ep['name']:26s} V_hat={v_mean:.3f} +/- {v_std:.3f}  UCB={ucb:.3f} ({ep['elapsed_s']:.0f}s)", flush=True)
+
+    scored.sort(key=lambda r: -r["ucb"])
+    top2 = scored[:2]
+    print(f"[Phase 4] Anti-Goodhart full validation of top 2 ({[r['name'] for r in top2]}) up to {full_end}...", flush=True)
+    val_jobs = [(r["name"], r["strategy"], seed, full_end, historical) for r in top2]
+    with multiprocessing.Pool(processes=min(n_workers, len(val_jobs))) as pool:
+        val_eps = pool.map(simulate_trajectory, val_jobs)
+
+    for ep in val_eps:
+        print(f"  VALIDATED {ep['name']:20s} Z={ep['z']:.3f} won={ep['won_joint']} caps={ep['capitulations']} ({ep['elapsed_s']:.0f}s)", flush=True)
+
+    all_eps = episodes + val_eps
+    all_eps.sort(key=lambda e: -e["z"])
+    vm_final = ValueModel(n_boot=12, seed=42).fit(all_eps)
+    best = all_eps[0]
+
+    os.makedirs(OUTPUT, exist_ok=True)
+    out_path = os.path.join(OUTPUT, "value_learning_brief.json")
+    artifact = {
+        "mode": "historical" if historical else "non_historical",
+        "full_end": full_end,
+        "short_end": short_end,
+        "seed": seed,
+        "total_elapsed_s": round(time.perf_counter() - t_start, 1),
+        "cv_metrics_initial": vm.cv_metrics,
+        "cv_metrics_final": vm_final.cv_metrics,
+        "top_features": vm_final.importances[:15],
+        "short_candidates": scored,
+        "episodes": [
+            {k: v for k, v in ep.items() if k != "states"}
+            for ep in all_eps
+        ],
+        "best_name": best["name"],
+        "best_z": best["z"],
+        "best_strategy": best["strategy"],
+    }
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(artifact, f, ensure_ascii=False, indent=2)
+    print(f"Saved {out_path} in {artifact['total_elapsed_s']}s. Best: {best['name']} (Z={best['z']:.3f})", flush=True)
+    return artifact
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--brief", action="store_true", help="Run brief end-to-end value-learning pass")
+    ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--full-end", default="1943-06-01")
+    ap.add_argument("--short-end", default="1941-07-01")
+    ap.add_argument("--non-historical", action="store_true")
+    ap.add_argument("--seed", type=int, default=1)
+    ns = ap.parse_args()
+    if ns.brief:
+        run_brief_learning(
+            workers=ns.workers,
+            full_end=ns.full_end,
+            short_end=ns.short_end,
+            historical=not ns.non_historical,
+            seed=ns.seed,
+        )

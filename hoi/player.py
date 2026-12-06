@@ -1,0 +1,630 @@
+"""German policy candidates: searched choices, with explicit reconstructed baseline fallbacks.
+
+For now the player follows a HEURISTIC, not an optimum: it takes the economic growth branch from
+day one, which ends the MEFO bills before their consumer goods penalty piles up. The choices will
+be compared by simulation (`optimise.py`) once the simulator is complete (PLAN.md).
+
+A strategy is a few named choices. Whatever it does not decide is decided as the game's AI would,
+so that two strategies differ only by the choices compared. Other countries keep the unchanged
+Python opponent policy reconstructed from vanilla files; this is not the native HOI4 AI.
+"""
+import datetime as dt
+import math
+from collections import Counter
+from collections.abc import Mapping, Sequence
+from numbers import Real
+
+from clausewitz import get, items, values
+
+from . import characters, focus as focuses, forces, industry, research, view
+from .ai import draw
+from .script import Ctx, weight
+
+# the branch of `GER_prioritize_economic_growth`, in its prerequisite order
+GROWTH = ("GER_prioritize_economic_growth", "GER_currency_reforms", "GER_lower_taxes", "GER_abolish_price_controls")
+ARMOR_ITEMS = ("tank", "armor", "motorized", "mechanized")
+REACTIVE_KEYS = frozenset({"civ_switch_tension", "ussr_after_france_days", "ussr_min_army_ratio"})
+
+DEFAULT = dict(economy="growth",        # HEURISTIC. "ai": the historical plan (four year plan) | "growth": the branch above
+               growth_after=None,       # focus to complete before starting the branch, None: from day one
+               civ_until="1937-07-01",  # civilian factories until this date (or war), military after
+               refineries=None,         # synthetic refineries wanted, None: the target of the AI files
+               silos=None,              # fuel silos wanted, None: the target of the AI files
+               ussr_date=None,          # day Germany declares war on the USSR, None: only when the AI rules do
+               production="ai",         # baseline heuristic; "retain" is a candidate, not an optimal policy
+               production_weights=None, # optional {archetype: weight >= 0} per-equipment military factory weights
+               production_schedule=None,  # optional {ISO date: {equipment archetype: nonnegative weight}}
+               dockyards_build=None,    # optional nonnegative int additional dockyard target
+               upgrade_panzer_to_medium=None,  # optional bool: upgrade Panzer-Division to medium_armor once unlocked
+               focus_priorities=None,   # optional ordered list of focus names to take when available
+               air_share=None,          # optional float in [0.0, 0.8]
+               armor_share=None,        # optional float in [0.0, 0.6]
+               research_priorities=None,  # optional {category_or_keyword: nonnegative multiplier}
+               training_cap_factor=None,  # optional float in [0.25, 3.0]
+               armor_training_weight=None,  # optional float in [0.0, 5.0]
+               law_priorities=None,     # optional {law_name: nonnegative weight}
+               advisors=None,           # optional ordered list of advisor idea_tokens
+               reactive_rules=None,     # optional dict of rules read strictly from view.snapshot
+               intel_priorities=None,   # optional {base, war, front, occupied, resistance, counter, operations: weight >= 0}
+               create_agency=None,      # optional bool: create GER intelligence agency early
+               occupation_law=None,     # optional occupation law name (e.g. "civilian_oversight", "harsh_quotas")
+               coastal_garrison_share=None,  # optional float in [0.0, 0.35]: share of divisions guarding coastal VPs/ports
+               neutral_threat_floor=None,    # optional float in [0.0, 1.0]: min border weight on dangerous neutral neighbours
+               early_justify_target=None,  # optional non-historical manual wargoal target tag (e.g. "HOL", "POL")
+               early_justify_date=None,    # optional ISO date to start justifying on early_justify_target
+               manual_justifications=None)  # optional list of {"target": TAG, "date": ISO, "declare": True}
+
+# the values the search tries for each choice
+CHOICES = dict(economy=("ai", "growth"),
+               growth_after=(None, "GER_remilitarize_the_rhineland"),
+               civ_until=("1937-07-01", "1938-07-01", "1939-07-01"),
+               refineries=(None, 0, 16),
+               ussr_date=(None, "1940-09-01", "1941-06-22", "1942-06-01"),
+               production=("ai", "retain"))
+
+
+def _finite_real(value, name, low=None, high=None, *, strict_low=False):
+    if isinstance(value, bool) or not isinstance(value, Real):
+        raise ValueError(f"{name} must be a finite real number")
+    out = float(value)
+    if not math.isfinite(out):
+        raise ValueError(f"{name} must be finite")
+    if low is not None and (out <= low if strict_low else out < low):
+        raise ValueError(f"{name} out of bounds: {out}")
+    if high is not None and out > high:
+        raise ValueError(f"{name} out of bounds: {out}")
+    return out
+
+
+def _iso_date(value, name):
+    try:
+        day = dt.date.fromisoformat(value) if isinstance(value, str) else None
+    except ValueError as exc:
+        raise ValueError(f"invalid {name}: {value!r}") from exc
+    if day is None or day.isoformat() != value:
+        raise ValueError(f"invalid {name}: {value!r}")
+    return value
+
+
+def _nonneg_int(value, name):
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise ValueError(f"{name} must be a nonnegative integer")
+    return value
+
+
+def _str_list(value, name):
+    if isinstance(value, (str, bytes)) or not isinstance(value, Sequence):
+        raise ValueError(f"{name} must be a sequence of strings")
+    out = []
+    for item in value:
+        if not isinstance(item, str) or not item or item.strip() != item:
+            raise ValueError(f"invalid {name} entry: {item!r}")
+        out.append(item)
+    return out
+
+
+def _weight_map(value, name):
+    if not isinstance(value, Mapping):
+        raise ValueError(f"{name} must be a mapping")
+    out = {}
+    for k, v in value.items():
+        if not isinstance(k, str) or not k or k.strip() != k:
+            raise ValueError(f"invalid {name} key: {k!r}")
+        out[k] = _finite_real(v, f"{name}[{k}]", low=0.0)
+    return out
+
+
+def _reactive_rules(value):
+    if not isinstance(value, Mapping):
+        raise ValueError("reactive_rules must be a mapping")
+    unknown = set(value) - REACTIVE_KEYS
+    if unknown:
+        raise ValueError(f"unknown reactive_rules: {sorted(unknown)}")
+    out = {}
+    if value.get("civ_switch_tension") is not None:
+        out["civ_switch_tension"] = _finite_real(value["civ_switch_tension"], "civ_switch_tension", low=0.0, high=1.0)
+    if value.get("ussr_after_france_days") is not None:
+        out["ussr_after_france_days"] = _nonneg_int(value["ussr_after_france_days"], "ussr_after_france_days")
+    if value.get("ussr_min_army_ratio") is not None:
+        out["ussr_min_army_ratio"] = _finite_real(value["ussr_min_army_ratio"], "ussr_min_army_ratio", low=0.0, strict_low=True)
+    return out
+
+
+def _production_schedule(schedule):
+    """Validate and copy dated allocation weights; the last dated choice persists until its successor.
+
+    Weights are relative shares, not factories: each review apportions the capacity actually held.
+    Explicit zeros may close a line. No schedule is selected or claimed beneficial without comparison.
+    """
+    if schedule is None:
+        return []
+    if not isinstance(schedule, Mapping):
+        raise ValueError("production_schedule must map ISO dates to equipment weights")
+    out = []
+    for date, weights in schedule.items():
+        try:
+            day = dt.date.fromisoformat(date) if isinstance(date, str) else None
+        except ValueError as exc:
+            raise ValueError(f"invalid production date: {date!r}") from exc
+        if day is None or day.isoformat() != date:
+            raise ValueError(f"invalid production date: {date!r}")
+        if not isinstance(weights, Mapping) or not weights:
+            raise ValueError(f"production weights on {date} must be a nonempty mapping")
+        checked = {}
+        for item, weight in weights.items():
+            if not isinstance(item, str) or not item or item.strip() != item:
+                raise ValueError(f"invalid production equipment: {item!r}")
+            if isinstance(weight, bool) or not isinstance(weight, Real):
+                raise ValueError(f"production weight for {item} must be finite and nonnegative")
+            try:
+                value = float(weight)
+            except (OverflowError, ValueError) as exc:
+                raise ValueError(f"production weight for {item} must be finite and nonnegative") from exc
+            if not math.isfinite(value) or value < 0:
+                raise ValueError(f"production weight for {item} must be finite and nonnegative")
+            checked[item] = value
+        scale = max(checked.values())
+        if scale <= 0:
+            raise ValueError(f"production weights on {date} need a positive allocation")
+        # Scale first so otherwise-valid large weights do not overflow their sum.
+        total = sum(v / scale for v in checked.values())
+        out.append((day, {k: (v / scale) / total for k, v in checked.items()}))
+    return sorted(out, key=lambda row: row[0])
+
+
+def _country_tag(value, name):
+    if not isinstance(value, str) or len(value) != 3 or not value.isalpha() or not value.isupper():
+        raise ValueError(f"{name} must be a 3-letter uppercase country tag, got {value!r}")
+    return value
+
+
+def _manual_justifications(items):
+    if isinstance(items, (str, bytes)) or not isinstance(items, Sequence):
+        raise ValueError("manual_justifications must be a sequence of mappings")
+    normalized = []
+    for idx, entry in enumerate(items):
+        if not isinstance(entry, Mapping):
+            raise ValueError(f"manual_justifications[{idx}] must be a mapping")
+        unknown = set(entry) - {"target", "date", "declare"}
+        if unknown:
+            raise ValueError(f"unknown manual_justifications keys: {sorted(unknown)}")
+        target = _country_tag(entry.get("target"), f"manual_justifications[{idx}].target")
+        raw_date = entry.get("date", "1936-02-01")
+        day = _iso_date(raw_date, f"manual_justifications[{idx}].date")
+        declare = entry.get("declare", True)
+        if not isinstance(declare, bool):
+            raise ValueError(f"manual_justifications[{idx}].declare must be a bool")
+        normalized.append({"target": target, "date": day, "declare": declare})
+    return sorted(normalized, key=lambda row: (row["date"], row["target"]))
+
+
+class Player:
+    def set_air_orders(self, orders):
+        from . import air_aces
+        self.air_orders = air_aces.check(orders)
+
+    def push_air_orders(self, w, tag):
+        """Hand `air_orders` to the world for country `tag` (air.py and carriers.py read them there)."""
+        if self.air_orders is not None:
+            from . import air_aces
+            air_aces.set_orders(w, tag, self.air_orders)
+
+    ai_wars = True                      # war declarations are not searched yet: the AI rules apply
+
+    def __init__(self, ai, strategy=None):
+        self.ai = ai
+        self.strategy = dict(DEFAULT, **(strategy or {}))
+        unknown = set(self.strategy) - set(DEFAULT)
+        if unknown:
+            raise ValueError(f"unknown choices: {sorted(unknown)}")
+        if self.strategy["economy"] not in CHOICES["economy"]:
+            raise ValueError("economy must be 'ai' or 'growth'")
+        if self.strategy["growth_after"] is not None and (not isinstance(self.strategy["growth_after"], str) or not self.strategy["growth_after"]):
+            raise ValueError("growth_after must be None or a focus name")
+        _iso_date(self.strategy["civ_until"], "civ_until")
+        if self.strategy["refineries"] is not None:
+            self.strategy["refineries"] = _nonneg_int(self.strategy["refineries"], "refineries")
+        if self.strategy["silos"] is not None:
+            self.strategy["silos"] = _nonneg_int(self.strategy["silos"], "silos")
+        if self.strategy["ussr_date"] is not None:
+            _iso_date(self.strategy["ussr_date"], "ussr_date")
+        if self.strategy["production"] not in CHOICES["production"]:
+            raise ValueError("production must be 'ai' or 'retain'")
+        if self.strategy["production_weights"] is not None:
+            self.strategy["production_weights"] = _weight_map(self.strategy["production_weights"], "production_weights")
+        if self.strategy["dockyards_build"] is not None:
+            self.strategy["dockyards_build"] = _nonneg_int(self.strategy["dockyards_build"], "dockyards_build")
+        if self.strategy["upgrade_panzer_to_medium"] is not None and not isinstance(self.strategy["upgrade_panzer_to_medium"], bool):
+            raise ValueError("upgrade_panzer_to_medium must be None or a bool")
+        self.production_schedule = _production_schedule(self.strategy["production_schedule"])
+        if self.strategy["production_schedule"] is not None:
+            self.strategy["production_schedule"] = {day.isoformat(): dict(weights)
+                                                    for day, weights in self.production_schedule}
+        if self.strategy["focus_priorities"] is not None:
+            self.strategy["focus_priorities"] = _str_list(self.strategy["focus_priorities"], "focus_priorities")
+        if self.strategy["air_share"] is not None:
+            self.strategy["air_share"] = _finite_real(self.strategy["air_share"], "air_share", low=0.0, high=0.8)
+        if self.strategy["armor_share"] is not None:
+            self.strategy["armor_share"] = _finite_real(self.strategy["armor_share"], "armor_share", low=0.0, high=0.6)
+        if self.strategy["research_priorities"] is not None:
+            self.strategy["research_priorities"] = _weight_map(self.strategy["research_priorities"], "research_priorities")
+            self.choose_research = self._parametric_research
+        if self.strategy["training_cap_factor"] is not None:
+            self.strategy["training_cap_factor"] = _finite_real(self.strategy["training_cap_factor"], "training_cap_factor", low=0.25, high=3.0)
+        if self.strategy["armor_training_weight"] is not None:
+            self.strategy["armor_training_weight"] = _finite_real(self.strategy["armor_training_weight"], "armor_training_weight", low=0.0, high=5.0)
+        if self.strategy["training_cap_factor"] is not None or self.strategy["armor_training_weight"] is not None:
+            self.choose_training = self._parametric_training
+        if self.strategy["law_priorities"] is not None:
+            self.strategy["law_priorities"] = _weight_map(self.strategy["law_priorities"], "law_priorities")
+            self.choose_law = self._parametric_law
+            self.has_law_priorities = True
+        if self.strategy["advisors"] is not None:
+            self.strategy["advisors"] = _str_list(self.strategy["advisors"], "advisors")
+            self.choose_advisors = self._choose_advisors
+        if self.strategy["reactive_rules"] is not None:
+            self.strategy["reactive_rules"] = _reactive_rules(self.strategy["reactive_rules"])
+        if self.strategy["intel_priorities"] is not None:
+            from . import intel
+            self.strategy["intel_priorities"] = _weight_map(self.strategy["intel_priorities"], "intel_priorities")
+            unknown = set(self.strategy["intel_priorities"]) - set(intel.DEFAULT_WEIGHTS)
+            if unknown:
+                raise ValueError(f"unknown intel_priorities: {sorted(unknown)}")
+        if self.strategy["create_agency"] is not None and not isinstance(self.strategy["create_agency"], bool):
+            raise ValueError("create_agency must be None or a bool")
+        if self.strategy["occupation_law"] is not None:
+            if not isinstance(self.strategy["occupation_law"], str) or not self.strategy["occupation_law"].strip():
+                raise ValueError("occupation_law must be a nonempty string")
+        if self.strategy["coastal_garrison_share"] is not None:
+            self.strategy["coastal_garrison_share"] = _finite_real(
+                self.strategy["coastal_garrison_share"], "coastal_garrison_share", low=0.0, high=0.35)
+        if self.strategy["neutral_threat_floor"] is not None:
+            self.strategy["neutral_threat_floor"] = _finite_real(
+                self.strategy["neutral_threat_floor"], "neutral_threat_floor", low=0.0, high=1.0)
+        if self.strategy["early_justify_target"] is not None:
+            self.strategy["early_justify_target"] = _country_tag(self.strategy["early_justify_target"], "early_justify_target")
+        if self.strategy["early_justify_date"] is not None:
+            self.strategy["early_justify_date"] = _iso_date(self.strategy["early_justify_date"], "early_justify_date")
+        if self.strategy["manual_justifications"] is not None:
+            self.strategy["manual_justifications"] = _manual_justifications(self.strategy["manual_justifications"])
+        self.air_orders = None          # optional dict read by air.py/carriers.py (hoi/air_aces.py: carrier_stance, ...)
+        self._obs_cache = None
+        self._france_cap_date = None
+        self._started_justifications = set()
+        self._panzer_upgraded = False
+
+    def __getattr__(self, name):        # every choice not redefined here is the AI's
+        if name.startswith("__") and name.endswith("__"):
+            raise AttributeError(name)
+        ai = self.__dict__.get("ai")
+        if ai is None:
+            raise AttributeError(name)
+        return getattr(ai, name)
+
+    def observe(self, w):
+        """Filtered observation for GER strictly through view.snapshot (no direct world access)."""
+        if self._obs_cache is not None and self._obs_cache[0] == w.date:
+            return self._obs_cache[1]
+        snap = view.snapshot(w, "GER")
+        self._obs_cache = (w.date, snap)
+        fra = snap["countries"].get("FRA")
+        if fra and fra["capitulated"] and self._france_cap_date is None:
+            self._france_cap_date = w.date
+        return snap
+
+    def apply_intel(self, w, tag="GER"):
+        """Apply weekly intel, occupation law and coastal/border defense settings for `tag`."""
+        from . import intel
+        country = w.countries.get(tag)
+        if country is not None and self.strategy["create_agency"] and not intel.has_agency(country):
+            intel.create_agency(w, country)
+        if country is not None and self.strategy["occupation_law"] is not None:
+            country.occupation_law = self.strategy["occupation_law"]
+        weights = self.strategy["intel_priorities"]
+        if weights is not None:
+            if getattr(w, "intel_weights", None) is None:
+                w.intel_weights = {}
+            w.intel_weights[tag] = dict(weights)
+        if self.strategy["coastal_garrison_share"] is not None or self.strategy["neutral_threat_floor"] is not None:
+            if getattr(w, "defense_policy", None) is None:
+                w.defense_policy = {}
+            w.defense_policy[tag] = dict(
+                coastal_garrison_share=self.strategy["coastal_garrison_share"] or 0.0,
+                neutral_threat_floor=self.strategy["neutral_threat_floor"] or 0.0,
+            )
+
+    def _manual_entries(self):
+        """Normalized [(target, date_obj, declare_bool)] for configured manual justifications."""
+        entries = []
+        if self.strategy["early_justify_target"]:
+            j_day = dt.date.fromisoformat(self.strategy["early_justify_date"] or "1936-02-01")
+            entries.append((self.strategy["early_justify_target"], j_day, True))
+        for item in self.strategy["manual_justifications"] or ():
+            entries.append((item["target"], dt.date.fromisoformat(item["date"]), item["declare"]))
+        return entries
+
+    def scheduled_justifications(self, w, tag="GER"):
+        """Targets to start justifying on today according to the player's manual justification strategy."""
+        from . import justify
+        c = w.countries[tag]
+        targets = []
+        seen = set()
+        allies = w.allies(tag)
+        for target, j_day, _ in self._manual_entries():
+            key = (target, j_day)
+            if target in seen or key in self._started_justifications or w.date < j_day:
+                continue
+            if not w.exists(target) or w.countries[target].capitulated:
+                continue
+            if w.at_war(tag, target) or target in allies or target in c.pacts:
+                continue
+            if target in c.justifying or target in c.wargoals:
+                self._started_justifications.add(key)
+                continue
+            if justify.refusal(w, tag, target) is None:
+                seen.add(target)
+                targets.append(target)
+                self._started_justifications.add(key)
+        return targets
+
+    def scheduled_wars(self, w):
+        """Targets Germany declares war on today because the strategy says so (war declarations are a choice)."""
+        targets = []
+        c = w.countries["GER"]
+        for target, _, declare in self._manual_entries():
+            if (declare and target in c.wargoals and target not in targets
+                    and w.exists(target) and not w.countries[target].capitulated
+                    and not w.at_war("GER", target)):
+                targets.append(target)
+        rules = self.strategy["reactive_rules"] or {}
+        want = False
+        day = self.strategy["ussr_date"]
+        if day and w.date >= dt.date.fromisoformat(day):
+            want = True
+        after_fra = rules.get("ussr_after_france_days")
+        if after_fra is not None:
+            self.observe(w)
+            if self._france_cap_date is not None and (w.date - self._france_cap_date).days >= after_fra:
+                want = True
+        if want:
+            min_ratio = rules.get("ussr_min_army_ratio")
+            ok_ratio = True
+            if min_ratio is not None:
+                obs = self.observe(w)
+                sov = obs["countries"].get("SOV")
+                if sov and sov["divisions"] is not None:
+                    est_sov = 0.5 * (sov["divisions"][0] + sov["divisions"][1])
+                    if est_sov > 0 and obs["me"]["divisions"] / est_sov < min_ratio:
+                        ok_ratio = False
+            if ok_ratio and "SOV" not in targets:
+                targets.append("SOV")
+        return targets
+
+    def choose_focus(self, country):
+        wanted = self.strategy
+        if country.tag == "GER" and wanted["focus_priorities"]:
+            available = set(focuses.available(self.ai.w, country))
+            for name in wanted["focus_priorities"]:
+                if name in available:
+                    return name
+        after = wanted["growth_after"]
+        if wanted["economy"] == "growth" and (after is None or after in country.done):
+            available = set(focuses.available(self.ai.w, country))
+            for name in GROWTH:
+                if name in available:
+                    return name
+        name = self.ai.choose_focus(country)
+        if wanted["economy"] == "growth" and name == "GER_the_four_year_plan":
+            # exclusive with the branch: it must not be taken while waiting for `growth_after`
+            others = [n for n in focuses.available(self.ai.w, country) if n != name]
+            name = after if after in others else (others[0] if others else None)
+        return name
+
+    def choose_construction(self, w, country, queued):
+        if country.tag != "GER":
+            return self.ai.choose_construction(w, country, queued)
+        targets = None
+        if (self.strategy["refineries"] is not None or self.strategy["silos"] is not None
+                or self.strategy["dockyards_build"] is not None):
+            targets = {}
+            if self.strategy["refineries"] is not None:
+                targets["synthetic_refinery"] = self.strategy["refineries"]
+            elif self.ai is not None:
+                ai_targets = self.ai.strategy_values(country, "building_target")
+                if "synthetic_refinery" in ai_targets:
+                    targets["synthetic_refinery"] = ai_targets["synthetic_refinery"]
+            if self.strategy["silos"] is not None:
+                targets["fuel_silo"] = self.strategy["silos"]
+            if self.strategy["dockyards_build"] is not None:
+                targets["dockyard"] = self.strategy["dockyards_build"]
+        until = dt.date.fromisoformat(self.strategy["civ_until"])
+        rules = self.strategy["reactive_rules"] or {}
+        if rules.get("civ_switch_tension") is not None:
+            obs = self.observe(w)
+            if obs["tension"] >= rules["civ_switch_tension"] and until > w.date:
+                until = w.date
+        return self.ai.choose_construction(w, country, queued, until, targets)
+
+    def _parametric_production(self, w, country, capacity):
+        if not capacity:
+            return {}
+        air_mix = {}
+        for line in country.lines:
+            if industry.PLANE in line["item"]:
+                air_mix[line["item"]] = air_mix.get(line["item"], 0.0) + max(1.0, float(line["factories"]))
+        if not air_mix:
+            for cand in ("small_plane_airframe", "small_plane_cas_airframe"):
+                if industry.design(w, country, cand) is not None:
+                    air_mix[cand] = 1.0
+        air_share = self.strategy["air_share"]
+        if air_share is None:
+            used = sum(line["factories"] for line in country.lines)
+            air_share = sum(line["factories"] for line in country.lines if industry.PLANE in line["item"]) / used if used else 0.0
+        air_seats = min(capacity, round(air_share * capacity)) if air_mix else 0
+        wanted = industry.apportion(air_mix, air_seats) if air_seats > 0 else {}
+        ground = capacity - sum(wanted.values())
+        if ground <= 0:
+            return wanted
+        base = {k: v for k, v in self.ai.choose_production(w, country).items() if industry.PLANE not in k}
+        if not base:
+            base = {"infantry_equipment": 1.0}
+        armor_share = self.strategy["armor_share"]
+        if armor_share is None:
+            wanted.update(industry.apportion(base, ground))
+            return wanted
+        armor = {k: v for k, v in base.items() if any(tok in k for tok in ARMOR_ITEMS)}
+        other = {k: v for k, v in base.items() if k not in armor}
+        if not armor and armor_share > 0:
+            for cand in ("medium_tank_chassis", "light_tank_chassis", "motorized_equipment", "mechanized_equipment"):
+                if industry.design(w, country, cand) is not None:
+                    armor[cand] = 1.0
+        armor_seats = min(ground, round(armor_share * ground)) if armor else 0
+        other_seats = ground - armor_seats
+        if armor_seats > 0:
+            wanted.update(industry.apportion(armor, armor_seats))
+        if other_seats > 0:
+            wanted.update(industry.apportion(other or base, other_seats))
+        return wanted
+
+    def _has_real_medium_tank(self, w, country):
+        """True once a combat-capable medium tank chassis (not 1936 gwtank soft_attack=0) is unlocked."""
+        if "basic_medium_tank_chassis" in country.techs:
+            return True
+        design = industry.design(w, country, "medium_tank_chassis")
+        if design is None:
+            return False
+        return design.get("model") != "medium_tank_chassis_0" and design.get("stats", {}).get("soft_attack", 0.0) > 0.0
+
+    def _maybe_upgrade_panzer_template(self, w, country):
+        if self._panzer_upgraded or not self.strategy["upgrade_panzer_to_medium"]:
+            return
+        if "Panzer-Division" not in country.templates:
+            return
+        if not self._has_real_medium_tank(w, country):
+            return
+        tmpl = country.templates["Panzer-Division"]
+        battalions = ["medium_armor" if b == "light_armor" else b for b in tmpl["battalions"]]
+        support = list(tmpl["support"])
+        country.templates["Panzer-Division"] = forces.arsenal(w.c).template(battalions, support)
+        self._panzer_upgraded = True
+
+    def _granular_production(self, w, country, capacity):
+        if not capacity:
+            return {}
+        active = {}
+        for item, wt in (self.strategy["production_weights"] or {}).items():
+            if wt <= 0:
+                continue
+            if item == "medium_tank_chassis":
+                if self._has_real_medium_tank(w, country):
+                    active[item] = active.get(item, 0.0) + wt
+                elif industry.design(w, country, "light_tank_chassis") is not None:
+                    active["light_tank_chassis"] = active.get("light_tank_chassis", 0.0) + wt
+            elif item != "convoy" and not item.startswith("ship_") and industry.design(w, country, item) is not None:
+                active[item] = active.get(item, 0.0) + wt
+        if not active:
+            active = {"infantry_equipment": 1.0}
+        return industry.apportion(active, capacity)
+
+    def choose_production(self, w, country):
+        """Germany's candidate allocation; other countries retain the unchanged AI choice.
+
+        'retain' protects the factories on current equipment types when capacity permits; spare
+        factories follow the baseline's unmet target. Capacity losses shrink allocations, and an
+        explicit schedule or the 'ai' candidate may close a line deliberately. industry.allocate
+        remains responsible for model selection, efficiency dilution and recording the changes.
+        """
+        if country.tag != "GER":
+            return self.ai.choose_production(w, country)
+        self._maybe_upgrade_panzer_template(w, country)
+        capacity = max(0, int(country.eco["mil"]))
+        for day, weights in reversed(self.production_schedule):
+            if day <= w.date:
+                for item, weight in weights.items():
+                    if weight and (item == "convoy" or item.startswith("ship_") or industry.design(w, country, item) is None):
+                        raise ValueError(f"scheduled military equipment unavailable on {w.date}: {item}")
+                return industry.apportion(weights, capacity)
+        if self.strategy["production_weights"] is not None:
+            return self._granular_production(w, country, capacity)
+        if self.strategy["air_share"] is not None or self.strategy["armor_share"] is not None:
+            return self._parametric_production(w, country, capacity)
+        if self.strategy["production"] == "ai":
+            return self.ai.choose_production(w, country)
+        if not capacity:
+            return {}
+        current = Counter()
+        for line in country.lines:
+            if line["factories"] > 0:
+                current[line["item"]] += line["factories"]
+        used = sum(current.values())
+        if used > capacity:
+            return industry.apportion(current, capacity)
+        if used == capacity:
+            return dict(current)
+        target = self.ai.choose_production(w, country)
+        deficit = {item: max(0, n - current[item]) for item, n in target.items()}
+        weights = deficit if any(deficit.values()) else (target or current)
+        current.update(industry.apportion(weights, capacity - used))
+        return dict(current)
+
+    def _parametric_research(self, w, country, options):
+        if country.tag != "GER" or not options:
+            return self.ai.choose_research(w, country, options)
+        prios = self.strategy["research_priorities"]
+        ctx = Ctx(w, country)
+        techs = research.tree(w.c).techs
+        weights = []
+        for name in options:
+            body = techs[name]
+            ahead = research.years_ahead(w, body)
+            x = weight(ctx, get(body, "ai_will_do", []), 1.0) if ahead <= 1 else 0.0
+            x = max(0.0, x) * (0.5 if ahead > 0 else 1.0)
+            if x > 0 and prios:
+                cats = {v for _, block in items(body, "categories") for v in values(block)}
+                for key, mult in prios.items():
+                    if key == name or key in cats or key in name:
+                        x *= mult
+            weights.append(x)
+        picked = draw(w.rng, options, weights)
+        return picked if picked is not None else self.ai.choose_research(w, country, options)
+
+    def _parametric_training(self, w, country):
+        if country.tag != "GER":
+            return self.ai.choose_training(w, country)
+        mix = dict(forces.training_mix(country))
+        cap_factor = self.strategy["training_cap_factor"] if self.strategy["training_cap_factor"] is not None else 1.0
+        cap = max(2, round(cap_factor * (country.eco["mil"] // 3)))
+        if not mix or len(country.training) >= cap:
+            return None
+        armor_w = self.strategy["armor_training_weight"]
+        if armor_w is not None:
+            adjusted = {}
+            for name, count in mix.items():
+                tpl = country.templates.get(name, {})
+                bats = " ".join(tpl.get("battalions", []))
+                is_mobile = any(tok in name.lower() or tok in bats for tok in ("tank", "armor", "panzer", "motorized", "mechanized"))
+                adjusted[name] = count * armor_w if is_mobile else float(count)
+            if any(v > 0 for v in adjusted.values()):
+                mix = {k: v for k, v in adjusted.items() if v > 0}
+        have = Counter(d["template"] for d in country.divisions + country.training)
+        ready = [name for name in mix if forces.can_train(w, country, name)]
+        return min(ready, key=lambda n: (have[n] / max(1e-6, mix[n]), n)) if ready else None
+
+    def _parametric_law(self, country, candidates):
+        if country.tag != "GER":
+            return self.ai.choose_law(country, candidates)
+        prios = self.strategy["law_priorities"]
+        ranked = [(prios.get(name, 0.0), name) for name, _ in candidates if prios.get(name, 0.0) > 0]
+        if ranked:
+            return max(ranked)[1]
+        return self.ai.choose_law(country, candidates)
+
+    def _choose_advisors(self, w, country):
+        if country.tag != "GER" or not self.strategy["advisors"]:
+            return []
+        hired = []
+        for token in self.strategy["advisors"]:
+            if token not in country.ideas and characters.hire_advisor(w, country, token) is None:
+                w.log(country.tag, "advisor", "hire", token)
+                hired.append(token)
+        return hired
