@@ -93,8 +93,8 @@ def render_iterations_chart(brief_path, out_png):
     )
     fig.text(
         0.5, 0.952,
-        "Calcul de Z (run bref) : 0 si défaite GER · 1 si victoire ENG+SOV · sinon Z = 0,15·p_POL + 0,25·p_FRA + 0,30·p_ENG + 0,30·p_SOV (p_c = 1 si capitulé, sinon % VP tenus)",
-        ha="center", fontsize=9.5, color="#444440", style="italic",
+        "Calcul de Z (Bolza) : 0 si défaite GER · 1 si victoire/domination · sinon Z = 0,70·s(x_T) + 0,30·moy_guerre(s),  s = 0,50·P_VP + 0,25·p_mil + 0,25·p_ind",
+        ha="center", fontsize=9.2, color="#444440", style="italic",
     )
 
     # Panel 1: Terminal score Z_n vs cumulative best max_{k<=n} Z_k
