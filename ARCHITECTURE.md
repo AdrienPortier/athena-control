@@ -1,6 +1,6 @@
-# Architecture du simulateur HOI4 (`sim/`)
+# Architecture du moteur **Athena** (`athena-control`)
 
-Ce document formalise l’organisation du moteur de simulation, sa boucle d’exécution et la couche d’optimisation/apprentissage de fonction de valeur, sans embarquer de fichiers propriétaires Paradox Interactive (lus dynamiquement depuis `HOI4_DIR`).
+Ce document formalise l’organisation du moteur de simulation **Athena**, sa boucle d’exécution et la couche d’apprentissage de fonction de valeur ($V_\phi$), dans une perspective de reproductibilité scientifique. Aucun fichier propriétaire tiers n’est embarqué dans le dépôt : les données sont lues dynamiquement depuis `HOI4_DIR`.
 
 ## 1. Vue d’ensemble des couches
 

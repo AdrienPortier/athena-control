@@ -1,62 +1,114 @@
-# HOI4 Headless Simulator (`hoi4-sim`)
+# `athena-control` — The Athena Simulator & Learned-Value Control Framework
 
-Simulateur autonome (headless) de campagne *Hearts of Iron IV* (1936+) en Python, lisant dynamiquement les fichiers d’une installation locale du jeu (`HOI4_DIR`), accompagné d’une couche d’apprentissage de fonction de valeur ($V_\phi(\mathbf{x}_t, t) \approx E[Z \mid \mathbf{x}_t, t]$) et d’outils d’analyse/rendu.
+**Athena** is a deterministic, seed-reproducible headless grand-strategy simulator and stochastic control testbed, designed as the companion codebase for formalizing **sequential decision-making under imperfect information and sparse terminal outcomes**.
 
-> **Note** : Ce dépôt ne contient aucun fichier propriétaire de Paradox Interactive. Les cartes, définitions, focus, technologies et événements sont lus localement depuis votre installation HOI4. Aucune validation directe dans l’exécutable du jeu n’est revendiquée ; voir [ARCHITECTURE.md](ARCHITECTURE.md) et [CADRE.md](CADRE.md).
+Rather than relying on hand-crafted intermediate reward functions (which suffer from *reward shaping bias* and *specification gaming*), `athena-control` learns a state-value estimator directly from real full-horizon trajectories:
+
+$$
+V_\phi(\mathbf{x}_t, t) \approx E[Z \mid \mathbf{x}_t, t]
+$$
+
+where $Z$ is the pure terminal campaign outcome and $\mathbf{x}_t \in \mathbb{R}^d$ is the full state vector extracted from **Athena** at month $t$.
 
 ---
 
-## Installation rapide
+## 1. Scientific Motivation & Problem Formulation
 
-```bash
-# Python 3.11+
-pip install -e ".[dev]"
+Grand-strategy campaigns present a high-dimensional sequential stochastic control problem coupling:
+- **Macro-industrial allocation** (civilian/military factory transitions, dockyards, synthetic refineries, per-equipment production lines, efficiency dynamics),
+- **Research, laws, and policy trees** (focus prerequisites, mobilization laws, advisor selection),
+- **Intelligence and occupation** (agency networks, collaboration governments, compliance/resistance dynamics, occupation laws),
+- **Operational military execution** (province-level front deployment, supply networks, encirclements, coastal garrisoning against amphibious landings, air superiority, naval convoy warfare).
 
-# Indiquer le chemin de votre installation locale Hearts of Iron IV
-# (PowerShell)
-$env:HOI4_DIR = "E:\SteamLibrary\steamapps\common\Hearts of Iron IV"
-# (bash/zsh)
-export HOI4_DIR="/path/to/Hearts of Iron IV"
-```
+### Core Design Principles
+1. **Zero hand-copied game data**: Athena parses local campaign definitions, maps, unit statistics, focus trees, technologies, and scripted events directly from a local installation (`HOI4_DIR`). No proprietary third-party game assets are distributed in this repository.
+2. **Explicit modeling assumptions**: Any reconstructed operational mechanic not directly specified in data files is explicitly documented in module-level `ASSUMPTIONS` lists (see [ARCHITECTURE.md](ARCHITECTURE.md), [CADRE.md](CADRE.md), and [MECANIQUES.md](MECANIQUES.md)).
+3. **No ad-hoc intermediate reward shaping**: Instead of fixing arbitrary weights on factories, garrisons, or intelligence networks, the only supervised target is the terminal outcome $Z$. The marginal value of every economic, military, or intelligence state variable emerges empirically from $V_\phi(\mathbf{x}_t, t)$.
+4. **Episode-grouped validation & anti-Goodhart refinement**:
+   - Monthly states within a trajectory are strongly autocorrelated; cross-validation is therefore strictly grouped by episode (`GroupKFold`).
+   - Epistemic uncertainty $\hat{\sigma}(\mathbf{x}_t, t)$ is estimated via an episode-level bootstrap ensemble and used for Upper Confidence Bound (UCB) selection on short-horizon rollouts.
+   - Top UCB candidates are **always** re-evaluated to the full terminal horizon and re-injected into the training set, preventing the optimizer from exploiting out-of-distribution approximation errors in $V_\phi$.
 
-## Commandes principales
+---
 
-| Commande (depuis la racine du dépôt) | Effet |
-| :--- | :--- |
-| `pytest` | Lance la suite de tests unitaires et d’intégration |
-| `python -m hoi.value_learner --brief --workers 8` | Apprentissage bref de $V_\phi(\mathbf{x}_t, t)$ + raffinement guidé anti-Goodhart (`output/value_learning_brief.json`) |
-| `python -m hoi.optimise --mode historical --seeds 1 2 3` | Recherche de stratégie complète sur l’objectif 1948 (`output/optimisation_historical.json`) |
-| `python -m hoi.dashboard 1941-01-01 1` | Simule une partie et génère la vidéo animée + tableau de bord (`output/tableau_1.mp4`) |
-| `python -m hoi.plots 1940-07-01 1` | Génère courbes économiques/militaires et cartes d’état (`output/suivi_*.png`) |
+## 2. Architecture of Athena
 
-## Structure du dépôt
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the full system diagram, daily/weekly/monthly execution cadence, parametric policy space $\boldsymbol{\theta}$, and state representation $\mathbf{x}_t \in \mathbb{R}^{51}$.
 
 ```text
 .
-├── ARCHITECTURE.md      # Formalisation technique du moteur et de l'apprentissage de valeur
-├── CADRE.md             # Périmètre implémenté, hypothèses et limites
-├── MECANIQUES.md        # Détail des mécaniques reconstruites
-├── METHODE.md           # Méthodologie de recherche et d'évaluation
-├── pyproject.toml       # Dépendances et configuration Python / pytest
-├── clausewitz.py        # Parseur de scripts Paradox/Clausewitz
-├── gamedata.py          # Chargeur des données locales depuis HOI4_DIR
-├── hoi/                 # Moteur de simulation complet (économie, guerre, air, mer, intel, IA, joueur)
-│   ├── engine.py        # Boucle jour / semaine / mois
-│   ├── world.py         # État du monde et des pays
-│   ├── war.py           # Fronts, ordres, garde côtière, débarquements, capitulations
-│   ├── combat.py        # Résolution des combats terrestres
-│   ├── supply.py        # Réseau ferroviaire, ports, camions et ravitaillement
-│   ├── air.py / navy.py # Guerre aérienne, convois, blocus, porte-avions
-│   ├── intel.py / occupation.py / operations.py # Agence, conformité, collaboration
+├── README.md            # Scientific overview, methodology, and reproduction guide
+├── ARCHITECTURE.md      # Formal specification of the Athena engine and V_phi pipeline
+├── CITATION.cff         # Standard academic citation metadata
+├── pyproject.toml       # Package metadata and dependencies
+├── CADRE.md             # Scope, explicit assumptions, and known discrepancies
+├── MECANIQUES.md        # Reconstructed mechanics reference
+├── METHODE.md           # Experimental protocol and evaluation methodology
+├── clausewitz.py        # Script parser
+├── gamedata.py          # Local data loader (reads HOI4_DIR)
+├── hoi/                 # Athena simulation engine & optimization modules
+│   ├── engine.py        # Daily / weekly / monthly simulation loop
+│   ├── world.py         # World, state, and country data structures
+│   ├── war.py           # Fronts, orders, coastal defense, landings, capitulation
+│   ├── combat.py        # Land battle resolution
+│   ├── supply.py        # Rail/port/truck supply distribution
+│   ├── air.py / navy.py # Air superiority, naval dominance, convoy warfare
+│   ├── intel.py / occupation.py / operations.py # Intelligence, compliance, collaboration
 │   ├── industry.py / forces.py / research.py / focus.py
-│   ├── player.py        # Espace de décisions paramétrique (stratégie allemande)
-│   ├── value_learner.py # Extracteur d'état x_t et apprentissage de V_phi(x_t, t)
-│   └── optimise.py / dashboard.py / opti_visuals.py
-└── tests/               # Tests unitaires et d'intégration
+│   ├── player.py        # Parametric policy interface (decision vector theta)
+│   ├── value_learner.py # State extractor x_t, GroupKFold V_phi ensemble, UCB loop
+│   ├── optimise.py      # Full-horizon lexicographic campaign evaluator
+│   └── dashboard.py / opti_visuals.py # Replay and diagnostic visualization
+└── tests/               # Unit and integration test suite
 ```
 
-## Documentation complémentaire
+---
 
-- [ARCHITECTURE.md](ARCHITECTURE.md) — diagramme du moteur, cadence, leviers de décision et formalisation de $V_\phi$.
-- [CADRE.md](CADRE.md) & [RECONCILIATION.md](RECONCILIATION.md) — état des mécaniques, hypothèses et écarts connus.
-- [MECANIQUES.md](MECANIQUES.md) & [METHODE.md](METHODE.md) — détail des règles et de la méthode.
+## 3. Installation & Reproducibility
+
+### Prerequisites
+- Python 3.11+
+- A local Hearts of Iron IV installation (read-only; the game executable is never launched).
+
+```powershell
+# Install package and dev dependencies
+pip install -e ".[dev]"
+
+# Point Athena to your local data directory
+$env:HOI4_DIR = "E:\SteamLibrary\steamapps\common\Hearts of Iron IV"
+$env:PYTHONHASHSEED = "0"
+```
+
+### Verification & Experiments
+
+| Command | Purpose |
+| :--- | :--- |
+| `pytest` | Run the unit and integration test suite |
+| `python -m hoi.value_learner --brief --workers 8 --full-end 1943-01-01 --short-end 1941-07-01` | Run the brief closed-loop value-learning benchmark (`output/value_learning_brief.json`) |
+| `python -m hoi.optimise --mode historical --seeds 1 2 3` | Evaluate policies on the full 1948 campaign objective (`output/optimisation_historical.json`) |
+| `python -m hoi.dashboard 1941-01-01 1` | Generate an instrumented campaign replay video (`output/tableau_1.mp4`) |
+
+Every experiment records deterministic seeds, `mechanics_fingerprint` (SHA-256 of engine source files), and `game_inputs_fingerprint` (hash of local game inputs) to guarantee exact reproducibility.
+
+---
+
+## 4. Initial Benchmark Snapshot (`value_learner --brief`)
+
+On a first 10-episode closed-loop test (`1936-01 -> 1943-01`, `seed=1`, historical mode):
+- **Learned value function generalization (`GroupKFold` by episode)**: after a single anti-Goodhart re-injection cycle (`8 -> 10` episodes, `771` monthly states), out-of-fold RMSE dropped from `0.2098` to `0.1524` and episode-level Spearman rank correlation rose from `-0.19` to `+0.53`.
+- **Policy discovery**: the UCB-selected refinement (`r4_earlier_mil_switch`: economic growth branch, early military switch `1937-01`, zero medium bombers, fighter/CAS/naval-bomber priority, Panzer III medium tank upgrade) reached terminal score **`Z = 0.545`** vs **`0.401`** for the reconstructed AI baseline (`+36%`), with `0` German core provinces lost and active VP advances on both `ENG` (`22.5%`) and `SOV` (`26.0%`).
+
+---
+
+## 5. Limitations, Roadmap & Legal Notice
+
+- **External validity**: Athena is a reconstructed research simulator; results have not been validated inside the proprietary game executable.
+- **Compute scaling roadmap (without simplifying mechanics)**:
+  1. State-checkpointed MCTS (`1937-07`, `1938-09`, `1939-08`, `1940-06`, `1941-01`) to avoid re-simulating identical pre-war years,
+  2. Exact CPU acceleration (incremental caches + Cython/Rust compilation of hot loops in `war.py`, `supply.py`, `combat.py`),
+  3. Multi-core parallel data generation to train $V_\phi$ on hundreds of full trajectories.
+- **Intellectual property**: This repository contains only original Python simulation, analysis, and learning code. All third-party game assets remain on the user’s local machine and are excluded from version control.
+
+## Citation
+
+If you build upon **Athena** or `athena-control`, please use the metadata in [CITATION.cff](CITATION.cff).

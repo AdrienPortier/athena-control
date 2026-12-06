@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+title: "Athena: Headless Grand-Strategy Simulator and Learned-Value Stochastic Control"
+message: "If you use this software or methodology in your research, please cite it as below."
+type: software
+authors:
+  - family-names: "Author"
+    given-names: "TBD"
+repository-code: "https://github.com/<YOUR_USERNAME>/athena-control"
+keywords:
+  - stochastic-control
+  - sequential-decision-making
+  - value-function-learning
+  - grand-strategy-simulation
+  - operations-research
+version: "0.1.0"
+date-released: "2026-12-06"
