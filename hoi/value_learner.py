@@ -34,7 +34,7 @@ from .plots import OUTPUT
 # ------------------------------------------------------------------ state extractor
 def extract_state_features(w, theatre, tag="GER"):
     """Extract a rich numeric state vector x_t from the live World and Theatre."""
-    from . import forces, fuel, intel, navy, operations
+    from . import defensibility, forces, fuel, intel, navy, operations
 
     c = w.countries[tag]
     eco = c.eco or {}
@@ -134,6 +134,27 @@ def extract_state_features(w, theatre, tag="GER"):
             cap_flag[target] = 0.0
             vp_prog[target] = float(theatre.surrender_progress(target)) if (theatre is not None and ctrl) else 0.0
 
+    # Relative military & industrial balance against remaining belligerents / external majors
+    def_res = defensibility.evaluate_defensibility(w, tag=tag)
+    our_m = def_res.get("our_metrics") or {}
+    our_fac = float(our_m.get("factories", civ + mil + dock))
+    our_str = float(our_m.get("strength", 1.0))
+    threats_map = def_res.get("threats") or {}
+    threat_fac = sum(float(t.get("factories", 0.0)) for t in threats_map.values())
+    threat_str = sum(float(t.get("strength", 0.0)) for t in threats_map.values())
+    if threat_fac > 0.0:
+        rel_ind_ratio = our_fac / threat_fac
+        rel_ind_prob = 1.0 / (1.0 + math.exp(-max(-20.0, min(20.0, 3.0 * math.log(max(1e-6, rel_ind_ratio))))))
+    else:
+        rel_ind_ratio = 5.0
+        rel_ind_prob = 1.0
+    if threat_str > 0.0:
+        rel_mil_ratio = our_str / threat_str
+        rel_mil_prob = 1.0 / (1.0 + math.exp(-max(-20.0, min(20.0, 3.0 * math.log(max(1e-6, rel_mil_ratio))))))
+    else:
+        rel_mil_ratio = 5.0
+        rel_mil_prob = 1.0
+
     months = (w.date.year - 1936) * 12 + (w.date.month - 1) + (w.date.day - 1) / 30.0
     return {
         "months": float(months),
@@ -187,26 +208,35 @@ def extract_state_features(w, theatre, tag="GER"):
         "cap_fra": cap_flag["FRA"],
         "cap_eng": cap_flag["ENG"],
         "cap_sov": cap_flag["SOV"],
+        "rel_ind_ratio": float(min(10.0, rel_ind_ratio)),
+        "rel_ind_prob": float(rel_ind_prob),
+        "rel_mil_ratio": float(min(10.0, rel_mil_ratio)),
+        "rel_mil_prob": float(rel_mil_prob),
     }
 
 
 def terminal_outcome(final_x, survived, won_joint):
-    """Pure terminal war outcome Z in [0, 1] without any hand-crafted intermediate weights.
+    """Terminal strategic outcome Z in [0, 1] at horizon T.
 
     - German capitulation -> 0.0
     - Joint ENG + SOV capitulation -> 1.0
-    - Unresolved at horizon -> pure terminal war-victory progress across major enemies.
+    - At finite horizon T while war continues: combines defeated/VP progress (0.50),
+      relative military strength probability vs remaining threats (0.25), and
+      relative industrial superiority probability vs remaining threats (0.25).
     """
     if not survived:
         return 0.0
     if won_joint:
         return 1.0
-    return float(
+    vp_score = (
         0.15 * max(final_x["cap_pol"], final_x["vp_prog_pol"])
         + 0.25 * max(final_x["cap_fra"], final_x["vp_prog_fra"])
         + 0.30 * max(final_x["cap_eng"], final_x["vp_prog_eng"])
         + 0.30 * max(final_x["cap_sov"], final_x["vp_prog_sov"])
     )
+    p_mil = float(final_x.get("rel_mil_prob", 0.5))
+    p_ind = float(final_x.get("rel_ind_prob", 0.5))
+    return float(0.50 * vp_score + 0.25 * p_mil + 0.25 * p_ind)
 
 
 # ------------------------------------------------------------------ simulation worker
