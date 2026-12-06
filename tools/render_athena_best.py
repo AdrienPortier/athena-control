@@ -40,27 +40,40 @@ def render_iterations_chart(brief_path, out_png):
     n = len(ordered)
     xs = np.arange(1, n + 1)
     def _strat_label(name, strat, idx=None):
-        eco = "Croissance" if strat.get("economy") == "growth" else "Plan 4 ans"
+        eco = "Croiss" if strat.get("economy") == "growth" else "4YP"
         sw = (strat.get("civ_until") or "1937-07-01")[2:7]
-        tag_map = {
-            "01_baseline_ai": "IA",
-            "02_growth_modern_panzer3": "Pz3",
-            "03_collab_coastal_guard": "Collab+Côtes",
-            "04_harsh_occ_early_mil": "Harsh",
-            "05_late_civ_boom_air_sea": "Air/Mer",
-            "06_early_ussr_1940": "USSR 40",
-            "07_late_ussr_1942_sealion": "Sealion",
-            "08_four_year_plan_collab": "Collab",
-            "r1_more_fighters_cas": "UCB Air",
-            "r2_more_panzers_motor": "UCB Pz",
-            "r3_more_dockyards_nav": "UCB Dock",
-            "r4_earlier_mil_switch": "UCB ★",
-            "r5_later_civ_switch": "UCB Civ",
-            "r6_strong_coastal_intel": "UCB Intel",
-        }
-        tag = tag_map.get(name, name)
+        pw = strat.get("production_weights")
+        if not pw:
+            mil = "IA"
+        else:
+            f_w = pw.get("small_plane_airframe", 0) + pw.get("small_plane_cas_airframe", 0)
+            nav_w = pw.get("small_plane_naval_bomber_airframe", 0)
+            pz_w = pw.get("medium_tank_chassis", 0)
+            inf_w = pw.get("infantry_equipment", 0) + pw.get("artillery_equipment", 0)
+            if nav_w >= 1.4 or (strat.get("dockyards_build") or 0) >= 12:
+                mil = "Air+Mer"
+            elif pz_w >= 3.0:
+                mil = "Pz3+"
+            elif inf_w >= 5.5:
+                mil = "Inf+Art"
+            elif f_w >= 6.0:
+                mil = "Air++"
+            else:
+                mil = "Air+Pz3"
+        extras = []
+        if strat.get("occupation_law") == "harsh_quotas":
+            extras.append("Harsh")
+        elif strat.get("create_agency"):
+            extras.append("Collab")
+        if (strat.get("coastal_garrison_share") or 0) >= 0.12:
+            extras.append("Côte")
+        if strat.get("ussr_date"):
+            extras.append("U" + strat["ussr_date"][2:4])
+        if name.startswith("r"):
+            extras.append("UCB★" if name == data.get("best_name") else "UCB")
+        tail = mil + ("+" + "+".join(extras) if extras else "")
         prefix = f"{idx:02d} " if idx is not None else ""
-        return f"{prefix}{eco} · sw {sw} ({tag})"
+        return f"{prefix}{eco} | {sw} | {tail}"
 
     short_names = [_strat_label(e["name"], e["strategy"], i + 1) for i, e in enumerate(ordered)]
     zs = [e["z"] for e in ordered]
