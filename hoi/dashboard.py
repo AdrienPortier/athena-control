@@ -670,7 +670,7 @@ def video(recorded, path, seconds=140, hold=3, workers=None, peace_repeat=4, fas
                "-s", f"{W}x{H}", "-r", str(per_second), "-i", "-", "-vf", vf, "-c:v", "libx264",
                "-pix_fmt", "yuv420p", *preset_args, "-movflags", "+faststart", path]
     process = subprocess.Popen(command, stdin=subprocess.PIPE)
-    workers = workers or max(1, min(8, (os.cpu_count() or 2) - 2))
+    workers = workers or max(1, min(4, (os.cpu_count() or 2) - 2))
     with (multiprocessing.Pool(workers, _load, (recorded,)) if workers > 1 else contextlib.nullcontext()) as pool:
         if pool is None:
             _load(recorded)
