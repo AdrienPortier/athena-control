@@ -185,8 +185,8 @@ def render_iterations_chart(brief_path, out_png):
     print(f"Saved iterations chart: {out_png}", flush=True)
 
 
-def run_best_video_and_tree(brief_path, fast_preview=True, war_stride=3):
-    """Single Engine pass for best strategy -> dashboard video (fast consultative by default)."""
+def run_best_video_and_tree(brief_path, fast_preview=True, war_stride=3, keep_pickle=False, seconds=140):
+    """Single Engine pass for best strategy -> dashboard video."""
     with open(brief_path, encoding="utf-8") as f:
         data = json.load(f)
 
@@ -274,14 +274,14 @@ def run_best_video_and_tree(brief_path, fast_preview=True, war_stride=3):
         journal=list(w.journal.rows), ethiopia=theatre_eth,
         regions={r: (float(x), float(y)) for r, (x, y) in engine.theatre.air.centre.items()},
     )
-    tmp_pkl = os.path.join(OUTPUT, "athena_optimale_1936_1943.tmp.pickle")
+    tmp_pkl = os.path.join(OUTPUT, "athena_optimale_1936_1943.pickle")
     mp4_path = os.path.join(OUTPUT, "athena_optimale_1936_1943.mp4")
     with open(tmp_pkl, "wb") as f:
         pickle.dump(rec_data, f, protocol=pickle.HIGHEST_PROTOCOL)
     try:
-        dashboard.video(tmp_pkl, mp4_path, seconds=140, hold=3, peace_repeat=4, fast_preview=fast_preview, max_mb=9.5)
+        dashboard.video(tmp_pkl, mp4_path, seconds=seconds, hold=3, peace_repeat=4, fast_preview=fast_preview, max_mb=9.5 if fast_preview else None)
     finally:
-        if os.path.exists(tmp_pkl):
+        if not keep_pickle and os.path.exists(tmp_pkl):
             os.remove(tmp_pkl)
     print(f"[Video] Saved {mp4_path} ({os.path.getsize(mp4_path) / 1e6:.1f} MB)", flush=True)
 
@@ -290,7 +290,15 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--brief", default=os.path.join(OUTPUT, "value_learning_brief.json"))
     ap.add_argument("--chart-only", action="store_true")
+    ap.add_argument("--hq", action="store_true", help="Full HD 1080p day-by-day wartime render")
+    ap.add_argument("--keep-pickle", action="store_true", help="Keep recorded pickle for instant re-renders")
     ns = ap.parse_args()
     render_iterations_chart(ns.brief, os.path.join(OUTPUT, "athena_iterations_comparaison.png"))
     if not ns.chart_only:
-        run_best_video_and_tree(ns.brief)
+        run_best_video_and_tree(
+            ns.brief,
+            fast_preview=not ns.hq,
+            war_stride=1 if ns.hq else 3,
+            keep_pickle=ns.keep_pickle,
+            seconds=160 if ns.hq else 140,
+        )
