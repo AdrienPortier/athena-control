@@ -600,10 +600,17 @@ def propose_refinements(best_ep):
     ]
 
 
-def run_brief_learning(workers=6, full_end="1943-06-01", short_end="1941-07-01", historical=True, seed=1):
+def run_brief_learning(workers=6, full_end="1943-06-01", short_end="1941-07-01", historical=True, seed=1,
+                       n_init=8, n_refine=6, n_val=2):
     """Run a brief end-to-end value-learning pass: collect -> fit V_phi -> refine -> validate."""
     t_start = time.perf_counter()
-    portfolio = brief_seed_portfolio()
+    full_portfolio = brief_seed_portfolio()
+    if n_init < len(full_portfolio):
+        # Pick the most contrasted representative strategies (baseline, growth+Pz3, late civ+air/sea, 4YP+collab, ...)
+        pick_idx = [0, 1, 7, 4, 5, 2, 6, 3][:max(3, n_init)]
+        portfolio = [full_portfolio[i] for i in sorted(pick_idx)]
+    else:
+        portfolio = full_portfolio
     n_workers = max(1, min(workers, len(portfolio)))
 
     print(f"[Phase 1] Running {len(portfolio)} contrasted full simulations up to {full_end} on {n_workers} workers...", flush=True)
@@ -622,8 +629,14 @@ def run_brief_learning(workers=6, full_end="1943-06-01", short_end="1941-07-01",
     for row in vm.importances[:8]:
         print(f"    {row['feature']:22s} imp={row['gbdt_importance']:.4f}  linear={row['linear_coef']:+.4f}", flush=True)
 
-    # Phase 3: short runs scored by V_phi + UCB, then full validation of top 2 (anti-Goodhart)
-    cands = propose_refinements(episodes[0])
+    # Phase 3: short runs scored by V_phi + UCB, then full validation of top n_val (anti-Goodhart)
+    all_cands = propose_refinements(episodes[0])
+    if n_refine < len(all_cands):
+        # Prioritize mil switch, fighters/cas, dockyards/nav, panzers
+        c_idx = [3, 0, 2, 1, 4, 5][:max(1, n_refine)]
+        cands = [all_cands[i] for i in c_idx]
+    else:
+        cands = all_cands
     print(f"[Phase 3] Scoring {len(cands)} refinements on short horizon ({short_end}) via V_phi...", flush=True)
     short_jobs = [(name, strat, seed, short_end, historical) for name, strat in cands]
     with multiprocessing.Pool(processes=min(n_workers, len(short_jobs))) as pool:
@@ -638,9 +651,9 @@ def run_brief_learning(workers=6, full_end="1943-06-01", short_end="1941-07-01",
         print(f"  {ep['name']:26s} V_hat={v_mean:.3f} +/- {v_std:.3f}  UCB={ucb:.3f} ({ep['elapsed_s']:.0f}s)", flush=True)
 
     scored.sort(key=lambda r: -r["ucb"])
-    top2 = scored[:2]
-    print(f"[Phase 4] Anti-Goodhart full validation of top 2 ({[r['name'] for r in top2]}) up to {full_end}...", flush=True)
-    val_jobs = [(r["name"], r["strategy"], seed, full_end, historical) for r in top2]
+    top_k = scored[:max(1, n_val)]
+    print(f"[Phase 4] Anti-Goodhart full validation of top {len(top_k)} ({[r['name'] for r in top_k]}) up to {full_end}...", flush=True)
+    val_jobs = [(r["name"], r["strategy"], seed, full_end, historical) for r in top_k]
     with multiprocessing.Pool(processes=min(n_workers, len(val_jobs))) as pool:
         val_eps = pool.map(simulate_trajectory, val_jobs)
 
@@ -686,6 +699,9 @@ if __name__ == "__main__":
     ap.add_argument("--short-end", default="1941-07-01")
     ap.add_argument("--non-historical", action="store_true")
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--n-init", type=int, default=8)
+    ap.add_argument("--n-refine", type=int, default=6)
+    ap.add_argument("--n-val", type=int, default=2)
     ns = ap.parse_args()
     if ns.brief:
         run_brief_learning(
@@ -694,4 +710,7 @@ if __name__ == "__main__":
             short_end=ns.short_end,
             historical=not ns.non_historical,
             seed=ns.seed,
+            n_init=ns.n_init,
+            n_refine=ns.n_refine,
+            n_val=ns.n_val,
         )
