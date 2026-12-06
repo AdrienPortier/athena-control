@@ -85,10 +85,11 @@ def render_iterations_chart(brief_path, out_png):
     mil = [e["final_x"]["mil"] for e in ordered]
     core_lost = [e["final_x"]["core_provinces_lost"] for e in ordered]
 
+    end_lbl = data.get("full_end", "1945-06-01")[:7]
     fig, axes = plt.subplots(2, 2, figsize=(16, 10.4), dpi=140)
     fig.patch.set_facecolor("#faf9f5")
     fig.suptitle(
-        "Athena (athena-control) — Comparaison des itérations jusqu'à l'optimum temporaire (1936 → 1943-01)",
+        f"Athena (athena-control) — Comparaison des itérations jusqu'à l'optimum temporaire (1936 → {end_lbl})",
         fontsize=15, fontweight="bold", color="#1e1e1c", y=0.985,
     )
     fig.text(
@@ -132,7 +133,7 @@ def render_iterations_chart(brief_path, out_png):
     ax.set_xticks(xs)
     ax.set_xticklabels(short_names, rotation=28, ha="right", fontsize=8)
     ax.set_ylabel("Progression en points de victoire (%)")
-    ax.set_title("2. Avancée réelle sur ENG / SOV à 1943-01 (et pertes cœur GER)", fontweight="bold", fontsize=11)
+    ax.set_title(f"2. Avancée réelle sur ENG / SOV à {end_lbl} (et pertes cœur GER)", fontweight="bold", fontsize=11)
     ax.grid(axis="y", color="#e5e4df")
     ax.legend(fontsize=8.5, loc="upper left", frameon=True)
 
@@ -147,8 +148,8 @@ def render_iterations_chart(brief_path, out_png):
     ax.set_ylabel("Avions en stock (milliers)")
     ax2 = ax.twinx()
     ax2.plot(xs, mil, color="#2f855a", marker="s", lw=2, label="Usines militaires (axe droit)")
-    ax2.set_ylabel("Usines militaires (1943-01)", color="#2f855a")
-    ax.set_title("3. Aviation tactique & capacité industrielle à 1943-01", fontweight="bold", fontsize=11)
+    ax2.set_ylabel(f"Usines militaires ({end_lbl})", color="#2f855a")
+    ax.set_title(f"3. Aviation tactique & capacité industrielle à {end_lbl}", fontweight="bold", fontsize=11)
     ax.grid(axis="y", color="#e5e4df")
     h1, l1 = ax.get_legend_handles_labels()
     h2, l2 = ax2.get_legend_handles_labels()
