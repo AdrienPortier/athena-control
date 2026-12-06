@@ -30,20 +30,28 @@ def render_iterations_chart(brief_path, out_png):
     with open(brief_path, encoding="utf-8") as f:
         data = json.load(f)
 
-    # Restore chronological evaluation order: Phase 1 (01..08) then Phase 4 validations (r3, r4)
+    # Restore exact chronological order: Phase 1 (01..08), then Phase 4 in UCB order (r3, then r4)
     eps = data["episodes"]
     phase1 = sorted([e for e in eps if e["name"][:2].isdigit()], key=lambda e: e["name"])
-    phase4 = [e for e in eps if not e["name"][:2].isdigit()]
+    ucb_order = {r["name"]: idx for idx, r in enumerate(data.get("short_candidates", []))}
+    phase4 = sorted([e for e in eps if not e["name"][:2].isdigit()], key=lambda e: ucb_order.get(e["name"], 99))
     ordered = phase1 + phase4
 
     n = len(ordered)
     xs = np.arange(1, n + 1)
-    names = [e["name"].replace("_", " ") for e in ordered]
-    short_names = [
-        "01 Baseline IA", "02 Growth+Pz3", "03 Collab+Côtes", "04 Harsh+EarlyMil",
-        "05 Civ1938+AirMer", "06 USSR 1940", "07 Sealion+1942", "08 4YP+Collab",
-        "09 UCB: Dock/NAV", "10 UCB: Mil 1937",
-    ][:n]
+    label_map = {
+        "01_baseline_ai": "01 Baseline IA",
+        "02_growth_modern_panzer3": "02 Growth+Pz3",
+        "03_collab_coastal_guard": "03 Collab+Côtes",
+        "04_harsh_occ_early_mil": "04 Harsh+EarlyMil",
+        "05_late_civ_boom_air_sea": "05 Civ1938+AirMer",
+        "06_early_ussr_1940": "06 USSR 1940",
+        "07_late_ussr_1942_sealion": "07 Sealion+1942",
+        "08_four_year_plan_collab": "08 4YP+Collab",
+        "r3_more_dockyards_nav": "09 UCB: Dock/NAV",
+        "r4_earlier_mil_switch": "10 UCB: Mil 1937",
+    }
+    short_names = [label_map.get(e["name"], e["name"].replace("_", " ")) for e in ordered]
     zs = [e["z"] for e in ordered]
     best_cum = np.maximum.accumulate(zs)
     vp_eng = [100.0 * e["final_x"]["vp_prog_eng"] for e in ordered]
@@ -53,11 +61,16 @@ def render_iterations_chart(brief_path, out_png):
     mil = [e["final_x"]["mil"] for e in ordered]
     core_lost = [e["final_x"]["core_provinces_lost"] for e in ordered]
 
-    fig, axes = plt.subplots(2, 2, figsize=(16, 10), dpi=140)
+    fig, axes = plt.subplots(2, 2, figsize=(16, 10.4), dpi=140)
     fig.patch.set_facecolor("#faf9f5")
     fig.suptitle(
         "Athena (athena-control) — Comparaison des itérations jusqu'à l'optimum temporaire (1936 → 1943-01)",
-        fontsize=15, fontweight="bold", color="#1e1e1c", y=0.98,
+        fontsize=15, fontweight="bold", color="#1e1e1c", y=0.985,
+    )
+    fig.text(
+        0.5, 0.952,
+        "Calcul de Z (run bref) : 0 si défaite GER · 1 si victoire ENG+SOV · sinon Z = 0,15·p_POL + 0,25·p_FRA + 0,30·p_ENG + 0,30·p_SOV (p_c = 1 si capitulé, sinon % VP tenus)",
+        ha="center", fontsize=9.5, color="#444440", style="italic",
     )
 
     # Panel 1: Terminal score Z_n vs cumulative best max_{k<=n} Z_k
@@ -141,7 +154,7 @@ def render_iterations_chart(brief_path, out_png):
     ax.grid(axis="x", color="#e5e4df")
     ax.legend(fontsize=8, loc="lower right", frameon=True)
 
-    plt.tight_layout(rect=[0, 0, 1, 0.95])
+    plt.tight_layout(rect=[0, 0, 1, 0.935])
     fig.savefig(out_png, dpi=150)
     plt.close(fig)
     print(f"Saved iterations chart: {out_png}", flush=True)
@@ -206,23 +219,6 @@ def run_best_video_and_tree(brief_path):
 
     focuses = sorted([(str(d), n) for n, d in ger.done.items() if d.year > 1935])
     print(f"[Sim] Done at {w.date}: {len(frames)} frames, {len(focuses)} focuses, {len(techs)} techs.", flush=True)
-
-    # 1. Render HOI4 horizontal focus tree + research order
-    tree_dir = OUTPUT
-    tree_png = os.path.join(tree_dir, "athena_arbre_focus_tech.png")
-    tree_mp4 = os.path.join(tree_dir, "athena_arbre_focus_tech.mp4")
-    # Build minimal artifact structure expected by opti_visuals.render_tech_focus_path
-    pseudo_art = {
-        "mode": data["mode"],
-        "best": strategy,
-        "results": {
-            json.dumps(strategy, sort_keys=True): [
-                {"seed": seed, "focuses": focuses, "techs": techs}
-            ]
-        },
-    }
-    opti_visuals.render_tech_focus_path(pseudo_art, tree_png, tree_mp4)
-    print(f"[Tree] Saved {tree_png} and {tree_mp4}", flush=True)
 
     # Save chronological focus & research log JSON for inspection
     order_path = os.path.join(OUTPUT, "athena_optimale_ordre_focus_tech.json")
