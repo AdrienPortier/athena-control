@@ -275,23 +275,22 @@ def is_domination_victory(w, x_t, tag="GER", min_mil_ratio=1.5, min_ind_ratio=1.
 def simulate_trajectory(args):
     """Run one Engine simulation and collect monthly x_t + Bolza outcome Z_bar_T.
 
-    Stops early upon:
-      - German capitulation (Z = 0),
-      - Joint ENG + SOV capitulation (Z = 1),
-      - Total defeat of active enemies + military/industrial domination (Z = 1),
-      - Deadline `end` (e.g. 1945-01-01 or 1946-01-01).
+    Optional 6th tuple item `record_stride` (> 0) captures lightweight consultative video frames
+    in the same single pass so the winning strategy's video can be rendered without re-simulating.
     """
-    name, strategy, seed, end_iso, historical = args
+    name, strategy, seed, end_iso, historical = args[:5]
+    record_stride = int(args[5]) if len(args) > 5 and args[5] else 0
     t0 = time.perf_counter()
     end = dt.date.fromisoformat(end_iso) if isinstance(end_iso, str) else end_iso
 
+    from . import animate, dashboard
     from .ai import AI
     from .engine import Engine
     from .player import Player
     from .setup import new_world
     from .world import Settings
 
-    w = new_world(Settings(seed=seed, historical=historical, player="GER"), journal=False)
+    w = new_world(Settings(seed=seed, historical=historical, player="GER"), journal=bool(record_stride))
     ai = AI(w)
     policy = Player(ai, strategy)
     engine = Engine(w, ai, {"GER": policy})
@@ -302,6 +301,8 @@ def simulate_trajectory(args):
     cap_dates = {}
     survived = True
     dominated = False
+    frames, last_f = [], None
+    theatre_eth = dashboard.east_africa(w, engine.theatre.geo) if record_stride else None
 
     while w.date < end:
         before = len(engine.capitulations)
@@ -318,8 +319,27 @@ def simulate_trajectory(args):
             states.append((str(w.date), x_now))
             if survived and is_domination_victory(w, x_now, "GER"):
                 dominated = True
-                break
-        if not survived:
+        if record_stride:
+            war = bool(w.enemies("GER"))
+            war_tick = war and (last_f is None or (w.date - last_f).days >= record_stride)
+            if last_f is None or war_tick or w.date.day == 1 or not survived or dominated:
+                ctrl = dict(engine.theatre.ctrl)
+                troops = {}
+                for tag, c in w.countries.items():
+                    for d in c.divisions:
+                        p = d.get("province")
+                        if p is not None and not d.get("sea"):
+                            cur = troops.get(p)
+                            troops[p] = (tag, (cur[1] if cur and cur[0] == tag else 0) + 1)
+                now = dashboard.state(w)
+                now["air"] = dashboard.air_state(w)
+                now["battles"] = dashboard.battles_state(w, "GER")
+                now["ethiopia"] = w.at_war("ITA", "ETH") and dict(
+                    ITA=w.countries["ITA"].casualties, ETH=w.countries["ETH"].casualties
+                )
+                frames.append((w.date, ctrl, troops, animate.sides(w), now))
+                last_f = w.date
+        if not survived or dominated:
             break
         if "ENG" in cap_dates and "SOV" in cap_dates:
             break
@@ -331,6 +351,36 @@ def simulate_trajectory(args):
     won_joint = bool(survived and (("ENG" in cap_dates and "SOV" in cap_dates) or dominated))
     z = terminal_outcome(final_x, survived, won_joint, states=states, lam=0.30)
     elapsed = time.perf_counter() - t0
+
+    video_pkl = None
+    if record_stride and frames:
+        import pickle
+        geo = engine.theatre.geo
+        names_fr = animate.french_names()
+        factions = {
+            f.id: next(
+                (animate.FACTION_NAMES[kind] for tag, kind in (("GER", "axis"), ("ENG", "allies"), ("SOV", "comintern")) if tag in f.members),
+                "faction de " + names_fr.get(f.leader, f.leader),
+            )
+            for f in w.factions.values()
+        }
+        events = [
+            (r[0], animate.EVENTS[r[3]].format(names_fr.get(r[1], r[1]), factions.get(r[4], names_fr.get(r[4], r[4]))))
+            for r in w.journal.rows if r[3] in animate.EVENTS
+        ]
+        rec_data = dict(
+            frames=frames, events=events, end=end,
+            policy=dict(kind="learned_value_best", mode="historical" if historical else "non_historical", label=f"Athena ({name})"),
+            aliases={t: (c.cosmetic or c.original_tag, c.government) for t, c in w.countries.items() if c.original_tag != t},
+            region_of={p: r for r, ps in dashboard.air_regions().items() for p in ps},
+            provinces=dict(w.c.provinces), land=set(geo.land), centre=dict(geo.centre),
+            journal=list(w.journal.rows), ethiopia=theatre_eth,
+            regions={r: (float(x), float(y)) for r, (x, y) in engine.theatre.air.centre.items()},
+        )
+        os.makedirs(OUTPUT, exist_ok=True)
+        video_pkl = os.path.join(OUTPUT, f"_tmp_{name}.pickle")
+        with open(video_pkl, "wb") as f:
+            pickle.dump(rec_data, f, protocol=pickle.HIGHEST_PROTOCOL)
 
     return {
         "name": name,
@@ -346,6 +396,7 @@ def simulate_trajectory(args):
         "z": round(z, 5),
         "final_x": final_x,
         "states": states,
+        "video_pkl": video_pkl,
     }
 
 
@@ -601,7 +652,7 @@ def propose_refinements(best_ep):
 
 
 def run_brief_learning(workers=6, full_end="1943-06-01", short_end="1941-07-01", historical=True, seed=1,
-                       n_init=8, n_refine=6, n_val=2):
+                       n_init=8, n_refine=6, n_val=2, render_best_video=False):
     """Run a brief end-to-end value-learning pass: collect -> fit V_phi -> refine -> validate."""
     t_start = time.perf_counter()
     full_portfolio = brief_seed_portfolio()
@@ -612,9 +663,10 @@ def run_brief_learning(workers=6, full_end="1943-06-01", short_end="1941-07-01",
     else:
         portfolio = full_portfolio
     n_workers = max(1, min(workers, len(portfolio)))
+    rec_stride = 3 if render_best_video else 0
 
     print(f"[Phase 1] Running {len(portfolio)} contrasted full simulations up to {full_end} on {n_workers} workers...", flush=True)
-    jobs = [(name, strat, seed, full_end, historical) for name, strat in portfolio]
+    jobs = [(name, strat, seed, full_end, historical, rec_stride) for name, strat in portfolio]
     with multiprocessing.Pool(processes=n_workers) as pool:
         episodes = pool.map(simulate_trajectory, jobs)
 
@@ -629,41 +681,54 @@ def run_brief_learning(workers=6, full_end="1943-06-01", short_end="1941-07-01",
     for row in vm.importances[:8]:
         print(f"    {row['feature']:22s} imp={row['gbdt_importance']:.4f}  linear={row['linear_coef']:+.4f}", flush=True)
 
-    # Phase 3: short runs scored by V_phi + UCB, then full validation of top n_val (anti-Goodhart)
-    all_cands = propose_refinements(episodes[0])
-    if n_refine < len(all_cands):
-        # Prioritize mil switch, fighters/cas, dockyards/nav, panzers
-        c_idx = [3, 0, 2, 1, 4, 5][:max(1, n_refine)]
-        cands = [all_cands[i] for i in c_idx]
-    else:
-        cands = all_cands
-    print(f"[Phase 3] Scoring {len(cands)} refinements on short horizon ({short_end}) via V_phi...", flush=True)
-    short_jobs = [(name, strat, seed, short_end, historical) for name, strat in cands]
-    with multiprocessing.Pool(processes=min(n_workers, len(short_jobs))) as pool:
-        short_eps = pool.map(simulate_trajectory, short_jobs)
-
     scored = []
-    for ep in short_eps:
-        v_mean, v_std = vm.predict(ep["final_x"])
-        ucb = v_mean + 0.5 * v_std
-        scored.append({"name": ep["name"], "strategy": ep["strategy"], "v_mean": round(v_mean, 4),
-                       "v_std": round(v_std, 4), "ucb": round(ucb, 4), "short_elapsed_s": ep["elapsed_s"]})
-        print(f"  {ep['name']:26s} V_hat={v_mean:.3f} +/- {v_std:.3f}  UCB={ucb:.3f} ({ep['elapsed_s']:.0f}s)", flush=True)
+    val_eps = []
+    if n_refine > 0 and n_val > 0:
+        # Phase 3: short runs scored by V_phi + UCB, then full validation of top n_val (anti-Goodhart)
+        all_cands = propose_refinements(episodes[0])
+        if n_refine < len(all_cands):
+            c_idx = [3, 0, 2, 1, 4, 5][:max(1, n_refine)]
+            cands = [all_cands[i] for i in c_idx]
+        else:
+            cands = all_cands
+        print(f"[Phase 3] Scoring {len(cands)} refinements on short horizon ({short_end}) via V_phi...", flush=True)
+        short_jobs = [(name, strat, seed, short_end, historical, 0) for name, strat in cands]
+        with multiprocessing.Pool(processes=min(n_workers, len(short_jobs))) as pool:
+            short_eps = pool.map(simulate_trajectory, short_jobs)
 
-    scored.sort(key=lambda r: -r["ucb"])
-    top_k = scored[:max(1, n_val)]
-    print(f"[Phase 4] Anti-Goodhart full validation of top {len(top_k)} ({[r['name'] for r in top_k]}) up to {full_end}...", flush=True)
-    val_jobs = [(r["name"], r["strategy"], seed, full_end, historical) for r in top_k]
-    with multiprocessing.Pool(processes=min(n_workers, len(val_jobs))) as pool:
-        val_eps = pool.map(simulate_trajectory, val_jobs)
+        for ep in short_eps:
+            v_mean, v_std = vm.predict(ep["final_x"])
+            ucb = v_mean + 0.5 * v_std
+            scored.append({"name": ep["name"], "strategy": ep["strategy"], "v_mean": round(v_mean, 4),
+                           "v_std": round(v_std, 4), "ucb": round(ucb, 4), "short_elapsed_s": ep["elapsed_s"]})
+            print(f"  {ep['name']:26s} V_hat={v_mean:.3f} +/- {v_std:.3f}  UCB={ucb:.3f} ({ep['elapsed_s']:.0f}s)", flush=True)
 
-    for ep in val_eps:
-        print(f"  VALIDATED {ep['name']:20s} Z={ep['z']:.3f} won={ep['won_joint']} caps={ep['capitulations']} ({ep['elapsed_s']:.0f}s)", flush=True)
+        scored.sort(key=lambda r: -r["ucb"])
+        top_k = scored[:max(1, n_val)]
+        print(f"[Phase 4] Anti-Goodhart full validation of top {len(top_k)} ({[r['name'] for r in top_k]}) up to {full_end}...", flush=True)
+        val_jobs = [(r["name"], r["strategy"], seed, full_end, historical, rec_stride) for r in top_k]
+        with multiprocessing.Pool(processes=min(n_workers, len(val_jobs))) as pool:
+            val_eps = pool.map(simulate_trajectory, val_jobs)
+
+        for ep in val_eps:
+            print(f"  VALIDATED {ep['name']:20s} Z={ep['z']:.3f} won={ep['won_joint']} caps={ep['capitulations']} ({ep['elapsed_s']:.0f}s)", flush=True)
 
     all_eps = episodes + val_eps
     all_eps.sort(key=lambda e: -e["z"])
-    vm_final = ValueModel(n_boot=12, seed=42).fit(all_eps)
+    vm_final = ValueModel(n_boot=12, seed=42).fit(all_eps) if val_eps else vm
     best = all_eps[0]
+
+    # Render winning video directly from recorded pickle (zero re-simulation!) and clean all temp pickles
+    if render_best_video and best.get("video_pkl") and os.path.exists(best["video_pkl"]):
+        from . import dashboard
+        mp4_path = os.path.join(OUTPUT, "athena_optimale_eco.mp4")
+        print(f"[Video] Rendering economic video (< 10 MB) for {best['name']} without re-simulating...", flush=True)
+        dashboard.video(best["video_pkl"], mp4_path, seconds=140, hold=3, workers=4, peace_repeat=4, fast_preview=True, max_mb=9.5)
+        print(f"[Video] Saved {mp4_path} ({os.path.getsize(mp4_path)/1e6:.2f} MB)", flush=True)
+    for ep in all_eps:
+        vp = ep.get("video_pkl")
+        if vp and os.path.exists(vp):
+            os.remove(vp)
 
     os.makedirs(OUTPUT, exist_ok=True)
     out_path = os.path.join(OUTPUT, "value_learning_brief.json")
@@ -678,7 +743,7 @@ def run_brief_learning(workers=6, full_end="1943-06-01", short_end="1941-07-01",
         "top_features": vm_final.importances[:15],
         "short_candidates": scored,
         "episodes": [
-            {k: v for k, v in ep.items() if k != "states"}
+            {k: v for k, v in ep.items() if k not in ("states", "video_pkl")}
             for ep in all_eps
         ],
         "best_name": best["name"],
@@ -702,6 +767,7 @@ if __name__ == "__main__":
     ap.add_argument("--n-init", type=int, default=8)
     ap.add_argument("--n-refine", type=int, default=6)
     ap.add_argument("--n-val", type=int, default=2)
+    ap.add_argument("--render-best-video", action="store_true", help="Record frames during sim and render winning video without re-simulating")
     ns = ap.parse_args()
     if ns.brief:
         run_brief_learning(
@@ -713,4 +779,5 @@ if __name__ == "__main__":
             n_init=ns.n_init,
             n_refine=ns.n_refine,
             n_val=ns.n_val,
+            render_best_video=ns.render_best_video,
         )

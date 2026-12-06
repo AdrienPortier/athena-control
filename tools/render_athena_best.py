@@ -155,30 +155,47 @@ def render_iterations_chart(brief_path, out_png):
     h2, l2 = ax2.get_legend_handles_labels()
     ax.legend(h1 + h2, l1 + l2, fontsize=8, loc="upper left", frameon=True)
 
-    # Panel 4: Phase 3 short-horizon UCB ranking by V_phi + CV improvement
+    # Panel 4: Phase 3 short-horizon UCB ranking by V_phi OR top learned features when n_refine=0
     ax = axes[1, 1]
     ax.set_facecolor("#ffffff")
-    sc = data["short_candidates"]
-    s_names = [_strat_label(r["name"], r["strategy"]) for r in sc]
-    v_means = [r["v_mean"] for r in sc]
-    v_stds = [r["v_std"] for r in sc]
-    ucbs = [r["ucb"] for r in sc]
-    ys = np.arange(len(sc))
-    bar_cols = ["#2e9e4f" if i < 2 else "#718096" for i in range(len(sc))]
-    ax.barh(ys, v_means, xerr=v_stds, color=bar_cols, alpha=0.82, height=0.55, capsize=4, label="V_hat ± σ (1941-07)")
-    ax.scatter(ucbs, ys, color="#d03b3b", zorder=5, s=45, label="Score UCB = V_hat + 0,5 σ")
-    ax.invert_yaxis()
-    ax.set_yticks(ys)
-    ax.set_yticklabels(s_names, fontsize=8.5)
-    ax.set_xlim(0, 0.62)
-    ax.set_xlabel("Valeur prédite par V_φ à mi-parcours (1941-07)")
+    sc = data.get("short_candidates") or []
     cv0, cv1 = data["cv_metrics_initial"], data["cv_metrics_final"]
-    ax.set_title(
-        f"4. Sélection UCB par V_φ (CV GroupKFold : ρ {cv0['oof_episode_spearman']:+.2f} → {cv1['oof_episode_spearman']:+.2f})",
-        fontweight="bold", fontsize=10.5,
-    )
+    if sc:
+        s_names = [_strat_label(r["name"], r["strategy"]) for r in sc]
+        v_means = [r["v_mean"] for r in sc]
+        v_stds = [r["v_std"] for r in sc]
+        ucbs = [r["ucb"] for r in sc]
+        ys = np.arange(len(sc))
+        bar_cols = ["#2e9e4f" if i < 2 else "#718096" for i in range(len(sc))]
+        ax.barh(ys, v_means, xerr=v_stds, color=bar_cols, alpha=0.82, height=0.55, capsize=4, label="V_hat ± σ (1941-07)")
+        ax.scatter(ucbs, ys, color="#d03b3b", zorder=5, s=45, label="Score UCB = V_hat + 0,5 σ")
+        ax.invert_yaxis()
+        ax.set_yticks(ys)
+        ax.set_yticklabels(s_names, fontsize=8.5)
+        ax.set_xlim(0, 0.62)
+        ax.set_xlabel("Valeur prédite par V_φ à mi-parcours (1941-07)")
+        ax.set_title(
+            f"4. Sélection UCB par V_φ (CV GroupKFold : ρ {cv0['oof_episode_spearman']:+.2f} → {cv1['oof_episode_spearman']:+.2f})",
+            fontweight="bold", fontsize=10.5,
+        )
+        ax.legend(fontsize=8, loc="lower right", frameon=True)
+    else:
+        top_f = (data.get("top_features") or [])[:8]
+        f_names = [r["feature"] for r in top_f]
+        imps = [r["gbdt_importance"] for r in top_f]
+        lin = [r["linear_coef"] for r in top_f]
+        ys = np.arange(len(top_f))
+        cols = ["#2e9e4f" if c >= 0 else "#c53030" for c in lin]
+        ax.barh(ys, imps, color=cols, alpha=0.85, height=0.55)
+        ax.invert_yaxis()
+        ax.set_yticks(ys)
+        ax.set_yticklabels(f_names, fontsize=8.5)
+        ax.set_xlabel("Importance GBDT (vert = effet linéaire +, rouge = -)")
+        ax.set_title(
+            f"4. Variables apprises par V_φ (CV GroupKFold : RMSE={cv1['oof_rmse']:.3f}, ρ={cv1['oof_episode_spearman']:+.2f})",
+            fontweight="bold", fontsize=10.0,
+        )
     ax.grid(axis="x", color="#e5e4df")
-    ax.legend(fontsize=8, loc="lower right", frameon=True)
 
     plt.tight_layout(rect=[0, 0, 1, 0.935])
     fig.savefig(out_png, dpi=150)
