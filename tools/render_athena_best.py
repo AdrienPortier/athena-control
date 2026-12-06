@@ -39,19 +39,30 @@ def render_iterations_chart(brief_path, out_png):
 
     n = len(ordered)
     xs = np.arange(1, n + 1)
-    label_map = {
-        "01_baseline_ai": "01 Baseline IA",
-        "02_growth_modern_panzer3": "02 Growth+Pz3",
-        "03_collab_coastal_guard": "03 Collab+Côtes",
-        "04_harsh_occ_early_mil": "04 Harsh+EarlyMil",
-        "05_late_civ_boom_air_sea": "05 Civ1938+AirMer",
-        "06_early_ussr_1940": "06 USSR 1940",
-        "07_late_ussr_1942_sealion": "07 Sealion+1942",
-        "08_four_year_plan_collab": "08 4YP+Collab",
-        "r3_more_dockyards_nav": "09 UCB: Dock/NAV",
-        "r4_earlier_mil_switch": "10 UCB: Mil 1937",
-    }
-    short_names = [label_map.get(e["name"], e["name"].replace("_", " ")) for e in ordered]
+    def _strat_label(name, strat, idx=None):
+        eco = "Croissance" if strat.get("economy") == "growth" else "Plan 4 ans"
+        sw = (strat.get("civ_until") or "1937-07-01")[2:7]
+        tag_map = {
+            "01_baseline_ai": "IA",
+            "02_growth_modern_panzer3": "Pz3",
+            "03_collab_coastal_guard": "Collab+Côtes",
+            "04_harsh_occ_early_mil": "Harsh",
+            "05_late_civ_boom_air_sea": "Air/Mer",
+            "06_early_ussr_1940": "USSR 40",
+            "07_late_ussr_1942_sealion": "Sealion",
+            "08_four_year_plan_collab": "Collab",
+            "r1_more_fighters_cas": "UCB Air",
+            "r2_more_panzers_motor": "UCB Pz",
+            "r3_more_dockyards_nav": "UCB Dock",
+            "r4_earlier_mil_switch": "UCB ★",
+            "r5_later_civ_switch": "UCB Civ",
+            "r6_strong_coastal_intel": "UCB Intel",
+        }
+        tag = tag_map.get(name, name)
+        prefix = f"{idx:02d} " if idx is not None else ""
+        return f"{prefix}{eco} · sw {sw} ({tag})"
+
+    short_names = [_strat_label(e["name"], e["strategy"], i + 1) for i, e in enumerate(ordered)]
     zs = [e["z"] for e in ordered]
     best_cum = np.maximum.accumulate(zs)
     vp_eng = [100.0 * e["final_x"]["vp_prog_eng"] for e in ordered]
@@ -103,6 +114,7 @@ def render_iterations_chart(brief_path, out_png):
         if cl > 0:
             ax.text(x_i, max(vp_eng[x_i - 1], vp_sov[x_i - 1]) + 1.2, f"-{int(cl)} cœur",
                     ha="center", fontsize=7.5, color="#9b2c2c", fontweight="bold")
+    ax.set_xlim(0.35, n + 0.65)
     ax.set_ylim(0, max(35.0, max(vp_eng + vp_sov) + 7.0))
     ax.set_xticks(xs)
     ax.set_xticklabels(short_names, rotation=28, ha="right", fontsize=8)
@@ -133,7 +145,7 @@ def render_iterations_chart(brief_path, out_png):
     ax = axes[1, 1]
     ax.set_facecolor("#ffffff")
     sc = data["short_candidates"]
-    s_names = [r["name"].replace("_", " ") for r in sc]
+    s_names = [_strat_label(r["name"], r["strategy"]) for r in sc]
     v_means = [r["v_mean"] for r in sc]
     v_stds = [r["v_std"] for r in sc]
     ucbs = [r["ucb"] for r in sc]
