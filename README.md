@@ -23,11 +23,22 @@ Grand-strategy campaigns present a high-dimensional sequential stochastic contro
 ### Core Design Principles
 1. **Zero hand-copied game data**: Athena parses local campaign definitions, maps, unit statistics, focus trees, technologies, and scripted events directly from a local installation (`HOI4_DIR`). No proprietary third-party game assets are distributed in this repository.
 2. **Explicit modeling assumptions**: Any reconstructed operational mechanic not directly specified in data files is explicitly documented in module-level `ASSUMPTIONS` lists (see [ARCHITECTURE.md](ARCHITECTURE.md), [CADRE.md](CADRE.md), and [MECANIQUES.md](MECANIQUES.md)).
-3. **No ad-hoc intermediate reward shaping**: Instead of fixing arbitrary weights on factories, garrisons, or intelligence networks, the only supervised target is the terminal outcome $Z$. The marginal value of every economic, military, or intelligence state variable emerges empirically from $V_\phi(\mathbf{x}_t, t)$.
-4. **Episode-grouped validation & anti-Goodhart refinement**:
-   - Monthly states within a trajectory are strongly autocorrelated; cross-validation is therefore strictly grouped by episode (`GroupKFold`).
+3. **Trajectory-averaged Bolza target & relative balance**:
+   - On full-horizon episodes, victory/defeat provides the terminal label ($Z \in \{0, 1\}$).
+   - On finite-horizon truncated episodes ($T$), the target combines territorial/capitulation progress $P_{\text{VP}}$, relative military superiority $p_{\text{mil}} = r_{\text{mil}}^3/(1+r_{\text{mil}}^3)$, and relative industrial superiority $p_{\text{ind}} = r_{\text{ind}}^3/(1+r_{\text{ind}}^3)$ against remaining threats, averaged over wartime months (Bolza functional, $\lambda = 0.30$):
+     $$
+     \bar{Z}_T = (1 - \lambda)\, s(\mathbf{x}_T) + \lambda\, \frac{1}{|\mathcal{T}_{\text{war}}|} \sum_{t \in \mathcal{T}_{\text{war}}} s(\mathbf{x}_t), \qquad s(\mathbf{x}_t) = 0.50\, P_{\text{VP}} + 0.25\, p_{\text{mil}} + 0.25\, p_{\text{ind}}.
+     $$
+   - Across multiple random seeds, policies can be ranked with a risk-sensitive mean-CVaR criterion (`cvar_score`, lower-tail Expected Shortfall, cf. Chow et al., 2015) to favor stable strategies over fragile high-variance ones.
+4. **Episode-grouped hyperparameter calibration & anti-Goodhart refinement**:
+   - Monthly states within a trajectory are strongly autocorrelated; both **hyperparameter calibration** (`max_depth`, `learning_rate`, `n_estimators`, `min_samples_leaf`, `ridge_alpha`) and out-of-fold evaluation are therefore strictly grouped by episode (`GroupKFold`).
    - Epistemic uncertainty $\hat{\sigma}(\mathbf{x}_t, t)$ is estimated via an episode-level bootstrap ensemble and used for Upper Confidence Bound (UCB) selection on short-horizon rollouts.
    - Top UCB candidates are **always** re-evaluated to the full terminal horizon and re-injected into the training set, preventing the optimizer from exploiting out-of-distribution approximation errors in $V_\phi$.
+
+### Key Methodological References
+- Mahadevan, S. (1996). *Average Reward Reinforcement Learning: Foundations, Algorithms, and Empirical Results*. Machine Learning.
+- Ng, A. Y., Harada, D., & Russell, S. J. (1999). *Policy Invariance Under Reward Transformations: Theory and Application to Reward Shaping*. ICML 1999.
+- Chow, Y., Tamar, A., Mannor, S., & Pavone, M. (2015). *Risk-Sensitive and Robust Decision-Making: a CVaR Optimization Approach*. NIPS 2015, pp. 1522–1530.
 
 ---
 

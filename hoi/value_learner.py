@@ -215,28 +215,47 @@ def extract_state_features(w, theatre, tag="GER"):
     }
 
 
-def terminal_outcome(final_x, survived, won_joint):
-    """Terminal strategic outcome Z in [0, 1] at horizon T.
+def instantaneous_score(x):
+    """Instantaneous strategic state score s(x_t) in [0, 1]: VP progress + relative military & industrial balance."""
+    vp_score = (
+        0.15 * max(x["cap_pol"], x["vp_prog_pol"])
+        + 0.25 * max(x["cap_fra"], x["vp_prog_fra"])
+        + 0.30 * max(x["cap_eng"], x["vp_prog_eng"])
+        + 0.30 * max(x["cap_sov"], x["vp_prog_sov"])
+    )
+    p_mil = float(x.get("rel_mil_prob", 0.5))
+    p_ind = float(x.get("rel_ind_prob", 0.5))
+    return float(0.50 * vp_score + 0.25 * p_mil + 0.25 * p_ind)
+
+
+def terminal_outcome(final_x, survived, won_joint, states=None, lam=0.30):
+    """Bolza-type strategic outcome Z_bar_T in [0, 1] combining terminal state and wartime trajectory average.
 
     - German capitulation -> 0.0
     - Joint ENG + SOV capitulation -> 1.0
-    - At finite horizon T while war continues: combines defeated/VP progress (0.50),
-      relative military strength probability vs remaining threats (0.25), and
-      relative industrial superiority probability vs remaining threats (0.25).
+    - Otherwise: (1 - lam) * s(x_T) + lam * mean_{t in T_war} s(x_t).
     """
     if not survived:
         return 0.0
     if won_joint:
         return 1.0
-    vp_score = (
-        0.15 * max(final_x["cap_pol"], final_x["vp_prog_pol"])
-        + 0.25 * max(final_x["cap_fra"], final_x["vp_prog_fra"])
-        + 0.30 * max(final_x["cap_eng"], final_x["vp_prog_eng"])
-        + 0.30 * max(final_x["cap_sov"], final_x["vp_prog_sov"])
-    )
-    p_mil = float(final_x.get("rel_mil_prob", 0.5))
-    p_ind = float(final_x.get("rel_ind_prob", 0.5))
-    return float(0.50 * vp_score + 0.25 * p_mil + 0.25 * p_ind)
+    z_t = instantaneous_score(final_x)
+    if states and lam > 0.0:
+        war_scores = [instantaneous_score(x) for _, x in states if x.get("at_war", 0.0) > 0.5]
+        if war_scores:
+            return float((1.0 - lam) * z_t + lam * (sum(war_scores) / len(war_scores)))
+    return z_t
+
+
+def cvar_score(values, alpha=0.25, eta=0.30):
+    """Risk-sensitive mean-CVaR criterion (1 - eta) * E[Z] + eta * CVaR_alpha(Z) (lower-tail Expected Shortfall)."""
+    arr = np.sort(np.asarray(values, dtype=float))
+    if arr.size == 0:
+        return 0.0
+    mean_v = float(arr.mean())
+    k = max(1, int(math.ceil(alpha * arr.size)))
+    cvar_v = float(arr[:k].mean())
+    return float((1.0 - eta) * mean_v + eta * cvar_v)
 
 
 # ------------------------------------------------------------------ simulation worker
@@ -285,7 +304,7 @@ def simulate_trajectory(args):
         states.append((str(w.date), final_x))
 
     won_joint = bool(survived and "ENG" in cap_dates and "SOV" in cap_dates)
-    z = terminal_outcome(final_x, survived, won_joint)
+    z = terminal_outcome(final_x, survived, won_joint, states=states, lam=0.30)
     elapsed = time.perf_counter() - t0
 
     return {
@@ -316,6 +335,7 @@ class ValueModel:
         self.models = []
         self.scaler = None
         self.ridge = None
+        self.best_params = {}
         self.cv_metrics = {}
         self.importances = []
 
@@ -332,25 +352,45 @@ class ValueModel:
                 groups.append(ep_idx)
         return feat_names, np.asarray(rows, dtype=float), np.asarray(y, dtype=float), np.asarray(groups, dtype=int)
 
-    def fit(self, episodes, min_month=6.0):
+    def fit(self, episodes, min_month=6.0, calibrate=True):
         feat_names, X, y, groups = self._build_dataset(episodes, min_month=min_month)
         self.feature_names = feat_names
         n_eps = len(set(groups))
         if n_eps < 3:
             raise ValueError("Need at least 3 episodes to fit ValueModel with GroupKFold CV")
 
-        # 1. Out-of-fold GroupKFold evaluation (strictly grouped by episode -> no leakage)
+        # 1. Episode-grouped GroupKFold hyperparameter calibration (strictly no temporal leakage)
         n_splits = min(5, n_eps)
         gkf = GroupKFold(n_splits=n_splits)
-        oof = np.zeros_like(y)
-        for tr, va in gkf.split(X, y, groups):
-            m = GradientBoostingRegressor(
-                n_estimators=60, max_depth=3, learning_rate=0.07, subsample=0.8, random_state=self.seed
-            )
-            m.fit(X[tr], y[tr])
-            oof[va] = np.clip(m.predict(X[va]), 0.0, 1.0)
+        grid = (
+            [
+                dict(max_depth=d, learning_rate=lr, n_estimators=ne, min_samples_leaf=msl)
+                for d in (2, 3)
+                for lr in (0.04, 0.07, 0.10)
+                for ne in (40, 70)
+                for msl in (3, 6)
+            ]
+            if calibrate
+            else [dict(max_depth=3, learning_rate=0.07, n_estimators=60, min_samples_leaf=3)]
+        )
+        best_rmse = float("inf")
+        best_oof = None
+        best_cfg = grid[0]
+        for cfg in grid:
+            oof = np.zeros_like(y)
+            for tr, va in gkf.split(X, y, groups):
+                m = GradientBoostingRegressor(subsample=0.8, random_state=self.seed, **cfg)
+                m.fit(X[tr], y[tr])
+                oof[va] = np.clip(m.predict(X[va]), 0.0, 1.0)
+            rmse_cfg = float(np.sqrt(np.mean((oof - y) ** 2)))
+            if rmse_cfg < best_rmse:
+                best_rmse = rmse_cfg
+                best_oof = oof
+                best_cfg = cfg
 
-        rmse = float(np.sqrt(np.mean((oof - y) ** 2)))
+        self.best_params = dict(best_cfg)
+        oof = best_oof
+        rmse = best_rmse
         var_y = float(np.var(y))
         r2 = float(1.0 - np.mean((oof - y) ** 2) / var_y) if var_y > 1e-12 else 0.0
 
@@ -363,12 +403,27 @@ class ValueModel:
         rho = float(spearmanr(ep_true, ep_pred).statistic) if len(set(ep_true)) > 1 else 0.0
         if not math.isfinite(rho):
             rho = 0.0
+
+        # Calibrate Ridge regularization alpha on the same GroupKFold splits
+        best_alpha, best_r_rmse = 25.0, float("inf")
+        for alpha in (5.0, 25.0, 100.0):
+            oof_r = np.zeros_like(y)
+            for tr, va in gkf.split(X, y, groups):
+                sc = StandardScaler().fit(X[tr])
+                rm = Ridge(alpha=alpha).fit(sc.transform(X[tr]), y[tr])
+                oof_r[va] = np.clip(rm.predict(sc.transform(X[va])), 0.0, 1.0)
+            r_rmse = float(np.sqrt(np.mean((oof_r - y) ** 2)))
+            if r_rmse < best_r_rmse:
+                best_r_rmse, best_alpha = r_rmse, alpha
+        self.best_params["ridge_alpha"] = best_alpha
+
         self.cv_metrics = {
             "n_episodes": n_eps,
             "n_states": int(len(y)),
             "oof_rmse": round(rmse, 4),
             "oof_r2": round(r2, 4),
             "oof_episode_spearman": round(rho, 4),
+            "best_params": self.best_params,
         }
 
         # 2. Bootstrap ensemble (resampled by episode!) for mean + epistemic std
@@ -379,17 +434,15 @@ class ValueModel:
         for b in range(self.n_boot):
             sampled = rng.choice(ep_ids, size=len(ep_ids), replace=True)
             idx = np.concatenate([np.where(groups == eid)[0] for eid in sampled])
-            m = GradientBoostingRegressor(
-                n_estimators=60, max_depth=3, learning_rate=0.07, subsample=0.8, random_state=self.seed + b
-            )
+            m = GradientBoostingRegressor(subsample=0.8, random_state=self.seed + b, **best_cfg)
             m.fit(X[idx], y[idx])
             self.models.append(m)
             imp_acc += m.feature_importances_
         imp_acc /= max(1, len(self.models))
 
-        # 3. Standardized Ridge for clean signed directional effects
+        # 3. Standardized Ridge with calibrated alpha for clean signed directional effects
         self.scaler = StandardScaler().fit(X)
-        self.ridge = Ridge(alpha=25.0).fit(self.scaler.transform(X), y)
+        self.ridge = Ridge(alpha=best_alpha).fit(self.scaler.transform(X), y)
 
         self.importances = sorted(
             [
