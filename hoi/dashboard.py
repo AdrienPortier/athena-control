@@ -148,7 +148,7 @@ def state(w):
 
 
 def battles_state(w, tag="GER"):
-    """Active ground battles involving `tag`: list of (province_id, ger_win_score_0_to_100)."""
+    """Active ground battles involving `tag`: list of (province_id, ger_win_score_0_to_100, unit_summary)."""
     theatre = getattr(w, "theatre", None)
     if theatre is None or not w.enemies(tag):
         return []
@@ -174,8 +174,42 @@ def battles_state(w, tag="GER"):
         our_p = sum(d.get("org", 0.5) * d.get("str", 0.5) for d in ours)
         their_p = sum(d.get("org", 0.5) * d.get("str", 0.5) for d in theirs)
         score = int(round(100.0 * our_p / max(1e-6, our_p + their_p)))
-        out.append((p, max(1, min(99, score))))
+        n_arm = sum(1 for d in ours if any(tok in d.get("template", "").lower() for tok in ("panzer", "tank", "armor")))
+        utype = f"{n_arm} Pz/{len(ours)} div" if n_arm else f"{len(ours)} inf"
+        out.append((p, max(1, min(99, score)), utype))
     return out
+
+
+def armor_positions(w):
+    """province -> (tag, armor_div_count) for provinces containing armored/panzer divisions."""
+    out = {}
+    for tag, c in w.countries.items():
+        for d in c.divisions:
+            p = d.get("province")
+            if p is None or d.get("sea"):
+                continue
+            tpl = d.get("template", "").lower()
+            if any(tok in tpl for tok in ("panzer", "tank", "armor")):
+                cur = out.get(p)
+                out[p] = (tag, (cur[1] if cur and cur[0] == tag else 0) + 1)
+    return out
+
+
+def naval_state(w, tag="GER"):
+    """Naval summary & cumulative enemy losses for map sink markers and combat log."""
+    from . import navy
+    st = navy.state(w)
+    enemies = w.enemies(tag)
+    ger_surf, ger_sub = navy.power(w.countries[tag].fleet, w, w.countries[tag])
+    foe_sunk = sum(float(st["sunk"].get(e, 0.0)) for e in enemies)
+    foe_convoys = sum(float(st["sunk_convoys"].get(e, 0.0)) for e in enemies)
+    ger_sunk = float(st["sunk"].get(tag, 0.0))
+    zones = list(st.get("master", {}).keys())
+    return dict(
+        surf=float(ger_surf), subs=float(ger_sub),
+        foe_sunk=foe_sunk, foe_convoys=foe_convoys, ger_sunk=ger_sunk,
+        zones=zones[:4],
+    )
 
 
 def air_state(w):
@@ -225,6 +259,8 @@ def record(end, seed, path, *, baseline=False, historical=True, policy_path=None
             now = state(w)
             now["air"] = air_state(w)
             now["battles"] = battles_state(w, "GER")
+            now["armor"] = armor_positions(w)
+            now["navy"] = naval_state(w, "GER")
             now["ethiopia"] = w.at_war("ITA", "ETH") and dict(
                 ITA=w.countries["ITA"].casualties, ETH=w.countries["ETH"].casualties)
             frames.append(follow.maps.pop() + (animate.sides(w), now))
@@ -471,20 +507,24 @@ class Board:
         text(SIDE, 286, note, 9.5, INK)
         text(SIDE, 266, f"entrées +{number(s['fuel_gain'])} par jour · consommation −{number(s['fuel_burn'])} par jour",
              10, MUTED)
-        ax = box(SIDE + 40, 322, SIDE_WIDTH - 42, 108, "")
-        ax.set_title("Réserve (milliers)", loc="left", fontsize=10, color=INK)
+        ax = box(SIDE + 40, 316, SIDE_WIDTH - 42, 76, "")
+        ax.set_title("Réserve carburant (milliers)", loc="left", fontsize=9.5, color=INK)
         ax.fill_between(dates, [x["fuel"] / 1000 for x in self.states[:i + 1]], color=SLOTS[4], alpha=0.25, lw=0)
         ax.plot(dates, [x["fuel"] / 1000 for x in self.states[:i + 1]], color=SLOTS[4], lw=1.8)
         years(ax, 1.1 * max(x["fuel_cap"] for x in self.states) / 1000)
-        ax = box(SIDE + 40, 470, SIDE_WIDTH - 42, 110, "")
-        ax.set_title("Débit net par jour", loc="left", fontsize=10, color=INK)
-        flows = np.array([x["fuel_gain"] - x["fuel_burn"] for x in self.states[:i + 1]])
-        ax.fill_between(dates, np.maximum(flows, 0), color="#2e9e4f", lw=0.6)
-        ax.fill_between(dates, np.minimum(flows, 0), color="#d03b3b", lw=0.6)
-        years(ax, 1.0)
-        reach = 1.1 * max(1.0, max(abs(x["fuel_gain"] - x["fuel_burn"]) for x in self.states))
-        ax.set_ylim(-reach, reach)
-        ax.axhline(0, color=MUTED, lw=0.8)
+
+        # Compact combat log panel (land, air, naval) replacing the redundant 2nd fuel plot
+        fig.add_artist(Rectangle((SIDE / W, 1 - 608 / H), SIDE_WIDTH / W, 194 / H,
+                                 facecolor="#f4f3ee", edgecolor=GRID, lw=1.0, transform=fig.transFigure))
+        text(SIDE + 8, 432, "Journal de combat (terre · air · mer)", 11.5, INK, fontweight="bold")
+        nv = s.get("navy") or {}
+        if nv:
+            text(SIDE + SIDE_WIDTH - 8, 432,
+                 f"Flotte : {number(nv.get('surf', 0))} surf · {nv.get('subs', 0):.0f} U-boot",
+                 8.5, MUTED, ha="right")
+        log_lines = self._combat_log(i)
+        for k_idx, (col_c, txt_c) in enumerate(log_lines[:7]):
+            text(SIDE + 10, 456 + k_idx * 21, txt_c[:66], 8.8, col_c)
 
         text(SIDE, 632, "Supériorité aérienne par région", 13, fontweight="bold")
         legend = AIR_AT[1] + self.sky.size[1] + 26
@@ -533,8 +573,11 @@ class Board:
         layer = Image.new("RGB", self.painter.size)
         layer.paste(picture.crop((MAP_AT[0], MAP_AT[1], MAP_AT[0] + layer.width, MAP_AT[1] + layer.height)))
         self.painter.counters(ImageDraw.Draw(layer), troops, 0)      # drawn apart: no spill past the map
+        if s.get("armor"):
+            self.draw_armor(ImageDraw.Draw(layer), s["armor"])
         if s.get("battles"):
             self.draw_battles(ImageDraw.Draw(layer), s["battles"])
+        self.draw_naval_hits(ImageDraw.Draw(layer), i)
         picture.paste(layer, MAP_AT)
         picture.paste(self.air_map(ctrl, s["air"]["share"]), AIR_AT)
         if s["focus"] and s["focus"][3]:
@@ -545,12 +588,96 @@ class Board:
             self.draw_inset(picture, ctrl, troops, s["ethiopia"], s["at_sea"]["ITA"])
         return picture
 
+    def _combat_log(self, i):
+        """Summarize recent major land, air, and naval outcomes up to frame `i`."""
+        out = []
+        s = self.states[i]
+        # 1. Active land battles (biggest first)
+        battles = s.get("battles") or []
+        if battles:
+            wins = sum(1 for b in battles if b[1] >= 55)
+            losses = sum(1 for b in battles if b[1] < 45)
+            col = "#1f7a3d" if wins >= losses else "#b02a2a"
+            sample = ", ".join(f"{b[2]} ({b[1]}%)" for b in sorted(battles, key=lambda x: -x[1])[:2])
+            out.append((col, f"[Terre] {len(battles)} batailles ({wins}G/{losses}P) : {sample}"))
+        # 2. Air war delta vs previous frame
+        a = s.get("air") or {}
+        if i > 0 and (a.get("lost", 0) or a.get("foes_lost", 0)):
+            prev_a = self.states[i - 1].get("air") or {}
+            dl = max(0.0, a.get("lost", 0.0) - prev_a.get("lost", 0.0))
+            df = max(0.0, a.get("foes_lost", 0.0) - prev_a.get("foes_lost", 0.0))
+            if dl >= 1 or df >= 1:
+                col = "#1f7a3d" if df >= dl else "#b02a2a"
+                verdict = "Gagné" if df >= dl else "Difficile"
+                out.append((col, f"[Air · {verdict}] abattus +{df:.0f} ennemis / −{dl:.0f} GER"))
+        # 3. Naval sinkings delta
+        nv = s.get("navy") or {}
+        if i > 0 and nv:
+            prev_nv = self.states[i - 1].get("navy") or {}
+            ds = max(0.0, nv.get("foe_sunk", 0.0) - prev_nv.get("foe_sunk", 0.0))
+            dc = max(0.0, nv.get("foe_convoys", 0.0) - prev_nv.get("foe_convoys", 0.0))
+            dg = max(0.0, nv.get("ger_sunk", 0.0) - prev_nv.get("ger_sunk", 0.0))
+            if ds >= 0.5 or dc >= 1.0 or dg >= 0.5:
+                col = "#1f7a3d" if (ds + dc * 0.2) >= dg else "#b02a2a"
+                out.append((col, f"[Mer] coulés : {ds:.1f} nav. · {dc:.0f} conv. (pertes GER {dg:.1f})"))
+        # 4. Recent major events (capitulations / war declarations)
+        date = self.dates[i]
+        recent = [e for e in self.data["events"] if e[0] <= date][-4:]
+        for when, what in reversed(recent):
+            col = "#1f7a3d" if "capitule devant Allemagne" in what else ("#b02a2a" if "Allemagne capitule" in what else INK)
+            out.append((col, f"{when:%d/%m/%y} · {what}"))
+        if not out:
+            out.append((MUTED, "Aucun engagement majeur enregistré."))
+        return out
+
+    def draw_armor(self, draw, armor):
+        """Mark provinces containing armored/panzer divisions with a distinct gold diamond badge."""
+        left, right, top, bottom = self.painter.window
+        scale = self.painter.scale
+        centre = self.data["centre"]
+        for p, (tag, cnt) in armor.items():
+            if p not in centre or cnt <= 0:
+                continue
+            cx, cy = centre[p]
+            if not (left < cx < right and top < cy < bottom):
+                continue
+            x, y = (cx - left) * scale + 10, (cy - top) * scale - 9
+            fill = (218, 165, 32) if tag == "GER" else (180, 120, 60)
+            draw.polygon([(x, y - 6), (x + 6, y), (x, y + 6), (x - 6, y)], fill=fill, outline=(30, 30, 28))
+
+    def draw_naval_hits(self, draw, i):
+        """Draw sea-battle sinking markers on active naval zones when enemy ships/convoys are sunk."""
+        if i <= 0:
+            return
+        nv = self.states[i].get("navy") or {}
+        prev_nv = self.states[i - 1].get("navy") or {}
+        ds = max(0.0, nv.get("foe_sunk", 0.0) - prev_nv.get("foe_sunk", 0.0))
+        dc = max(0.0, nv.get("foe_convoys", 0.0) - prev_nv.get("foe_convoys", 0.0))
+        if ds < 0.5 and dc < 3.0:
+            return
+        left, right, top, bottom = self.painter.window
+        scale = self.painter.scale
+        regions = self.data.get("regions") or {}
+        for z in (nv.get("zones") or [])[:2]:
+            if z not in regions:
+                continue
+            cx, cy = regions[z]
+            if not (left < cx < right and top < cy < bottom):
+                continue
+            x, y = (cx - left) * scale, (cy - top) * scale
+            lbl = f"-{ds:.0f} nav" if ds >= 1.0 else f"-{dc:.0f} conv"
+            w_txt = draw.textlength(lbl, font=self.sky.tiny)
+            draw.rounded_rectangle((x - w_txt / 2 - 5, y - 8, x + w_txt / 2 + 5, y + 8),
+                                   radius=4, fill=(195, 55, 45), outline=(255, 255, 255), width=1)
+            draw.text((x - w_txt / 2, y - 5), lbl, font=self.sky.tiny, fill=(255, 255, 255))
+
     def draw_battles(self, draw, battles):
         """Draw HOI4-style combat bubbles on the map (green = GER winning, yellow = even, red = losing)."""
         left, right, top, bottom = self.painter.window
         scale = self.painter.scale
         centre = self.data["centre"]
-        for p, score in battles:
+        for b in battles:
+            p, score = b[0], b[1]
             if p not in centre:
                 continue
             cx, cy = centre[p]

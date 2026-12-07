@@ -334,6 +334,8 @@ def simulate_trajectory(args):
                 now = dashboard.state(w)
                 now["air"] = dashboard.air_state(w)
                 now["battles"] = dashboard.battles_state(w, "GER")
+                now["armor"] = dashboard.armor_positions(w)
+                now["navy"] = dashboard.naval_state(w, "GER")
                 now["ethiopia"] = w.at_war("ITA", "ETH") and dict(
                     ITA=w.countries["ITA"].casualties, ETH=w.countries["ETH"].casualties
                 )
