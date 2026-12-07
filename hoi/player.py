@@ -369,7 +369,7 @@ class Player:
         self._france_cap_date = None
         self._started_justifications = set()
         self._panzer_upgraded = False
-        self._last_trade_switch = None
+        self._last_law_switch = {}
 
     def __getattr__(self, name):        # every choice not redefined here is the AI's
         if name.startswith("__") and name.endswith("__"):
@@ -823,7 +823,8 @@ class Player:
             if t_peace is None and t_war is None and t_ratio is None:
                 return self._parametric_law(country, candidates) if self.strategy["law_priorities"] else self.ai.choose_law(country, candidates)
             # 180-day hysteresis cooldown to prevent wasting 150 PP oscillating
-            if self._last_trade_switch is not None and (w.date - self._last_trade_switch).days < 180:
+            last_t = self._last_law_switch.get("trade_laws")
+            if last_t is not None and (w.date - last_t).days < 180:
                 return None
             order = ("free_trade", "export_focus", "limited_exports", "closed_economy")
             at_war = bool(w.enemies(country.tag))
@@ -843,7 +844,7 @@ class Player:
             if desired == current:
                 return None
             if desired in cand_names:
-                self._last_trade_switch = w.date
+                self._last_law_switch["trade_laws"] = w.date
                 return desired
             # Fallback to nearest available tier if desired is unavailable (e.g. closed_economy requires war)
             if desired in order:
@@ -852,7 +853,7 @@ class Player:
                 if avail and avail[0][1] != current:
                     cur_idx = order.index(current) if current in order else -1
                     if cur_idx < 0 or abs(order.index(avail[0][1]) - d_idx) < abs(cur_idx - d_idx):
-                        self._last_trade_switch = w.date
+                        self._last_law_switch["trade_laws"] = w.date
                         return avail[0][1]
             return None
 
@@ -860,19 +861,32 @@ class Player:
             target = self.strategy["economy_law_target"]
             if target is None:
                 return self._parametric_law(country, candidates) if self.strategy["law_priorities"] else self.ai.choose_law(country, candidates)
+            last_e = self._last_law_switch.get("economy")
+            if last_e is not None and (w.date - last_e).days < 180:
+                return None
             eco_order = (
                 "undisturbed_isolation", "isolation", "civilian_economy",
                 "low_economic_mobilisation", "partial_economic_mobilisation",
                 "war_economy", "tot_economic_mobilisation", "totaler_krieg_economy",
             )
             if target not in eco_order:
-                return target if target in cand_names else None
+                if target in cand_names:
+                    self._last_law_switch["economy"] = w.date
+                    return target
+                return None
             t_idx = eco_order.index(target)
             cur_idx = eco_order.index(current) if current in eco_order else -1
+            min_mp_k = self.strategy["tot_mob_min_manpower_k"]
+            mp_floor = min_mp_k if min_mp_k is not None else 500.0
+            mp_k = forces.manpower_free(w, country) / 1000.0
+            # Bidirectional step-down: leave total mobilisation if manpower drops below 50% of floor
+            if current in ("tot_economic_mobilisation", "totaler_krieg_economy") and mp_k < 0.5 * mp_floor:
+                if "war_economy" in cand_names:
+                    self._last_law_switch["economy"] = w.date
+                    return "war_economy"
+                return None
             if cur_idx >= t_idx:
                 return None
-            min_mp_k = self.strategy["tot_mob_min_manpower_k"]
-            mp_k = forces.manpower_free(w, country) / 1000.0
             best = None
             for n in cand_names:
                 if n not in eco_order:
@@ -880,10 +894,12 @@ class Player:
                 idx = eco_order.index(n)
                 if idx <= cur_idx or idx > t_idx:
                     continue
-                if n in ("tot_economic_mobilisation", "totaler_krieg_economy") and mp_k < (min_mp_k if min_mp_k is not None else 500.0):
+                if n in ("tot_economic_mobilisation", "totaler_krieg_economy") and mp_k < mp_floor:
                     continue
                 if best is None or idx > eco_order.index(best):
                     best = n
+            if best:
+                self._last_law_switch["economy"] = w.date
             return best
 
         if slot == "mobilization_laws":
@@ -891,6 +907,9 @@ class Player:
             trig_k = self.strategy["conscription_trigger_k"]
             if cap is None and trig_k is None:
                 return self._parametric_law(country, candidates) if self.strategy["law_priorities"] else self.ai.choose_law(country, candidates)
+            last_m = self._last_law_switch.get("mobilization_laws")
+            if last_m is not None and (w.date - last_m).days < 180:
+                return None
             man_order = (
                 "disarmed_nation", "volunteer_only", "limited_conscription",
                 "extensive_conscription", "service_by_requirement",
@@ -898,15 +917,22 @@ class Player:
             )
             cur_idx = man_order.index(current) if current in man_order else -1
             cap_idx = man_order.index(cap) if cap in man_order else len(man_order) - 1
-            if cur_idx >= cap_idx:
-                return None
             mp_k = forces.manpower_free(w, country) / 1000.0
             threshold = trig_k if trig_k is not None else 400.0
-            if mp_k >= threshold:
+            # Bidirectional step-down: demobilize from industrial-penalty laws once manpower recovers cleanly
+            if cur_idx >= man_order.index("service_by_requirement") and mp_k > 2.5 * threshold:
+                lower = sorted((man_order.index(n), n) for n in cand_names if n in man_order and man_order.index("extensive_conscription") <= man_order.index(n) < cur_idx)
+                if lower:
+                    self._last_law_switch["mobilization_laws"] = w.date
+                    return lower[-1][1]
+            if cur_idx >= cap_idx or mp_k >= threshold:
                 return None
             # Step up by the lowest available tier above current (avoid jumping straight to scraping_the_barrel)
             higher = sorted((man_order.index(n), n) for n in cand_names if n in man_order and cur_idx < man_order.index(n) <= cap_idx)
-            return higher[0][1] if higher else None
+            if higher:
+                self._last_law_switch["mobilization_laws"] = w.date
+                return higher[0][1]
+            return None
 
         return self._parametric_law(country, candidates) if self.strategy["law_priorities"] else self.ai.choose_law(country, candidates)
 

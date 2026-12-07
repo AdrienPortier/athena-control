@@ -247,11 +247,13 @@ class Engine:
         if country.political_power < 150:
             return
         ctx = Ctx(w, country)
+        chooser = self.chooser(country.tag)
+        allow_step_back = getattr(chooser, "has_law_policy", False)
         for slot in LAW_SLOTS:
             current = next((i for i in country.ideas if w.c.ideas.get(i, (None,))[0] == slot), None)
             candidates = []
             for name, (s, body) in self._law_list(slot):
-                if name == current or (current and self._weaker(slot, body, w.c.ideas[current][1])):
+                if name == current or (current and not allow_step_back and self._weaker(slot, body, w.c.ideas[current][1])):
                     continue
                 if country.political_power < value(ctx, get(body, "cost", "150"), 150):
                     continue
@@ -260,7 +262,6 @@ class Engine:
                 candidates.append((name, body))
             if not candidates:
                 continue
-            chooser = self.chooser(country.tag)
             picked = chooser.choose_law(country, candidates)
             if not picked:
                 continue
