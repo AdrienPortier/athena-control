@@ -58,6 +58,7 @@ EQUIP_KEYS = (
     "anti_tank_equipment",
     "rocket_artillery_equipment",
     "motorized_equipment",
+    "mechanized_equipment",
     "light_tank_chassis",
     "medium_tank_chassis",
     "heavy_tank_chassis",
@@ -154,6 +155,7 @@ def _make_strat(tag="GER", **kw):
         nav_bomber_cap=kw.pop("nav_bomber_cap", 250),
         upgrade_panzer_to_medium=kw.pop("upgrade_panzer_to_medium", True),
         upgrade_panzer_to_heavy=kw.pop("upgrade_panzer_to_heavy", False),
+        upgrade_mot_to_mech=kw.pop("upgrade_mot_to_mech", False),
         create_agency=create_ag,
         intel_priorities=_intel_dict(create_ag, collab_heavy),
         occupation_law=kw.pop("occupation_law", "civilian_oversight"),
@@ -304,6 +306,7 @@ def unit_point_to_strategy(u, tag="GER"):
         "anti_tank_equipment": round(1.8 * max(0.0, u[7] - 0.65), 2),
         "rocket_artillery_equipment": round(2.2 * max(0.0, u[5] - 0.70), 2),
         "motorized_equipment": round(0.1 + 2.5 * (u[8] ** 1.5), 2),
+        "mechanized_equipment": round(3.0 * max(0.0, u[8] - 0.55), 2),
         "light_tank_chassis": round(3.5 * max(0.0, u[9] - 0.60), 2),
         "medium_tank_chassis": round(0.2 + 5.5 * (u[10] ** 1.3), 2),
         "heavy_tank_chassis": round(4.5 * max(0.0, u[11] - 0.72), 2),
@@ -324,6 +327,7 @@ def unit_point_to_strategy(u, tag="GER"):
         up_med, up_heavy = False, True
     else:
         up_med, up_heavy = bool(u[17] > 0.35), False
+    up_mech = bool(pw["mechanized_equipment"] >= 0.35)
     create_ag = bool(u[18] > 0.35)
     collab_heavy = bool(u[18] > 0.70)
     occ_law = _u_pick(u[19], OCC_LAWS)
@@ -356,6 +360,7 @@ def unit_point_to_strategy(u, tag="GER"):
         nav_bomber_cap=nav_cap,
         upgrade_panzer_to_medium=up_med,
         upgrade_panzer_to_heavy=up_heavy,
+        upgrade_mot_to_mech=up_mech,
         create_agency=create_ag,
         collab_heavy=collab_heavy,
         occupation_law=occ_law,
@@ -402,6 +407,7 @@ def strategy_to_vector(strat):
     nav_cap = float(strat.get("nav_bomber_cap") if strat.get("nav_bomber_cap") is not None else 800) / 800.0
     up_med = 1.0 if strat.get("upgrade_panzer_to_medium") else 0.0
     up_hvy = 1.0 if strat.get("upgrade_panzer_to_heavy") else 0.0
+    up_mech = 1.0 if strat.get("upgrade_mot_to_mech") else 0.0
     ag = 1.0 if strat.get("create_agency") else 0.0
     occ_idx = OCC_LAWS.index(strat.get("occupation_law")) / max(1, len(OCC_LAWS) - 1) if strat.get("occupation_law") in OCC_LAWS else 0.0
     coast = float(strat.get("coastal_garrison_share") or 0.0)
@@ -423,7 +429,7 @@ def strategy_to_vector(strat):
     c_trig = float(strat.get("conscription_trigger_k") or 400.0) / 1000.0
     a_idx = ADVISOR_FOCUS_CHOICES.index(strat.get("advisor_focus")) / max(1, len(ADVISOR_FOCUS_CHOICES) - 1) if strat.get("advisor_focus") in ADVISOR_FOCUS_CHOICES else 0.0
     return np.asarray(
-        pw_shares + [eco_num, civ_months / 36.0, ref, dock, nav_cap, up_med, up_hvy, ag, occ_idx, coast, neut, exch, spear, min_r, ussr_m,
+        pw_shares + [eco_num, civ_months / 36.0, ref, dock, nav_cap, up_med, up_hvy, up_mech, ag, occ_idx, coast, neut, exch, spear, min_r, ussr_m,
                      t_p_idx, t_w_idx, t_rat, e_idx, c_idx, c_trig, a_idx],
         dtype=float,
     )
@@ -513,6 +519,8 @@ def _crossover_and_mutate(s1, s2, rng, tag="GER", mut_rate=0.28):
         child["armor_spearhead"] = not bool(child.get("armor_spearhead"))
     if rng.random() < mut_rate:
         child["min_attack_ready"] = round(max(0.50, min(0.85, float(child.get("min_attack_ready") or 0.65) + rng.gauss(0.0, 0.10))), 2)
+    if rng.random() < mut_rate:
+        child["upgrade_mot_to_mech"] = not bool(child.get("upgrade_mot_to_mech"))
     if rng.random() < mut_rate:
         child["occupation_law"] = rng.choice(OCC_LAWS)
     if rng.random() < mut_rate:

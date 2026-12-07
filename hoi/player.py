@@ -39,6 +39,7 @@ DEFAULT = dict(economy="growth",        # HEURISTIC. "ai": the historical plan (
                dockyards_build=None,    # optional nonnegative int additional dockyard target
                upgrade_panzer_to_medium=None,  # optional bool: upgrade Panzer-Division to medium_armor once unlocked
                upgrade_panzer_to_heavy=None,   # optional bool: upgrade Panzer-Division to heavy_armor once unlocked
+               upgrade_mot_to_mech=None,       # optional bool: upgrade motorized battalions to mechanized once unlocked
                focus_priorities=None,   # optional ordered list of focus names to take when available
                air_share=None,          # optional float in [0.0, 0.8]
                armor_share=None,        # optional float in [0.0, 0.6]
@@ -258,6 +259,8 @@ class Player:
             raise ValueError("upgrade_panzer_to_medium must be None or a bool")
         if self.strategy["upgrade_panzer_to_heavy"] is not None and not isinstance(self.strategy["upgrade_panzer_to_heavy"], bool):
             raise ValueError("upgrade_panzer_to_heavy must be None or a bool")
+        if self.strategy["upgrade_mot_to_mech"] is not None and not isinstance(self.strategy["upgrade_mot_to_mech"], bool):
+            raise ValueError("upgrade_mot_to_mech must be None or a bool")
         self.production_schedule = _production_schedule(self.strategy["production_schedule"])
         if self.strategy["production_schedule"] is not None:
             self.strategy["production_schedule"] = {day.isoformat(): dict(weights)
@@ -421,7 +424,10 @@ class Player:
             )
         if self.strategy["use_paradrops"] and country is not None:
             self._maybe_plan_paradrop(w, country, tag)
-        if country is not None and (self.strategy["inf_support"] or self.strategy["inf_line_extra"] or self.strategy["special_forces_focus"]):
+        if country is not None and (
+            self.strategy["inf_support"] or self.strategy["inf_line_extra"]
+            or self.strategy["special_forces_focus"] or self.strategy["upgrade_mot_to_mech"]
+        ):
             self._maybe_customize_templates(w, country)
 
     def _maybe_customize_templates(self, w, country):
@@ -455,6 +461,13 @@ class Player:
                 need_eq = ars.template([sf], [])["need"]
                 if all(industry.design(w, country, eq) is not None for eq in need_eq):
                     country.templates[sf_name] = ars.template([sf] * 6, ["engineer", "artillery"])
+        if self.strategy["upgrade_mot_to_mech"] and "mechanized" in ars.units:
+            if industry.design(w, country, "mechanized_equipment") is not None:
+                for tname, tmpl in list(country.templates.items()):
+                    bats = tmpl.get("battalions", ())
+                    if "motorized" in bats:
+                        new_bats = ["mechanized" if b == "motorized" else b for b in bats]
+                        country.templates[tname] = ars.template(new_bats, list(tmpl.get("support", ())))
 
     def _maybe_plan_paradrop(self, w, country, tag):
         """Proactively direct air superiority & queue paradrops onto enemy coastal ports/VPs when >=70% air."""
