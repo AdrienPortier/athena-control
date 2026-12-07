@@ -24,6 +24,7 @@ TRADE_LEVELS = [
     ("free_trade", "Libre-échange"),
     ("export_focus", "Prior. export"),
     ("limited_exports", "Exp. limitées"),
+    ("autarkic_economy", "Autarcie"),
     ("closed_economy", "Éco. fermée"),
 ]
 MAN_LEVELS = [
@@ -132,11 +133,12 @@ def main():
     ax.plot(dates, [r["consumer"] for r in recs], color="#eda100", lw=1.6, ls="--", label="Biens conso")
     ax.legend(frameon=False, fontsize=7.5, loc="upper left")
 
-    # 8. Civ factories spent on trade imports
+    # 8. Free civilian factories available for construction (civ - consumer)
     ax = axes[1, 3]
-    style_ax(ax, "8. Usines civiles en imports (commerce)")
-    ax.plot(dates, [r["trade_civ_cost"] for r in recs], color="#eb6834", lw=1.9)
-    ax.fill_between(dates, [r["trade_civ_cost"] for r in recs], color="#eb6834", alpha=0.16)
+    style_ax(ax, "8. Usines civiles libres (construction)")
+    free_civ = [max(0, r["civ"] - r["consumer"]) for r in recs]
+    ax.plot(dates, free_civ, color="#eb6834", lw=1.9)
+    ax.fill_between(dates, free_civ, color="#eb6834", alpha=0.16)
 
     # 9. Military factories & Dockyards
     ax = axes[2, 0]
@@ -145,19 +147,21 @@ def main():
     ax.plot(dates, [r["dock"] for r in recs], color="#1baf7a", lw=1.8, label="Chantiers")
     ax.legend(frameon=False, fontsize=7.5, loc="upper left")
 
-    # 10. Construction queue: Civ vs Mil
+    # 10. Military share of total industry (%)
     ax = axes[2, 1]
-    style_ax(ax, "10. File construction : Civiles vs Militaires")
-    ax.plot(dates, [r["q_civ"] for r in recs], color="#2a78d6", lw=1.8, label="Civ. en cours")
-    ax.plot(dates, [r["q_mil"] for r in recs], color="#eb6834", lw=1.8, label="Mil. en cours")
-    ax.legend(frameon=False, fontsize=7.5, loc="upper right")
+    style_ax(ax, "10. Part militaire de l'industrie (%)")
+    mil_sh = [100.0 * r["mil"] / max(1, r["civ"] + r["mil"] + r["dock"]) for r in recs]
+    ax.plot(dates, mil_sh, color="#d03b3b", lw=1.9)
+    ax.fill_between(dates, mil_sh, color="#d03b3b", alpha=0.14)
+    ax.set_ylim(0, 100)
 
-    # 11. Construction queue: Refineries vs Dockyards
+    # 11. Air share of military factories (%)
     ax = axes[2, 2]
-    style_ax(ax, "11. File construction : Raffineries vs Chantiers")
-    ax.plot(dates, [r["q_ref"] for r in recs], color="#8c564b", lw=1.8, label="Raffineries")
-    ax.plot(dates, [r["q_dock"] for r in recs], color="#1baf7a", lw=1.8, label="Chantiers")
-    ax.legend(frameon=False, fontsize=7.5, loc="upper right")
+    style_ax(ax, "11. Part aérienne des usines mil. (%)")
+    air_sh = [100.0 * (r["mil_ftr"] + r["mil_cas"]) / max(1, r["mil"]) for r in recs]
+    ax.plot(dates, air_sh, color="#2a78d6", lw=1.9)
+    ax.fill_between(dates, air_sh, color="#2a78d6", alpha=0.14)
+    ax.set_ylim(0, 100)
 
     # 12. Production line: Infantry equipment
     ax = axes[2, 3]
