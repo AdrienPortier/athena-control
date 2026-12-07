@@ -217,10 +217,23 @@ def raw_variable(ctx, name):
 def game_variable(ctx, name):
     """Values the engine exposes as variables."""
     w, head = ctx.w, ctx.this
+    if name.startswith("var:") and ":" in name[4:]:
+        scope_var, _, rest = name[4:].partition(":")
+        head = resolve(ctx, "var:" + scope_var)
+        name = rest
     if "." in name:
         scope, _, name = name.rpartition(".")
         head = resolve(ctx, scope) if scope != "global" else None
     base, _, suffix = name.partition("@")
+    _CORE_FAC = {
+        "num_of_military_factories_in_cores": "arms_factory",
+        "num_of_civilian_factories_in_cores": "industrial_complex",
+        "num_of_naval_factories_in_cores": "dockyard",
+    }
+    if base in _CORE_FAC and isinstance(head, Country):
+        ctrl_tag = tag_of(ctx, suffix) if suffix else head.tag
+        btype = _CORE_FAC[base]
+        return float(sum(s.buildings[btype] for s in w.states.values() if head.tag in s.cores and s.controller == ctrl_tag))
     if base in ("party_popularity", "party_popularity_100") and isinstance(head, Country):
         ideology = suffix or head.government
         if ideology == "ruling_party":
