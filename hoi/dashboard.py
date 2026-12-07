@@ -48,14 +48,41 @@ EAST_AFRICA = (550, 559, 844)                 # Eritrea, Somaliland, Jubaland: t
 GRID = "#e5e4e0"
 SLOTS = ["#2a78d6", "#008300", "#e87ba4", "#eda100", "#1baf7a", "#eb6834", "#4a3aa7", "#e34948"]
 ITEMS = {"infantry_equipment": "Équip. d'infanterie", "support_equipment": "Équip. de soutien",
-         "artillery_equipment": "Artillerie", "light_tank_chassis": "Chars légers", "medium_tank_chassis": "Chars moyens",
+         "artillery_equipment": "Artillerie", "anti_air_equipment": "DCA", "anti_tank_equipment": "Antichars",
+         "rocket_artillery_equipment": "Lance-roquettes", "motorized_rocket_equipment": "Roquettes mot.",
          "motorized_equipment": "Camions", "mechanized_equipment": "Semi-chenillés", "train_equipment": "Trains",
-         "anti_tank_equipment": "Antichars", "anti_air_equipment": "DCA", "small_plane_airframe": "Chasseurs",
-         "small_plane_cas_airframe": "Appui au sol", "medium_plane_airframe": "Bombardiers moy."}
+         "light_tank_chassis": "Chars légers", "medium_tank_chassis": "Chars moyens", "heavy_tank_chassis": "Chars lourds",
+         "small_plane_airframe": "Chasseurs", "small_plane_cas_airframe": "Appui au sol",
+         "small_plane_naval_bomber_airframe": "Bombardiers navals", "medium_plane_airframe": "Bombardiers moy.",
+         "large_plane_airframe": "Bombardiers strat.", "transport_plane_equipment": "Avions de transport"}
 UNITS = {"Infanterie-Division": "Infanterie", "Panzer-Division": "Panzer", "Infanterie-Division (mot.)": "Motorisée",
          "Kavallerie-Brigade": "Cavalerie", "Gebirgs-Brigade": "Montagne"}
-ORDER = ["infantry_equipment", "support_equipment", "artillery_equipment", "motorized_equipment", "light_tank_chassis",
-         "medium_tank_chassis", "small_plane_airframe", "small_plane_cas_airframe", "medium_plane_airframe"]
+ORDER = ["infantry_equipment", "support_equipment", "artillery_equipment", "anti_air_equipment", "anti_tank_equipment",
+         "rocket_artillery_equipment", "motorized_rocket_equipment", "motorized_equipment", "mechanized_equipment",
+         "light_tank_chassis", "medium_tank_chassis", "heavy_tank_chassis",
+         "small_plane_airframe", "small_plane_cas_airframe", "small_plane_naval_bomber_airframe",
+         "medium_plane_airframe", "large_plane_airframe", "transport_plane_equipment", "train_equipment"]
+EQUIP_SPRITES = {
+    "infantry_equipment": ("GFX_GER_infantry_weapons_medium", "GFX_infantry_weapons_medium"),
+    "support_equipment": ("GFX_tech_support_medium",),
+    "artillery_equipment": ("GFX_GER_gw_artillery_medium", "GFX_gw_artillery_medium"),
+    "anti_air_equipment": ("GFX_GER_interwar_antiair_medium", "GFX_interwar_antiair_medium"),
+    "anti_tank_equipment": ("GFX_GER_interwar_antitank_medium", "GFX_interwar_antitank_medium"),
+    "rocket_artillery_equipment": ("GFX_unit_rocket_artillery_brigade_icon_medium", "GFX_rocket_artillery_medium"),
+    "motorized_rocket_equipment": ("GFX_unit_mot_rocket_artillery_brigade_icon_medium", "GFX_unit_rocket_artillery_brigade_icon_medium"),
+    "motorized_equipment": ("GFX_GER_motorized_equipment_0_medium", "GFX_motorized_equipment_1_medium"),
+    "mechanized_equipment": ("GFX_unit_mechanized_icon_medium",),
+    "train_equipment": ("GFX_train_equipment_1_medium", "GFX_train_equipment_medium"),
+    "light_tank_chassis": ("GFX_GER_basic_light_tank_chassis_medium", "GFX_basic_light_tank_chassis_medium"),
+    "medium_tank_chassis": ("GFX_GER_basic_medium_tank_chassis_medium", "GFX_medium_tank_chassis_0_medium"),
+    "heavy_tank_chassis": ("GFX_GER_basic_heavy_tank_chassis_medium", "GFX_heavy_tank_chassis_0_medium"),
+    "small_plane_airframe": ("GFX_GER_fighter1_medium", "GFX_fighter1_medium", "GFX_small_plane_airframe_5_medium"),
+    "small_plane_cas_airframe": ("GFX_GER_CAS1_medium", "GFX_CAS1_medium", "GFX_SOV_CAS1_medium"),
+    "small_plane_naval_bomber_airframe": ("GFX_GER_naval_bomber1_medium", "GFX_naval_bomber1_medium", "GFX_SOV_naval_bomber1_medium"),
+    "medium_plane_airframe": ("GFX_GER_tactical_bomber1_medium", "GFX_tactical_bomber1_medium", "GFX_SOV_tactical_bomber1_medium"),
+    "large_plane_airframe": ("GFX_GER_strategic_bomber1_medium", "GFX_strategic_bomber1_medium", "GFX_SOV_strategic_bomber1_medium"),
+    "transport_plane_equipment": ("GFX_transport_plane_equipment_medium", "GFX_early_transport_plane_medium"),
+}
 DEAD = [("GER", "Allemagne", "#666057"), ("POL", "Pologne", "#d6668b"), ("FRA", "France", "#3971e4"),
         ("ENG", "Royaume-Uni", "#c8385a"), ("ITA", "Italie", "#437f3f"), ("SOV", "URSS", "#7d0d18")]
 
@@ -122,6 +149,15 @@ def icon_picture(name):
         return Image.open(g.path(*[part for part in found.split("/") if part])).convert("RGBA")
     except (OSError, ValueError, NotImplementedError):
         return None
+
+
+def equipment_icon(key):
+    """Return the HOI4 game sprite (PIL RGBA Image) for an equipment archetype, or None."""
+    for sp_name in EQUIP_SPRITES.get(key, (f"GFX_{key}_medium",)):
+        pic = icon_picture(sp_name)
+        if pic is not None:
+            return pic
+    return None
 
 
 def state(w):
@@ -462,30 +498,46 @@ class Board:
         text(1342, 722, "Efficacité : vert = acquise, rouge = encore à gagner", 9, MUTED)
         for x, label in ((1488, "usines"), (1545, "pièces par jour"), (1730, "produit au total"), (1835, "bilan (+/−)")):
             text(x, 128, label, 9, MUTED)
-        row = min(74, 570 // max(1, len(self.items)))
+        # production lines: show ONLY actively produced items at frame i, with game icons & net balance
+        active_items = [k for k in self.items if s["lines"].get(k, 0) > 0]
+        if not active_items:
+            active_items = self.items[:8]
+        row = min(74, 570 // max(1, len(active_items)))
         cap = s["efficiency_cap"]
         full = max(1.0, max(x["efficiency_cap"] for x in self.states))        # what the whole bar stands for
 
         def bar(x, y, width, height, colour):                                # pixels from the top left
             fig.add_artist(Rectangle((x / W, 1 - (y + height) / H), width / W, height / H, color=colour, lw=0,
                                      transform=fig.transFigure))
-        for n, key in enumerate(self.items):
+        for n, key in enumerate(active_items):
             top = 142 + n * row
             used = s["lines"].get(key, 0)
             colour = SLOTS[n % len(SLOTS)]
             fig.add_artist(Line2D([1342 / W, 1912 / W], [1 - top / H] * 2, color=GRID, lw=1))
+            if key not in self.icons:
+                self.icons[key] = equipment_icon(key)
+            pic = self.icons[key]
+            x_txt = 1342
+            if pic is not None:
+                iw, ih = 46, min(32, max(20, row - 18))
+                ax_ic = fig.add_axes([1342 / W, 1 - (top + 6 + ih) / H, iw / W, ih / H])
+                ax_ic.imshow(pic)
+                ax_ic.axis("off")
+                x_txt = 1394
             model = s["models"].get(key, "")
-            text(1342, top + 14, ITEMS.get(key, key), 8.5, MUTED)
-            text(1342, top + 28, model if len(model) <= 22 else model[:21] + "…", 9.5 if len(model) <= 16 else 7.8, INK if used else MUTED,
+            bar_w = 1474 - x_txt
+            text(x_txt, top + 13, ITEMS.get(key, key), 8.2, MUTED)
+            max_ch = 16 if x_txt > 1342 else 22
+            text(x_txt, top + 26, model if len(model) <= max_ch else model[:max_ch - 1] + "…", 8.8 if len(model) <= 13 else 7.4, INK,
                  fontweight="bold")
             now_eff = s["efficiency"].get(key, 0.0)
-            bar(1342, top + 35, 128, 10, "#d9d8d3")                           # beyond the cap: not reachable yet
-            if used:
-                bar(1342, top + 35, 128 * cap / full, 10, "#d03b3b")          # still to be gained
-                bar(1342, top + 35, 128 * min(now_eff, cap) / full, 10, "#2e9e4f")
-                bar(1342 + 128 * cap / full - 1, top + 32, 2, 16, INK)        # the cap
-            text(1342, top + 60, f"{100 * now_eff:.0f} % / max {100 * cap:.0f} %" if used else "arrêtée", 8.5, MUTED)
-            text(1524, top + 43, str(used), 20, INK if used else MUTED, fontweight="bold", ha="right")
+            bar(x_txt, top + 34, bar_w, 9, "#d9d8d3")                         # beyond the cap: not reachable yet
+            bar(x_txt, top + 34, bar_w * cap / full, 9, "#d03b3b")            # still to be gained
+            bar(x_txt, top + 34, bar_w * min(now_eff, cap) / full, 9, "#2e9e4f")
+            bar(x_txt + bar_w * cap / full - 1, top + 31, 2, 15, INK)         # the cap
+            if row >= 52:
+                text(x_txt, top + 56, f"{100 * now_eff:.0f} % / max {100 * cap:.0f} %", 8.0, MUTED)
+            text(1524, top + min(43, row * 0.65), str(used), 18 if row >= 52 else 14, INK, fontweight="bold", ha="right")
             ax = fig.add_axes([1545 / W, 1 - (top + row - 7) / H, 170 / W, (row - 14) / H])
             ax.axis("off")
             ax.fill_between(dates, self.rates[key][:i + 1], color=colour, alpha=0.25, lw=0)
@@ -494,8 +546,9 @@ class Board:
             top_rate = max(1e-9, max(self.rates[key][:i + 1]))
             ax.set_ylim(0, 1.1 * top_rate)
             now = self.rates[key][i]
-            text(1545, top + 14, f"{now:.2f}" if now < 1 else f"{now:.1f}" if now < 10 else number(now), 9, INK)
-            text(1790, top + 40, number(s["produced"].get(key, 0)), 11, ha="right")
+            text(1545, top + 13, f"{now:.2f}" if now < 1 else f"{now:.1f}" if now < 10 else number(now), 8.5, INK)
+            y_val = top + min(40, row * 0.62)
+            text(1790, y_val, number(s["produced"].get(key, 0)), 10.5, ha="right")
             bal = s.get("balance", s["stock"]).get(key, 0.0)
             if bal > 0.5:
                 bal_txt, bal_col = f"+{number(bal)}", "#2e9e4f"
@@ -503,7 +556,7 @@ class Board:
                 bal_txt, bal_col = f"-{number(-bal)}", "#d03b3b"
             else:
                 bal_txt, bal_col = "0", MUTED
-            text(1900, top + 40, bal_txt, 11, bal_col, fontweight="bold", ha="right")
+            text(1900, y_val, bal_txt, 10.5, bal_col, fontweight="bold", ha="right")
 
         ax = box(1378, 755, 325, 116, "Usines")
         for key, label, colour in (("civ", "civiles", SLOTS[0]), ("mil", "militaires", SLOTS[5]),
