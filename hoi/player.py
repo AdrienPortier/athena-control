@@ -829,14 +829,17 @@ class Player:
             at_war = bool(w.enemies(country.tag))
             desired = (t_war or t_peace) if at_war else (t_peace or t_war)
             if desired is None:
-                desired = current or "export_focus"
-            # Closed-loop resource-stress step-down when trade civ cost ratio exceeds threshold
+                desired = current if current in order else "export_focus"
+            # Bidirectional closed-loop hysteresis on resource import cost ratio (import_civs / civ)
             if t_ratio is not None and desired in order:
                 civ_tot = max(1, country.eco.get("civ", 1))
-                trade_cost = country.eco.get("trade", 0)
-                if trade_cost / civ_tot > t_ratio:
-                    idx = min(len(order) - 1, order.index(desired) + 1)
-                    desired = order[idx]
+                trade_cost = country.eco.get("import_civs", 0)
+                ratio_now = trade_cost / civ_tot
+                base_idx = order.index(current) if current in order else order.index(desired)
+                if ratio_now > t_ratio:
+                    desired = order[min(len(order) - 1, base_idx + 1)]
+                elif ratio_now < 0.5 * t_ratio:
+                    desired = order[max(0, min(base_idx - 1, order.index(desired)))]
             if desired == current:
                 return None
             if desired in cand_names:
