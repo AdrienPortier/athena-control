@@ -101,46 +101,58 @@ In global optimization over a strategic family, the relevant quantity is $\max_{
 
 To generalize Athena beyond a single nation and resolve both under-sampling in high dimensions and the absence of peace-state incentives, we formulate a country-agnostic second-generation architecture parameterized by any playable tag $c$ (\texttt{GER}, \texttt{SOV}, \texttt{ENG}, \texttt{USA}, \texttt{FRA}, \texttt{ITA}, \texttt{JAP}, or minors).
 
-\subsection{Country-Agnostic Decision Space and Micro-Operational Levers}
-We decompose the policy vector $\boldsymbol{\theta}_c = (\boldsymbol{\theta}_{\mathrm{univ}}, \boldsymbol{\theta}_{\mathrm{prof}}(c))$ into:
+\subsection{Country-Agnostic Decision Space, Closed-Loop Hysteresis, and Operational Levers}
+We distinguish explicitly between the observed monthly state vector $\mathbf{x}_t \in \mathbb{R}^{60}$ used to approximate the value function $V_\phi(\mathbf{x}_t, t)$ and the decision vector $\boldsymbol{\theta}_c = (\boldsymbol{\theta}_{\mathrm{univ}}, \boldsymbol{\theta}_{\mathrm{prof}}(c))$ (currently $30$ parameters in \texttt{V2-A}, expanding to $\sim 45$ in \texttt{V2-B}):
 \begin{itemize}
-    \item \emph{Universal control levers} ($\boldsymbol{\theta}_{\mathrm{univ}}$, identical across all countries): construction switch date \texttt{civ\_until}, synthetic refineries, dockyards, unconstrained military production weights (covering infantry, artillery, anti-air, light/medium/heavy tanks, motorized/mechanized, fighters, CAS, naval bombers with optional stock cap, medium/heavy bombers), research and law priorities, intelligence agency and collaboration targets, occupation laws (\texttt{civilian\_oversight}, \texttt{local\_police\_force}, \texttt{secret\_police}, \texttt{military\_governor\_occupation}, \texttt{harsh\_quotas}), coastal garrison share, neutral-border threat floor, and three \emph{micro-operational casualty-control levers}: offensive exchange threshold \texttt{attack\_exchange\_ratio} $\in [1.0, 3.2]$, armored-spearhead stance \texttt{armor\_spearhead} $\in \{\mathrm{False}, \mathrm{True}\}$, and minimum division readiness \texttt{min\_attack\_ready} $\in [0.50, 0.85]$.
+    \item \emph{Universal strategic and operational levers} ($\boldsymbol{\theta}_{\mathrm{univ}}$, identical across all countries):
+    \begin{enumerate}
+        \item \emph{Industry, resource timing, and trade arbitrage}: construction switch date \texttt{civ\_until}, dockyards, synthetic refinery count \texttt{refineries}, refinery start date \texttt{refineries\_from} (avoiding premature 1936 build-up while securing wartime rubber and fuel), fuel silos, and a trade-before-refinery opportunity-cost threshold (importing from accessible neighbors whenever cheaper in civilian factories than building refineries).
+        \item \emph{Division templates and special forces}: unconstrained military production weights, combat width, line/support \texttt{anti\_air}, \texttt{anti\_tank}, \texttt{artillery}, and \texttt{rocket\_artillery}, plus special-forces specialization (\texttt{paratrooper}, \texttt{mountaineers}, \texttt{marine}).
+        \item \emph{Proactive airborne operations}: \texttt{use\_paradrops} and \texttt{transport\_plane\_equipment} weights; when enabled, fighters are actively redirected toward a target coastal/island drop zone to secure the $70\%$ air-superiority gate and open a bridgehead without costly naval supremacy.
+        \item \emph{Doctrines, intelligence, and occupation}: land/air/naval doctrine branches, early intelligence agency, priority collaboration targets (\texttt{FRA}, \texttt{ENG}, \texttt{SOV}, \texttt{USA}), occupation laws, coastal garrison share, neutral-border threat floor, and three \emph{micro-operational casualty-control levers}: offensive exchange threshold \texttt{attack\_exchange\_ratio} $\in [1.0, 3.2]$, armored-spearhead stance \texttt{armor\_spearhead}, and minimum division readiness \texttt{min\_attack\_ready} $\in [0.50, 0.85]$.
+        \item \emph{Closed-loop weekly hysteresis control} ($\mathbf{u}_t = \pi_{\boldsymbol{\theta}}(\mathbf{o}_t)$): whereas state snapshots $\mathbf{x}_t$ are logged monthly, engine decisions run daily/weekly. Reversible levers---trade laws (\emph{Free Trade} $\leftrightarrow$ \emph{Export Focus} $\leftrightarrow$ \emph{Limited Exports}), shortage-driven production shifts, and manpower-adaptive offensive posture---are governed by hysteresis bands with persistence windows and switching-cost protection (allocating \emph{newly built} military factories first so existing production-line efficiency is never destroyed by transient shortages). All thresholds belong to $\boldsymbol{\theta}_c$.
+    \end{enumerate}
     \item \emph{Minimal country profile} ($\boldsymbol{\theta}_{\mathrm{prof}}(c)$): only the $2$--$3$ mutually exclusive early-game focus branches (read dynamically from local focus-tree files) and optional offensive entry timings.
 \end{itemize}
 
-\subsection{Victorious-Peace Objective Conditioned on Target Horizon $H$}
-Because the optimal industrial-military trajectory depends fundamentally on the planned war-end date $H$ chosen at $t_0$ (e.g., an early blitzkrieg ending in $1941$--$1942$ vs.\ a long transatlantic war ending in $1945$--$1947$), we define a strictly ordered \emph{Victorious-Peace} functional $\bar{Z}_T(\boldsymbol{\theta}_c, S \mid H) \in [0, 1]$ for any country $c$. Let $\tau_{\mathrm{peace}}$ be the first date at which $c$ returns to complete peace (zero active enemies after a victorious peace conference), and let $p_{\mathrm{lives}}(\mathbf{x}_t) = \exp(-\text{casualties}_c / 1.5\times 10^6)$ measure manpower preservation:
+\subsection{Six-Pillar Victorious-Peace Objective, Speed Gradient, and Pareto Preference Learning}
+Because a general definition of a strong campaign must apply equally to attackers, defenders, majors, and minors---and because a slow victory in $1947$ is far inferior to a rapid peace in $1941$--$1942$---we formulate a six-pillar dimensionless evaluation vector $\mathbf{f}(\boldsymbol{\theta}_c, S)$: (i) victorious peace and speed (plus accuracy relative to the planned horizon $H$), (ii) core territorial integrity $p_{\mathrm{core}} = \exp(-\text{core\_lost}/10)$, (iii) relative casualty efficiency $p_{\mathrm{lives}}$ (normalized by national manpower and exchange ratio $K/D$), (iv) industrial superiority $p_{\mathrm{ind}}$, (v) military superiority $p_{\mathrm{mil}}$, and (vi) end-state logistical sustainability $p_{\mathrm{health}}$ (equipment fill, supply, fuel, remaining manpower).
+
+For scalarized ranking with a sharper speed gradient ($\bar{Z}_T \in [0, 1]$):
 \begin{enumerate}
     \item \emph{Defeat} ($c$ capitulates before $T$): $\bar{Z}_T = 0$.
-    \item \emph{Victorious peace achieved} ($\tau_{\mathrm{peace}} \le T$):
+    \item \emph{Victorious peace achieved} ($\tau_{\mathrm{peace}} \le T$, strictly above unfinished wars):
     \begin{equation}
     \label{eq:peace_obj}
     \begin{aligned}
-    \bar{Z}_T(\boldsymbol{\theta}_c, S \mid H) = 0.85 &+ 0.05\,\frac{T - \tau_{\mathrm{peace}}}{T - t_{\mathrm{war}}} + 0.04\,p_{\mathrm{lives}}(\tau_{\mathrm{peace}}) \\
-    &+ 0.03\,p_{\mathrm{ind}}(\tau_{\mathrm{peace}}) + 0.03\,\exp\!\left(-\frac{|\tau_{\mathrm{peace}} - H|}{12\text{ months}}\right).
+    \bar{Z}_T(\boldsymbol{\theta}_c, S \mid H) = 0.68 &+ 0.20\,\frac{T - \tau_{\mathrm{peace}}}{T - t_{\mathrm{war}}} + 0.05\,p_{\mathrm{lives}}(\tau_{\mathrm{peace}}) \\
+    &+ 0.04\,p_{\mathrm{ind}}(\tau_{\mathrm{peace}}) + 0.03\,\exp\!\left(-\frac{|\tau_{\mathrm{peace}} - H|}{12\text{ months}}\right).
     \end{aligned}
     \end{equation}
-    Any victorious peace strictly dominates any unfinished war ($\ge 0.85$), while rewarding speed, low casualties, post-war industrial dominance $p_{\mathrm{ind}}$, and accuracy relative to the planned horizon $H$.
-    \item \emph{Ongoing war at horizon $T$} (strictly capped at $0.80$, Bolza average $\lambda = 0.30$):
+    Thus a rapid $1941$--$1942$ peace scores $\sim 0.92$--$0.98$, a $1943$--$1944$ peace scores $\sim 0.82$--$0.88$, and a late $1947$ grind scores $\sim 0.70$--$0.76$.
+    \item \emph{Ongoing war at horizon $T$} (strictly capped at $0.65$, Bolza average $\lambda = 0.30$):
     \[
-    \bar{Z}_T = 0.80\left[(1-\lambda)\,s_c(\mathbf{x}_T) + \lambda\,\frac{1}{|\mathcal{T}_{\mathrm{war}}|}\sum_{t \in \mathcal{T}_{\mathrm{war}}} s_c(\mathbf{x}_t)\right],
+    \bar{Z}_T = 0.65\left[(1-\lambda)\,s_c(\mathbf{x}_T) + \lambda\,\frac{1}{|\mathcal{T}_{\mathrm{war}}|}\sum_{t \in \mathcal{T}_{\mathrm{war}}} s_c(\mathbf{x}_t)\right],
     \]
-    with instantaneous score dynamically evaluated over all major enemies faced by $c$ (including the \texttt{USA} whenever belligerent):
-    \[
-    s_c(\mathbf{x}_t) = 0.35\,P_{\mathrm{VP}}(\mathbf{x}_t) + 0.20\,\pi_{\mathrm{peace}}(\mathbf{x}_t) + 0.20\,p_{\mathrm{ind}}(\mathbf{x}_t) + 0.15\,p_{\mathrm{mil}}(\mathbf{x}_t) + 0.10\,p_{\mathrm{lives}}(\mathbf{x}_t),
-    \]
-    where $\pi_{\mathrm{peace}}(\mathbf{x}_t) \in [0, 1]$ is the fraction of faced major opponents already capitulated.
+    with $s_c(\mathbf{x}_t)$ combining dynamic major-opponent VP progress (including the \texttt{USA} whenever belligerent), closed-front ratio $\pi_{\mathrm{peace}}$, $p_{\mathrm{ind}}$, $p_{\mathrm{mil}}$, $p_{\mathrm{lives}}$, $p_{\mathrm{core}}$, and $p_{\mathrm{health}}$.
 \end{enumerate}
-Policies are ranked on held-out prime seeds by the horizon-conditioned mean--CVaR criterion $J(\boldsymbol{\theta}_c \mid H) = (1-\eta)\,E[\bar{Z}_T(\boldsymbol{\theta}_c, S \mid H)] + \eta\,\mathrm{CVaR}_{\alpha}(\bar{Z}_T(\boldsymbol{\theta}_c, S \mid H))$ with $\alpha = 0.25$ and $\eta = 0.30$.
 
-\subsection{Multi-Fidelity Funnel, Hybrid Surrogate, and Horizon Portfolio}
-To search $\Theta$ systematically under CPU constraints ($\sim 4$~hours on $6$ workers per country), we replace flat random sampling with a four-pass checkpointed funnel:
+\begin{remark}[Separating Causal Drivers from Normative Preferences: Pareto Front and Bradley--Terry]
+Supervised learning (\texttt{GBDT + MLP}) on pure binary victory or time-to-peace labels objectively identifies which state features \emph{cause} victory, without manual weights. Conversely, trading off speed, casualties, core integrity, and industry is a normative preference. Rather than relying solely on hand-chosen scalar weights, \texttt{V2-B} retains the non-dominated \emph{Pareto front} over $\mathbf{f}(\boldsymbol{\theta}_c)$ and supports optional pairwise \emph{Bradley--Terry} preference calibration from human A/B comparisons.
+\end{remark}
+
+\subsection{Multi-Fidelity Funnel, Hybrid Surrogate, and Computational Acceleration}
+To search $\Theta$ systematically under CPU constraints, we use a four-pass checkpointed funnel:
 \begin{enumerate}
-    \item \emph{Pass 1 (Space-Filling Screening, $t_0 \to \text{1941-01}$)}: $120$ policies combining $24$ extreme diagnostic archetypes (e.g., pure fighter, CAS, heavy tank, naval bomber, collaboration government, fortress coast) and $96$ quasi-random Sobol / Latin Hypercube points covering all dimensions uniformly. Exact engine checkpoints are saved at $\text{1941-01}$.
-    \item \emph{Hybrid Parameter Surrogate (\texttt{MLP + GBDT}) and Horizon Predictor}: On completed trajectories, an ensemble combining regularized multi-layer perceptrons (\texttt{MLP}) and gradient-boosted trees (\texttt{GBDT}) maps $\boldsymbol{\theta}_c \mapsto (\hat{J}(\boldsymbol{\theta}_c), \hat{\sigma}(\boldsymbol{\theta}_c), \hat{\tau}_{\mathrm{peace}}(\boldsymbol{\theta}_c))$. Predictive accuracy of the war-end date is explicitly calibrated out of sample via $\mathrm{MAE}_{\mathrm{date}} = E\bigl[|\hat{\tau}_{\mathrm{peace}}(\boldsymbol{\theta}_c) - \tau_{\mathrm{peace}}|\bigr]$ (in months).
-    \item \emph{Passes 2--3 (Checkpointed Extension + \texttt{CEM / MAP-Elites} Generation)}: Survivors are resumed from their checkpoints to $\text{1943-06}$ ($36$ runs) and $\text{1947-01}$ ($16$ runs), augmented at each pass by new policies generated via Cross-Entropy Method (\texttt{CEM}) resampling and crossover across a \texttt{MAP-Elites} archive indexed by target horizon $H$: Short ($\le\text{1942-06}$), Medium ($\text{1942-06}$ to $\text{1944-06}$), and Long ($\text{1944-06}$ to $\text{1947-01}$), plus diversity niches (economic branches and low-casualty profiles). Candidate batches are filtered by parameter-space UCB $\hat{J}(\boldsymbol{\theta}_c) + \beta\hat{\sigma}(\boldsymbol{\theta}_c)$ over $5\,000$ virtual candidates per wave.
-    \item \emph{Pass 4 (Multi-Seed CVaR and Calibration Audit)}: The resulting portfolio (top elites across Short, Medium, and Long horizons plus the AI baseline) is validated on four held-out prime seeds $\{104729, 224737, 350377, 479909\}$, reporting both $J(\boldsymbol{\theta}_c \mid H)$ and realized date-prediction error $\mathrm{MAE}_{\mathrm{date}}$.
+    \item \emph{Pass 1 (Space-Filling Screening, $t_0 \to \text{1941-01}$)}: $120$ policies combining $24$ extreme diagnostic archetypes and $96$ quasi-random Sobol / Latin Hypercube points, saving exact checkpoints at $\text{1941-01}$.
+    \item \emph{Hybrid Parameter Surrogate (\texttt{MLP + GBDT}) and Horizon Predictor}: A bootstrap ensemble of regularized multi-layer perceptrons (\texttt{MLP}) and gradient-boosted trees (\texttt{GBDT}) maps $\boldsymbol{\theta}_c \mapsto (\hat{J}(\boldsymbol{\theta}_c), \hat{\sigma}(\boldsymbol{\theta}_c), \hat{\tau}_{\mathrm{peace}}(\boldsymbol{\theta}_c))$, with out-of-sample war-end date calibration $\mathrm{MAE}_{\mathrm{date}} = E\bigl[|\hat{\tau}_{\mathrm{peace}}(\boldsymbol{\theta}_c) - \tau_{\mathrm{peace}}|\bigr]$ (in months).
+    \item \emph{Passes 2--3 (Checkpointed Extension + \texttt{CEM / MAP-Elites})}: Survivors resume from checkpoints to $\text{1943-06}$ (sufficient to evaluate early/medium victory without unnecessary late-game cost) and optionally to $\text{1947-01}$, augmented by \texttt{CEM} resampling and crossover across a \texttt{MAP-Elites} archive indexed by target horizon $H$: Short ($\le\text{1942-06}$), Medium ($\text{1942-06}$ to $\text{1944-06}$), and Long ($\text{1944-06}$ to $\text{1947-01}$), plus diversity niches.
+    \item \emph{Pass 4 (Multi-Seed CVaR and Calibration Audit)}: Finalists and the AI baseline are validated on four held-out prime seeds $\{104729, 224737, 350377, 479909\}$ using mean--CVaR ($\alpha=0.25$, $\eta=0.30$).
 \end{enumerate}
+
+\begin{remark}[CPU Acceleration Strategy: Hybrid Caching and Compiled Kernels]
+Because Athena executes discrete Clausewitz rules, graphs, and dynamic dictionaries, GPU accelerators (such as free Google Colab T4 instances with only $2$ vCPUs) do not speed up simulation. Instead, horizontal CPU parallelism (\texttt{--workers N} on multi-core workstations or on-demand 32--64 vCPU cloud nodes) scales linearly, while keeping $95\%$ of the simulator in pure Python for rapid feature iteration and compiling only the hot combat/graph inner loops via Cython or Rust (\texttt{PyO3}) yields $3\text{--}10\times$ per-core speedups without rewriting the engine.
+\end{remark}
 
 \section{Existence and Uniqueness of an Optimal Policy}
 \label{sec:existence}
@@ -206,6 +218,15 @@ Policy & $E[\bar{Z}_T]$ & $J_{\mathrm{CVaR}}$ & Per-seed $\bar{Z}_T$ & Major cap
 \caption{Held-out multi-seed CVaR validation ($\alpha=0.25$, $\eta=0.30$) on prime seeds $\{104729, 224737, 350377, 479909\}$.}
 \label{tab:cvar}
 \end{table}
+
+\subsection{Second-Generation Funnel Benchmark (\texttt{V2-A}, $120 \to 36$ at $1943\text{-}06$)}
+Running Pass~1 ($120$ strategies: $24$ extreme archetypes + $96$ Latin Hypercube points to $1941\text{-}01$) and Pass~2 ($24$ checkpointed survivors + $12$ \texttt{MLP+GBDT / MAP-Elites} candidates to $1943\text{-}06$) resolved the V1 under-sampling bias on \emph{Economic Growth} and demonstrated the impact of the micro-operational casualty levers:
+\begin{itemize}
+    \item \textbf{\#1 \texttt{arch\_14\_growth\_mil\_j1\_clean}} (\emph{Economic Growth}, Mil Day-1, $0$ refineries, armored spearhead, $\texttt{exchange}=1.8$): $\bar{Z} = 0.3302$, $883$ factories ($529$ mil), $193$ divisions, $53.7\text{k}$ aircraft, capitulating \texttt{POL} ($1939\text{-}11$), \texttt{FRA} ($1940\text{-}02$), and \texttt{SOV} ($1942\text{-}07$) with $871\text{k}$ casualties.
+    \item \textbf{\#2 \texttt{lhd\_025}} (Four-Year Plan, Sea Lion basin): $\bar{Z} = 0.2902$, $665$ factories, $229$ divisions, capitulating \texttt{ENG} in June $1941$ ($661\text{k}$ casualties).
+    \item \textbf{Low-casualty Pareto frontier}: \texttt{arch\_08\_inf\_art\_wall} ($\texttt{exchange}=2.4$, $144\text{k}$ casualties, $542$ factories) and \texttt{arch\_05\_heavy\_tank} (heavy tanks + armored spearhead, $167\text{k}$ casualties, $613$ factories, $272$ divisions) confirm that micro-operational stance cuts manpower losses by $5\text{--}8\times$ while maintaining rapid continental victories.
+\end{itemize}
+This \texttt{V2-A} snapshot is archived as the reference baseline for the upcoming \texttt{V2-B} Pareto comparison (adding proactive paradrops, division template design, and closed-loop hysteresis).
 
 \section*{References}
 \begin{itemize}
