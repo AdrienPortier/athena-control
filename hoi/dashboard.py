@@ -416,9 +416,10 @@ class Board:
             return ax
 
         text(14, 46, f"Allemagne — {date:%d/%m/%Y}", 22, fontweight="bold")
-        provenance, mode = policy_caption(self.data.get("policy")).split(" · ", 1)
-        text(14, 74, provenance, 8.5, MUTED)
-        text(14, 94, mode, 8.5, MUTED)
+        pol_info = self.data.get("policy") or {}
+        mode_lbl = "Historique" if pol_info.get("mode", "historical") == "historical" else "Non historique"
+        text(14, 74, "Athena · Alpha test (version test)", 9.5, MUTED, fontweight="bold")
+        text(14, 94, f"Mode : {mode_lbl}", 8.5, MUTED)
         tiles = [("Usines civiles", number(s["civ"]), f"dont {s['consumer']} biens de conso."),
                  ("Usines militaires", number(s["mil"]), f"{sum(s['lines'].values())} sur une ligne"),
                  ("Chantiers navals", number(s["dock"]), ""),
