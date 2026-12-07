@@ -150,6 +150,22 @@ def extract_state_features(w, theatre, tag="GER"):
         majors_cap_ratio = 1.0 if (not enemies and w.date.year >= 1940) else 0.0
         majors_vp_prog = 0.0
     lives_score = math.exp(-max(0.0, float(c.casualties)) / 1_500_000.0)
+    # Focus-tree historical conquest milestones C_tree(x_t) in [0, 1]
+    tree_targets = {
+        "GER": ("AUS", "CZE", "HOL", "BEL", "LUX", "DEN", "NOR", "YUG", "GRE"),
+        "ITA": ("ETH", "ALB", "YUG", "GRE"),
+        "SOV": ("FIN", "EST", "LAT", "LIT", "POL"),
+    }.get(tag)
+    if tree_targets:
+        hit = 0.0
+        for tt in tree_targets:
+            tc = w.countries.get(tt)
+            if tc is None or not w.owned.get(tt) or tc.capitulated:
+                hit += 1.0
+        focus_tree_conquest = hit / float(len(tree_targets))
+    else:
+        occ_ratio = min(1.0, float(len(occ_ids)) / 15.0)
+        focus_tree_conquest = occ_ratio
 
     # Relative military & industrial balance against remaining belligerents / external majors
     def_res = defensibility.evaluate_defensibility(w, tag=tag)
@@ -230,6 +246,7 @@ def extract_state_features(w, theatre, tag="GER"):
         "usa_engaged": float(usa_engaged),
         "majors_cap_ratio": float(majors_cap_ratio),
         "majors_vp_prog": float(majors_vp_prog),
+        "focus_tree_conquest": float(focus_tree_conquest),
         "lives_score": float(lives_score),
         "rel_ind_ratio": float(min(10.0, rel_ind_ratio)),
         "rel_ind_prob": float(rel_ind_prob),
@@ -238,35 +255,9 @@ def extract_state_features(w, theatre, tag="GER"):
     }
 
 
-def peace_instantaneous_score(x, tag="GER"):
-    """Country-agnostic instantaneous score s_c(x_t) in [0, 1] for Victorious-Peace objective."""
-    if tag == "GER":
-        if x.get("usa_engaged", 0.0) > 0.5:
-            vp_score = (
-                0.10 * max(x["cap_pol"], x["vp_prog_pol"])
-                + 0.20 * max(x["cap_fra"], x["vp_prog_fra"])
-                + 0.25 * max(x["cap_eng"], x["vp_prog_eng"])
-                + 0.25 * max(x["cap_sov"], x["vp_prog_sov"])
-                + 0.20 * max(x.get("cap_usa", 0.0), x.get("vp_prog_usa", 0.0))
-            )
-            maj_cap = (
-                float(x["cap_fra"]) + float(x["cap_eng"]) + float(x["cap_sov"]) + float(x.get("cap_usa", 0.0))
-            ) / 4.0
-        else:
-            vp_score = (
-                0.15 * max(x["cap_pol"], x["vp_prog_pol"])
-                + 0.25 * max(x["cap_fra"], x["vp_prog_fra"])
-                + 0.30 * max(x["cap_eng"], x["vp_prog_eng"])
-                + 0.30 * max(x["cap_sov"], x["vp_prog_sov"])
-            )
-            maj_cap = (float(x["cap_fra"]) + float(x["cap_eng"]) + float(x["cap_sov"])) / 3.0
-        pi_peace = max(maj_cap, float(x.get("majors_cap_ratio", 0.0)))
-    else:
-        vp_score = float(x.get("majors_vp_prog", 0.0))
-        pi_peace = float(x.get("majors_cap_ratio", 0.0))
-
+def campaign_quality(x):
+    """Campaign quality Q(x_t) in [0, 1]: industry (40%), lives (33%), core integrity (15%), sustainability (12%)."""
     p_ind = float(x.get("rel_ind_prob", 0.5))
-    p_mil = float(x.get("rel_mil_prob", 0.5))
     p_lives = float(x.get("lives_score", math.exp(-max(0.0, float(x.get("casualties_k", 0.0))) / 1500.0)))
     p_core = math.exp(-max(0.0, float(x.get("core_provinces_lost", 0.0))) / 10.0)
     p_health = float(
@@ -274,41 +265,48 @@ def peace_instantaneous_score(x, tag="GER"):
         + 0.30 * max(0.0, 1.0 - float(x.get("avg_div_lack", 0.0)))
         + 0.30 * min(1.0, max(0.0, float(x.get("fuel_ratio", 0.5))))
     )
-    return float(
-        0.30 * vp_score + 0.18 * pi_peace + 0.17 * p_ind + 0.12 * p_mil
-        + 0.09 * p_lives + 0.08 * p_core + 0.06 * p_health
-    )
+    return float(0.40 * p_ind + 0.33 * p_lives + 0.15 * p_core + 0.12 * p_health)
+
+
+def major_conquest_score(x, tag="GER"):
+    """Major focus-tree enemy conquest progress C_maj(x_t) in [0, 1]."""
+    if tag == "GER":
+        return float(
+            (5.0 / 45.0) * max(x.get("cap_pol", 0.0), x.get("vp_prog_pol", 0.0))
+            + (10.0 / 45.0) * max(x.get("cap_fra", 0.0), x.get("vp_prog_fra", 0.0))
+            + (15.0 / 45.0) * max(x.get("cap_eng", 0.0), x.get("vp_prog_eng", 0.0))
+            + (15.0 / 45.0) * max(x.get("cap_sov", 0.0), x.get("vp_prog_sov", 0.0))
+        )
+    return float(max(x.get("majors_cap_ratio", 0.0), x.get("majors_vp_prog", 0.0)))
+
+
+def peace_instantaneous_score(x, tag="GER"):
+    """Additive instantaneous score in [0, 0.70] (conquest milestones + major conquests + campaign quality)."""
+    c_tree = float(x.get("focus_tree_conquest", 0.0))
+    c_maj = major_conquest_score(x, tag=tag)
+    q = campaign_quality(x)
+    return float(0.10 * c_tree + 0.45 * c_maj + 0.15 * q)
 
 
 def victorious_peace_outcome(final_x, survived, peace_month, end_month, states=None,
                              target_month=None, war_start_month=44.0, lam=0.30, tag="GER"):
-    """6-Pillar Victorious-Peace Bolza objective Z_bar_T(theta, S | H) in [0, 1] (Section 4.2).
+    """Additive 100-point (normalized [0, 1]) Focus-Tree Conquest + Total Peace objective.
 
     - Defeat (player capitulated) -> 0.0
-    - Victorious peace achieved at tau_peace <= T -> [0.68, 1.00] (4x sharper speed gradient):
-        0.68 + 0.20 * speed + 0.05 * p_lives + 0.04 * p_ind + 0.03 * horizon_accuracy
-    - Ongoing war at horizon T -> strictly capped at 0.65:
-        0.65 * ((1 - lam) * s_c(x_T) + lam * mean_{t in T_war} s_c(x_t))
+    - Otherwise:
+        0.10 * C_tree(x_T)              (historical focus-tree minor/regional conquests)
+      + 0.45 * C_maj(x_T)               (major focus-tree conquests: POL 5, FRA 10, ENG 15, SOV 15)
+      + 1_{total_peace} * (0.20 + 0.10 * speed)   (only when ALL required majors defeated AND 0 enemies)
+      + 0.15 * Q(x_T)                   (industry 6, lives 5, core & logistical health 4)
     """
     if not survived:
         return 0.0
+    base = peace_instantaneous_score(final_x, tag=tag)
     if peace_month is not None:
         span = max(12.0, float(end_month) - float(war_start_month))
         speed = max(0.0, min(1.0, (float(end_month) - float(peace_month)) / span))
-        p_lives = float(final_x.get("lives_score", math.exp(-max(0.0, float(final_x.get("casualties_k", 0.0))) / 1500.0)))
-        p_ind = float(final_x.get("rel_ind_prob", 0.5))
-        if target_month is not None:
-            h_acc = math.exp(-abs(float(peace_month) - float(target_month)) / 12.0)
-        else:
-            h_acc = 1.0
-        return float(0.68 + 0.20 * speed + 0.05 * p_lives + 0.04 * p_ind + 0.03 * h_acc)
-
-    z_t = peace_instantaneous_score(final_x, tag=tag)
-    if states and lam > 0.0:
-        war_scores = [peace_instantaneous_score(x, tag=tag) for _, x in states if x.get("at_war", 0.0) > 0.5]
-        if war_scores:
-            return float(0.65 * ((1.0 - lam) * z_t + lam * (sum(war_scores) / len(war_scores))))
-    return float(0.65 * z_t)
+        return float(min(1.0, base + 0.20 + 0.10 * speed))
+    return float(min(0.70, base))
 
 
 def six_pillar_vector(ep, tag="GER"):

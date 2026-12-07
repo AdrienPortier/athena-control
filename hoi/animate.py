@@ -53,7 +53,7 @@ def game_colours():
         text = re.sub(r"#.*", "", f.read())
     out = {}
     for tag, kind, values in re.findall(
-            r"^([A-Z0-9]{3}) = \{\s*color = (rgb|RGB|HSV|hsv)?\s*\{\s*([^}]*?)\s*\}", text, re.M):
+            r"^([A-Z0-9]{3})\s*=\s*\{\s*color\s*=\s*(rgb|RGB|HSV|hsv)?\s*\{\s*([^}]*?)\s*\}", text, re.M):
         a, b, c = (float(v) for v in values.split()[:3])
         if kind.lower() == "hsv":
             a, b, c = (255 * v for v in colorsys.hsv_to_rgb(a, b, c))

@@ -118,24 +118,12 @@ We distinguish explicitly between the observed monthly state vector $\mathbf{x}_
 \subsection{Six-Pillar Victorious-Peace Objective, Speed Gradient, and Pareto Preference Learning}
 Because a general definition of a strong campaign must apply equally to attackers, defenders, majors, and minors---and because a slow victory in $1947$ is far inferior to a rapid peace in $1941$--$1942$---we formulate a six-pillar dimensionless evaluation vector $\mathbf{f}(\boldsymbol{\theta}_c, S)$: (i) victorious peace and speed (plus accuracy relative to the planned horizon $H$), (ii) core territorial integrity $p_{\mathrm{core}} = \exp(-\text{core\_lost}/10)$, (iii) relative casualty efficiency $p_{\mathrm{lives}}$ (normalized by national manpower and exchange ratio $K/D$), (iv) industrial superiority $p_{\mathrm{ind}}$, (v) military superiority $p_{\mathrm{mil}}$, and (vi) end-state logistical sustainability $p_{\mathrm{health}}$ (equipment fill, supply, fuel, remaining manpower).
 
-For scalarized ranking with a sharper speed gradient ($\bar{Z}_T \in [0, 1]$):
-\begin{enumerate}
-    \item \emph{Defeat} ($c$ capitulates before $T$): $\bar{Z}_T = 0$.
-    \item \emph{Victorious peace achieved} ($\tau_{\mathrm{peace}} \le T$, strictly above unfinished wars):
-    \begin{equation}
-    \label{eq:peace_obj}
-    \begin{aligned}
-    \bar{Z}_T(\boldsymbol{\theta}_c, S \mid H) = 0.68 &+ 0.20\,\frac{T - \tau_{\mathrm{peace}}}{T - t_{\mathrm{war}}} + 0.05\,p_{\mathrm{lives}}(\tau_{\mathrm{peace}}) \\
-    &+ 0.04\,p_{\mathrm{ind}}(\tau_{\mathrm{peace}}) + 0.03\,\exp\!\left(-\frac{|\tau_{\mathrm{peace}} - H|}{12\text{ months}}\right).
-    \end{aligned}
-    \end{equation}
-    Thus a rapid $1941$--$1942$ peace scores $\sim 0.92$--$0.98$, a $1943$--$1944$ peace scores $\sim 0.82$--$0.88$, and a late $1947$ grind scores $\sim 0.70$--$0.76$.
-    \item \emph{Ongoing war at horizon $T$} (strictly capped at $0.65$, Bolza average $\lambda = 0.30$):
-    \[
-    \bar{Z}_T = 0.65\left[(1-\lambda)\,s_c(\mathbf{x}_T) + \lambda\,\frac{1}{|\mathcal{T}_{\mathrm{war}}|}\sum_{t \in \mathcal{T}_{\mathrm{war}}} s_c(\mathbf{x}_t)\right],
-    \]
-    with $s_c(\mathbf{x}_t)$ combining dynamic major-opponent VP progress (including the \texttt{USA} whenever belligerent), closed-front ratio $\pi_{\mathrm{peace}}$, $p_{\mathrm{ind}}$, $p_{\mathrm{mil}}$, $p_{\mathrm{lives}}$, $p_{\mathrm{core}}$, and $p_{\mathrm{health}}$.
-\end{enumerate}
+For scalarized ranking immune to partial-peace specification gaming ($\bar{Z}_T \in [0, 1]$, equivalent to a $100$-point additive scale), defeat yields $\bar{Z}_T = 0$, and otherwise:
+\begin{equation}
+\label{eq:peace_obj}
+\bar{Z}_T(\boldsymbol{\theta}_c, S) = 0.10\,C_{\mathrm{tree}}(\mathbf{x}_T) + 0.45\,C_{\mathrm{maj}}(\mathbf{x}_T) + \mathbf{1}_{\text{total peace}}\!\left(0.20 + 0.10\,\frac{T - \tau_{\mathrm{peace}}}{T - t_{\mathrm{war}}}\right) + 0.15\,Q(\mathbf{x}_T),
+\end{equation}
+where $C_{\mathrm{tree}}(\mathbf{x}_T) \in [0, 1]$ is the fraction of historical focus-tree territorial targets controlled/defeated (e.g., for \texttt{GER}: \texttt{AUS}, \texttt{CZE}, \texttt{HOL}, \texttt{BEL}, \texttt{LUX}, \texttt{DEN}, \texttt{NOR}, \texttt{YUG}, \texttt{GRE}), $C_{\mathrm{maj}}(\mathbf{x}_T) \in [0, 1]$ weights major focus-tree enemies ($\frac{5}{45}\texttt{POL} + \frac{10}{45}\texttt{FRA} + \frac{15}{45}\texttt{ENG} + \frac{15}{45}\texttt{SOV}$ for \texttt{GER}), $\mathbf{1}_{\text{total peace}} = 1$ holds \emph{only} when all required major enemies are defeated \emph{and} zero active enemies remain (including \texttt{USA} if engaged), and $Q(\mathbf{x}_T) = 0.40\,p_{\mathrm{ind}} + 0.33\,p_{\mathrm{lives}} + 0.15\,p_{\mathrm{core}} + 0.12\,p_{\mathrm{health}}$. This additive structure eliminates partial-war shortcuts (defeating \texttt{FRA} alone scores $\approx 0.22$) while cleanly ordering one-front victories ($\approx 0.48\text{--}0.55$), two-front victories ($\approx 0.68\text{--}0.70$), and rapid total peace ($0.85\text{--}1.00$).
 
 \begin{remark}[Separating Causal Drivers from Normative Preferences: Pareto Front and Bradley--Terry]
 Supervised learning (\texttt{GBDT + MLP}) on pure binary victory or time-to-peace labels objectively identifies which state features \emph{cause} victory, without manual weights. Conversely, trading off speed, casualties, core integrity, and industry is a normative preference. Rather than relying solely on hand-chosen scalar weights, \texttt{V2-B} retains the non-dominated \emph{Pareto front} over $\mathbf{f}(\boldsymbol{\theta}_c)$ and supports optional pairwise \emph{Bradley--Terry} preference calibration from human A/B comparisons.
