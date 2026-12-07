@@ -33,7 +33,7 @@ from PIL import Image, ImageDraw
 import gamedata as g
 from clausewitz import get
 
-from . import animate, focus as focuses, fuel, industry
+from . import animate, focus as focuses, forces, fuel, industry
 from .air import regions as air_regions
 from .plots import EUROPE, INK, MUTED, OUTPUT, SURFACE, Follow, policy_caption, run_parser, validate_selection
 
@@ -134,10 +134,24 @@ def state(w):
         lines[line["item"]] += line["factories"]
         weighted[line["item"]] += line["factories"] * line["efficiency"]
     done = [n for n, d in c.done.items() if d.year > 1935]
+    raw_stock = dict(c.equipment + c.air)
+    raw_deficit = forces.deficit(c)
+    for d in getattr(c, "training", ()):
+        tmpl = c.templates.get(d.get("template"))
+        if tmpl:
+            for item, need in tmpl["need"].items():
+                missing = need - d.get("held", {}).get(item, 0.0)
+                if missing > 0:
+                    raw_deficit[item] += missing
+    balance = {
+        k: raw_stock.get(k, 0.0) - raw_deficit.get(k, 0.0)
+        for k in set(raw_stock) | set(raw_deficit)
+    }
     return dict(focus=current_focus(w, c), last_focus=localised(max(done, key=c.done.get)) if done else None,
                 civ=c.eco.get("civ", 0), mil=c.eco.get("mil", 0), dock=c.eco.get("dock", 0),
                 consumer=c.eco.get("consumer", 0), lines=dict(lines),
-                models={item: found.most_common(1)[0][0] for item, found in models.items()}, stock=dict(c.equipment + c.air), produced=dict(c.produced),
+                models={item: found.most_common(1)[0][0] for item, found in models.items()},
+                stock=raw_stock, balance=balance, produced=dict(c.produced),
                 efficiency={k: weighted[k] / n for k, n in lines.items() if n},
                 efficiency_cap=industry.efficiency_cap(c.eco) if c.eco else 0.5,
                 divs=dict(collections.Counter(d["template"] for d in c.divisions)), training=len(c.training),
@@ -446,7 +460,7 @@ class Board:
         # production lines, one row per item, as in the game
         text(1342, 128, "Production", 13, fontweight="bold")
         text(1342, 722, "Efficacité : vert = acquise, rouge = encore à gagner", 9, MUTED)
-        for x, label in ((1488, "usines"), (1545, "pièces par jour"), (1730, "produit au total"), (1848, "en stock")):
+        for x, label in ((1488, "usines"), (1545, "pièces par jour"), (1730, "produit au total"), (1835, "bilan (+/−)")):
             text(x, 128, label, 9, MUTED)
         row = min(74, 570 // max(1, len(self.items)))
         cap = s["efficiency_cap"]
@@ -482,7 +496,14 @@ class Board:
             now = self.rates[key][i]
             text(1545, top + 14, f"{now:.2f}" if now < 1 else f"{now:.1f}" if now < 10 else number(now), 9, INK)
             text(1790, top + 40, number(s["produced"].get(key, 0)), 11, ha="right")
-            text(1900, top + 40, number(s["stock"].get(key, 0)), 11, ha="right")
+            bal = s.get("balance", s["stock"]).get(key, 0.0)
+            if bal > 0.5:
+                bal_txt, bal_col = f"+{number(bal)}", "#2e9e4f"
+            elif bal < -0.5:
+                bal_txt, bal_col = f"-{number(-bal)}", "#d03b3b"
+            else:
+                bal_txt, bal_col = "0", MUTED
+            text(1900, top + 40, bal_txt, 11, bal_col, fontweight="bold", ha="right")
 
         ax = box(1378, 755, 325, 116, "Usines")
         for key, label, colour in (("civ", "civiles", SLOTS[0]), ("mil", "militaires", SLOTS[5]),
