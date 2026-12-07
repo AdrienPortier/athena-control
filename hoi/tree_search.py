@@ -42,7 +42,6 @@ TRUNKS_1936 = [
 
 def sample_free_strategy(trunk_strat, rng):
     """Sample a free, unconstrained German strategy branching from `trunk_strat` after 1937-01."""
-    # Free Dirichlet-like production mix (zero medium bombers and light tanks by default, or small chance)
     def exp_w(scale=1.0):
         return round(scale * rng.gammavariate(1.5, 1.0), 2)
 
@@ -52,17 +51,27 @@ def sample_free_strategy(trunk_strat, rng):
         "support_equipment": exp_w(0.5),
         "motorized_equipment": exp_w(0.6),
         "medium_tank_chassis": exp_w(2.0),
-        "light_tank_chassis": 0.0,
+        "light_tank_chassis": round(rng.choice([0.0, 0.0, 0.5, 1.5]), 2),
         "small_plane_airframe": exp_w(2.8),
         "small_plane_cas_airframe": exp_w(1.6),
         "small_plane_naval_bomber_airframe": round(rng.choice([0.0, 0.3, 0.6, 1.2]), 2),
-        "medium_plane_airframe": 0.0,
+        "medium_plane_airframe": round(rng.choice([0.0, 0.0, 0.4, 1.0]), 2),
     }
     civ_choices = ["1936-01-01"] if trunk_strat["civ_until"] == "1936-01-01" else [
         "1937-01-01", "1937-07-01", "1938-01-01", "1938-07-01"
     ]
     create_ag = rng.choice([True, False])
     intel_w = dict(base=1.0, war=1.5, front=1.0, occupied=3.0, resistance=1.0, counter=1.0, operations=3.0) if create_ag else None
+    res_p = rng.choice([
+        None,
+        dict(industry=2.5, armor=2.5, air_equipment=2.0),
+        dict(industry=3.0, air_equipment=3.0),
+        dict(infantry_weapons=2.5, artillery=2.0, armor=2.0),
+    ])
+    law_p = rng.choice([
+        None,
+        dict(war_economy=10.0, extensive_conscription=6.0, service_by_requirement=5.0, all_adults_serve=4.0),
+    ])
     strat = dict(
         economy=trunk_strat["economy"],
         civ_until=rng.choice(civ_choices),
@@ -70,15 +79,15 @@ def sample_free_strategy(trunk_strat, rng):
         dockyards_build=rng.choice([0, 6, 12, 18]),
         production_weights=pw,
         nav_bomber_cap=rng.choice([None, 0, 250, 500]),
-        upgrade_panzer_to_medium=True,
+        upgrade_panzer_to_medium=rng.choice([True, False]),
         create_agency=create_ag,
         intel_priorities=intel_w,
-        occupation_law=rng.choice(["civilian_oversight", "local_police_force", "military_governor_occupation"]),
+        occupation_law=rng.choice([None, "civilian_oversight", "local_police_force", "military_governor_occupation"]),
         coastal_garrison_share=rng.choice([0.0, 0.08, 0.14, 0.20]),
         neutral_threat_floor=rng.choice([0.0, 0.25, 0.40]),
         ussr_date=rng.choice([None, "1940-09-01", "1941-06-22", "1942-05-01", "1943-05-01"]),
-        research_priorities=dict(industry=2.5, armor=2.5, air_equipment=2.0),
-        law_priorities=dict(war_economy=10.0, extensive_conscription=6.0, service_by_requirement=5.0, all_adults_serve=4.0),
+        research_priorities=res_p,
+        law_priorities=law_p,
     )
     return strat
 
