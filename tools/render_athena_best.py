@@ -254,6 +254,7 @@ def run_best_video_and_tree(brief_path, fast_preview=True, war_stride=3, keep_pi
             now["battles"] = dashboard.battles_state(w, "GER")
             now["armor"] = dashboard.armor_positions(w)
             now["navy"] = dashboard.naval_state(w, "GER")
+            now["enemy_intel"] = dashboard.enemy_intel_state(w, "GER")
             now["ethiopia"] = w.at_war("ITA", "ETH") and dict(
                 ITA=w.countries["ITA"].casualties, ETH=w.countries["ETH"].casualties
             )

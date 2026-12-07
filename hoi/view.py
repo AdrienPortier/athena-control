@@ -42,9 +42,13 @@ def _range(value, level, low, high, width):
 def _foreign(w, observer, tag, levels):
     d = w.c.defines["NIntel"]
     c = w.countries[tag]
-    civ, army = levels["civilian"], levels["army"]
+    civ, army, nav = levels["civilian"], levels["army"], levels["navy"]
     ranged = lambda value, level, head: _range(
         value, level, d[head + "_INTEL_MIN"], d[head + "_INTEL_MAX"], d[head + "_INTEL_RANGE_AT_LOWEST_INTEL"])
+    total_ships = float(sum(v for v in c.fleet.values() if v > 0))
+    nav_min = float(d.get("NAVY_SHIP_COUNT_RANGE_INTEL_MIN", 0.15))
+    nav_max = float(d.get("NAVY_SHIP_COUNT_RANGE_INTEL_MAX", 0.70))
+    nav_rng = float(d.get("NAVY_SHIP_COUNT_RANGE_INTEL_RANGE_AT_LOWEST_INTEL", 0.60))
     out = dict(
         government=c.government, popularity=dict(c.popularity), overlord=c.overlord, capitulated=c.capitulated,
         ideas=frozenset(c.ideas), guarantees=frozenset(c.guarantees), pacts=frozenset(c.pacts),
@@ -56,6 +60,7 @@ def _foreign(w, observer, tag, levels):
         divisions=_range(len(c.divisions), army, d["ARMY_ARMY_COUNT_RANGE_INTEL_MIN"],
                          d["ARMY_ARMY_COUNT_RANGE_INTEL_MAX"],
                          d["ARMY_ARMY_COUNT_RANGE_INTEL_RANGE_AT_LOWEST_INTEL"]),
+        ships=_range(total_ships, nav, nav_min, nav_max, nav_rng),
         stockpile={k: ranged(v, army, "ARMY_STOCKPILE_COUNT") for k, v in c.equipment.items()}
         if army >= d["ARMY_STOCKPILE_COUNT_INTEL_MIN"] else None,
         focuses=frozenset(c.done) if civ >= d["CIVILIAN_INTEL_NEEDED_TO_SHOW_FOCUS_TREE"] else None,

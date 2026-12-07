@@ -212,6 +212,43 @@ def naval_state(w, tag="GER"):
     )
 
 
+def enemy_intel_state(w, tag="GER"):
+    """Fog-of-war enemy estimates strictly from `view.snapshot(w, tag)` plus public war losses."""
+    from . import navy, view
+    snap = view.snapshot(w, tag)
+    enemies = sorted(w.enemies(tag))
+    majors = ("ENG", "SOV", "FRA", "USA", "POL")
+    targets = sorted(enemies, key=lambda t: (majors.index(t) if t in majors else 99, t))[:3]
+    if not targets:
+        targets = [t for t in ("FRA", "POL", "SOV") if t in snap["countries"] and not snap["countries"][t]["capitulated"]][:3]
+    nst = navy.state(w)
+    my_divs = int(snap["me"]["divisions"])
+    rows = []
+    tot_lo = tot_hi = 0.0
+    known_any = False
+    for t in targets:
+        info = snap["countries"].get(t)
+        if not info or info["capitulated"]:
+            continue
+        divs = info["divisions"]
+        ships = info["ships"]
+        if divs is not None:
+            tot_lo += divs[0]
+            tot_hi += divs[1]
+            known_any = True
+        rows.append(dict(
+            tag=t,
+            divs=(round(divs[0]), round(divs[1])) if divs is not None else None,
+            ships=(round(ships[0]), round(ships[1])) if ships is not None else None,
+            army_intel=round(100 * info["intel"]["army"]),
+            navy_intel=round(100 * info["intel"]["navy"]),
+            casualties_k=round(w.countries[t].casualties / 1000.0, 1),
+            ships_lost=round(float(nst["sunk"].get(t, 0.0)), 1),
+        ))
+    rel_div = (round(my_divs / max(1.0, tot_hi), 2), round(my_divs / max(1.0, tot_lo), 2)) if known_any and tot_hi > 0 else None
+    return dict(at_war=bool(enemies), my_divs=my_divs, rel_div=rel_div, enemies=rows)
+
+
 def air_state(w):
     """Aircraft, losses, support in battles, weight of enemy superiority on the front, share per region."""
     theatre = w.theatre
@@ -261,6 +298,7 @@ def record(end, seed, path, *, baseline=False, historical=True, policy_path=None
             now["battles"] = battles_state(w, "GER")
             now["armor"] = armor_positions(w)
             now["navy"] = naval_state(w, "GER")
+            now["enemy_intel"] = enemy_intel_state(w, "GER")
             now["ethiopia"] = w.at_war("ITA", "ETH") and dict(
                 ITA=w.countries["ITA"].casualties, ETH=w.countries["ETH"].casualties)
             frames.append(follow.maps.pop() + (animate.sides(w), now))
@@ -623,6 +661,16 @@ class Board:
             if ds >= 0.5 or dc >= 1.0 or dg >= 0.5:
                 col = "#1f7a3d" if (ds + dc * 0.2) >= dg else "#b02a2a"
                 out.append((col, f"[Mer] coulés : {ds:.1f} nav. · {dc:.0f} conv. (pertes GER {dg:.1f})"))
+        # 3b. Fog-of-war enemy intelligence estimates (strictly via view.snapshot)
+        ei = s.get("enemy_intel") or {}
+        if ei and ei.get("enemies"):
+            rel = ei.get("rel_div")
+            rel_s = f"ratio div {rel[0]:.2f}–{rel[1]:.2f}×" if rel else "ratio div ?"
+            out.append((INK, f"[Rens. brouillard] {rel_s}"))
+            for r in ei["enemies"][:2]:
+                d_s = f"{r['divs'][0]}–{r['divs'][1]} div" if r["divs"] else f"? div ({r['army_intel']}%)"
+                n_s = f"{r['ships'][0]}–{r['ships'][1]} nav" if r["ships"] else f"? nav"
+                out.append((MUTED, f"  {r['tag']} : {d_s} · {n_s} · pertes {r['casualties_k']:.0f}k / {r['ships_lost']:.0f} nav"))
         # 4. Recent major events (capitulations / war declarations)
         date = self.dates[i]
         recent = [e for e in self.data["events"] if e[0] <= date][-4:]
