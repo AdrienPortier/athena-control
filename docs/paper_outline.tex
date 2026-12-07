@@ -226,7 +226,34 @@ Running Pass~1 ($120$ strategies: $24$ extreme archetypes + $96$ Latin Hypercube
     \item \textbf{\#2 \texttt{lhd\_025}} (Four-Year Plan, Sea Lion basin): $\bar{Z} = 0.2902$, $665$ factories, $229$ divisions, capitulating \texttt{ENG} in June $1941$ ($661\text{k}$ casualties).
     \item \textbf{Low-casualty Pareto frontier}: \texttt{arch\_08\_inf\_art\_wall} ($\texttt{exchange}=2.4$, $144\text{k}$ casualties, $542$ factories) and \texttt{arch\_05\_heavy\_tank} (heavy tanks + armored spearhead, $167\text{k}$ casualties, $613$ factories, $272$ divisions) confirm that micro-operational stance cuts manpower losses by $5\text{--}8\times$ while maintaining rapid continental victories.
 \end{itemize}
-This \texttt{V2-A} snapshot is archived as the reference baseline for the upcoming \texttt{V2-B} Pareto comparison (adding proactive paradrops, division template design, and closed-loop hysteresis).
+This \texttt{V2-A} snapshot is archived as the reference baseline for the \texttt{V2-B} Pareto comparison below.
+
+\subsection{Second-Generation \texttt{V2-B} Campaign: Multi-Seed CVaR, Pareto Front, and \texttt{V2-A} Comparison}
+Running the full \texttt{V2-B} funnel with deterministic \texttt{PYTHONHASHSEED=0} ($80$ Pass-1 strategies including $30$ archetypes and $50$ Latin Hypercube points $\to 30$ Pass-2 $\to 16$ Pass-3 to $1944\text{-}06 \to 20$ Pass-4 validation runs across $\{104729, 224737, 350377, 479909\}$ in $13\,195\text{ s}$) yielded four key findings (Table~\ref{tab:v2b}):
+\begin{enumerate}
+    \item \emph{Surrogate-generated policies dominate the funnel}: All top~4 finalists in Pass~3 (\texttt{gen2\_10}, \texttt{gen3\_03}, \texttt{gen3\_02}, \texttt{gen3\_06}) were created by the \texttt{MLP+GBDT / CEM--MAP-Elites} generator rather than initial random draws.
+    \item \emph{Out-of-sample CVaR filtering is indispensable}: \texttt{gen2\_10} achieved the highest single-seed Pass-2 score ($\bar{Z} = 0.907$, victorious peace on $1940\text{-}07\text{-}07$ with $270\text{k}$ casualties), yet collapsed on two held-out seeds ($J_{\mathrm{CVaR}} = 0.190$, mean casualties $1\,505\text{k}$). Conversely, \texttt{gen3\_03} (Four-Year Plan, $16$ refineries starting $1938\text{-}07$, $24$ dockyards, $63.7\%$ fighter/CAS production, \texttt{anti\_air/artillery/engineer/recon} supports, armored spearhead with $\texttt{exchange}=2.26$) achieved $E[\bar{Z}_T] = 0.7232$, $J_{\mathrm{CVaR}} = 0.5577$ ($+139.6\%$ over \texttt{01\_baseline\_ai} at $0.2328$), $75\%$ victorious peace ($3/4$ seeds), only $176\text{k}$ mean casualties, and war-end prediction error $\mathrm{MAE}_{\mathrm{date}} = 13.2$~months.
+    \item \emph{Factual comparison \texttt{V2-B} (Pareto) vs.\ \texttt{V2-A}}: Whereas \texttt{V2-A} selected an unfinished-war industrial maximizer (\texttt{arch\_14\_growth\_mil\_j1\_clean}, $883$ factories, $871\text{k}$ casualties, $0\%$ peace), the 6-pillar Pareto front in \texttt{V2-B} explicitly separates complementary non-dominated trade-offs: low-casualty peace (\texttt{gen3\_03}: $176\text{k}$ dead, $75\%$ peace; \texttt{gen3\_06}: $137\text{k}$ dead, $p_{\mathrm{core}} = 1.0$) versus Eastern-Front industrial mass (\texttt{meta\_25\_space\_marines}: $946$ factories, \texttt{SOV} capitulated $1942\text{-}05$, $p_{\mathrm{core}} = 1.0$).
+    \item \emph{Bimodal value-regression caveat}: Because the Victorious-Peace objective introduces a sharp gap between unfinished war ($\le 0.32$) and peace ($\ge 0.77$), single-stage regression $V_\phi$ exhibited higher out-of-fold error ($\text{RMSE} = 0.2665$ on $36$ episodes), motivating a two-head architecture (binary classifier $\hat{P}(\text{peace})$ plus conditional time-to-peace regressor) in future work.
+\end{enumerate}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Policy (\texttt{V2-B}) & Niche & $E[\bar{Z}_T]$ & $J_{\mathrm{CVaR}}$ & Peace & Mean dead & Date MAE \\
+\midrule
+\textbf{\#1 \texttt{gen3\_03}} (Gen.\ P3) & \texttt{horizon\_medium} & \textbf{0.7232} & \textbf{0.5577} & \textbf{75\%} & \textbf{176k} & 13.2 m \\
+\#2 \texttt{gen3\_04} (Gen.\ P3) & \texttt{horizon\_long} & 0.3894 & 0.3162 & 25\% & 615k & \textbf{11.5 m} \\
+\#3 \texttt{gen3\_02} (Gen.\ P3) & \texttt{top\_overall} & 0.3462 & 0.2871 & 25\% & 278k & 22.1 m \\
+\#4 \texttt{gen2\_10} (Gen.\ P2) & \texttt{peace\_best} & 0.2717 & 0.1902 & 25\% & 1\,505k & 32.0 m \\
+\texttt{01\_baseline\_ai} (Ref.) & \texttt{baseline} & 0.2400 & 0.2328 & 0\% & 317k & --- \\
+\bottomrule
+\end{tabular}
+\caption{\texttt{V2-B} held-out multi-seed CVaR validation ($1936 \to 1944\text{-}06$, $\alpha=0.25$, $\eta=0.30$) on prime seeds $\{104729, 224737, 350377, 479909\}$.}
+\label{tab:v2b}
+\end{table}
 
 \section*{References}
 \begin{itemize}
