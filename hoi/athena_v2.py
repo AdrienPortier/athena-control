@@ -582,6 +582,27 @@ def _run_episode_v2(args):
         had_major_war = bool((prev_meta or {}).get("had_major_war", False))
         peace_month = (prev_meta or {}).get("peace_month", None)
         war_start_month = (prev_meta or {}).get("war_start_month", None)
+    elif load_ckpt is None and save_ckpt and os.path.exists(save_ckpt):
+        # Reuse already-completed Pass-1 checkpoint from disk (instant resume!)
+        engine = load_checkpoint(save_ckpt)
+        w = engine.w
+        me = w.countries[tag]
+        survived = not me.capitulated and bool(w.owned.get(tag))
+        cap_dates = {
+            loser: str(c_date)
+            for c_date, loser, _ in getattr(engine, "capitulations", ())
+            if loser in ("POL", "FRA", "ENG", "SOV", "USA") or w.is_major(loser)
+        }
+        final_x = extract_state_features(w, engine.theatre, tag)
+        z = victorious_peace_outcome(final_x, survived=survived, peace_month=None, end_month=end_month, states=None, tag=tag)
+        return {
+            "name": name, "tag": tag, "strategy": strat, "seed": seed, "historical": historical,
+            "end": str(end), "end_month": round(end_month, 1), "final_date": str(w.date),
+            "elapsed_s": round(time.perf_counter() - t0, 1), "survived": survived,
+            "had_major_war": bool(w.enemies(tag) or cap_dates), "war_start_month": 44.0,
+            "peace_month": None, "capitulations": cap_dates, "z": round(z, 5),
+            "final_x": final_x, "states": [(str(w.date), final_x)], "ckpt_path": save_ckpt,
+        }
     else:
         from .ai import AI
         from .engine import Engine

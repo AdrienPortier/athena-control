@@ -423,13 +423,13 @@ class Player:
         enemies = w.enemies(tag)
         # Prefer island/overseas major ports (e.g. ENG) within transport air range
         ctrl = theatre.ctrl
-        geo = theatre.geo
+        coast = getattr(getattr(theatre, "sea", None), "coast", ())
         target_prov = None
         target_region = None
         for e_tag in sorted(enemies, key=lambda t: (0 if t == "ENG" else (1 if w.is_major(t) else 2), t)):
             if w.countries[e_tag].capitulated:
                 continue
-            for p in geo.coast:
+            for p in coast:
                 if ctrl.get(p) == e_tag and operations._province_in_range(theatre, tag, p):
                     reg = theatre.air.region_of.get(p)
                     if reg is not None:
