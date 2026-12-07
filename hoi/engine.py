@@ -427,6 +427,13 @@ class Engine:
             self._decisions[country.tag] = found
         return found
 
+    @staticmethod
+    def _dkey(name, target):
+        if target is None:
+            return name
+        tid = getattr(target, "tag", getattr(target, "id", None))
+        return (name, tid) if tid is not None else name
+
     def _targets(self, country, body):
         """Targets of a targeted decision, or [None] for an ordinary one."""
         w = self.w
@@ -437,10 +444,12 @@ class Engine:
             return [None]
         if isinstance(listed, list):
             names = values(listed)
-            return [w.countries.get(x) if not x.isdigit() else w.states.get(int(x)) for x in names]
+            return [t for x in names
+                    for t in (w.countries.get(x) if not x.isdigit() else w.states.get(int(x)),)
+                    if t is not None]
         if get(body, "state_target") is not None:
-            return [w.states[i] for i in sorted(w.owned[country.tag])]
-        return [c for c in self.existing() if c is not country]
+            return [w.states[i] for i in sorted(w.owned[country.tag] | w.controlled[country.tag])]
+        return [c for c in w.countries.values() if c is not country and (w.owned[c.tag] or c.capitulated)]
 
     def takable(self, country, name, head, body, target):
         w = self.w
@@ -487,23 +496,33 @@ class Engine:
         for name, head, body in self.decisions_of(country):
             if get(body, "activation") is not None or get(body, "days_mission_timeout") is not None:
                 continue
-            if name in country.decisions or country.decision_cooldown.get(name, w.date) > w.date:
-                continue
-            if get(body, "fire_only_once") == "yes" and w.fired[(country.tag, name)]:
-                continue
+            targets = self._targets(country, body)
+            if targets == [None]:
+                if name in country.decisions or country.decision_cooldown.get(name, w.date) > w.date:
+                    continue
+                if get(body, "fire_only_once") == "yes" and w.fired[(country.tag, name)]:
+                    continue
+            else:
+                if not self._root_conditions_hold(country, name, head, body):
+                    continue
             key = id(head)
             if key not in open_heads:
                 visible = get(head, "visible")
                 open_heads[key] = visible is None or check(Ctx(w, country), visible) is not False
             if not open_heads[key]:
                 continue
-            targets = self._targets(country, body)
-            if targets != [None] and not self._root_conditions_hold(country, name, head, body):
-                continue
+            once = get(body, "fire_only_once") == "yes"
             for target in targets:
+                dkey = self._dkey(name, target)
+                if target is not None:
+                    if dkey in country.decisions or country.decision_cooldown.get(dkey, w.date) > w.date:
+                        continue
+                    if once and w.fired[(country.tag, dkey)]:
+                        continue
                 if self.takable(country, name, head, body, target):
                     out.append((name, body, target))
-                    break
+                    if target is None:
+                        break
         return out
 
     def _take_decisions(self, country):
@@ -514,38 +533,40 @@ class Engine:
 
     def take_decision(self, country, name, body, target=None):
         w = self.w
+        dkey = self._dkey(name, target)
         ctx = Ctx(w, country, froms=(target,) if target is not None else ())
         cost = value(ctx, get(body, "cost", "0"), 0)
         civs = self._civ_use(ctx, body)
         if country.political_power < cost or industry.free_civs(w, country) < civs:
             return
         country.political_power -= cost
-        w.fired[(country.tag, name)] += 1
+        w.fired[(country.tag, dkey)] += 1
         days = get(body, "days_remove")
         days = value(ctx, days, 0) if days is not None else 0
         w.log(country.tag, "decision", name, getattr(target, "tag", getattr(target, "id", "")))
         if days != 0:                      # a negative duration lasts until cancelled
             ends = w.date + dt.timedelta(days=int(days)) if days > 0 else None
-            country.decisions[name] = dict(date=w.date, ends=ends, target=target, running=True, civs=int(civs))
+            country.decisions[dkey] = dict(date=w.date, ends=ends, target=target, running=True, civs=int(civs))
         run(ctx, get(body, "complete_effect", []))
         if days == 0:
-            self._cooldown(country, name, body, ctx)
+            self._cooldown(country, dkey, body, ctx)
 
-    def _cooldown(self, country, name, body, ctx):
+    def _cooldown(self, country, dkey, body, ctx):
         again = get(body, "days_re_enable")
         wait = value(ctx, again, 0) if again is not None else 0
-        country.decision_cooldown[name] = self.w.date + dt.timedelta(days=max(7, int(wait)))
+        country.decision_cooldown[dkey] = self.w.date + dt.timedelta(days=max(7, int(wait)))
 
     def _running_decisions(self, country):
         w = self.w
-        for name, state in list(country.decisions.items()):
+        for dkey, state in list(country.decisions.items()):
+            name = dkey[0] if isinstance(dkey, tuple) else dkey
             ends = state.get("ends")
             found = w.c.decisions.get(name)
             if found and state.get("running") and (ends is None or ends > w.date):
-                ends = self._interrupt(country, name, found, state)
-            if ends is None or ends > w.date or name not in country.decisions:
+                ends = self._interrupt(country, dkey, found, state)
+            if ends is None or ends > w.date or dkey not in country.decisions:
                 continue
-            del country.decisions[name]
+            del country.decisions[dkey]
             if not found:
                 continue
             body = found[1]
@@ -556,10 +577,11 @@ class Engine:
                 run(ctx, get(body, "timeout_effect", []))
             else:
                 run(ctx, get(body, "remove_effect", []))
-            self._cooldown(country, name, body, ctx)
+            self._cooldown(country, dkey, body, ctx)
 
-    def _interrupt(self, country, name, found, state):
+    def _interrupt(self, country, dkey, found, state):
         """cancel_trigger, cancel_if_not_visible and remove_trigger of a running decision."""
+        name = dkey[0] if isinstance(dkey, tuple) else dkey
         category, body = found
         target = state.get("target")
         ctx = Ctx(self.w, country, froms=(target,) if target is not None else ())
@@ -567,10 +589,10 @@ class Engine:
         hidden = (get(body, "cancel_if_not_visible") == "yes" and isinstance(get(body, "visible"), list)
                   and check(ctx, get(body, "visible")) is False)
         if (cancel and check(ctx, cancel) is True) or hidden:
-            del country.decisions[name]
+            del country.decisions[dkey]
             self.w.log(country.tag, "decision", "cancelled", name)
             run(ctx, get(body, "cancel_effect", []))
-            self._cooldown(country, name, body, ctx)
+            self._cooldown(country, dkey, body, ctx)
             return state.get("ends")
         remove = get(body, "remove_trigger")
         if remove and check(ctx, remove) is True:
@@ -639,6 +661,10 @@ class Engine:
                 if tag not in was_at_war:
                     self._on_action("on_war", w.countries[tag])
                     was_at_war.add(tag)
+        now_at_war = {t for pair in w.wars for t in pair}
+        for tag in sorted(was_at_war - now_at_war):
+            if tag in w.countries:
+                self._on_action("on_peace", w.countries[tag])
         for tag, country in list(w.countries.items()):
             if country.government != self._government_seen.get(tag):
                 self._on_action("on_government_change", country)

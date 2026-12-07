@@ -38,7 +38,8 @@ def total(w, country, *names):
                         pass
     for k in out:
         out[k] += country.tech_mods.get(k, 0.0)
-    for name, state in country.decisions.items():       # modifiers of a decision while it runs
+    for dkey, state in country.decisions.items():       # modifiers of a decision while it runs
+        name = dkey[0] if isinstance(dkey, tuple) else dkey
         found = w.c.decisions.get(name)
         if found and state.get("running"):
             for k, v in items(get(found[1], "modifier", [])):
