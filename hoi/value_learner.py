@@ -268,18 +268,27 @@ def peace_instantaneous_score(x, tag="GER"):
     p_ind = float(x.get("rel_ind_prob", 0.5))
     p_mil = float(x.get("rel_mil_prob", 0.5))
     p_lives = float(x.get("lives_score", math.exp(-max(0.0, float(x.get("casualties_k", 0.0))) / 1500.0)))
-    return float(0.35 * vp_score + 0.20 * pi_peace + 0.20 * p_ind + 0.15 * p_mil + 0.10 * p_lives)
+    p_core = math.exp(-max(0.0, float(x.get("core_provinces_lost", 0.0))) / 10.0)
+    p_health = float(
+        0.40 * min(1.0, max(0.0, float(x.get("avg_div_str", 1.0))))
+        + 0.30 * max(0.0, 1.0 - float(x.get("avg_div_lack", 0.0)))
+        + 0.30 * min(1.0, max(0.0, float(x.get("fuel_ratio", 0.5))))
+    )
+    return float(
+        0.30 * vp_score + 0.18 * pi_peace + 0.17 * p_ind + 0.12 * p_mil
+        + 0.09 * p_lives + 0.08 * p_core + 0.06 * p_health
+    )
 
 
 def victorious_peace_outcome(final_x, survived, peace_month, end_month, states=None,
                              target_month=None, war_start_month=44.0, lam=0.30, tag="GER"):
-    """Victorious-Peace Bolza objective Z_bar_T(theta, S | H) in [0, 1] (Section 4.2 of paper_outline).
+    """6-Pillar Victorious-Peace Bolza objective Z_bar_T(theta, S | H) in [0, 1] (Section 4.2).
 
     - Defeat (player capitulated) -> 0.0
-    - Victorious peace achieved at tau_peace <= T -> [0.85, 1.00]:
-        0.85 + 0.05 * speed + 0.04 * p_lives + 0.03 * p_ind + 0.03 * horizon_accuracy
-    - Ongoing war at horizon T -> strictly capped at 0.80:
-        0.80 * ((1 - lam) * s_c(x_T) + lam * mean_{t in T_war} s_c(x_t))
+    - Victorious peace achieved at tau_peace <= T -> [0.68, 1.00] (4x sharper speed gradient):
+        0.68 + 0.20 * speed + 0.05 * p_lives + 0.04 * p_ind + 0.03 * horizon_accuracy
+    - Ongoing war at horizon T -> strictly capped at 0.65:
+        0.65 * ((1 - lam) * s_c(x_T) + lam * mean_{t in T_war} s_c(x_t))
     """
     if not survived:
         return 0.0
@@ -292,14 +301,56 @@ def victorious_peace_outcome(final_x, survived, peace_month, end_month, states=N
             h_acc = math.exp(-abs(float(peace_month) - float(target_month)) / 12.0)
         else:
             h_acc = 1.0
-        return float(0.85 + 0.05 * speed + 0.04 * p_lives + 0.03 * p_ind + 0.03 * h_acc)
+        return float(0.68 + 0.20 * speed + 0.05 * p_lives + 0.04 * p_ind + 0.03 * h_acc)
 
     z_t = peace_instantaneous_score(final_x, tag=tag)
     if states and lam > 0.0:
         war_scores = [peace_instantaneous_score(x, tag=tag) for _, x in states if x.get("at_war", 0.0) > 0.5]
         if war_scores:
-            return float(0.80 * ((1.0 - lam) * z_t + lam * (sum(war_scores) / len(war_scores))))
-    return float(0.80 * z_t)
+            return float(0.65 * ((1.0 - lam) * z_t + lam * (sum(war_scores) / len(war_scores))))
+    return float(0.65 * z_t)
+
+
+def six_pillar_vector(ep, tag="GER"):
+    """Return the 6-pillar dimensionless vector f(theta) = (peace_speed, p_lives, p_core, p_ind, p_mil, p_health)."""
+    if not ep.get("survived", True):
+        return (0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+    fx = ep.get("final_x") or {}
+    pm = ep.get("peace_month")
+    em = float(ep.get("end_month", 132.0))
+    ws = float(ep.get("war_start_month") or 44.0)
+    if pm is not None:
+        peace_speed = 0.5 + 0.5 * max(0.0, min(1.0, (em - float(pm)) / max(12.0, em - ws)))
+    else:
+        peace_speed = 0.5 * peace_instantaneous_score(fx, tag=tag)
+    p_lives = float(fx.get("lives_score", math.exp(-max(0.0, float(fx.get("casualties_k", 0.0))) / 1500.0)))
+    p_core = math.exp(-max(0.0, float(fx.get("core_provinces_lost", 0.0))) / 10.0)
+    p_ind = float(fx.get("rel_ind_prob", 0.5))
+    p_mil = float(fx.get("rel_mil_prob", 0.5))
+    p_health = float(
+        0.40 * min(1.0, max(0.0, float(fx.get("avg_div_str", 1.0))))
+        + 0.30 * max(0.0, 1.0 - float(fx.get("avg_div_lack", 0.0)))
+        + 0.30 * min(1.0, max(0.0, float(fx.get("fuel_ratio", 0.5))))
+    )
+    return (round(peace_speed, 4), round(p_lives, 4), round(p_core, 4), round(p_ind, 4), round(p_mil, 4), round(p_health, 4))
+
+
+def pareto_front(episodes, tag="GER"):
+    """Non-dominated Pareto front over the 6-pillar vector f(theta) (no arbitrary scalar weights)."""
+    scored = [(ep, six_pillar_vector(ep, tag=tag)) for ep in episodes if ep.get("survived", True)]
+    front = []
+    for i, (ep_i, vi) in enumerate(scored):
+        dominated = False
+        for j, (_, vj) in enumerate(scored):
+            if i == j:
+                continue
+            if all(b >= a for a, b in zip(vi, vj)) and any(b > a for a, b in zip(vi, vj)):
+                dominated = True
+                break
+        if not dominated:
+            front.append((ep_i, vi))
+    front.sort(key=lambda item: -item[0].get("z", 0.0))
+    return front
 
 
 def instantaneous_score(x):

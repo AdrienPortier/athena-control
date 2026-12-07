@@ -317,6 +317,9 @@ def render_video_subprocess(pickle_path, out_mp4, max_mb=18.5, workers=2):
 
 
 def main():
+    if os.environ.get("PYTHONHASHSEED") != "0":
+        env = dict(os.environ, PYTHONHASHSEED="0")
+        sys.exit(subprocess.call([sys.executable, *sys.argv], env=env))
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag", default="GER")
     ap.add_argument("--workers", type=int, default=6)

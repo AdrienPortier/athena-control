@@ -311,7 +311,16 @@ class World:
         return any(tag in w for w in self.wars)
 
     def subjects(self, tag):
-        return [t for t, c in self.countries.items() if c.overlord == tag]
+        cache = getattr(self, "_subjects_cache", None)
+        rev = (self.date, len(self.countries))
+        if cache is None or cache[0] != rev:
+            by_over = {}
+            for t, c in self.countries.items():
+                if c.overlord is not None:
+                    by_over.setdefault(c.overlord, []).append(t)
+            cache = (rev, by_over)
+            self._subjects_cache = cache
+        return list(cache[1].get(tag, ()))
 
     def faction_of(self, tag):
         ident = self.countries[tag].faction

@@ -127,6 +127,14 @@ def unlocked(w, country, kind):
 
 def by_land(w, country):
     """Countries reachable from this one without crossing the sea or an enemy."""
+    ckey = (w.date, getattr(w, "ctrl_rev", 0), len(w.wars), country.tag)
+    cache = getattr(w, "_by_land_cache", None)
+    if cache is None or cache[0] != ckey[:3]:
+        cache = (ckey[:3], {})
+        w._by_land_cache = cache
+    hit = cache[1].get(country.tag)
+    if hit is not None:
+        return hit
     enemies = w.enemies(country.tag)
     todo = list(w.owned[country.tag] & w.controlled[country.tag])
     seen, out = set(todo), set()
@@ -137,6 +145,7 @@ def by_land(w, country):
                 seen.add(j)
                 todo.append(j)
                 out.add(holder)
+    cache[1][country.tag] = out
     return out
 
 

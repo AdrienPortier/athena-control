@@ -30,6 +30,7 @@ from .value_learner import (
     ValueModel,
     cvar_score,
     extract_state_features,
+    pareto_front,
     peace_instantaneous_score,
     victorious_peace_outcome,
 )
@@ -54,6 +55,8 @@ EQUIP_KEYS = (
     "artillery_equipment",
     "support_equipment",
     "anti_air_equipment",
+    "anti_tank_equipment",
+    "rocket_artillery_equipment",
     "motorized_equipment",
     "light_tank_chassis",
     "medium_tank_chassis",
@@ -63,9 +66,19 @@ EQUIP_KEYS = (
     "small_plane_naval_bomber_airframe",
     "medium_plane_airframe",
     "large_plane_airframe",
+    "transport_plane_equipment",
 )
 
 CIV_SWITCH_DATES = ("1936-01-01", "1937-01-01", "1937-07-01", "1938-01-01", "1938-07-01", "1939-01-01")
+REF_FROM_DATES = (None, "1937-07-01", "1938-01-01", "1938-07-01", "1939-01-01", "1939-09-01")
+SUPPORT_PRESETS = (
+    None,
+    ["anti_air", "artillery", "engineer"],
+    ["anti_air", "anti_tank", "artillery", "logistics_company"],
+    ["anti_air", "rocket_artillery", "engineer", "logistics_company"],
+)
+LINE_EXTRA_CHOICES = (None, "artillery_brigade", "anti_air_brigade", "anti_tank_brigade", "rocket_artillery_brigade")
+SF_CHOICES = (None, "paratrooper", "mountaineers", "marine")
 OCC_LAWS = (
     None,
     "civilian_oversight",
@@ -127,6 +140,7 @@ def _make_strat(tag="GER", **kw):
         economy=eco,
         civ_until=kw.pop("civ_until", "1937-07-01"),
         refineries=kw.pop("refineries", 4),
+        refineries_from=kw.pop("refineries_from", None),
         dockyards_build=kw.pop("dockyards_build", 6),
         production_weights=kw.pop("production_weights", _base_pw()),
         nav_bomber_cap=kw.pop("nav_bomber_cap", 250),
@@ -140,6 +154,10 @@ def _make_strat(tag="GER", **kw):
         attack_exchange_ratio=kw.pop("attack_exchange_ratio", 1.6),
         armor_spearhead=kw.pop("armor_spearhead", False),
         min_attack_ready=kw.pop("min_attack_ready", 0.65),
+        use_paradrops=kw.pop("use_paradrops", False),
+        inf_support=kw.pop("inf_support", None),
+        inf_line_extra=kw.pop("inf_line_extra", None),
+        special_forces_focus=kw.pop("special_forces_focus", None),
         ussr_date=kw.pop("ussr_date", None) if tag == "GER" else None,
         research_priorities=kw.pop("research_priorities", RESEARCH_PRESETS[1]),
         law_priorities=kw.pop("law_priorities", LAW_PRESETS[1]),
@@ -182,9 +200,10 @@ def build_archetypes(tag="GER"):
         ("arch_11_nav_bomber_wolves", dict(economy="ai", civ_until="1938-01-01", refineries=4, dockyards_build=18,
             production_weights=_base_pw(small_plane_naval_bomber_airframe=4.5, small_plane_airframe=4.5, medium_tank_chassis=1.5),
             nav_bomber_cap=None, coastal_garrison_share=0.12)),
-        ("arch_12_sealion_express", dict(economy="ai", civ_until="1936-01-01", refineries=0, dockyards_build=18,
-            production_weights=_base_pw(small_plane_airframe=5.5, small_plane_naval_bomber_airframe=1.8, medium_tank_chassis=1.5, infantry_equipment=2.2),
-            nav_bomber_cap=300, attack_exchange_ratio=1.3, ussr_date=None)),
+        ("arch_12_sealion_paradrop", dict(economy="growth", civ_until="1936-01-01", refineries=8, refineries_from="1938-07-01", dockyards_build=0,
+            production_weights=_base_pw(small_plane_airframe=6.5, transport_plane_equipment=1.2, medium_tank_chassis=2.5, infantry_equipment=2.8, anti_air_equipment=0.8),
+            use_paradrops=True, special_forces_focus="paratrooper", inf_support=["anti_air", "artillery", "engineer"],
+            attack_exchange_ratio=1.8, armor_spearhead=True, ussr_date=None)),
         ("arch_13_anti_usa_atlantic", dict(economy="growth", civ_until="1938-07-01", refineries=8, dockyards_build=24,
             production_weights=_base_pw(small_plane_airframe=5.0, small_plane_naval_bomber_airframe=2.0, medium_tank_chassis=2.5, infantry_equipment=2.5),
             nav_bomber_cap=500, coastal_garrison_share=0.20, neutral_threat_floor=0.35, attack_exchange_ratio=2.2, armor_spearhead=True)),
@@ -240,7 +259,9 @@ def unit_point_to_strategy(u, tag="GER"):
         "infantry_equipment": round(0.5 + 5.5 * (u[4] ** 1.3), 2),
         "artillery_equipment": round(0.2 + 3.0 * (u[5] ** 1.4), 2),
         "support_equipment": round(0.1 + 1.2 * u[6], 2),
-        "anti_air_equipment": round(2.0 * max(0.0, u[7] - 0.55), 2),
+        "anti_air_equipment": round(2.0 * max(0.0, u[7] - 0.50), 2),
+        "anti_tank_equipment": round(1.8 * max(0.0, u[7] - 0.65), 2),
+        "rocket_artillery_equipment": round(2.2 * max(0.0, u[5] - 0.70), 2),
         "motorized_equipment": round(0.1 + 2.5 * (u[8] ** 1.5), 2),
         "light_tank_chassis": round(3.5 * max(0.0, u[9] - 0.60), 2),
         "medium_tank_chassis": round(0.2 + 5.5 * (u[10] ** 1.3), 2),
@@ -250,7 +271,13 @@ def unit_point_to_strategy(u, tag="GER"):
         "small_plane_naval_bomber_airframe": round(3.0 * max(0.0, u[14] - 0.45), 2),
         "medium_plane_airframe": round(2.5 * max(0.0, u[15] - 0.68), 2),
         "large_plane_airframe": round(2.0 * max(0.0, u[15] - 0.80), 2),
+        "transport_plane_equipment": round(1.5 * max(0.0, u[14] - 0.60), 2),
     }
+    use_para = bool(pw["transport_plane_equipment"] >= 0.35 or u[16] > 0.72)
+    ref_from = _u_pick((u[2] + u[1]) % 1.0, REF_FROM_DATES)
+    inf_sup = _u_pick((u[6] + u[7]) % 1.0, SUPPORT_PRESETS)
+    inf_ext = _u_pick((u[5] + u[7]) % 1.0, LINE_EXTRA_CHOICES)
+    sf_foc = _u_pick((u[14] + u[20]) % 1.0, SF_CHOICES)
     nav_cap = _u_pick(u[16], (None, 0, 250, 500))
     if pw["heavy_tank_chassis"] >= 1.5 and u[17] > 0.5:
         up_med, up_heavy = False, True
@@ -272,6 +299,7 @@ def unit_point_to_strategy(u, tag="GER"):
         economy=eco,
         civ_until=civ_until,
         refineries=refineries,
+        refineries_from=ref_from,
         dockyards_build=dockyards,
         production_weights=pw,
         nav_bomber_cap=nav_cap,
@@ -285,6 +313,10 @@ def unit_point_to_strategy(u, tag="GER"):
         attack_exchange_ratio=exch,
         armor_spearhead=spear,
         min_attack_ready=min_r,
+        use_paradrops=use_para,
+        inf_support=inf_sup,
+        inf_line_extra=inf_ext,
+        special_forces_focus=sf_foc,
         ussr_date=ussr,
         research_priorities=res_p,
         law_priorities=law_p,
@@ -824,8 +856,9 @@ def run_funnel_v2(
         shutil.rmtree(tag_cache, ignore_errors=True)
 
     best = cvar_portfolio[0] if cvar_portfolio else p3_eps[0]
+    p_front = pareto_front(p3_eps, tag=tag)
     artifact = {
-        "version": "v2",
+        "version": "v2b",
         "tag": tag,
         "mode": "historical" if historical else "non_historical",
         "horizons": {"pass1": pass1_end, "pass2": pass2_end, "pass3": pass3_end},
@@ -836,6 +869,7 @@ def run_funnel_v2(
         "cv_metrics": vm.cv_metrics,
         "top_features": vm.importances[:15],
         "portfolio_date_mae_months": round(float(np.mean(date_errors)), 2) if date_errors else None,
+        "pareto_front": [{"name": ep["name"], "z": ep["z"], "pillars": list(vec)} for ep, vec in p_front],
         "baseline_cvar": baseline_cvar,
         "cvar_portfolio": cvar_portfolio,
         "pass1_summary": [_strip_states(e) for e in p1_eps],

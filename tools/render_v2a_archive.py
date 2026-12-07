@@ -213,6 +213,9 @@ def record_and_render_winner(winner, end_iso, seed, archive_dir):
 
 
 def main():
+    if os.environ.get("PYTHONHASHSEED") != "0":
+        env = dict(os.environ, PYTHONHASHSEED="0")
+        sys.exit(subprocess.call([sys.executable, *sys.argv], env=env))
     archive_dir = os.path.join(OUTPUT, "archive_v2a_scalar")
     os.makedirs(archive_dir, exist_ok=True)
     prog_src = os.path.join(OUTPUT, "athena_v2_ger_progress.json")

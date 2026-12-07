@@ -29,6 +29,7 @@ DEFAULT = dict(economy="growth",        # HEURISTIC. "ai": the historical plan (
                growth_after=None,       # focus to complete before starting the branch, None: from day one
                civ_until="1937-07-01",  # civilian factories until this date (or war), military after
                refineries=None,         # synthetic refineries wanted, None: the target of the AI files
+               refineries_from=None,    # optional ISO date to start building synthetic refineries
                silos=None,              # fuel silos wanted, None: the target of the AI files
                ussr_date=None,          # day Germany declares war on the USSR, None: only when the AI rules do
                production="ai",         # baseline heuristic; "retain" is a candidate, not an optimal policy
@@ -55,6 +56,10 @@ DEFAULT = dict(economy="growth",        # HEURISTIC. "ai": the historical plan (
                attack_exchange_ratio=None,   # optional float in [0.8, 5.0]: min def/atk org-loss ratio to launch assault
                armor_spearhead=None,         # optional bool: restrict infantry-only assaults to high exchange ratios
                min_attack_ready=None,        # optional float in [0.3, 0.95]: min avg attacker str/equip fill to attack
+               use_paradrops=None,           # optional bool: proactively win air superiority & paradrop enemy ports/VPs
+               inf_support=None,             # optional list of support companies (anti_air, anti_tank, artillery, rocket_artillery, ...)
+               inf_line_extra=None,          # optional line battalion added to infantry template once unlocked
+               special_forces_focus=None,    # optional str: "paratrooper" | "mountaineers" | "marine"
                early_justify_target=None,  # optional non-historical manual wargoal target tag (e.g. "HOL", "POL")
                early_justify_date=None,    # optional ISO date to start justifying on early_justify_target
                manual_justifications=None)  # optional list of {"target": TAG, "date": ISO, "declare": True}
@@ -298,6 +303,18 @@ class Player:
         if self.strategy["min_attack_ready"] is not None:
             self.strategy["min_attack_ready"] = _finite_real(
                 self.strategy["min_attack_ready"], "min_attack_ready", low=0.3, high=0.95)
+        if self.strategy["refineries_from"] is not None:
+            self.strategy["refineries_from"] = _iso_date(self.strategy["refineries_from"], "refineries_from")
+        if self.strategy["use_paradrops"] is not None and not isinstance(self.strategy["use_paradrops"], bool):
+            raise ValueError("use_paradrops must be None or a bool")
+        if self.strategy["inf_support"] is not None:
+            self.strategy["inf_support"] = _str_list(self.strategy["inf_support"], "inf_support")
+        if self.strategy["inf_line_extra"] is not None:
+            if not isinstance(self.strategy["inf_line_extra"], str) or not self.strategy["inf_line_extra"].strip():
+                raise ValueError("inf_line_extra must be a nonempty string")
+        if self.strategy["special_forces_focus"] is not None:
+            if self.strategy["special_forces_focus"] not in ("paratrooper", "mountaineers", "marine"):
+                raise ValueError("special_forces_focus must be paratrooper, mountaineers, or marine")
         if self.strategy["early_justify_target"] is not None:
             self.strategy["early_justify_target"] = _country_tag(self.strategy["early_justify_target"], "early_justify_target")
         if self.strategy["early_justify_date"] is not None:
@@ -358,6 +375,88 @@ class Player:
                 armor_spearhead=bool(self.strategy["armor_spearhead"]),
                 min_attack_ready=self.strategy["min_attack_ready"] or 0.0,
             )
+        if self.strategy["use_paradrops"] and country is not None:
+            self._maybe_plan_paradrop(w, country, tag)
+        if country is not None and (self.strategy["inf_support"] or self.strategy["inf_line_extra"] or self.strategy["special_forces_focus"]):
+            self._maybe_customize_templates(w, country)
+
+    def _maybe_customize_templates(self, w, country):
+        """Apply division template upgrades (support AA/AT/art/rockets, line battalion, special forces) once unlocked."""
+        ars = forces.arsenal(w.c)
+        inf_name = next((n for n in ("Infanterie-Division", "Infantry Division") if n in country.templates), None)
+        if inf_name is not None:
+            tmpl = country.templates[inf_name]
+            bats = list(tmpl["battalions"])
+            sups = list(tmpl["support"])
+            changed = False
+            for sup in (self.strategy["inf_support"] or ()):
+                if sup not in sups and sup in ars.units:
+                    need_eq = ars.units[sup].get("need", {})
+                    if all(industry.design(w, country, eq) is not None for eq in need_eq):
+                        if len(sups) < 5:
+                            sups.append(sup)
+                            changed = True
+            extra = self.strategy["inf_line_extra"]
+            if extra and extra not in bats and extra in ars.units:
+                need_eq = ars.units[extra].get("need", {})
+                if all(industry.design(w, country, eq) is not None for eq in need_eq):
+                    bats.append(extra)
+                    changed = True
+            if changed:
+                country.templates[inf_name] = ars.template(bats, sups)
+        sf = self.strategy["special_forces_focus"]
+        if sf and sf in ars.units:
+            sf_name = f"Special-{sf.capitalize()}"
+            if sf_name not in country.templates:
+                need_eq = ars.units[sf].get("need", {})
+                if all(industry.design(w, country, eq) is not None for eq in need_eq):
+                    country.templates[sf_name] = ars.template([sf] * 6, ["engineer", "artillery"])
+
+    def _maybe_plan_paradrop(self, w, country, tag):
+        """Proactively direct air superiority & queue paradrops onto enemy coastal ports/VPs when >=70% air."""
+        from . import air, operations
+        theatre = getattr(w, "theatre", None)
+        if theatre is None or not w.enemies(tag):
+            return
+        if country.air.get(air.TRANSPORT, 0.0) < 50:
+            return
+        enemies = w.enemies(tag)
+        # Prefer island/overseas major ports (e.g. ENG) within transport air range
+        ctrl = theatre.ctrl
+        geo = theatre.geo
+        target_prov = None
+        target_region = None
+        for e_tag in sorted(enemies, key=lambda t: (0 if t == "ENG" else (1 if w.is_major(t) else 2), t)):
+            if w.countries[e_tag].capitulated:
+                continue
+            for p in geo.coast:
+                if ctrl.get(p) == e_tag and operations._province_in_range(theatre, tag, p):
+                    reg = theatre.air.region_of.get(p)
+                    if reg is not None:
+                        target_prov = p
+                        target_region = reg
+                        break
+            if target_prov is not None:
+                break
+        if target_prov is None:
+            return
+        # Signal proactive fighter focus on target_region
+        if getattr(w, "paradrop_region", None) is None:
+            w.paradrop_region = {}
+        w.paradrop_region[tag] = target_region
+        if theatre.air.superiority_ratio(tag, target_region) < 0.70:
+            return
+        # Pick up to 2 idle/non-fighting divisions (preferring paratroopers if trained)
+        queued = {q["division_idx"] for q in operations.state(w)["paradrops"] if q["tag"] == tag}
+        if len(queued) >= 2:
+            return
+        cands = [
+            idx for idx, d in enumerate(country.divisions)
+            if idx not in queued and not d.get("fighting") and not d.get("sea")
+        ]
+        cands.sort(key=lambda idx: (0 if "paratrooper" in country.divisions[idx].get("template", "").lower() else 1, idx))
+        for idx in cands[:2 - len(queued)]:
+            operations.plan_paradrop(w, tag, idx, target_prov)
 
     def _manual_entries(self):
         """Normalized [(target, date_obj, declare_bool)] for configured manual justifications."""
@@ -454,7 +553,11 @@ class Player:
                 or self.strategy["dockyards_build"] is not None):
             targets = {}
             if self.strategy["refineries"] is not None:
-                targets["synthetic_refinery"] = self.strategy["refineries"]
+                ref_from = self.strategy["refineries_from"]
+                if ref_from is not None and w.date < dt.date.fromisoformat(ref_from):
+                    targets["synthetic_refinery"] = 0
+                else:
+                    targets["synthetic_refinery"] = self.strategy["refineries"]
             elif self.ai is not None:
                 ai_targets = self.ai.strategy_values(country, "building_target")
                 if "synthetic_refinery" in ai_targets:

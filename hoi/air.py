@@ -401,6 +401,9 @@ class AirWar:
                 for r in own:                             # home defence only where enemy aircraft actually appeared
                     if r in land or any(r in self._prev_air.get(e, ()) for e in self.enemies[tag]):
                         weights[r] = weights.get(r, 0.0) + 0.03 * FRONT_WEIGHT
+                pd_reg = (getattr(w, "paradrop_region", None) or {}).get(tag)
+                if pd_reg is not None:                    # proactive air-superiority push for planned paradrop
+                    weights[pd_reg] = weights.get(pd_reg, 0.0) + 1.5 * FRONT_WEIGHT
             elif role == CAS:
                 weights = dict(land)
             elif role == TACTICAL:

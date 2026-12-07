@@ -182,7 +182,20 @@ class Theatre:
         states = self.w.states
         state_of = self.geo.state_of
         rev = getattr(self.w, "ctrl_rev", 0)
-        if self.ctrl and not self.held and getattr(self, "_ctrl_rev", -1) == rev:
+        if self.ctrl and getattr(self, "_ctrl_rev", -1) == rev:
+            if not self.held:
+                return
+            changed = False
+            for p, tag in list(self.held.items()):
+                st = states[state_of[p]]
+                owner = st.owner
+                if owner != tag and not self.w.at_war(owner, tag) and not self.w.countries[owner].capitulated:
+                    del self.held[p]
+                    self.ctrl[p] = st.controller
+                    changed = True
+            if changed:
+                self._borders_dirty = True
+                self._map_rev = getattr(self, "_map_rev", 0) + 1
             return
         self.ctrl = {p: states[state_of[p]].controller for p in self.geo.land}
         for p, tag in list(self.held.items()):
