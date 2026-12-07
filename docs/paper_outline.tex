@@ -77,7 +77,24 @@ Hand-Crafted Surrogate / Fast Proxy & $10^3$--$10^4$ runs & Millisecond evaluati
 \end{table}
 
 \subsection{Why We Adopt Closed-Loop Learned-Value Control}
-Our method extracts a monthly state vector $\mathbf{x}_t \in \mathbb{R}^{55}$ and fits an episode-bootstrapped gradient-boosted ensemble $V_\phi(\mathbf{x}_t, t) \approx E[\bar{Z}_T \mid \mathbf{x}_t, t]$ with hyperparameters calibrated strictly via episode-grouped cross-validation (\texttt{GroupKFold}). Short-horizon candidates are ranked by $\mathrm{UCB}(\mathbf{x}_t) = \hat{V}(\mathbf{x}_t, t) + \beta \hat{\sigma}(\mathbf{x}_t, t)$, and the top candidates are systematically validated to full horizon and re-injected into the training set. This directly mitigates Goodhart's law while preserving $100\%$ of the exact engine dynamics.
+Our method extracts a monthly state vector $\mathbf{x}_t \in \mathbb{R}^{55}$ and fits an episode-bootstrapped gradient-boosted ensemble $V_\phi(\mathbf{x}_t, t) \approx E[\bar{Z}_T \mid \mathbf{x}_t, t]$ with hyperparameters calibrated strictly via episode-grouped cross-validation (\texttt{GroupKFold} over \texttt{max\_depth}, \texttt{learning\_rate}, \texttt{n\_estimators}, \texttt{min\_samples\_leaf}, and Ridge $\alpha$). Short-horizon candidates are ranked by $\mathrm{UCB}(\mathbf{x}_t) = \hat{V}(\mathbf{x}_t, t) + \beta \hat{\sigma}(\mathbf{x}_t, t)$ (with $\beta = 0.5$), and the top candidates are systematically validated to full horizon and re-injected into the training set. This directly mitigates Goodhart's law while preserving $100\%$ of the exact engine dynamics.
+
+\subsection{Checkpoint-Tree Search and Explicit Trunk Pruning}
+\label{sec:pruning}
+To explore a broad, unconstrained policy space without repeatedly simulating identical early-game years, we organize search as a deterministic checkpoint tree (\texttt{hoi/checkpoints.py}, \texttt{hoi/tree\_search.py}) that serializes the exact engine state---including world state, theatre caches, and PRNG state \texttt{w.rng}---at milestone date $t_1 = \text{1937-01-01}$:
+\begin{enumerate}
+    \item \emph{Stage 0 (Exact Trunks)}: We simulate $M = 4$ structurally distinct 1936 openings $\mathcal{B}_0 = \{b_1, \dots, b_4\}$ crossing economic branch (\texttt{ai} Four-Year Plan vs.\ \texttt{growth}) with day-1 military construction (\texttt{civ\_until=1936-01-01}) vs.\ initial civilian build-up, and persist each exact state at $t_1$.
+    \item \emph{Stage 1 (Free Branch Sampling)}: From each trunk $b_m \in \mathcal{B}_0$, we draw $n_1$ independent post-$t_1$ policies $\boldsymbol{\theta}_{m,j}$ via Gamma-distributed military production weights (simplex-normalized), optional naval-bomber stock caps (\texttt{nav\_bomber\_cap}), and uniform discrete draws over construction switch dates, refineries, dockyards, intelligence/occupation laws, coastal/border defense parameters, and USSR entry timing. Each branch runs from $t_1$ to $T$ (with early termination on joint victory, domination with $r_{\mathrm{mil}} \ge 1.5 \land r_{\mathrm{ind}} \ge 1.8$, or German capitulation).
+    \item \emph{Explicit Trunk Pruning Rule (Successive Halving)}: For each trunk $b_m$, we compute its empirical mean score
+    \[
+    \hat{\mu}(b_m) = \frac{1}{n_1} \sum_{j=1}^{n_1} \bar{Z}_T(b_m, \boldsymbol{\theta}_{m,j}).
+    \]
+    We retain the top $K = \lceil M / 2 \rceil$ trunks $\mathcal{B}_1 \subset \mathcal{B}_0$ maximizing $\hat{\mu}(b_m)$ and prune $\mathcal{B}_0 \setminus \mathcal{B}_1$. Stage 2 allocates its remaining evaluation budget exclusively to fresh branches sampled from $\mathcal{B}_1$, after which $V_\phi$ is fitted on all completed trajectories.
+\end{enumerate}
+
+\begin{remark}[Statistical Trade-Off of Hard Pruning]
+Pruning trunks after a small sample size $n_1$ accelerates search by concentrating compute on promising openings, but incurs a finite-sample elimination risk if a high-variance trunk receives unlucky initial draws. In full-scale runs, replacing the point estimate $\hat{\mu}(b_m)$ with an upper confidence bound $\hat{\mu}(b_m) + c\sqrt{\ln(M n_1)/n_1}$ or a multi-seed mean--CVaR trunk score mitigates premature pruning.
+\end{remark}
 
 \section{Existence and Uniqueness of an Optimal Policy}
 \label{sec:existence}
