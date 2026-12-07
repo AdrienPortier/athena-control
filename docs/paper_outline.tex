@@ -79,22 +79,21 @@ Hand-Crafted Surrogate / Fast Proxy & $10^3$--$10^4$ runs & Millisecond evaluati
 \subsection{Why We Adopt Closed-Loop Learned-Value Control}
 Our method extracts a monthly state vector $\mathbf{x}_t \in \mathbb{R}^{55}$ and fits an episode-bootstrapped gradient-boosted ensemble $V_\phi(\mathbf{x}_t, t) \approx E[\bar{Z}_T \mid \mathbf{x}_t, t]$ with hyperparameters calibrated strictly via episode-grouped cross-validation (\texttt{GroupKFold} over \texttt{max\_depth}, \texttt{learning\_rate}, \texttt{n\_estimators}, \texttt{min\_samples\_leaf}, and Ridge $\alpha$). Short-horizon candidates are ranked by $\mathrm{UCB}(\mathbf{x}_t) = \hat{V}(\mathbf{x}_t, t) + \beta \hat{\sigma}(\mathbf{x}_t, t)$ (with $\beta = 0.5$), and the top candidates are systematically validated to full horizon and re-injected into the training set. This directly mitigates Goodhart's law while preserving $100\%$ of the exact engine dynamics.
 
-\subsection{Checkpoint-Tree Search and Explicit Trunk Pruning}
+\subsection{Day-1 Strategic-Family Search and Soft High-Quantile UCB Allocation}
 \label{sec:pruning}
-To explore a broad, unconstrained policy space without repeatedly simulating identical early-game years, we organize search as a deterministic checkpoint tree (\texttt{hoi/checkpoints.py}, \texttt{hoi/tree\_search.py}) that serializes the exact engine state---including world state, theatre caches, and PRNG state \texttt{w.rng}---at milestone date $t_1 = \text{1937-01-01}$:
+To explore a broad, unconstrained policy space without hard-coded strategic priors, we organize search across $M = 4$ structurally distinct strategic families $\mathcal{B}_0 = \{b_1, \dots, b_4\}$ (\texttt{hoi/tree\_search.py}), crossing economic branch (\texttt{ai} Four-Year Plan with MEFO gold seizure vs.\ \texttt{growth}) with initial construction regime (day-1 military construction \texttt{civ\_until=1936-01-01} vs.\ initial civilian build-up). Crucially, all policy levers---including per-equipment production weights, research priorities, laws, and intelligence agency creation---take effect from Day~1 ($t_0 = \text{1936-01-01}$), avoiding any 1936 production-efficiency or research-slot lag (exact state serialization in \texttt{hoi/checkpoints.py} remains available for optional mid-war branching):
 \begin{enumerate}
-    \item \emph{Stage 0 (Exact Trunks)}: We simulate $M = 4$ structurally distinct 1936 openings $\mathcal{B}_0 = \{b_1, \dots, b_4\}$ crossing economic branch (\texttt{ai} Four-Year Plan vs.\ \texttt{growth}) with day-1 military construction (\texttt{civ\_until=1936-01-01}) vs.\ initial civilian build-up, and persist each exact state at $t_1$.
-    \item \emph{Stage 1 (Free Branch Sampling)}: From each trunk $b_m \in \mathcal{B}_0$, we draw $n_1$ independent post-$t_1$ policies $\boldsymbol{\theta}_{m,j}$ via Gamma-distributed military production weights (simplex-normalized), optional naval-bomber stock caps (\texttt{nav\_bomber\_cap}), and uniform discrete draws over construction switch dates, refineries, dockyards, intelligence/occupation laws, coastal/border defense parameters, and USSR entry timing. Each branch runs from $t_1$ to $T$ (with early termination on joint victory, domination with $r_{\mathrm{mil}} \ge 1.5 \land r_{\mathrm{ind}} \ge 1.8$, or German capitulation).
-    \item \emph{Adaptive High-Quantile UCB Soft Allocation (No Hard Pruning)}: Rather than permanently discarding trunks based on their sample mean (which risks eliminating a narrow global optimum whose random draws have high variance), we score each trunk $b_m$ by the mean of its top-$2$ branches plus an upper confidence bound:
+    \item \emph{Stage 1 (Free Branch Sampling)}: Within each family $b_m \in \mathcal{B}_0$, we draw $n_1$ independent policies $\boldsymbol{\theta}_{m,j}$ via Gamma-distributed military production weights (over 10 equipment lines, including light tanks and medium bombers), optional naval-bomber stock caps (\texttt{nav\_bomber\_cap}), and uniform discrete draws over construction switch dates, refineries, dockyards, research/law priorities, intelligence/occupation laws, coastal/border defense parameters, and USSR entry timing. Each branch runs from $t_0$ to $T = \text{1945-06-01}$ (with early termination on joint victory, domination with $r_{\mathrm{mil}} \ge 1.5 \land r_{\mathrm{ind}} \ge 1.8$, or German capitulation).
+    \item \emph{Stage 2 (Adaptive High-Quantile UCB Soft Allocation, No Hard Pruning)}: Rather than permanently discarding families based on their sample mean (which risks eliminating a narrow global optimum whose random draws have high variance), we score each family $b_m$ by the mean of its top-$2$ branches plus an upper confidence bound:
     \[
     U(b_m) = \hat{q}_{\mathrm{top}\text{-}2}(b_m) + c\sqrt{\frac{\ln N}{n_m}}, \qquad c = 0.25,
     \]
-    where $n_m$ is the number of completed branches in trunk $b_m$ and $N = \sum_k n_k$. Stage~2 allocates waves of new branches adaptively to $\arg\max_m U(b_m)$, concentrating compute on promising trunks while keeping every trunk open to recovery.
-    \item \emph{Held-Out Prime-Seed CVaR Validation}: Finalists are evaluated on disjoint held-out prime seeds (e.g., $\{104729, 224737, 350377, 479909\}$) and ranked by the mean--CVaR criterion~\eqref{eq:objective}.
+    where $n_m$ is the number of completed branches in family $b_m$ and $N = \sum_k n_k$. Stage~2 allocates waves of new branches adaptively to $\arg\max_m U(b_m)$, concentrating compute on promising families while keeping every family open to recovery.
+    \item \emph{Stage 3 (Held-Out Prime-Seed CVaR Validation)}: The top~3 finalists across all families and the reconstructed AI baseline (\texttt{01\_baseline\_ai}) are evaluated on four disjoint held-out prime seeds $\{104729, 224737, 350377, 479909\}$ and ranked by the mean--CVaR criterion~\eqref{eq:objective} with $\alpha = 0.25$ and $\eta = 0.30$.
 \end{enumerate}
 
 \begin{remark}[Why Soft High-Quantile Allocation Dominates Hard Pruning]
-In global optimization over a trunk, the relevant quantity is $\max_{\boldsymbol{\theta}} J(b_m, \boldsymbol{\theta})$, not the average over unoptimized random draws. Using $\hat{q}_{\mathrm{top}\text{-}2}(b_m)$ with a UCB bonus prevents premature elimination of high-ceiling, narrow-basin openings while retaining the computational savings of checkpoint reuse.
+In global optimization over a strategic family, the relevant quantity is $\max_{\boldsymbol{\theta}} J(b_m, \boldsymbol{\theta})$, not the average over unoptimized random draws. Using $\hat{q}_{\mathrm{top}\text{-}2}(b_m)$ with a UCB bonus prevents premature elimination of high-ceiling, narrow-basin openings while still focusing the majority of the search budget on high-performing regimes.
 \end{remark}
 
 \section{Existence and Uniqueness of an Optimal Policy}
@@ -113,10 +112,54 @@ In contrast to existence, \textbf{uniqueness of $\boldsymbol{\theta}^*$ cannot b
 \end{enumerate}
 \end{remark}
 
-\section{Preliminary Empirical Results}
+\section{Empirical Results}
 \label{sec:results}
 
-In an initial 10-episode closed-loop test ($1936 \to 1943$, single seed, historical mode), a single anti-Goodhart re-injection cycle reduced out-of-fold \texttt{GroupKFold} RMSE from $0.2098$ to $0.1524$ and raised episode-level Spearman rank correlation from $-0.19$ to $+0.53$. The UCB-selected policy (\texttt{r4\_earlier\_mil\_switch}) improved the VP terminal score by $+36\%$ over the reconstructed AI baseline ($0.545$ vs.\ $0.401$), while the extended relative metric $Z_T$ highlighted the competitive industrial-military basin of \texttt{08\_four\_year\_plan\_collab}---illustrating strategic equifinality between early offensive tempo and industrial mass. Full multi-seed experiments with the calibrated Bolza--CVaR pipeline are left for the complete experimental section.
+We ran the full Day-1 tree search in historical mode ($1936\text{-}01 \to 1945\text{-}06$, 6 CPU workers, search seed $202612$, base seed $104729$): $24$ Stage-1 branches ($6$ per strategic family), $18$ Stage-2 branches allocated across $3$ UCB waves, and $16$ Stage-3 multi-seed validation trajectories ($58$ full-horizon runs in $13\,015\text{ s} \approx 3\text{ h }37\text{ min}$).
+
+\subsection{Strategic-Family Exploration and UCB Allocation}
+Table~\ref{tab:families} summarizes the distribution of Bolza scores $\bar{Z}_T$ across the four families. Without any hard-coded prior, high-quantile UCB concentrated all $18$ Stage-2 branches on the two Four-Year Plan families ($13$ on \texttt{trunk\_4yp\_civ36}, $5$ on \texttt{trunk\_4yp\_mil36}), which repeatedly capitulated either the United Kingdom or the Soviet Union by exploiting MEFO gold-reserve seizures on conquered nations. Conversely, the Economic Growth families suffered high capitulation rates ($9/12$ German defeats).
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Strategic family & Completed branches ($n_m$) & Mean $\bar{Z}_T$ & Max $\bar{Z}_T$ \\
+\midrule
+\texttt{trunk\_4yp\_civ36} (Four-Year Plan, Civ 1936) & 19 (6 + 13 UCB) & 0.2057 & 0.3476 \\
+\texttt{trunk\_4yp\_mil36} (Four-Year Plan, Mil Day-1) & 11 (6 + 5 UCB) & 0.1638 & \textbf{0.3510} \\
+\texttt{trunk\_growth\_civ36} (Economic Growth, Civ 1936) & 6 (6 + 0 UCB) & 0.0586 & 0.2482 \\
+\texttt{trunk\_growth\_mil36} (Economic Growth, Mil Day-1) & 6 (6 + 0 UCB) & 0.0182 & 0.1091 \\
+\bottomrule
+\end{tabular}
+\caption{Day-1 exploration ($24$ Stage-1 + $18$ Stage-2 UCB branches, $1936 \to 1945\text{-}06$).}
+\label{tab:families}
+\end{table}
+
+\subsection{Held-Out Multi-Seed CVaR Validation and Value-Model Fit}
+Table~\ref{tab:cvar} reports out-of-sample evaluation of the top~3 finalists and the reconstructed AI baseline across the four prime seeds $\{104729, 224737, 350377, 479909\}$. Two structural insights emerge:
+\begin{enumerate}
+    \item \emph{Substantial gain and tail-risk filtering}: The UCB-discovered policy \texttt{trunk\_4yp\_civ36\_w1\_6} achieves $E[\bar{Z}_T] = 0.3358$ and $J(\boldsymbol{\theta}) = 0.3347$ ($+57.7\%$ over \texttt{01\_baseline\_ai} at $0.2122$), capitulating the United Kingdom on all four seeds ($1941\text{-}06$ to $1941\text{-}11$) with minimal seed dispersion ($[0.3321, 0.3426]$). By contrast, \texttt{trunk\_4yp\_mil36\_b6} reaches the highest single-seed peak ($0.3553$, capitulating the USSR) but exhibits a downside tail ($0.2826$), so the mean--CVaR criterion selects \texttt{trunk\_4yp\_civ36\_w1\_6}---a concrete illustration of both strategic equifinality (Sea Lion vs.\ Barbarossa basins) and CVaR variance control.
+    \item \emph{Calibrated value approximation}: Fitted on all $42$ episodes ($3\,883$ monthly states), the episode-grouped \texttt{GroupKFold} value model $V_\phi(\mathbf{x}_t, t)$ attains out-of-fold $\text{RMSE} = 0.1087$, $R^2 = 0.3783$, and episode-level Spearman rank correlation $\rho = +0.6854$ (calibrated parameters: $\texttt{max\_depth}=3$, $\texttt{lr}=0.10$, $\texttt{n\_estimators}=70$, $\texttt{min\_samples\_leaf}=6$, Ridge $\alpha=100$). The top learned predictors are \texttt{nav\_bombers} ($0.137$), \texttt{consumer} ($0.124$), \texttt{manpower\_k} ($0.086$), \texttt{divisions} ($0.077$), \texttt{free\_civ} ($0.070$), and \texttt{coastal\_guarded} ($0.049$).
+\end{enumerate}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Policy & $E[\bar{Z}_T]$ & $J_{\mathrm{CVaR}}$ & Per-seed $\bar{Z}_T$ & Major caps \\
+\midrule
+\textbf{\#1 \texttt{trunk\_4yp\_civ36\_w1\_6}} (UCB) & \textbf{0.3358} & \textbf{0.3347} & $[0.332, 0.335, 0.334, 0.343]$ & 4/4 ENG \\
+\#2 \texttt{trunk\_4yp\_mil36\_b6} (Stage 1) & 0.3302 & 0.3159 & $[0.339, 0.283, 0.355, 0.344]$ & 3/4 SOV \\
+\#3 \texttt{trunk\_4yp\_civ36\_b1} (Stage 1) & 0.2869 & 0.2688 & $[0.227, 0.340, 0.239, 0.342]$ & 2/4 ENG \\
+\texttt{01\_baseline\_ai} (Reference) & 0.2171 & 0.2122 & $[0.245, 0.205, 0.201, 0.217]$ & 0/4 ENG/SOV \\
+\bottomrule
+\end{tabular}
+\caption{Held-out multi-seed CVaR validation ($\alpha=0.25$, $\eta=0.30$) on prime seeds $\{104729, 224737, 350377, 479909\}$.}
+\label{tab:cvar}
+\end{table}
 
 \section*{References}
 \begin{itemize}
