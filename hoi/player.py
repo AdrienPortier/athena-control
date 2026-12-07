@@ -37,6 +37,7 @@ DEFAULT = dict(economy="growth",        # HEURISTIC. "ai": the historical plan (
                production_schedule=None,  # optional {ISO date: {equipment archetype: nonnegative weight}}
                dockyards_build=None,    # optional nonnegative int additional dockyard target
                upgrade_panzer_to_medium=None,  # optional bool: upgrade Panzer-Division to medium_armor once unlocked
+               upgrade_panzer_to_heavy=None,   # optional bool: upgrade Panzer-Division to heavy_armor once unlocked
                focus_priorities=None,   # optional ordered list of focus names to take when available
                air_share=None,          # optional float in [0.0, 0.8]
                armor_share=None,        # optional float in [0.0, 0.6]
@@ -47,10 +48,13 @@ DEFAULT = dict(economy="growth",        # HEURISTIC. "ai": the historical plan (
                advisors=None,           # optional ordered list of advisor idea_tokens
                reactive_rules=None,     # optional dict of rules read strictly from view.snapshot
                intel_priorities=None,   # optional {base, war, front, occupied, resistance, counter, operations: weight >= 0}
-               create_agency=None,      # optional bool: create GER intelligence agency early
+               create_agency=None,      # optional bool: create intelligence agency early
                occupation_law=None,     # optional occupation law name (e.g. "civilian_oversight", "harsh_quotas")
                coastal_garrison_share=None,  # optional float in [0.0, 0.35]: share of divisions guarding coastal VPs/ports
                neutral_threat_floor=None,    # optional float in [0.0, 1.0]: min border weight on dangerous neutral neighbours
+               attack_exchange_ratio=None,   # optional float in [0.8, 5.0]: min def/atk org-loss ratio to launch assault
+               armor_spearhead=None,         # optional bool: restrict infantry-only assaults to high exchange ratios
+               min_attack_ready=None,        # optional float in [0.3, 0.95]: min avg attacker str/equip fill to attack
                early_justify_target=None,  # optional non-historical manual wargoal target tag (e.g. "HOL", "POL")
                early_justify_date=None,    # optional ISO date to start justifying on early_justify_target
                manual_justifications=None)  # optional list of {"target": TAG, "date": ISO, "declare": True}
@@ -239,6 +243,8 @@ class Player:
             self.strategy["dockyards_build"] = _nonneg_int(self.strategy["dockyards_build"], "dockyards_build")
         if self.strategy["upgrade_panzer_to_medium"] is not None and not isinstance(self.strategy["upgrade_panzer_to_medium"], bool):
             raise ValueError("upgrade_panzer_to_medium must be None or a bool")
+        if self.strategy["upgrade_panzer_to_heavy"] is not None and not isinstance(self.strategy["upgrade_panzer_to_heavy"], bool):
+            raise ValueError("upgrade_panzer_to_heavy must be None or a bool")
         self.production_schedule = _production_schedule(self.strategy["production_schedule"])
         if self.strategy["production_schedule"] is not None:
             self.strategy["production_schedule"] = {day.isoformat(): dict(weights)
@@ -284,6 +290,14 @@ class Player:
         if self.strategy["neutral_threat_floor"] is not None:
             self.strategy["neutral_threat_floor"] = _finite_real(
                 self.strategy["neutral_threat_floor"], "neutral_threat_floor", low=0.0, high=1.0)
+        if self.strategy["attack_exchange_ratio"] is not None:
+            self.strategy["attack_exchange_ratio"] = _finite_real(
+                self.strategy["attack_exchange_ratio"], "attack_exchange_ratio", low=0.8, high=5.0)
+        if self.strategy["armor_spearhead"] is not None and not isinstance(self.strategy["armor_spearhead"], bool):
+            raise ValueError("armor_spearhead must be None or a bool")
+        if self.strategy["min_attack_ready"] is not None:
+            self.strategy["min_attack_ready"] = _finite_real(
+                self.strategy["min_attack_ready"], "min_attack_ready", low=0.3, high=0.95)
         if self.strategy["early_justify_target"] is not None:
             self.strategy["early_justify_target"] = _country_tag(self.strategy["early_justify_target"], "early_justify_target")
         if self.strategy["early_justify_date"] is not None:
@@ -328,12 +342,21 @@ class Player:
             if getattr(w, "intel_weights", None) is None:
                 w.intel_weights = {}
             w.intel_weights[tag] = dict(weights)
-        if self.strategy["coastal_garrison_share"] is not None or self.strategy["neutral_threat_floor"] is not None:
+        if (
+            self.strategy["coastal_garrison_share"] is not None
+            or self.strategy["neutral_threat_floor"] is not None
+            or self.strategy["attack_exchange_ratio"] is not None
+            or self.strategy["armor_spearhead"] is not None
+            or self.strategy["min_attack_ready"] is not None
+        ):
             if getattr(w, "defense_policy", None) is None:
                 w.defense_policy = {}
             w.defense_policy[tag] = dict(
                 coastal_garrison_share=self.strategy["coastal_garrison_share"] or 0.0,
                 neutral_threat_floor=self.strategy["neutral_threat_floor"] or 0.0,
+                attack_exchange_ratio=self.strategy["attack_exchange_ratio"],
+                armor_spearhead=bool(self.strategy["armor_spearhead"]),
+                min_attack_ready=self.strategy["min_attack_ready"] or 0.0,
             )
 
     def _manual_entries(self):
@@ -498,15 +521,26 @@ class Player:
             return False
         return design.get("model") != "medium_tank_chassis_0" and design.get("stats", {}).get("soft_attack", 0.0) > 0.0
 
+    def _has_real_heavy_tank(self, w, country):
+        if "basic_heavy_tank_chassis" in country.techs:
+            return True
+        design = industry.design(w, country, "heavy_tank_chassis")
+        return design is not None and design.get("stats", {}).get("soft_attack", 0.0) > 0.0
+
     def _maybe_upgrade_panzer_template(self, w, country):
-        if self._panzer_upgraded or not self.strategy["upgrade_panzer_to_medium"]:
+        if self._panzer_upgraded:
             return
         if "Panzer-Division" not in country.templates:
             return
-        if not self._has_real_medium_tank(w, country):
+        target_bat = None
+        if self.strategy["upgrade_panzer_to_heavy"] and self._has_real_heavy_tank(w, country):
+            target_bat = "heavy_armor"
+        elif self.strategy["upgrade_panzer_to_medium"] and self._has_real_medium_tank(w, country):
+            target_bat = "medium_armor"
+        if not target_bat:
             return
         tmpl = country.templates["Panzer-Division"]
-        battalions = ["medium_armor" if b == "light_armor" else b for b in tmpl["battalions"]]
+        battalions = [target_bat if b == "light_armor" else b for b in tmpl["battalions"]]
         support = list(tmpl["support"])
         country.templates["Panzer-Division"] = forces.arsenal(w.c).template(battalions, support)
         self._panzer_upgraded = True

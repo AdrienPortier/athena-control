@@ -1270,6 +1270,15 @@ class Theatre:
             return False
         if b0 <= 0:
             return True
+        policy = (getattr(w, "defense_policy", None) or {}).get(tag) or {}
+        min_ready = float(policy.get("min_attack_ready") or 0.0)
+        if min_ready > 0.0 and attackers:
+            avg_ready = sum(
+                min(d["str"], self.fill(d, self.stats(w.countries[t], d["template"])))
+                for t, d in attackers
+            ) / len(attackers)
+            if avg_ready < min_ready:
+                return False
         terrain = self.geo.categories.get(self.geo.terrain[q], {})
         directions = len({d["province"] for _, d in attackers})
         width = terrain.get("width", 70) + terrain.get("extra", 35) * (directions - 1)
@@ -1281,7 +1290,17 @@ class Theatre:
         self.strafe(flown, q, False)
         lost_a = 1 - float(a[:, combat.ORG].sum()) / a0
         lost_b = 1 - float(b[:, combat.ORG].sum()) / b0
-        return broken or lost_b >= EXCHANGE[tag in w.aggressors] * max(lost_a, 1e-6)
+        exchange = policy.get("attack_exchange_ratio")
+        exchange = float(exchange) if exchange is not None else EXCHANGE[tag in w.aggressors]
+        if policy.get("armor_spearhead"):
+            has_armor = any(
+                any(tok in bat for tok in ("armor", "tank", "motorized", "mechanized"))
+                for t, d in attackers
+                for bat in w.countries[t].templates.get(d["template"], {}).get("battalions", ())
+            )
+            if not has_armor:
+                exchange = max(exchange, 2.6)
+        return broken or lost_b >= exchange * max(lost_a, 1e-6)
 
     def vp(self, p):
         return self.w.states[self.geo.state_of[p]].victory_points.get(p, 0.0)

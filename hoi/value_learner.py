@@ -118,11 +118,11 @@ def extract_state_features(w, theatre, tag="GER"):
                     if p in ctrl and ctrl[p] != tag:
                         core_lost += 1
 
-    # Enemy progress & capitulations
+    # Enemy progress & capitulations (incl. USA + country-agnostic major-opponent metrics)
     enemies = w.enemies(tag)
     vp_prog = {}
     cap_flag = {}
-    for target in ("POL", "FRA", "ENG", "SOV"):
+    for target in ("POL", "FRA", "ENG", "SOV", "USA"):
         tc = w.countries.get(target)
         if tc is None or not w.owned.get(target):
             cap_flag[target] = 1.0
@@ -133,6 +133,23 @@ def extract_state_features(w, theatre, tag="GER"):
         else:
             cap_flag[target] = 0.0
             vp_prog[target] = float(theatre.surrender_progress(target)) if (theatre is not None and ctrl) else 0.0
+
+    usa_engaged = 1.0 if ("USA" in enemies or cap_flag["USA"] >= 1.0) else 0.0
+    major_enemies_now = [e for e in enemies if w.is_major(e)]
+    # Count major powers currently at war with tag that are already capitulated vs active
+    n_maj_active = sum(1 for e in major_enemies_now if not w.countries[e].capitulated and w.owned.get(e))
+    n_maj_cap_now = len(major_enemies_now) - n_maj_active
+    if major_enemies_now:
+        majors_cap_ratio = float(n_maj_cap_now) / float(len(major_enemies_now))
+        majors_vp_prog = sum(
+            1.0 if (w.countries[e].capitulated or not w.owned.get(e))
+            else (float(theatre.surrender_progress(e)) if (theatre is not None and ctrl) else 0.0)
+            for e in major_enemies_now
+        ) / float(len(major_enemies_now))
+    else:
+        majors_cap_ratio = 1.0 if (not enemies and w.date.year >= 1940) else 0.0
+        majors_vp_prog = 0.0
+    lives_score = math.exp(-max(0.0, float(c.casualties)) / 1_500_000.0)
 
     # Relative military & industrial balance against remaining belligerents / external majors
     def_res = defensibility.evaluate_defensibility(w, tag=tag)
@@ -204,15 +221,85 @@ def extract_state_features(w, theatre, tag="GER"):
         "vp_prog_fra": vp_prog["FRA"],
         "vp_prog_eng": vp_prog["ENG"],
         "vp_prog_sov": vp_prog["SOV"],
+        "vp_prog_usa": vp_prog["USA"],
         "cap_pol": cap_flag["POL"],
         "cap_fra": cap_flag["FRA"],
         "cap_eng": cap_flag["ENG"],
         "cap_sov": cap_flag["SOV"],
+        "cap_usa": cap_flag["USA"],
+        "usa_engaged": float(usa_engaged),
+        "majors_cap_ratio": float(majors_cap_ratio),
+        "majors_vp_prog": float(majors_vp_prog),
+        "lives_score": float(lives_score),
         "rel_ind_ratio": float(min(10.0, rel_ind_ratio)),
         "rel_ind_prob": float(rel_ind_prob),
         "rel_mil_ratio": float(min(10.0, rel_mil_ratio)),
         "rel_mil_prob": float(rel_mil_prob),
     }
+
+
+def peace_instantaneous_score(x, tag="GER"):
+    """Country-agnostic instantaneous score s_c(x_t) in [0, 1] for Victorious-Peace objective."""
+    if tag == "GER":
+        if x.get("usa_engaged", 0.0) > 0.5:
+            vp_score = (
+                0.10 * max(x["cap_pol"], x["vp_prog_pol"])
+                + 0.20 * max(x["cap_fra"], x["vp_prog_fra"])
+                + 0.25 * max(x["cap_eng"], x["vp_prog_eng"])
+                + 0.25 * max(x["cap_sov"], x["vp_prog_sov"])
+                + 0.20 * max(x.get("cap_usa", 0.0), x.get("vp_prog_usa", 0.0))
+            )
+            maj_cap = (
+                float(x["cap_fra"]) + float(x["cap_eng"]) + float(x["cap_sov"]) + float(x.get("cap_usa", 0.0))
+            ) / 4.0
+        else:
+            vp_score = (
+                0.15 * max(x["cap_pol"], x["vp_prog_pol"])
+                + 0.25 * max(x["cap_fra"], x["vp_prog_fra"])
+                + 0.30 * max(x["cap_eng"], x["vp_prog_eng"])
+                + 0.30 * max(x["cap_sov"], x["vp_prog_sov"])
+            )
+            maj_cap = (float(x["cap_fra"]) + float(x["cap_eng"]) + float(x["cap_sov"])) / 3.0
+        pi_peace = max(maj_cap, float(x.get("majors_cap_ratio", 0.0)))
+    else:
+        vp_score = float(x.get("majors_vp_prog", 0.0))
+        pi_peace = float(x.get("majors_cap_ratio", 0.0))
+
+    p_ind = float(x.get("rel_ind_prob", 0.5))
+    p_mil = float(x.get("rel_mil_prob", 0.5))
+    p_lives = float(x.get("lives_score", math.exp(-max(0.0, float(x.get("casualties_k", 0.0))) / 1500.0)))
+    return float(0.35 * vp_score + 0.20 * pi_peace + 0.20 * p_ind + 0.15 * p_mil + 0.10 * p_lives)
+
+
+def victorious_peace_outcome(final_x, survived, peace_month, end_month, states=None,
+                             target_month=None, war_start_month=44.0, lam=0.30, tag="GER"):
+    """Victorious-Peace Bolza objective Z_bar_T(theta, S | H) in [0, 1] (Section 4.2 of paper_outline).
+
+    - Defeat (player capitulated) -> 0.0
+    - Victorious peace achieved at tau_peace <= T -> [0.85, 1.00]:
+        0.85 + 0.05 * speed + 0.04 * p_lives + 0.03 * p_ind + 0.03 * horizon_accuracy
+    - Ongoing war at horizon T -> strictly capped at 0.80:
+        0.80 * ((1 - lam) * s_c(x_T) + lam * mean_{t in T_war} s_c(x_t))
+    """
+    if not survived:
+        return 0.0
+    if peace_month is not None:
+        span = max(12.0, float(end_month) - float(war_start_month))
+        speed = max(0.0, min(1.0, (float(end_month) - float(peace_month)) / span))
+        p_lives = float(final_x.get("lives_score", math.exp(-max(0.0, float(final_x.get("casualties_k", 0.0))) / 1500.0)))
+        p_ind = float(final_x.get("rel_ind_prob", 0.5))
+        if target_month is not None:
+            h_acc = math.exp(-abs(float(peace_month) - float(target_month)) / 12.0)
+        else:
+            h_acc = 1.0
+        return float(0.85 + 0.05 * speed + 0.04 * p_lives + 0.03 * p_ind + 0.03 * h_acc)
+
+    z_t = peace_instantaneous_score(final_x, tag=tag)
+    if states and lam > 0.0:
+        war_scores = [peace_instantaneous_score(x, tag=tag) for _, x in states if x.get("at_war", 0.0) > 0.5]
+        if war_scores:
+            return float(0.80 * ((1.0 - lam) * z_t + lam * (sum(war_scores) / len(war_scores))))
+    return float(0.80 * z_t)
 
 
 def instantaneous_score(x):
