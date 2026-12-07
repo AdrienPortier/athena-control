@@ -391,14 +391,14 @@ class Player:
             changed = False
             for sup in (self.strategy["inf_support"] or ()):
                 if sup not in sups and sup in ars.units:
-                    need_eq = ars.units[sup].get("need", {})
+                    need_eq = ars.template([], [sup])["need"]
                     if all(industry.design(w, country, eq) is not None for eq in need_eq):
                         if len(sups) < 5:
                             sups.append(sup)
                             changed = True
             extra = self.strategy["inf_line_extra"]
             if extra and extra not in bats and extra in ars.units:
-                need_eq = ars.units[extra].get("need", {})
+                need_eq = ars.template([extra], [])["need"]
                 if all(industry.design(w, country, eq) is not None for eq in need_eq):
                     bats.append(extra)
                     changed = True
@@ -408,7 +408,7 @@ class Player:
         if sf and sf in ars.units:
             sf_name = f"Special-{sf.capitalize()}"
             if sf_name not in country.templates:
-                need_eq = ars.units[sf].get("need", {})
+                need_eq = ars.template([sf], [])["need"]
                 if all(industry.design(w, country, eq) is not None for eq in need_eq):
                     country.templates[sf_name] = ars.template([sf] * 6, ["engineer", "artillery"])
 
