@@ -646,30 +646,50 @@ class Board:
             draw.polygon([(x, y - 6), (x + 6, y), (x, y + 6), (x - 6, y)], fill=fill, outline=(30, 30, 28))
 
     def draw_naval_hits(self, draw, i):
-        """Draw sea-battle sinking markers on active naval zones when enemy ships/convoys are sunk."""
+        """Draw scaled sea-battle sinking markers (small convoy/escort -> medium -> large gold/red capital)."""
         if i <= 0:
             return
         nv = self.states[i].get("navy") or {}
-        prev_nv = self.states[i - 1].get("navy") or {}
+        prev_idx = max(0, i - 3)                      # 3-frame persistence (~9 days) so markers stay readable
+        prev_nv = self.states[prev_idx].get("navy") or {}
         ds = max(0.0, nv.get("foe_sunk", 0.0) - prev_nv.get("foe_sunk", 0.0))
         dc = max(0.0, nv.get("foe_convoys", 0.0) - prev_nv.get("foe_convoys", 0.0))
-        if ds < 0.5 and dc < 3.0:
+        if ds < 0.25 and dc < 1.5:
             return
         left, right, top, bottom = self.painter.window
         scale = self.painter.scale
         regions = self.data.get("regions") or {}
-        for z in (nv.get("zones") or [])[:2]:
-            if z not in regions:
-                continue
+        in_view = []
+        for z in (nv.get("zones") or []) + [16, 18, 47, 60, 29]:
+            if z in regions and z not in in_view:
+                cx, cy = regions[z]
+                if left < cx < right and top < cy < bottom:
+                    in_view.append(z)
+            if len(in_view) >= 2:
+                break
+        for idx_z, z in enumerate(in_view):
             cx, cy = regions[z]
-            if not (left < cx < right and top < cy < bottom):
-                continue
             x, y = (cx - left) * scale, (cy - top) * scale
-            lbl = f"-{ds:.0f} nav" if ds >= 1.0 else f"-{dc:.0f} conv"
-            w_txt = draw.textlength(lbl, font=self.sky.tiny)
-            draw.rounded_rectangle((x - w_txt / 2 - 5, y - 8, x + w_txt / 2 + 5, y + 8),
-                                   radius=4, fill=(195, 55, 45), outline=(255, 255, 255), width=1)
-            draw.text((x - w_txt / 2, y - 5), lbl, font=self.sky.tiny, fill=(255, 255, 255))
+            if ds >= 3.0 and idx_z == 0:
+                # Major naval sinking / capital-scale loss: large double-ring red/gold beacon
+                r = 15
+                draw.ellipse((x - r - 3, y - r - 3, x + r + 3, y + r + 3),
+                             fill=(218, 165, 32), outline=(255, 255, 255), width=2)
+                draw.ellipse((x - r, y - r, x + r, y + r), fill=(195, 35, 35), outline=(255, 255, 255), width=1)
+                lbl = f"-{ds:.0f}"
+                w_txt = draw.textlength(lbl, font=self.sky.tiny)
+                draw.text((x - w_txt / 2, y - 5), lbl, font=self.sky.tiny, fill=(255, 255, 255))
+            elif ds >= 1.0:
+                # Medium red naval sinking circle
+                r = 10
+                draw.ellipse((x - r, y - r, x + r, y + r), fill=(208, 59, 59), outline=(255, 255, 255), width=2)
+                lbl = f"-{ds:.0f}"
+                w_txt = draw.textlength(lbl, font=self.sky.tiny)
+                draw.text((x - w_txt / 2, y - 5), lbl, font=self.sky.tiny, fill=(255, 255, 255))
+            else:
+                # Small orange dot for light ship / convoy raiding
+                r = 6
+                draw.ellipse((x - r, y - r, x + r, y + r), fill=(230, 126, 34), outline=(255, 255, 255), width=1)
 
     def draw_battles(self, draw, battles):
         """Draw HOI4-style combat bubbles on the map (green = GER winning, yellow = even, red = losing)."""
