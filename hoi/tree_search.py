@@ -78,7 +78,7 @@ def sample_free_strategy(trunk_strat, rng):
         neutral_threat_floor=rng.choice([0.0, 0.25, 0.40]),
         ussr_date=rng.choice([None, "1940-09-01", "1941-06-22", "1942-05-01", "1943-05-01"]),
         research_priorities=dict(industry=2.5, armor=2.5, air_equipment=2.0),
-        law_priorities=dict(war_economy=10.0, extensive_conscription=5.0),
+        law_priorities=dict(war_economy=10.0, extensive_conscription=6.0, service_by_requirement=5.0, all_adults_serve=4.0),
     )
     return strat
 

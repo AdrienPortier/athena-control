@@ -525,7 +525,24 @@ class Engine:
                         break
         return out
 
+    def _needs_conscription_pp(self, country):
+        """Reserve 150 PP when at war with low free manpower so small decisions don't starve conscription laws."""
+        if not self.w.enemies(country.tag) or country.political_power >= 150:
+            return False
+        if forces.manpower_free(self.w, country) >= 350_000:
+            return False
+        ctx = Ctx(self.w, country)
+        current = next((i for i in country.ideas if self.w.c.ideas.get(i, (None,))[0] == "mobilization_laws"), None)
+        for name, (_, body) in self._law_list("mobilization_laws"):
+            if name == current or (current and self._weaker("mobilization_laws", body, self.w.c.ideas[current][1])):
+                continue
+            if all(check(ctx, get(body, key, [])) is True for key in ("allowed", "visible", "available")):
+                return True
+        return False
+
     def _take_decisions(self, country):
+        if self._needs_conscription_pp(country):
+            return
         candidates = self._candidates(country)
         if candidates:
             for name, body, target in self.chooser(country.tag).choose_decisions(country, candidates):
