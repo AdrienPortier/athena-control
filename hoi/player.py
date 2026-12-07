@@ -33,6 +33,7 @@ DEFAULT = dict(economy="growth",        # HEURISTIC. "ai": the historical plan (
                ussr_date=None,          # day Germany declares war on the USSR, None: only when the AI rules do
                production="ai",         # baseline heuristic; "retain" is a candidate, not an optimal policy
                production_weights=None, # optional {archetype: weight >= 0} per-equipment military factory weights
+               nav_bomber_cap=None,     # optional nonnegative int: pause naval bomber line once stock >= cap
                production_schedule=None,  # optional {ISO date: {equipment archetype: nonnegative weight}}
                dockyards_build=None,    # optional nonnegative int additional dockyard target
                upgrade_panzer_to_medium=None,  # optional bool: upgrade Panzer-Division to medium_armor once unlocked
@@ -232,6 +233,8 @@ class Player:
             raise ValueError("production must be 'ai' or 'retain'")
         if self.strategy["production_weights"] is not None:
             self.strategy["production_weights"] = _weight_map(self.strategy["production_weights"], "production_weights")
+        if self.strategy["nav_bomber_cap"] is not None:
+            self.strategy["nav_bomber_cap"] = _nonneg_int(self.strategy["nav_bomber_cap"], "nav_bomber_cap")
         if self.strategy["dockyards_build"] is not None:
             self.strategy["dockyards_build"] = _nonneg_int(self.strategy["dockyards_build"], "dockyards_build")
         if self.strategy["upgrade_panzer_to_medium"] is not None and not isinstance(self.strategy["upgrade_panzer_to_medium"], bool):
@@ -512,9 +515,13 @@ class Player:
         if not capacity:
             return {}
         active = {}
+        nav_cap = self.strategy["nav_bomber_cap"]
         for item, wt in (self.strategy["production_weights"] or {}).items():
             if wt <= 0:
                 continue
+            if item == "small_plane_naval_bomber_airframe" and nav_cap is not None:
+                if country.air.get(item, 0.0) >= nav_cap:
+                    continue
             if item == "medium_tank_chassis":
                 if self._has_real_medium_tank(w, country):
                     active[item] = active.get(item, 0.0) + wt

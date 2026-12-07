@@ -68,6 +68,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the full system diagram, daily/weekly
 │   ├── industry.py / forces.py / research.py / focus.py
 │   ├── player.py        # Parametric policy interface (decision vector theta)
 │   ├── checkpoints.py   # Period-based state checkpoint tree (deviations & multi-agent ready)
+│   ├── tree_search.py   # Free checkpoint-tree search (1936 -> 1937-01 -> 1945-06) with trunk pruning
 │   ├── value_learner.py # State extractor x_t, GroupKFold V_phi ensemble, Bolza/CVaR, UCB loop
 │   ├── optimise.py      # Full-horizon lexicographic campaign evaluator
 │   └── dashboard.py / opti_visuals.py # Fast consultative (720p) & HD replay visualization
