@@ -647,9 +647,19 @@ def _run_episode_v2(args):
             x_now = extract_state_features(w, engine.theatre, tag)
             states.append((str(w.date), x_now))
 
-        # Detect victorious complete peace (had major war, at least 1 major enemy cap, now 0 active enemies)
+        # Detect TRUE victorious complete peace:
+        # For GER: POL, FRA, ENG, AND SOV must all be defeated/annexed AND 0 active enemies (incl. USA if engaged).
+        # For other tags: at least 2 major enemy faction leaders defeated AND 0 active enemies.
         if survived and had_major_war and not enemies and peace_month is None:
-            if any(t in cap_dates for t in ("FRA", "ENG", "SOV", "USA")) or len(cap_dates) >= 2:
+            if tag == "GER":
+                req = ("POL", "FRA", "ENG", "SOV")
+                all_req_down = all(
+                    (t in cap_dates) or (not w.exists(t)) or w.countries[t].capitulated
+                    for t in req
+                )
+            else:
+                all_req_down = sum(1 for t in cap_dates if w.is_major(t)) >= 2
+            if all_req_down:
                 peace_month = _months_since_1936(w.date)
                 break
 

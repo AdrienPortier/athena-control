@@ -185,7 +185,11 @@ def record_best_v2(results_path, pickle_path, order_json, seed=104729, war_strid
         war = bool(enemies)
         if any(w.is_major(e) for e in enemies):
             had_major_war = True
-        peace_won = had_major_war and not enemies and not me.capitulated
+        if tag == "GER":
+            all_req_down = all(not w.exists(t) or w.countries[t].capitulated for t in ("POL", "FRA", "ENG", "SOV"))
+        else:
+            all_req_down = True
+        peace_won = had_major_war and not enemies and not me.capitulated and all_req_down
         war_tick = war and (last is None or (w.date - last).days >= max(1, int(war_stride)))
         if last is None or war_tick or w.date.day == 1 or peace_won:
             ctrl = dict(engine.theatre.ctrl)
