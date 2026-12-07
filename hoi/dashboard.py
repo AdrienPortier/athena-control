@@ -183,7 +183,17 @@ def state(w):
         k: raw_stock.get(k, 0.0) - raw_deficit.get(k, 0.0)
         for k in set(raw_stock) | set(raw_deficit)
     }
+    laws = {}
+    for idea in c.ideas:
+        slot = w.c.ideas.get(idea, (None,))[0]
+        if slot == "economy":
+            laws["economy"] = localised(idea)
+        elif slot == "trade_laws":
+            laws["trade"] = localised(idea)
+        elif slot == "mobilization_laws":
+            laws["manpower"] = localised(idea)
     return dict(focus=current_focus(w, c), last_focus=localised(max(done, key=c.done.get)) if done else None,
+                laws=laws,
                 civ=c.eco.get("civ", 0), mil=c.eco.get("mil", 0), dock=c.eco.get("dock", 0),
                 consumer=c.eco.get("consumer", 0), lines=dict(lines),
                 models={item: found.most_common(1)[0][0] for item, found in models.items()},
@@ -420,11 +430,13 @@ class Board:
         self.icons = {}
         animate.VIEWS["air"] = (EUROPE, AIR_SCALE)
         self.sky = animate.Painter(world, geo, "air")
+        animate.VIEWS["mini_world"] = ((0, 5632, 0, 2048), 296 / 5632)
+        self.world_map = animate.Painter(world, geo, "mini_world")
         table = np.zeros(self.sky.ids[-1] + 1, dtype=np.int32)
         for p in self.sky.ids:
             table[p] = data["region_of"].get(p, 0)
         self.sky_region = table[self.sky.prov]                  # strategic region of every pixel
-        for painter in (self.painter, self.inset):
+        for painter in (self.painter, self.inset, self.world_map):
             aliases(painter, data.get("aliases", {}))
         self.data = data
         frames = data["frames"]
@@ -603,27 +615,39 @@ class Board:
         if s["last_focus"]:
             text(inside, 136, f"Précédente : {readable(s['last_focus'])}"[:60], 8.5, MUTED)
 
+        # political laws panel (economy, trade, conscription)
+        laws = s.get("laws") or {}
+        fig.add_artist(Rectangle((SIDE / W, 1 - 210 / H), SIDE_WIDTH / W, 56 / H,
+                                 facecolor="#f4f3ee", edgecolor=GRID, lw=1.0, transform=fig.transFigure))
+        text(SIDE + 8, 170, "Politique & Lois", 10.5, INK, fontweight="bold")
+        law_eco = (laws.get("economy") or "—")[:24]
+        law_trd = (laws.get("trade") or "—")[:24]
+        law_man = (laws.get("manpower") or "—")[:36]
+        text(SIDE + 8, 187, f"Éco : {law_eco}", 8.5, INK)
+        text(SIDE + 228, 187, f"Comm. : {law_trd}", 8.5, INK)
+        text(SIDE + 8, 203, f"Conscription : {law_man}", 8.5, MUTED)
+
         # fuel: stock against capacity, and what the reserve gains or loses a day
         net = s["fuel_gain"] - s["fuel_burn"]
         full_tank = s["fuel"] >= s["fuel_cap"] - 1 and net > 0
         share = s["fuel"] / s["fuel_cap"] if s["fuel_cap"] else 0.0
-        text(SIDE, 180, "Carburant", 13, fontweight="bold")
-        text(SIDE + SIDE_WIDTH, 180, f"{number(s['fuel'] / 1000)} k / {number(s['fuel_cap'] / 1000)} k  "
-             f"({100 * share:.0f} %)", 10.5, ha="right")
-        bar(SIDE, 192, SIDE_WIDTH, 18, "#d9d8d3")
-        bar(SIDE, 192, SIDE_WIDTH * min(1.0, share), 18, "#2e9e4f" if share > 0.25 else "#d03b3b")
+        text(SIDE, 232, "Carburant", 12.5, fontweight="bold")
+        text(SIDE + SIDE_WIDTH, 232, f"{number(s['fuel'] / 1000)} k / {number(s['fuel_cap'] / 1000)} k  "
+             f"({100 * share:.0f} %)", 10, ha="right")
+        bar(SIDE, 242, SIDE_WIDTH, 16, "#d9d8d3")
+        bar(SIDE, 242, SIDE_WIDTH * min(1.0, share), 16, "#2e9e4f" if share > 0.25 else "#d03b3b")
         sign = "+" if net >= 0 else "−"
-        text(SIDE, 244, f"{sign}{number(abs(net))} / jour", 24, "#1f7a3d" if net >= 0 else "#b02a2a",
+        text(SIDE, 286, f"{sign}{number(abs(net))} / jour", 20, "#1f7a3d" if net >= 0 else "#b02a2a",
              fontweight="bold")
-        note = ("réserve pleine : le surplus est perdu" if full_tank else
+        note = ("réserve pleine" if full_tank else
                 "la réserve augmente" if net > 0 else
                 "réserve vide" if s["fuel"] < 1 else
-                f"réserve vide dans {number(s['fuel'] / -net)} jours à ce rythme" if net < 0 else "à l'équilibre")
-        text(SIDE, 286, note, 9.5, INK)
-        text(SIDE, 266, f"entrées +{number(s['fuel_gain'])} par jour · consommation −{number(s['fuel_burn'])} par jour",
-             10, MUTED)
-        ax = box(SIDE + 40, 316, SIDE_WIDTH - 42, 76, "")
-        ax.set_title("Réserve carburant (milliers)", loc="left", fontsize=9.5, color=INK)
+                f"vide dans {number(s['fuel'] / -net)} j" if net < 0 else "à l'équilibre")
+        text(SIDE + SIDE_WIDTH, 286, note, 9, INK, ha="right")
+        text(SIDE, 304, f"entrées +{number(s['fuel_gain'])}/j · conso −{number(s['fuel_burn'])}/j",
+             9.2, MUTED)
+        ax = box(SIDE + 40, 326, SIDE_WIDTH - 42, 68, "")
+        ax.set_title("Réserve carburant (milliers)", loc="left", fontsize=9.0, color=INK)
         ax.fill_between(dates, [x["fuel"] / 1000 for x in self.states[:i + 1]], color=SLOTS[4], alpha=0.25, lw=0)
         ax.plot(dates, [x["fuel"] / 1000 for x in self.states[:i + 1]], color=SLOTS[4], lw=1.8)
         years(ax, max(10.0, 1.1 * max(x["fuel_cap"] for x in self.states[:i + 1]) / 1000))
@@ -631,7 +655,7 @@ class Board:
         # Compact combat log panel (land, air, naval) replacing the redundant 2nd fuel plot
         fig.add_artist(Rectangle((SIDE / W, 1 - 608 / H), SIDE_WIDTH / W, 194 / H,
                                  facecolor="#f4f3ee", edgecolor=GRID, lw=1.0, transform=fig.transFigure))
-        text(SIDE + 8, 432, "Journal de combat (terre · air · mer)", 11.5, INK, fontweight="bold")
+        text(SIDE + 8, 432, "Journal de combat", 11.5, INK, fontweight="bold")
         nv = s.get("navy") or {}
         if nv:
             text(SIDE + SIDE_WIDTH - 8, 432,
@@ -702,34 +726,45 @@ class Board:
                 picture.paste(icon, (SIDE + 42 - icon.width // 2, 90 - icon.height // 2), icon)
         if s["ethiopia"]:
             self.draw_inset(picture, ctrl, troops, s["ethiopia"], s["at_sea"]["ITA"])
+        # World minimap inset in bottom-left Atlantic corner (does not cover Europe)
+        wmap = self.world_map.map(ctrl)
+        wx, wy = MAP_AT[0] + 10, MAP_AT[1] + self.painter.size[1] - wmap.height - 26
+        draw_p = ImageDraw.Draw(picture)
+        draw_p.rectangle((wx - 3, wy - 18, wx + wmap.width + 3, wy + wmap.height + 3),
+                         fill=(248, 247, 243), outline=(50, 50, 46), width=2)
+        draw_p.text((wx + 4, wy - 15), "Carte du monde", fill=(30, 30, 28))
+        picture.paste(wmap, (wx, wy))
         return picture
 
     def _combat_log(self, i):
-        """Summarize recent major land, air, and naval outcomes up to frame `i`."""
+        """Stabilized combat log (refreshed every 20 frames ~1s on screen so text stays readable)."""
         out = []
-        s = self.states[i]
-        # 1. Active land battles (biggest first)
+        win = 20
+        snap_i = (i // win) * win
+        prev_i = max(0, snap_i - win)
+        s = self.states[snap_i]
+        # 1. Active land battles at snapshot
         battles = s.get("battles") or []
         if battles:
             wins = sum(1 for b in battles if b[1] >= 55)
             losses = sum(1 for b in battles if b[1] < 45)
             col = "#1f7a3d" if wins >= losses else "#b02a2a"
             sample = ", ".join(f"{b[2]} ({b[1]}%)" for b in sorted(battles, key=lambda x: -x[1])[:2])
-            out.append((col, f"[Terre] {len(battles)} batailles ({wins}G/{losses}P) : {sample}"))
-        # 2. Air war delta vs previous frame
+            out.append((col, f"[Terre] {len(battles)} combats ({wins}G/{losses}P) : {sample}"))
+        # 2. Air war delta over the 20-frame window
         a = s.get("air") or {}
-        if i > 0 and (a.get("lost", 0) or a.get("foes_lost", 0)):
-            prev_a = self.states[i - 1].get("air") or {}
+        if snap_i > 0 and (a.get("lost", 0) or a.get("foes_lost", 0)):
+            prev_a = self.states[prev_i].get("air") or {}
             dl = max(0.0, a.get("lost", 0.0) - prev_a.get("lost", 0.0))
             df = max(0.0, a.get("foes_lost", 0.0) - prev_a.get("foes_lost", 0.0))
             if dl >= 1 or df >= 1:
                 col = "#1f7a3d" if df >= dl else "#b02a2a"
                 verdict = "Gagné" if df >= dl else "Difficile"
                 out.append((col, f"[Air · {verdict}] abattus +{df:.0f} ennemis / −{dl:.0f} GER"))
-        # 3. Naval sinkings delta
+        # 3. Naval sinkings delta over the 20-frame window
         nv = s.get("navy") or {}
-        if i > 0 and nv:
-            prev_nv = self.states[i - 1].get("navy") or {}
+        if snap_i > 0 and nv:
+            prev_nv = self.states[prev_i].get("navy") or {}
             ds = max(0.0, nv.get("foe_sunk", 0.0) - prev_nv.get("foe_sunk", 0.0))
             dc = max(0.0, nv.get("foe_convoys", 0.0) - prev_nv.get("foe_convoys", 0.0))
             dg = max(0.0, nv.get("ger_sunk", 0.0) - prev_nv.get("ger_sunk", 0.0))
