@@ -418,7 +418,7 @@ class Board:
         text(14, 46, f"Allemagne — {date:%d/%m/%Y}", 22, fontweight="bold")
         pol_info = self.data.get("policy") or {}
         mode_lbl = "Historique" if pol_info.get("mode", "historical") == "historical" else "Non historique"
-        text(14, 74, "Athena · Alpha test (version test)", 9.5, MUTED, fontweight="bold")
+        text(14, 74, "Athena · Alpha test", 9.5, MUTED, fontweight="bold")
         text(14, 94, f"Mode : {mode_lbl}", 8.5, MUTED)
         tiles = [("Usines civiles", number(s["civ"]), f"dont {s['consumer']} biens de conso."),
                  ("Usines militaires", number(s["mil"]), f"{sum(s['lines'].values())} sur une ligne"),
