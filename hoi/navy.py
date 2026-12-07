@@ -383,7 +383,15 @@ def plan(w, c):
     stat = hulls().stat
     best = available(w, c)
     wanted = Counter()
-    mix = ai_mix(c.tag)
+    n_pol = (getattr(w, "naval_policy", None) or {}).get(c.tag)
+    if n_pol == "subs":
+        mix = {"ship_hull_submarine": 0.75, "ship_hull_light": 0.25}
+    elif n_pol == "surface":
+        mix = {"ship_hull_heavy": 0.30, "ship_hull_cruiser": 0.30, "ship_hull_light": 0.35, "ship_hull_submarine": 0.05}
+    elif n_pol == "carriers":
+        mix = {"ship_hull_carrier": 0.25, "ship_hull_cruiser": 0.25, "ship_hull_light": 0.40, "ship_hull_submarine": 0.10}
+    else:
+        mix = ai_mix(c.tag)
     for arch, n in mix.items():
         if arch in best:
             wanted[arch] = n * max(1.0, float(arsenal(w.c).design(best[arch])["ic"]))

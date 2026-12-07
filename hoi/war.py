@@ -899,6 +899,36 @@ class Theatre:
             policy = (getattr(w, "defense_policy", None) or {}).get(tag) or {}
             coastal_share = float(policy.get("coastal_garrison_share") or 0.0)
             land_weight = {p: x for p, x in weight.items() if p in piece}
+            # Tactical maneuver / encirclement deployment adjustments (only during active war)
+            tac = policy.get("tactical_doctrine")
+            if tac == "elastic_trap" and active.get(tag) and len(land_weight) >= 6:
+                cap_p = w.countries[tag].capital
+                # Pick up to 2 low-VP non-capital frontline provinces flanked by >=2 friendly frontline shoulders as bait gaps
+                bait_cands = [
+                    p for p in land_weight
+                    if p != cap_p and self.vp(p) == 0
+                    and sum(1 for nb in self.geo.near.get(p, ()) if nb in land_weight) >= 2
+                ]
+                bait_cands.sort(key=lambda p: (land_weight[p], p))
+                baited = set()
+                for bp in bait_cands:
+                    if len(baited) >= 2:
+                        break
+                    if any(nb in baited for nb in self.geo.near.get(bp, ())):
+                        continue
+                    baited.add(bp)
+                    land_weight[bp] *= 0.15
+                    for sh in self.geo.near.get(bp, ()):
+                        if sh in land_weight and sh not in baited:
+                            land_weight[sh] *= 2.2
+            elif tac == "armored_pincers" and active.get(tag) and len(land_weight) >= 4:
+                # Concentrate extra weight on the top 3 frontline provinces facing the most enemy-border neighbours
+                pincer_cands = sorted(
+                    land_weight,
+                    key=lambda p: (-len(edges.get(p, ())), land_weight[p], p),
+                )[:3]
+                for pp in pincer_cands:
+                    land_weight[pp] *= 1.7
             coastal_slots = []
             if coastal_share > 0.0 and group:
                 coastal_cands = [
@@ -1085,7 +1115,10 @@ class Theatre:
                        for q in targets}
             reach = {q: sum(self.power(tag, d, True) for p in ps for d in ready.get(p, ())) for q, ps in targets.items()}
             theirs, homes, pull = self.objectives(enemies)
-            value = {q: pull.get(q, 0.0) + self.cut_value(q, theirs, homes) for q in targets}
+            tac = ((getattr(w, "defense_policy", None) or {}).get(tag) or {}).get("tactical_doctrine")
+            cut_mult = 3.5 if tac == "elastic_trap" else 2.5 if tac == "armored_pincers" else 1.0
+            pull_mult = 2.5 if tac == "deep_infiltration" else 1.0
+            value = {q: pull_mult * pull.get(q, 0.0) + cut_mult * self.cut_value(q, theirs, homes) for q in targets}
             # undefended provinces first, then where the attack is relatively strongest, weighted by the order of battle's
             # objectives (victory points, pockets to close); victory points break ties
             order = sorted(targets, key=lambda q: (defence[q] > 0, -reach[q] / max(1.0, defence[q])

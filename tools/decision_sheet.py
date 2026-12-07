@@ -342,18 +342,20 @@ def render_decision_sheet(records, strategy, out_png, title="Fiche complète des
     ax.set_title("12. Récapitulatif de tous les paramètres stratégiques de la politique θ", fontsize=11, fontweight="bold", color="#1e1e1c", loc="left", pad=6)
     col1 = [
         f"• Économie : {strategy.get('economy')} · civ_until : {strategy.get('civ_until')}",
-        f"• Raffineries : {strategy.get('refineries')} (dès {strategy.get('refineries_from')}) · Chantiers : {strategy.get('dockyards_build')}",
+        f"• Raffineries : {strategy.get('refineries')} (dès {strategy.get('refineries_from')}) · Silos : {strategy.get('silos')} · Chantiers : {strategy.get('dockyards_build')}",
         f"• Commerce (boucle fermée) : paix={strategy.get('trade_law_peace')} · guerre={strategy.get('trade_law_war')} · seuil imports={strategy.get('trade_import_civ_ratio')}",
         f"• Loi éco cible : {strategy.get('economy_law_target')} (plancher mob. totale={strategy.get('tot_mob_min_manpower_k')}k)",
         f"• Conscription : plafond={strategy.get('conscription_law_cap')} · seuil={strategy.get('conscription_trigger_k')}k",
         f"• Occupation : {strategy.get('occupation_law')} · Conseillers : {strategy.get('advisor_focus')}",
+        f"• Doctrines : terre={strategy.get('land_doctrine')} · air={strategy.get('air_doctrine')} · mer={strategy.get('naval_doctrine')} ({strategy.get('naval_mix')})",
     ]
     col2 = [
-        f"• Posture d'attaque : ratio ≥ {strategy.get('attack_exchange_ratio')} · prête ≥ {strategy.get('min_attack_ready')}",
-        f"• Fer de lance blindé : {strategy.get('armor_spearhead')} · Parachutages : {strategy.get('use_paradrops')}",
+        f"• Tactique manœuvre/encerclement : {strategy.get('tactical_doctrine')} · Fer de lance : {strategy.get('armor_spearhead')}",
+        f"• Posture d'attaque : ratio ≥ {strategy.get('attack_exchange_ratio')} · prête ≥ {strategy.get('min_attack_ready')} · Parachutages : {strategy.get('use_paradrops')}",
         f"• Garnison côtière : {strategy.get('coastal_garrison_share')} · Menace neutre : {strategy.get('neutral_threat_floor')}",
-        f"• Soutien inf. : {strategy.get('inf_support')} · Ligne extra : {strategy.get('inf_line_extra')} · SF : {strategy.get('special_forces_focus')}",
-        f"• Upgrade Panzer : moy={strategy.get('upgrade_panzer_to_medium')}, lourd={strategy.get('upgrade_panzer_to_heavy')} · NavCap={strategy.get('nav_bomber_cap')}",
+        f"• Templates : soutien={strategy.get('inf_support')} · extra={strategy.get('inf_line_extra')} · SF={strategy.get('special_forces_focus')}",
+        f"• Upgrades : moy={strategy.get('upgrade_panzer_to_medium')}, lourd={strategy.get('upgrade_panzer_to_heavy')}, méca={strategy.get('upgrade_mot_to_mech')}",
+        f"• Prod adaptative (déficits) : gain={strategy.get('adaptive_production_gain')} · Entraînement : cap={strategy.get('training_cap_factor')}, blindés={strategy.get('armor_training_weight')}",
         f"• Agence rens. : {strategy.get('create_agency')} · Recherche : {strategy.get('research_priorities')}",
     ]
     ax.text(0.01, 0.92, "\n".join(col1), transform=ax.transAxes, va="top", ha="left", fontsize=8.8, color="#1e1e1c", linespacing=1.55,

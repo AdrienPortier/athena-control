@@ -242,14 +242,18 @@ def _marks(d, sub):
 def _buy(w, country, d, ctx, weight):
     state = country.doctrine
     xp = country.xp["army"]
-    if "land" not in state["grand"]:
+    pref = (getattr(w, "doctrine_policy", None) or {}).get(country.tag, {}).get("land")
+    if "land" not in state["grand"] or (pref in d.land and state["grand"].get("land") != pref):
         options = sorted(d.land)
         if not options:
             return
-        scored = sorted(((weight(ctx, get(d.grand[n], "ai_will_do", 1.0), 1.0), n) for n in options), reverse=True)
-        best = scored[0][1]
+        if pref in options:
+            best, ok = pref, True
+        else:
+            scored = sorted(((weight(ctx, get(d.grand[n], "ai_will_do", 1.0), 1.0), n) for n in options), reverse=True)
+            best, ok = scored[0][1], scored[0][0] > 0
         price = cost(w, country, float(get(d.grand[best], "xp_cost", 100)))
-        if xp >= price and scored[0][0] > 0:
+        if xp >= price and ok:
             country.xp["army"] -= price
             spend_reductions(country)
             set_grand(country, best)

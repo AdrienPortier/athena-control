@@ -96,6 +96,11 @@ TRADE_WAR_CHOICES = (None, "free_trade", "export_focus", "limited_exports", "clo
 ECO_LAW_CHOICES = (None, "partial_economic_mobilisation", "war_economy", "tot_economic_mobilisation")
 CONSCRIPTION_CAP_CHOICES = (None, "extensive_conscription", "service_by_requirement", "all_adults_serve", "scraping_the_barrel")
 ADVISOR_FOCUS_CHOICES = (None, "industry", "pp", "army", "air", "balanced")
+LAND_DOCTRINE_CHOICES = (None, "new_mobile_warfare", "superior_firepower", "grand_battleplan", "mass_assault")
+AIR_DOCTRINE_CHOICES = (None, "new_battlefield_support", "new_operational_integrity", "new_strategic_destruction")
+NAVAL_DOCTRINE_CHOICES = (None, "new_convoy_raiding", "new_fleet_in_being", "new_base_strike")
+NAVAL_MIX_CHOICES = (None, "subs", "surface", "carriers", "balanced")
+TACTICAL_DOCTRINE_CHOICES = ("broad_front", "armored_pincers", "elastic_trap", "deep_infiltration")
 RESEARCH_PRESETS = (
     None,
     {"industry": 2.5, "armor": 2.5, "air_equipment": 2.0},
@@ -179,6 +184,15 @@ def _make_strat(tag="GER", **kw):
         conscription_law_cap=kw.pop("conscription_law_cap", None),
         conscription_trigger_k=kw.pop("conscription_trigger_k", None),
         advisor_focus=kw.pop("advisor_focus", None),
+        silos=kw.pop("silos", None),
+        training_cap_factor=kw.pop("training_cap_factor", None),
+        armor_training_weight=kw.pop("armor_training_weight", None),
+        land_doctrine=kw.pop("land_doctrine", None),
+        air_doctrine=kw.pop("air_doctrine", None),
+        naval_doctrine=kw.pop("naval_doctrine", None),
+        naval_mix=kw.pop("naval_mix", None),
+        tactical_doctrine=kw.pop("tactical_doctrine", "broad_front"),
+        adaptive_production_gain=kw.pop("adaptive_production_gain", None),
     )
     strat.update(kw)
     return strat
@@ -349,6 +363,16 @@ def unit_point_to_strategy(u, tag="GER"):
     con_cap = _u_pick(u[30] if n_u > 30 else (u[5] + u[6]) % 1.0, CONSCRIPTION_CAP_CHOICES)
     con_trig = _u_pick(u[31] if n_u > 31 else (u[6] + u[7]) % 1.0, (None, 200.0, 400.0, 700.0, 1000.0))
     adv_foc = _u_pick(u[32] if n_u > 32 else (u[7] + u[8]) % 1.0, ADVISOR_FOCUS_CHOICES)
+    # Doctrines, naval mix, tactical encirclement/bait, silos, training mix, adaptive production
+    l_doc = _u_pick(u[33] if n_u > 33 else (u[8] + u[9]) % 1.0, LAND_DOCTRINE_CHOICES)
+    a_doc = _u_pick(u[34] if n_u > 34 else (u[9] + u[10]) % 1.0, AIR_DOCTRINE_CHOICES)
+    n_doc = _u_pick(u[35] if n_u > 35 else (u[10] + u[11]) % 1.0, NAVAL_DOCTRINE_CHOICES)
+    n_mix = _u_pick(u[36] if n_u > 36 else (u[11] + u[12]) % 1.0, NAVAL_MIX_CHOICES)
+    t_doc = _u_pick(u[37] if n_u > 37 else (u[12] + u[13]) % 1.0, TACTICAL_DOCTRINE_CHOICES)
+    adapt_g = round(2.0 * float(u[38] if n_u > 38 else (u[13] + u[14]) % 1.0), 2)
+    silos_n = _u_pick(u[39] if n_u > 39 else (u[14] + u[15]) % 1.0, (None, 0, 2, 4, 8))
+    tr_cap = round(0.5 + 1.5 * float(u[40] if n_u > 40 else (u[15] + u[16]) % 1.0), 2)
+    arm_tr = round(0.5 + 2.5 * float(u[41] if n_u > 41 else (u[16] + u[17]) % 1.0), 2)
     return _make_strat(
         tag=tag,
         economy=eco,
@@ -384,11 +408,20 @@ def unit_point_to_strategy(u, tag="GER"):
         conscription_law_cap=con_cap,
         conscription_trigger_k=con_trig,
         advisor_focus=adv_foc,
+        silos=silos_n,
+        training_cap_factor=tr_cap,
+        armor_training_weight=arm_tr,
+        land_doctrine=l_doc,
+        air_doctrine=a_doc,
+        naval_doctrine=n_doc,
+        naval_mix=n_mix,
+        tactical_doctrine=t_doc,
+        adaptive_production_gain=adapt_g,
     )
 
 
 def sample_lhd_strategies(n=96, tag="GER", seed=202612):
-    sampler = qmc.LatinHypercube(d=33, seed=seed)
+    sampler = qmc.LatinHypercube(d=42, seed=seed)
     pts = sampler.random(n=n)
     return [(f"lhd_{i+1:03d}", unit_point_to_strategy(pts[i], tag=tag)) for i in range(n)]
 
@@ -428,9 +461,19 @@ def strategy_to_vector(strat):
     c_idx = CONSCRIPTION_CAP_CHOICES.index(strat.get("conscription_law_cap")) / max(1, len(CONSCRIPTION_CAP_CHOICES) - 1) if strat.get("conscription_law_cap") in CONSCRIPTION_CAP_CHOICES else 0.0
     c_trig = float(strat.get("conscription_trigger_k") or 400.0) / 1000.0
     a_idx = ADVISOR_FOCUS_CHOICES.index(strat.get("advisor_focus")) / max(1, len(ADVISOR_FOCUS_CHOICES) - 1) if strat.get("advisor_focus") in ADVISOR_FOCUS_CHOICES else 0.0
+    ld_idx = LAND_DOCTRINE_CHOICES.index(strat.get("land_doctrine")) / max(1, len(LAND_DOCTRINE_CHOICES) - 1) if strat.get("land_doctrine") in LAND_DOCTRINE_CHOICES else 0.0
+    ad_idx = AIR_DOCTRINE_CHOICES.index(strat.get("air_doctrine")) / max(1, len(AIR_DOCTRINE_CHOICES) - 1) if strat.get("air_doctrine") in AIR_DOCTRINE_CHOICES else 0.0
+    nd_idx = NAVAL_DOCTRINE_CHOICES.index(strat.get("naval_doctrine")) / max(1, len(NAVAL_DOCTRINE_CHOICES) - 1) if strat.get("naval_doctrine") in NAVAL_DOCTRINE_CHOICES else 0.0
+    nm_idx = NAVAL_MIX_CHOICES.index(strat.get("naval_mix")) / max(1, len(NAVAL_MIX_CHOICES) - 1) if strat.get("naval_mix") in NAVAL_MIX_CHOICES else 0.0
+    td_idx = TACTICAL_DOCTRINE_CHOICES.index(strat.get("tactical_doctrine")) / max(1, len(TACTICAL_DOCTRINE_CHOICES) - 1) if strat.get("tactical_doctrine") in TACTICAL_DOCTRINE_CHOICES else 0.0
+    ad_g = float(strat.get("adaptive_production_gain") or 0.0) / 2.5
+    silo_v = float(strat.get("silos") or 0) / 8.0
+    tr_v = float(strat.get("training_cap_factor") or 1.0) / 2.0
+    atr_v = float(strat.get("armor_training_weight") or 1.0) / 3.0
     return np.asarray(
         pw_shares + [eco_num, civ_months / 36.0, ref, dock, nav_cap, up_med, up_hvy, up_mech, ag, occ_idx, coast, neut, exch, spear, min_r, ussr_m,
-                     t_p_idx, t_w_idx, t_rat, e_idx, c_idx, c_trig, a_idx],
+                     t_p_idx, t_w_idx, t_rat, e_idx, c_idx, c_trig, a_idx,
+                     ld_idx, ad_idx, nd_idx, nm_idx, td_idx, ad_g, silo_v, tr_v, atr_v],
         dtype=float,
     )
 
@@ -539,6 +582,24 @@ def _crossover_and_mutate(s1, s2, rng, tag="GER", mut_rate=0.28):
         child["conscription_trigger_k"] = rng.choice((None, 200.0, 400.0, 700.0, 1000.0))
     if rng.random() < mut_rate:
         child["advisor_focus"] = rng.choice(ADVISOR_FOCUS_CHOICES)
+    if rng.random() < mut_rate:
+        child["land_doctrine"] = rng.choice(LAND_DOCTRINE_CHOICES)
+    if rng.random() < mut_rate:
+        child["air_doctrine"] = rng.choice(AIR_DOCTRINE_CHOICES)
+    if rng.random() < mut_rate:
+        child["naval_doctrine"] = rng.choice(NAVAL_DOCTRINE_CHOICES)
+    if rng.random() < mut_rate:
+        child["naval_mix"] = rng.choice(NAVAL_MIX_CHOICES)
+    if rng.random() < mut_rate:
+        child["tactical_doctrine"] = rng.choice(TACTICAL_DOCTRINE_CHOICES)
+    if rng.random() < mut_rate:
+        child["adaptive_production_gain"] = round(max(0.0, min(2.5, float(child.get("adaptive_production_gain") or 0.5) + rng.gauss(0.0, 0.4))), 2)
+    if rng.random() < mut_rate:
+        child["silos"] = rng.choice((None, 0, 2, 4, 8))
+    if rng.random() < mut_rate:
+        child["training_cap_factor"] = round(max(0.5, min(2.0, float(child.get("training_cap_factor") or 1.0) + rng.gauss(0.0, 0.25))), 2)
+    if rng.random() < mut_rate:
+        child["armor_training_weight"] = round(max(0.5, min(3.0, float(child.get("armor_training_weight") or 1.0) + rng.gauss(0.0, 0.4))), 2)
     if rng.random() < mut_rate:
         child["coastal_garrison_share"] = rng.choice((0.0, 0.08, 0.14, 0.20))
     if rng.random() < mut_rate:

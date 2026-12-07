@@ -65,6 +65,12 @@ DEFAULT = dict(economy="growth",        # HEURISTIC. "ai": the historical plan (
                attack_exchange_ratio=None,   # optional float in [0.8, 5.0]: min def/atk org-loss ratio to launch assault
                armor_spearhead=None,         # optional bool: restrict infantry-only assaults to high exchange ratios
                min_attack_ready=None,        # optional float in [0.3, 0.95]: min avg attacker str/equip fill to attack
+               tactical_doctrine=None,       # optional maneuver/encirclement doctrine ("broad_front", "armored_pincers", "elastic_trap", "deep_infiltration")
+               land_doctrine=None,           # optional grand land doctrine
+               air_doctrine=None,            # optional grand air doctrine
+               naval_doctrine=None,          # optional grand naval doctrine
+               naval_mix=None,               # optional naval ship mix ("subs", "surface", "carriers", "balanced")
+               adaptive_production_gain=None,  # optional float in [0.0, 2.5]: closed-loop deficit boost on military production
                use_paradrops=None,           # optional bool: proactively win air superiority & paradrop enemy ports/VPs
                inf_support=None,             # optional list of support companies (anti_air, anti_tank, artillery, rocket_artillery, ...)
                inf_line_extra=None,          # optional line battalion added to infantry template once unlocked
@@ -349,6 +355,24 @@ class Player:
         if self.strategy["min_attack_ready"] is not None:
             self.strategy["min_attack_ready"] = _finite_real(
                 self.strategy["min_attack_ready"], "min_attack_ready", low=0.3, high=0.95)
+        if self.strategy["tactical_doctrine"] is not None:
+            if self.strategy["tactical_doctrine"] not in ("broad_front", "armored_pincers", "elastic_trap", "deep_infiltration"):
+                raise ValueError(f"invalid tactical_doctrine: {self.strategy['tactical_doctrine']!r}")
+        if self.strategy["land_doctrine"] is not None:
+            if self.strategy["land_doctrine"] not in ("new_mobile_warfare", "superior_firepower", "grand_battleplan", "mass_assault"):
+                raise ValueError(f"invalid land_doctrine: {self.strategy['land_doctrine']!r}")
+        if self.strategy["air_doctrine"] is not None:
+            if self.strategy["air_doctrine"] not in ("new_battlefield_support", "new_operational_integrity", "new_strategic_destruction"):
+                raise ValueError(f"invalid air_doctrine: {self.strategy['air_doctrine']!r}")
+        if self.strategy["naval_doctrine"] is not None:
+            if self.strategy["naval_doctrine"] not in ("new_convoy_raiding", "new_fleet_in_being", "new_base_strike"):
+                raise ValueError(f"invalid naval_doctrine: {self.strategy['naval_doctrine']!r}")
+        if self.strategy["naval_mix"] is not None:
+            if self.strategy["naval_mix"] not in ("subs", "surface", "carriers", "balanced"):
+                raise ValueError(f"invalid naval_mix: {self.strategy['naval_mix']!r}")
+        if self.strategy["adaptive_production_gain"] is not None:
+            self.strategy["adaptive_production_gain"] = _finite_real(
+                self.strategy["adaptive_production_gain"], "adaptive_production_gain", low=0.0, high=2.5)
         if self.strategy["refineries_from"] is not None:
             self.strategy["refineries_from"] = _iso_date(self.strategy["refineries_from"], "refineries_from")
         if self.strategy["use_paradrops"] is not None and not isinstance(self.strategy["use_paradrops"], bool):
@@ -412,6 +436,7 @@ class Player:
             or self.strategy["attack_exchange_ratio"] is not None
             or self.strategy["armor_spearhead"] is not None
             or self.strategy["min_attack_ready"] is not None
+            or self.strategy["tactical_doctrine"] is not None
         ):
             if getattr(w, "defense_policy", None) is None:
                 w.defense_policy = {}
@@ -421,7 +446,20 @@ class Player:
                 attack_exchange_ratio=self.strategy["attack_exchange_ratio"],
                 armor_spearhead=bool(self.strategy["armor_spearhead"]),
                 min_attack_ready=self.strategy["min_attack_ready"] or 0.0,
+                tactical_doctrine=self.strategy["tactical_doctrine"],
             )
+        if self.strategy["land_doctrine"] or self.strategy["air_doctrine"] or self.strategy["naval_doctrine"]:
+            if getattr(w, "doctrine_policy", None) is None:
+                w.doctrine_policy = {}
+            w.doctrine_policy[tag] = dict(
+                land=self.strategy["land_doctrine"],
+                air=self.strategy["air_doctrine"],
+                sea=self.strategy["naval_doctrine"],
+            )
+        if self.strategy["naval_mix"] is not None:
+            if getattr(w, "naval_policy", None) is None:
+                w.naval_policy = {}
+            w.naval_policy[tag] = self.strategy["naval_mix"]
         if self.strategy["use_paradrops"] and country is not None:
             self._maybe_plan_paradrop(w, country, tag)
         if country is not None and (
@@ -725,6 +763,15 @@ class Player:
                 active[item] = active.get(item, 0.0) + wt
         if not active:
             active = {"infantry_equipment": 1.0}
+        gain = self.strategy["adaptive_production_gain"]
+        if gain and gain > 0.0:
+            raw_def = forces.deficit(country)
+            stock = country.equipment + country.air
+            for item in list(active):
+                need = raw_def.get(item, 0.0)
+                shortage = need - stock.get(item, 0.0)
+                if shortage > 0.0:
+                    active[item] *= 1.0 + gain * min(2.0, shortage / max(100.0, need))
         return industry.apportion(active, capacity)
 
     def choose_production(self, w, country):

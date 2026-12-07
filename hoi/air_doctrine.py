@@ -231,11 +231,15 @@ def daily(w, flying):
 def _buy(w, country, d, ctx, weight):
     s = state(country)
     xp = country.xp["air"]
-    if s["grand"] is None:
-        scored = sorted(((weight(ctx, get(b, "ai_will_do", 1.0), 1.0), n) for n, b in d.grand.items()), reverse=True)
-        if not scored or scored[0][0] <= 0:
-            return
-        best = scored[0][1]
+    pref = (getattr(w, "doctrine_policy", None) or {}).get(country.tag, {}).get("air")
+    if s["grand"] is None or (pref in d.grand and s["grand"] != pref):
+        if pref in d.grand:
+            best = pref
+        else:
+            scored = sorted(((weight(ctx, get(b, "ai_will_do", 1.0), 1.0), n) for n, b in d.grand.items()), reverse=True)
+            if not scored or scored[0][0] <= 0:
+                return
+            best = scored[0][1]
         price = cost(w, country, float(get(d.grand[best], "xp_cost", 100)))
         if xp >= price:
             country.xp["air"] -= price
