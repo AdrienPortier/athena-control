@@ -74,10 +74,12 @@ REF_FROM_DATES = (None, "1937-07-01", "1938-01-01", "1938-07-01", "1939-01-01", 
 SUPPORT_PRESETS = (
     None,
     ["anti_air", "artillery", "engineer"],
+    ["anti_air", "artillery", "engineer", "recon"],
     ["anti_air", "anti_tank", "artillery", "logistics_company"],
     ["anti_air", "rocket_artillery", "engineer", "logistics_company"],
+    ["anti_air", "engineer", "logistics_company", "maintenance_company"],
 )
-LINE_EXTRA_CHOICES = (None, "artillery_brigade", "anti_air_brigade", "anti_tank_brigade", "rocket_artillery_brigade")
+LINE_EXTRA_CHOICES = (None, "artillery_brigade", "anti_air_brigade", "anti_tank_brigade", "rocket_artillery_brigade", "heavy_armor")
 SF_CHOICES = (None, "paratrooper", "mountaineers", "marine")
 OCC_LAWS = (
     None,
@@ -235,10 +237,35 @@ def build_archetypes(tag="GER"):
         ("arch_23_fortress_surgical", dict(economy="growth", civ_until="1937-07-01", refineries=6, dockyards_build=12,
             coastal_garrison_share=0.22, neutral_threat_floor=0.40, attack_exchange_ratio=2.8, armor_spearhead=True, min_attack_ready=0.80,
             production_weights=_base_pw(medium_tank_chassis=3.5, small_plane_airframe=5.0, small_plane_cas_airframe=2.0, anti_air_equipment=1.0))),
-        ("arch_24_hybrid_champions", dict(economy="ai", civ_until="1938-01-01", refineries=6, dockyards_build=14,
+        ("arch_24_hybrid_champions", dict(economy="ai", civ_until="1938-01-01", refineries=6, refineries_from="1938-07-01", dockyards_build=14,
             production_weights=_base_pw(infantry_equipment=2.8, artillery_equipment=0.9, motorized_equipment=1.2, medium_tank_chassis=1.8, small_plane_airframe=5.5, small_plane_cas_airframe=2.8, small_plane_naval_bomber_airframe=1.0),
             nav_bomber_cap=250, coastal_garrison_share=0.12, neutral_threat_floor=0.35, attack_exchange_ratio=1.8, armor_spearhead=True, min_attack_ready=0.70,
             create_agency=True, collab_heavy=True, occupation_law="civilian_oversight")),
+        # --- 2025-2026 Gotterdammerung community meta archetypes ---
+        ("meta_25_space_marines", dict(economy="growth", civ_until="1937-07-01", refineries=8, refineries_from="1938-07-01", dockyards_build=6,
+            production_weights=_base_pw(infantry_equipment=3.5, heavy_tank_chassis=3.2, anti_air_equipment=1.2, artillery_equipment=1.2, small_plane_airframe=4.5, small_plane_cas_airframe=1.5),
+            inf_line_extra="heavy_armor", inf_support=["anti_air", "artillery", "engineer", "logistics_company"],
+            upgrade_panzer_to_medium=False, upgrade_panzer_to_heavy=True, attack_exchange_ratio=2.2, min_attack_ready=0.75, coastal_garrison_share=0.12)),
+        ("meta_26_1940_clean_sweep", dict(economy="ai", civ_until="1937-07-01", refineries=10, refineries_from="1938-01-01", dockyards_build=6,
+            production_weights=_base_pw(infantry_equipment=2.5, artillery_equipment=1.0, medium_tank_chassis=3.0, small_plane_airframe=6.0, small_plane_cas_airframe=2.5, transport_plane_equipment=1.2),
+            use_paradrops=True, special_forces_focus="paratrooper", create_agency=True, collab_heavy=True, occupation_law="civilian_oversight",
+            inf_line_extra="artillery_brigade", inf_support=["anti_air", "artillery", "engineer", "recon"],
+            armor_spearhead=True, attack_exchange_ratio=1.8, ussr_date="1941-06-22")),
+        ("meta_27_gotterdammerung_9_1_pz30", dict(economy="growth", civ_until="1937-07-01", refineries=8, refineries_from="1938-07-01", dockyards_build=12,
+            production_weights=_base_pw(infantry_equipment=2.8, artillery_equipment=1.2, anti_air_equipment=0.9, motorized_equipment=1.6, medium_tank_chassis=4.5, small_plane_airframe=5.0, small_plane_cas_airframe=2.2, small_plane_naval_bomber_airframe=1.0),
+            inf_line_extra="artillery_brigade", inf_support=["anti_air", "artillery", "engineer", "recon"],
+            nav_bomber_cap=250, armor_spearhead=True, attack_exchange_ratio=2.0, min_attack_ready=0.70, coastal_garrison_share=0.12)),
+        ("meta_28_mountain_elite", dict(economy="growth", civ_until="1937-01-01", refineries=6, refineries_from="1938-07-01", dockyards_build=6,
+            production_weights=_base_pw(infantry_equipment=4.0, artillery_equipment=2.2, anti_air_equipment=1.0, support_equipment=1.0, small_plane_airframe=4.5, small_plane_cas_airframe=3.0),
+            special_forces_focus="mountaineers", inf_line_extra="artillery_brigade", inf_support=["anti_air", "artillery", "engineer", "logistics_company"],
+            attack_exchange_ratio=2.3, min_attack_ready=0.75)),
+        ("meta_29_meatshield_air_tank", dict(economy="ai", civ_until="1937-01-01", refineries=10, refineries_from="1938-01-01", dockyards_build=0,
+            production_weights=_base_pw(infantry_equipment=1.8, anti_air_equipment=0.8, medium_tank_chassis=5.0, motorized_equipment=1.8, small_plane_airframe=6.5, small_plane_cas_airframe=3.5, transport_plane_equipment=1.0),
+            use_paradrops=True, inf_support=["anti_air", "engineer"], armor_spearhead=True, attack_exchange_ratio=2.4, coastal_garrison_share=0.14)),
+        ("meta_30_growth_urban_snowball", dict(economy="growth", civ_until="1938-01-01", refineries=12, refineries_from="1938-07-01", dockyards_build=12,
+            production_weights=_base_pw(infantry_equipment=2.6, artillery_equipment=1.0, anti_air_equipment=0.8, rocket_artillery_equipment=1.2, medium_tank_chassis=3.8, small_plane_airframe=5.5, small_plane_cas_airframe=2.5, transport_plane_equipment=1.0),
+            use_paradrops=True, create_agency=True, collab_heavy=True, occupation_law="civilian_oversight",
+            inf_support=["anti_air", "rocket_artillery", "engineer", "logistics_company"], armor_spearhead=True, attack_exchange_ratio=2.0)),
     ]
     return [(name, _make_strat(tag=tag, **cfg)) for name, cfg in specs]
 
