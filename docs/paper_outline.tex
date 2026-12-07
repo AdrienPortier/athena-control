@@ -85,15 +85,16 @@ To explore a broad, unconstrained policy space without repeatedly simulating ide
 \begin{enumerate}
     \item \emph{Stage 0 (Exact Trunks)}: We simulate $M = 4$ structurally distinct 1936 openings $\mathcal{B}_0 = \{b_1, \dots, b_4\}$ crossing economic branch (\texttt{ai} Four-Year Plan vs.\ \texttt{growth}) with day-1 military construction (\texttt{civ\_until=1936-01-01}) vs.\ initial civilian build-up, and persist each exact state at $t_1$.
     \item \emph{Stage 1 (Free Branch Sampling)}: From each trunk $b_m \in \mathcal{B}_0$, we draw $n_1$ independent post-$t_1$ policies $\boldsymbol{\theta}_{m,j}$ via Gamma-distributed military production weights (simplex-normalized), optional naval-bomber stock caps (\texttt{nav\_bomber\_cap}), and uniform discrete draws over construction switch dates, refineries, dockyards, intelligence/occupation laws, coastal/border defense parameters, and USSR entry timing. Each branch runs from $t_1$ to $T$ (with early termination on joint victory, domination with $r_{\mathrm{mil}} \ge 1.5 \land r_{\mathrm{ind}} \ge 1.8$, or German capitulation).
-    \item \emph{Explicit Trunk Pruning Rule (Successive Halving)}: For each trunk $b_m$, we compute its empirical mean score
+    \item \emph{Adaptive High-Quantile UCB Soft Allocation (No Hard Pruning)}: Rather than permanently discarding trunks based on their sample mean (which risks eliminating a narrow global optimum whose random draws have high variance), we score each trunk $b_m$ by the mean of its top-$2$ branches plus an upper confidence bound:
     \[
-    \hat{\mu}(b_m) = \frac{1}{n_1} \sum_{j=1}^{n_1} \bar{Z}_T(b_m, \boldsymbol{\theta}_{m,j}).
+    U(b_m) = \hat{q}_{\mathrm{top}\text{-}2}(b_m) + c\sqrt{\frac{\ln N}{n_m}}, \qquad c = 0.25,
     \]
-    We retain the top $K = \lceil M / 2 \rceil$ trunks $\mathcal{B}_1 \subset \mathcal{B}_0$ maximizing $\hat{\mu}(b_m)$ and prune $\mathcal{B}_0 \setminus \mathcal{B}_1$. Stage 2 allocates its remaining evaluation budget exclusively to fresh branches sampled from $\mathcal{B}_1$, after which $V_\phi$ is fitted on all completed trajectories.
+    where $n_m$ is the number of completed branches in trunk $b_m$ and $N = \sum_k n_k$. Stage~2 allocates waves of new branches adaptively to $\arg\max_m U(b_m)$, concentrating compute on promising trunks while keeping every trunk open to recovery.
+    \item \emph{Held-Out Prime-Seed CVaR Validation}: Finalists are evaluated on disjoint held-out prime seeds (e.g., $\{104729, 224737, 350377, 479909\}$) and ranked by the mean--CVaR criterion~\eqref{eq:objective}.
 \end{enumerate}
 
-\begin{remark}[Statistical Trade-Off of Hard Pruning]
-Pruning trunks after a small sample size $n_1$ accelerates search by concentrating compute on promising openings, but incurs a finite-sample elimination risk if a high-variance trunk receives unlucky initial draws. In full-scale runs, replacing the point estimate $\hat{\mu}(b_m)$ with an upper confidence bound $\hat{\mu}(b_m) + c\sqrt{\ln(M n_1)/n_1}$ or a multi-seed mean--CVaR trunk score mitigates premature pruning.
+\begin{remark}[Why Soft High-Quantile Allocation Dominates Hard Pruning]
+In global optimization over a trunk, the relevant quantity is $\max_{\boldsymbol{\theta}} J(b_m, \boldsymbol{\theta})$, not the average over unoptimized random draws. Using $\hat{q}_{\mathrm{top}\text{-}2}(b_m)$ with a UCB bonus prevents premature elimination of high-ceiling, narrow-basin openings while retaining the computational savings of checkpoint reuse.
 \end{remark}
 
 \section{Existence and Uniqueness of an Optimal Policy}

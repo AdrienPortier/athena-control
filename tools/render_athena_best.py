@@ -300,7 +300,7 @@ def run_best_video_and_tree(brief_path, fast_preview=True, war_stride=3, keep_pi
     with open(tmp_pkl, "wb") as f:
         pickle.dump(rec_data, f, protocol=pickle.HIGHEST_PROTOCOL)
     try:
-        dashboard.video(tmp_pkl, mp4_path, seconds=seconds, hold=3, peace_repeat=4, fast_preview=fast_preview, max_mb=9.5 if fast_preview else None)
+        dashboard.video(tmp_pkl, mp4_path, seconds=seconds, hold=3, peace_repeat=4, fast_preview=fast_preview, max_mb=9.5)
     finally:
         if not keep_pickle and os.path.exists(tmp_pkl):
             os.remove(tmp_pkl)

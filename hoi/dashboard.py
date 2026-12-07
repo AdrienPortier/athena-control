@@ -858,9 +858,10 @@ def video(recorded, path, seconds=140, hold=3, workers=None, peace_repeat=4, fas
     effective = sum(repeats)
     per_second = max(3, math.ceil(effective / max(10, seconds - hold - 1)))     # slower, readable war speed
     vf = f"scale=1280:720,fps={max(24, per_second)}" if fast_preview else f"fps={max(30, per_second)}"
-    if fast_preview and max_mb:
-        target_kbps = max(250, min(600, int((max_mb * 7800.0) / max(15, seconds))))
-        preset_args = ["-preset", "fast", "-b:v", f"{target_kbps}k", "-maxrate", f"{int(target_kbps * 1.35)}k",
+    if max_mb:
+        target_kbps = max(250, min(600, int((max_mb * 7600.0) / max(15, seconds))))
+        preset = "fast" if fast_preview else "medium"
+        preset_args = ["-preset", preset, "-b:v", f"{target_kbps}k", "-maxrate", f"{int(target_kbps * 1.35)}k",
                        "-bufsize", f"{int(target_kbps * 2.5)}k"]
     else:
         preset_args = ["-crf", "20"]

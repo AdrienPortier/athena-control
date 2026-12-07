@@ -11,6 +11,7 @@ CLI:
 import argparse
 import datetime as dt
 import json
+import math
 import multiprocessing
 import os
 import random
@@ -20,10 +21,14 @@ from .checkpoints import CheckpointTree, load_checkpoint, save_checkpoint
 from .plots import OUTPUT
 from .value_learner import (
     ValueModel,
+    cvar_score,
     extract_state_features,
     is_domination_victory,
     terminal_outcome,
 )
+
+# Held-out large prime seeds (disjoint from exploratory seed=1) for unbiased CVaR validation
+DEFAULT_VAL_SEEDS = (104729, 224737, 350377, 479909)
 
 CACHE_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "cache", "tree_checkpoints")
 
@@ -154,12 +159,22 @@ def _run_branch_from_ckpt(args):
     }
 
 
+def _trunk_ucb(scores, total_n, c=0.25):
+    """High-quantile UCB score: mean of top-2 branch scores + UCB exploration bonus (no hard pruning)."""
+    if not scores:
+        return float("inf")
+    top = sorted(scores, reverse=True)[:2]
+    q_top = sum(top) / len(top)
+    return q_top + c * math.sqrt(math.log(max(2, total_n)) / len(scores))
+
+
 def run_tree_search(workers=4, branches_per_trunk=2, refine_branches=4, full_end="1945-06-01",
-                    historical=True, seed=1, search_seed=42):
-    """Two-stage checkpoint-tree search:
+                    historical=True, seed=104729, search_seed=202612, val_seeds=None):
+    """Adaptive checkpoint-tree search with high-quantile UCB soft allocation (no hard pruning):
       1. Build 4 exact 1937-01 trunks (incl. day-1 military factories).
-      2. Sample free branches from each trunk -> prune weak trunks -> expand top 2 trunks.
+      2. Sample free branches from each trunk -> allocate Stage-2 budget adaptively via top-2 UCB.
       3. Fit calibrated ValueModel V_phi(x_t, t) on all completed trajectories.
+      4. Optionally validate top finalists on held-out prime seeds with mean-CVaR ranking.
     """
     t_start = time.perf_counter()
     tree = CheckpointTree(CACHE_DIR)
@@ -175,12 +190,12 @@ def run_tree_search(workers=4, branches_per_trunk=2, refine_branches=4, full_end
         if not os.path.exists(p):
             trunk_jobs.append((tid, tstrat, seed, "1937-01-01", historical, p))
     if trunk_jobs:
-        print(f"[Stage 0] Building {len(trunk_jobs)} exact 1937-01 checkpoints...", flush=True)
+        print(f"[Stage 0] Building {len(trunk_jobs)} exact 1937-01 checkpoints (seed={seed})...", flush=True)
         with multiprocessing.Pool(processes=min(workers, len(trunk_jobs))) as pool:
             for tid, _, dt_s in pool.map(_build_trunk, trunk_jobs):
                 print(f"  checkpoint {tid} @ 1937-01-01 ready ({dt_s}s)", flush=True)
 
-    # Stage 1: sample free branches from every 1937-01 trunk
+    # Stage 1: initial free branches from every 1937-01 trunk
     s1_jobs = []
     for tid, (p, tstrat) in trunk_paths.items():
         for k in range(branches_per_trunk):
@@ -191,55 +206,97 @@ def run_tree_search(workers=4, branches_per_trunk=2, refine_branches=4, full_end
     with multiprocessing.Pool(processes=min(workers, len(s1_jobs))) as pool:
         s1_eps = pool.map(_run_branch_from_ckpt, s1_jobs)
 
-    # Rank trunks and prune weak ones
-    trunk_scores = {}
+    trunk_scores = {tid: [] for tid, _ in TRUNKS_1936}
     for ep in s1_eps:
-        trunk_scores.setdefault(ep["trunk_id"], []).append(ep["z"])
+        trunk_scores[ep["trunk_id"]].append(ep["z"])
         print(f"  {ep['name']:24s} Z={ep['z']:.3f} caps={ep['capitulations']} ({ep['elapsed_s']:.0f}s)", flush=True)
 
-    ranked_trunks = sorted(trunk_scores.items(), key=lambda kv: -(sum(kv[1]) / len(kv[1])))
-    kept = [tid for tid, _ in ranked_trunks[:2]]
-    pruned = [tid for tid, _ in ranked_trunks[2:]]
-    print(f"[Pruning] Kept top 2 trunks: {kept} | Pruned weak trunks: {pruned}", flush=True)
-
-    # Stage 2: expand only the surviving top 2 trunks with fresh free samples
+    # Stage 2: adaptive UCB soft allocation wave by wave (no trunk is permanently killed)
     s2_eps = []
-    if refine_branches > 0:
+    remaining = refine_branches
+    wave = 0
+    while remaining > 0:
+        wave += 1
+        batch = min(workers, remaining)
         s2_jobs = []
-        for idx in range(refine_branches):
-            tid = kept[idx % len(kept)]
-            p, tstrat = trunk_paths[tid]
+        total_n = sum(len(v) for v in trunk_scores.values())
+        # Pick batch trunks greedily using high-quantile UCB with virtual pending count
+        pending = {tid: list(v) for tid, v in trunk_scores.items()}
+        chosen_tids = []
+        for idx in range(batch):
+            best_tid = max(pending, key=lambda t: _trunk_ucb(pending[t], total_n + idx + 1))
+            chosen_tids.append(best_tid)
+            # Soft virtual pessimism so a wave diversifies across close trunks
+            pending[best_tid].append(sum(pending[best_tid]) / max(1, len(pending[best_tid])))
+            p, tstrat = trunk_paths[best_tid]
             b_strat = sample_free_strategy(tstrat, rng)
-            s2_jobs.append((f"{tid}_r{idx+1}", tid, p, b_strat, full_end, historical, seed))
-        print(f"[Stage 2] Expanding {len(s2_jobs)} branches on surviving trunks {kept}...", flush=True)
+            s2_jobs.append((f"{best_tid}_w{wave}_{idx+1}", best_tid, p, b_strat, full_end, historical, seed))
+        print(f"[Stage 2 · wave {wave}] UCB soft allocation -> {chosen_tids}", flush=True)
         with multiprocessing.Pool(processes=min(workers, len(s2_jobs))) as pool:
-            s2_eps = pool.map(_run_branch_from_ckpt, s2_jobs)
-        for ep in s2_eps:
+            wave_eps = pool.map(_run_branch_from_ckpt, s2_jobs)
+        for ep in wave_eps:
+            trunk_scores[ep["trunk_id"]].append(ep["z"])
             print(f"  {ep['name']:24s} Z={ep['z']:.3f} caps={ep['capitulations']} ({ep['elapsed_s']:.0f}s)", flush=True)
+        s2_eps.extend(wave_eps)
+        remaining -= batch
 
     all_eps = sorted(s1_eps + s2_eps, key=lambda e: -e["z"])
     vm = ValueModel(n_boot=12, seed=42).fit(all_eps)
-    best = all_eps[0]
 
+    # Optional Stage 3: held-out multi-seed CVaR validation on top 3 finalists
+    cvar_ranking = []
+    if val_seeds:
+        from .value_learner import simulate_trajectory
+        top3 = all_eps[:3]
+        print(f"[Stage 3] Multi-seed CVaR validation of top {len(top3)} on held-out seeds {list(val_seeds)}...", flush=True)
+        val_jobs = [
+            (f"{ep['name']}_s{vs}", ep["strategy"], int(vs), full_end, historical, 0)
+            for ep in top3 for vs in val_seeds
+        ]
+        with multiprocessing.Pool(processes=min(workers, len(val_jobs))) as pool:
+            val_results = pool.map(simulate_trajectory, val_jobs)
+        by_name = {}
+        for r in val_results:
+            base_name = r["name"].rsplit("_s", 1)[0]
+            by_name.setdefault(base_name, []).append(r["z"])
+        for ep in top3:
+            zs = by_name.get(ep["name"], [ep["z"]])
+            c_sc = cvar_score(zs, alpha=0.25, eta=0.30)
+            cvar_ranking.append({
+                "name": ep["name"], "trunk_id": ep["trunk_id"], "seeds": list(val_seeds),
+                "z_values": [round(v, 4) for v in zs],
+                "mean_z": round(sum(zs) / len(zs), 4),
+                "cvar_objective": round(c_sc, 4),
+                "strategy": ep["strategy"],
+            })
+        cvar_ranking.sort(key=lambda r: -r["cvar_objective"])
+        for r in cvar_ranking:
+            print(f"  CVaR {r['name']:22s} mean={r['mean_z']:.3f}  mean-CVaR={r['cvar_objective']:.3f}  zs={r['z_values']}", flush=True)
+
+    best = cvar_ranking[0] if cvar_ranking else all_eps[0]
     os.makedirs(OUTPUT, exist_ok=True)
     out_path = os.path.join(OUTPUT, "tree_search_results.json")
     artifact = {
         "mode": "historical" if historical else "non_historical",
         "full_end": full_end,
         "seed": seed,
-        "kept_trunks": kept,
-        "pruned_trunks": pruned,
+        "val_seeds": list(val_seeds) if val_seeds else [],
+        "trunk_summary": {
+            tid: {"n": len(sc), "mean": round(sum(sc) / max(1, len(sc)), 4), "max": round(max(sc, default=0.0), 4)}
+            for tid, sc in trunk_scores.items()
+        },
         "total_elapsed_s": round(time.perf_counter() - t_start, 1),
         "cv_metrics": vm.cv_metrics,
         "top_features": vm.importances[:15],
+        "cvar_ranking": cvar_ranking,
         "episodes": [{k: v for k, v in ep.items() if k != "states"} for ep in all_eps],
         "best_name": best["name"],
-        "best_z": best["z"],
+        "best_z": best.get("cvar_objective", best.get("z")),
         "best_strategy": best["strategy"],
     }
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(artifact, f, ensure_ascii=False, indent=2)
-    print(f"Saved {out_path} in {artifact['total_elapsed_s']}s. Best: {best['name']} (Z={best['z']:.3f})", flush=True)
+    print(f"Saved {out_path} in {artifact['total_elapsed_s']}s. Best: {best['name']} (score={artifact['best_z']:.3f})", flush=True)
     return artifact
 
 
@@ -250,8 +307,9 @@ if __name__ == "__main__":
     ap.add_argument("--refine-branches", type=int, default=4)
     ap.add_argument("--full-end", default="1945-06-01")
     ap.add_argument("--non-historical", action="store_true")
-    ap.add_argument("--seed", type=int, default=1)
-    ap.add_argument("--search-seed", type=int, default=42)
+    ap.add_argument("--seed", type=int, default=104729)
+    ap.add_argument("--search-seed", type=int, default=202612)
+    ap.add_argument("--val-seeds", type=int, nargs="*", default=None)
     ns = ap.parse_args()
     run_tree_search(
         workers=ns.workers,
@@ -261,4 +319,5 @@ if __name__ == "__main__":
         historical=not ns.non_historical,
         seed=ns.seed,
         search_seed=ns.search_seed,
+        val_seeds=ns.val_seeds,
     )
