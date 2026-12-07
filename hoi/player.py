@@ -46,6 +46,14 @@ DEFAULT = dict(economy="growth",        # HEURISTIC. "ai": the historical plan (
                training_cap_factor=None,  # optional float in [0.25, 3.0]
                armor_training_weight=None,  # optional float in [0.0, 5.0]
                law_priorities=None,     # optional {law_name: nonnegative weight}
+               trade_law_peace=None,    # optional target trade law in peace ("free_trade", "export_focus", "limited_exports", "closed_economy")
+               trade_law_war=None,      # optional target trade law in war / resource stress
+               trade_import_civ_ratio=None,  # optional float in [0.05, 0.80]: step down trade openness if civ spent on trade / civ > ratio
+               economy_law_target=None, # optional target economy law ("partial_economic_mobilisation", "war_economy", "tot_economic_mobilisation", "totaler_krieg_economy")
+               tot_mob_min_manpower_k=None,  # optional float in [50.0, 3000.0]: min free manpower (k) before taking tot_economic_mobilisation
+               conscription_law_cap=None,    # optional max conscription law ("limited_conscription", ..., "scraping_the_barrel")
+               conscription_trigger_k=None,  # optional float in [50.0, 2000.0]: step up conscription only when free manpower (k) < threshold
+               advisor_focus=None,      # optional dynamic advisor focus ("industry", "pp", "army", "air", "balanced")
                advisors=None,           # optional ordered list of advisor idea_tokens
                reactive_rules=None,     # optional dict of rules read strictly from view.snapshot
                intel_priorities=None,   # optional {base, war, front, occupied, resistance, counter, operations: weight >= 0}
@@ -273,9 +281,44 @@ class Player:
             self.strategy["law_priorities"] = _weight_map(self.strategy["law_priorities"], "law_priorities")
             self.choose_law = self._parametric_law
             self.has_law_priorities = True
+        _TRADE_CHOICES = ("free_trade", "export_focus", "limited_exports", "closed_economy",
+                          "autarkic_economy", "autarkic_economy_improved")
+        _ECO_CHOICES = ("civilian_economy", "low_economic_mobilisation", "partial_economic_mobilisation",
+                        "war_economy", "tot_economic_mobilisation", "totaler_krieg_economy")
+        _MAN_CHOICES = ("volunteer_only", "limited_conscription", "extensive_conscription",
+                        "service_by_requirement", "all_adults_serve", "scraping_the_barrel")
+        if self.strategy["trade_law_peace"] is not None and self.strategy["trade_law_peace"] not in _TRADE_CHOICES:
+            raise ValueError(f"invalid trade_law_peace: {self.strategy['trade_law_peace']!r}")
+        if self.strategy["trade_law_war"] is not None and self.strategy["trade_law_war"] not in _TRADE_CHOICES:
+            raise ValueError(f"invalid trade_law_war: {self.strategy['trade_law_war']!r}")
+        if self.strategy["trade_import_civ_ratio"] is not None:
+            self.strategy["trade_import_civ_ratio"] = _finite_real(
+                self.strategy["trade_import_civ_ratio"], "trade_import_civ_ratio", low=0.05, high=0.80)
+        if self.strategy["economy_law_target"] is not None and self.strategy["economy_law_target"] not in _ECO_CHOICES:
+            raise ValueError(f"invalid economy_law_target: {self.strategy['economy_law_target']!r}")
+        if self.strategy["tot_mob_min_manpower_k"] is not None:
+            self.strategy["tot_mob_min_manpower_k"] = _finite_real(
+                self.strategy["tot_mob_min_manpower_k"], "tot_mob_min_manpower_k", low=50.0, high=3000.0)
+        if self.strategy["conscription_law_cap"] is not None and self.strategy["conscription_law_cap"] not in _MAN_CHOICES:
+            raise ValueError(f"invalid conscription_law_cap: {self.strategy['conscription_law_cap']!r}")
+        if self.strategy["conscription_trigger_k"] is not None:
+            self.strategy["conscription_trigger_k"] = _finite_real(
+                self.strategy["conscription_trigger_k"], "conscription_trigger_k", low=50.0, high=2000.0)
+        if any(self.strategy[k] is not None for k in (
+            "trade_law_peace", "trade_law_war", "trade_import_civ_ratio",
+            "economy_law_target", "tot_mob_min_manpower_k",
+            "conscription_law_cap", "conscription_trigger_k"
+        )):
+            self.choose_law = self._closed_loop_law
+            self.has_law_policy = True
+        if self.strategy["advisor_focus"] is not None:
+            if self.strategy["advisor_focus"] not in ("industry", "pp", "army", "air", "balanced"):
+                raise ValueError(f"invalid advisor_focus: {self.strategy['advisor_focus']!r}")
         if self.strategy["advisors"] is not None:
             self.strategy["advisors"] = _str_list(self.strategy["advisors"], "advisors")
             self.choose_advisors = self._choose_advisors
+        elif self.strategy["advisor_focus"] is not None:
+            self.choose_advisors = self._choose_advisors_dynamic
         if self.strategy["reactive_rules"] is not None:
             self.strategy["reactive_rules"] = _reactive_rules(self.strategy["reactive_rules"])
         if self.strategy["intel_priorities"] is not None:
@@ -326,6 +369,7 @@ class Player:
         self._france_cap_date = None
         self._started_justifications = set()
         self._panzer_upgraded = False
+        self._last_trade_switch = None
 
     def __getattr__(self, name):        # every choice not redefined here is the AI's
         if name.startswith("__") and name.endswith("__"):
@@ -762,6 +806,142 @@ class Player:
         if ranked:
             return max(ranked)[1]
         return self.ai.choose_law(country, candidates)
+
+    def _closed_loop_law(self, country, candidates):
+        """Country-agnostic closed-loop controller with hysteresis across economy, trade, and conscription laws."""
+        w = self.ai.w
+        if not candidates:
+            return None
+        cand_names = [name for name, _ in candidates]
+        slot = w.c.ideas.get(cand_names[0], (None,))[0]
+        current = next((i for i in country.ideas if w.c.ideas.get(i, (None,))[0] == slot), None)
+
+        if slot == "trade_laws":
+            t_peace = self.strategy["trade_law_peace"]
+            t_war = self.strategy["trade_law_war"]
+            t_ratio = self.strategy["trade_import_civ_ratio"]
+            if t_peace is None and t_war is None and t_ratio is None:
+                return self._parametric_law(country, candidates) if self.strategy["law_priorities"] else self.ai.choose_law(country, candidates)
+            # 180-day hysteresis cooldown to prevent wasting 150 PP oscillating
+            if self._last_trade_switch is not None and (w.date - self._last_trade_switch).days < 180:
+                return None
+            order = ("free_trade", "export_focus", "limited_exports", "closed_economy")
+            at_war = bool(w.enemies(country.tag))
+            desired = (t_war or t_peace) if at_war else (t_peace or t_war)
+            if desired is None:
+                desired = current or "export_focus"
+            # Closed-loop resource-stress step-down when trade civ cost ratio exceeds threshold
+            if t_ratio is not None and desired in order:
+                civ_tot = max(1, country.eco.get("civ", 1))
+                trade_cost = country.eco.get("trade", 0)
+                if trade_cost / civ_tot > t_ratio:
+                    idx = min(len(order) - 1, order.index(desired) + 1)
+                    desired = order[idx]
+            if desired == current:
+                return None
+            if desired in cand_names:
+                self._last_trade_switch = w.date
+                return desired
+            # Fallback to nearest available tier if desired is unavailable (e.g. closed_economy requires war)
+            if desired in order:
+                d_idx = order.index(desired)
+                avail = sorted((abs(order.index(n) - d_idx), n) for n in cand_names if n in order)
+                if avail and avail[0][1] != current:
+                    cur_idx = order.index(current) if current in order else -1
+                    if cur_idx < 0 or abs(order.index(avail[0][1]) - d_idx) < abs(cur_idx - d_idx):
+                        self._last_trade_switch = w.date
+                        return avail[0][1]
+            return None
+
+        if slot == "economy":
+            target = self.strategy["economy_law_target"]
+            if target is None:
+                return self._parametric_law(country, candidates) if self.strategy["law_priorities"] else self.ai.choose_law(country, candidates)
+            eco_order = (
+                "undisturbed_isolation", "isolation", "civilian_economy",
+                "low_economic_mobilisation", "partial_economic_mobilisation",
+                "war_economy", "tot_economic_mobilisation", "totaler_krieg_economy",
+            )
+            if target not in eco_order:
+                return target if target in cand_names else None
+            t_idx = eco_order.index(target)
+            cur_idx = eco_order.index(current) if current in eco_order else -1
+            if cur_idx >= t_idx:
+                return None
+            min_mp_k = self.strategy["tot_mob_min_manpower_k"]
+            mp_k = forces.manpower_free(w, country) / 1000.0
+            best = None
+            for n in cand_names:
+                if n not in eco_order:
+                    continue
+                idx = eco_order.index(n)
+                if idx <= cur_idx or idx > t_idx:
+                    continue
+                if n in ("tot_economic_mobilisation", "totaler_krieg_economy") and mp_k < (min_mp_k if min_mp_k is not None else 500.0):
+                    continue
+                if best is None or idx > eco_order.index(best):
+                    best = n
+            return best
+
+        if slot == "mobilization_laws":
+            cap = self.strategy["conscription_law_cap"]
+            trig_k = self.strategy["conscription_trigger_k"]
+            if cap is None and trig_k is None:
+                return self._parametric_law(country, candidates) if self.strategy["law_priorities"] else self.ai.choose_law(country, candidates)
+            man_order = (
+                "disarmed_nation", "volunteer_only", "limited_conscription",
+                "extensive_conscription", "service_by_requirement",
+                "all_adults_serve", "scraping_the_barrel",
+            )
+            cur_idx = man_order.index(current) if current in man_order else -1
+            cap_idx = man_order.index(cap) if cap in man_order else len(man_order) - 1
+            if cur_idx >= cap_idx:
+                return None
+            mp_k = forces.manpower_free(w, country) / 1000.0
+            threshold = trig_k if trig_k is not None else 400.0
+            if mp_k >= threshold:
+                return None
+            # Step up by the lowest available tier above current (avoid jumping straight to scraping_the_barrel)
+            higher = sorted((man_order.index(n), n) for n in cand_names if n in man_order and cur_idx < man_order.index(n) <= cap_idx)
+            return higher[0][1] if higher else None
+
+        return self._parametric_law(country, candidates) if self.strategy["law_priorities"] else self.ai.choose_law(country, candidates)
+
+    def _choose_advisors_dynamic(self, w, country):
+        """Country-agnostic dynamic advisor selector based on `advisor_focus` trait weights."""
+        focus = self.strategy["advisor_focus"]
+        if not focus or country.political_power < 180:
+            return []
+        trait_defs = characters.defs().traits
+        focus_keys = {
+            "industry": ("production_speed", "industrial_capacity", "consumer_goods", "factory", "line_change", "research_speed"),
+            "pp": ("political_power", "stability", "war_support", "compliance"),
+            "army": ("army_", "armor", "motorized", "artillery", "org", "breakthrough", "planning", "experience_gain_army"),
+            "air": ("air_", "cas", "fighter", "experience_gain_air", "ace"),
+            "balanced": ("production_speed", "industrial_capacity", "political_power", "army_attack", "air_superiority", "research_speed"),
+        }[focus]
+        best_score, best_token = 0.0, None
+        for cid in sorted(country.characters):
+            ch = w.chars.get(cid)
+            if ch is None or ch.dead:
+                continue
+            for token, role in ch.advisor_roles.items():
+                if token in country.ideas:
+                    continue
+                if country.political_power < role.get("cost", 150.0) + 30.0:
+                    continue
+                score = 0.0
+                for tr in role.get("traits", ()):
+                    mods = trait_defs.get(tr, {})
+                    for k, val in mods.items():
+                        if any(fk in k for fk in focus_keys):
+                            score += abs(val) * (10.0 if "consumer_goods" in k and val < 0 else 5.0 if val > 0 else 0.0)
+                if score > best_score:
+                    best_score, best_token = score, token
+        if best_token and characters.hire_advisor(w, country, best_token) is None:
+            w.log(country.tag, "advisor", "hire", best_token)
+            return [best_token]
+        return []
 
     def _choose_advisors(self, w, country):
         if country.tag != "GER" or not self.strategy["advisors"]:

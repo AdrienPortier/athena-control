@@ -267,8 +267,9 @@ class Engine:
             body = w.c.ideas[picked][1]
             new = weight(ctx, get(body, "ai_will_do", []), 0.0)
             old = weight(ctx, get(w.c.ideas[current][1], "ai_will_do", []), 0.0) if current else 0.0
-            override = (getattr(chooser, "has_law_priorities", False)
-                        and (chooser.strategy.get("law_priorities") or {}).get(picked, 0.0) > 0)
+            override = (getattr(chooser, "has_law_policy", False)
+                        or (getattr(chooser, "has_law_priorities", False)
+                            and (chooser.strategy.get("law_priorities") or {}).get(picked, 0.0) > 0))
             if new > old or override:
                 country.political_power -= value(ctx, get(body, "cost", "150"), 150)
                 run(ctx, [("add_ideas", "=", picked)])

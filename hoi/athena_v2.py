@@ -87,8 +87,14 @@ OCC_LAWS = (
     "local_police_force",
     "secret_police",
     "military_governor_occupation",
+    "martial_law",
     "harsh_quotas",
 )
+TRADE_PEACE_CHOICES = (None, "free_trade", "export_focus", "limited_exports")
+TRADE_WAR_CHOICES = (None, "free_trade", "export_focus", "limited_exports", "closed_economy")
+ECO_LAW_CHOICES = (None, "partial_economic_mobilisation", "war_economy", "tot_economic_mobilisation")
+CONSCRIPTION_CAP_CHOICES = (None, "extensive_conscription", "service_by_requirement", "all_adults_serve", "scraping_the_barrel")
+ADVISOR_FOCUS_CHOICES = (None, "industry", "pp", "army", "air", "balanced")
 RESEARCH_PRESETS = (
     None,
     {"industry": 2.5, "armor": 2.5, "air_equipment": 2.0},
@@ -163,6 +169,14 @@ def _make_strat(tag="GER", **kw):
         ussr_date=kw.pop("ussr_date", None) if tag == "GER" else None,
         research_priorities=kw.pop("research_priorities", RESEARCH_PRESETS[1]),
         law_priorities=kw.pop("law_priorities", LAW_PRESETS[1]),
+        trade_law_peace=kw.pop("trade_law_peace", None),
+        trade_law_war=kw.pop("trade_law_war", None),
+        trade_import_civ_ratio=kw.pop("trade_import_civ_ratio", None),
+        economy_law_target=kw.pop("economy_law_target", None),
+        tot_mob_min_manpower_k=kw.pop("tot_mob_min_manpower_k", None),
+        conscription_law_cap=kw.pop("conscription_law_cap", None),
+        conscription_trigger_k=kw.pop("conscription_trigger_k", None),
+        advisor_focus=kw.pop("advisor_focus", None),
     )
     strat.update(kw)
     return strat
@@ -321,6 +335,16 @@ def unit_point_to_strategy(u, tag="GER"):
     ussr = _u_pick(u[24], prof["ussr_dates"])
     res_p = _u_pick((u[0] + u[12]) % 1.0, RESEARCH_PRESETS)
     law_p = _u_pick((u[1] + u[22]) % 1.0, LAW_PRESETS)
+    # Full closed-loop political policies (trade peace/war + import threshold, economy, conscription, advisors)
+    n_u = len(u)
+    t_peace = _u_pick(u[25] if n_u > 25 else (u[0] + u[1]) % 1.0, TRADE_PEACE_CHOICES)
+    t_war = _u_pick(u[26] if n_u > 26 else (u[1] + u[2]) % 1.0, TRADE_WAR_CHOICES)
+    t_ratio = _u_pick(u[27] if n_u > 27 else (u[2] + u[3]) % 1.0, (None, 0.15, 0.25, 0.35, 0.50))
+    eco_law = _u_pick(u[28] if n_u > 28 else (u[3] + u[4]) % 1.0, ECO_LAW_CHOICES)
+    tot_mp = _u_pick(u[29] if n_u > 29 else (u[4] + u[5]) % 1.0, (None, 300.0, 600.0, 1000.0))
+    con_cap = _u_pick(u[30] if n_u > 30 else (u[5] + u[6]) % 1.0, CONSCRIPTION_CAP_CHOICES)
+    con_trig = _u_pick(u[31] if n_u > 31 else (u[6] + u[7]) % 1.0, (None, 200.0, 400.0, 700.0, 1000.0))
+    adv_foc = _u_pick(u[32] if n_u > 32 else (u[7] + u[8]) % 1.0, ADVISOR_FOCUS_CHOICES)
     return _make_strat(
         tag=tag,
         economy=eco,
@@ -347,11 +371,19 @@ def unit_point_to_strategy(u, tag="GER"):
         ussr_date=ussr,
         research_priorities=res_p,
         law_priorities=law_p,
+        trade_law_peace=t_peace,
+        trade_law_war=t_war,
+        trade_import_civ_ratio=t_ratio,
+        economy_law_target=eco_law,
+        tot_mob_min_manpower_k=tot_mp,
+        conscription_law_cap=con_cap,
+        conscription_trigger_k=con_trig,
+        advisor_focus=adv_foc,
     )
 
 
 def sample_lhd_strategies(n=96, tag="GER", seed=202612):
-    sampler = qmc.LatinHypercube(d=25, seed=seed)
+    sampler = qmc.LatinHypercube(d=33, seed=seed)
     pts = sampler.random(n=n)
     return [(f"lhd_{i+1:03d}", unit_point_to_strategy(pts[i], tag=tag)) for i in range(n)]
 
@@ -383,8 +415,16 @@ def strategy_to_vector(strat):
         ussr_m = ((ud.year - 1936) * 12.0 + ud.month) / 100.0
     else:
         ussr_m = 0.0
+    t_p_idx = TRADE_PEACE_CHOICES.index(strat.get("trade_law_peace")) / max(1, len(TRADE_PEACE_CHOICES) - 1) if strat.get("trade_law_peace") in TRADE_PEACE_CHOICES else 0.0
+    t_w_idx = TRADE_WAR_CHOICES.index(strat.get("trade_law_war")) / max(1, len(TRADE_WAR_CHOICES) - 1) if strat.get("trade_law_war") in TRADE_WAR_CHOICES else 0.0
+    t_rat = float(strat.get("trade_import_civ_ratio") or 0.0)
+    e_idx = ECO_LAW_CHOICES.index(strat.get("economy_law_target")) / max(1, len(ECO_LAW_CHOICES) - 1) if strat.get("economy_law_target") in ECO_LAW_CHOICES else 0.0
+    c_idx = CONSCRIPTION_CAP_CHOICES.index(strat.get("conscription_law_cap")) / max(1, len(CONSCRIPTION_CAP_CHOICES) - 1) if strat.get("conscription_law_cap") in CONSCRIPTION_CAP_CHOICES else 0.0
+    c_trig = float(strat.get("conscription_trigger_k") or 400.0) / 1000.0
+    a_idx = ADVISOR_FOCUS_CHOICES.index(strat.get("advisor_focus")) / max(1, len(ADVISOR_FOCUS_CHOICES) - 1) if strat.get("advisor_focus") in ADVISOR_FOCUS_CHOICES else 0.0
     return np.asarray(
-        pw_shares + [eco_num, civ_months / 36.0, ref, dock, nav_cap, up_med, up_hvy, ag, occ_idx, coast, neut, exch, spear, min_r, ussr_m],
+        pw_shares + [eco_num, civ_months / 36.0, ref, dock, nav_cap, up_med, up_hvy, ag, occ_idx, coast, neut, exch, spear, min_r, ussr_m,
+                     t_p_idx, t_w_idx, t_rat, e_idx, c_idx, c_trig, a_idx],
         dtype=float,
     )
 
@@ -475,6 +515,22 @@ def _crossover_and_mutate(s1, s2, rng, tag="GER", mut_rate=0.28):
         child["min_attack_ready"] = round(max(0.50, min(0.85, float(child.get("min_attack_ready") or 0.65) + rng.gauss(0.0, 0.10))), 2)
     if rng.random() < mut_rate:
         child["occupation_law"] = rng.choice(OCC_LAWS)
+    if rng.random() < mut_rate:
+        child["trade_law_peace"] = rng.choice(TRADE_PEACE_CHOICES)
+    if rng.random() < mut_rate:
+        child["trade_law_war"] = rng.choice(TRADE_WAR_CHOICES)
+    if rng.random() < mut_rate:
+        child["trade_import_civ_ratio"] = rng.choice((None, 0.15, 0.25, 0.35, 0.50))
+    if rng.random() < mut_rate:
+        child["economy_law_target"] = rng.choice(ECO_LAW_CHOICES)
+    if rng.random() < mut_rate:
+        child["tot_mob_min_manpower_k"] = rng.choice((None, 300.0, 600.0, 1000.0))
+    if rng.random() < mut_rate:
+        child["conscription_law_cap"] = rng.choice(CONSCRIPTION_CAP_CHOICES)
+    if rng.random() < mut_rate:
+        child["conscription_trigger_k"] = rng.choice((None, 200.0, 400.0, 700.0, 1000.0))
+    if rng.random() < mut_rate:
+        child["advisor_focus"] = rng.choice(ADVISOR_FOCUS_CHOICES)
     if rng.random() < mut_rate:
         child["coastal_garrison_share"] = rng.choice((0.0, 0.08, 0.14, 0.20))
     if rng.random() < mut_rate:
