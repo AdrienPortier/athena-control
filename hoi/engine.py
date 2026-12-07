@@ -629,11 +629,16 @@ class Engine:
     def _notify(self):
         """on_actions of what changed today."""
         w = self.w
+        was_at_war = {t for pair in self._wars_seen for t in pair}
         for pair in w.wars - self._wars_seen:
             a, b = sorted(pair)
             attacker, target = (a, b) if a in w.aggressors else (b, a)
             self._on_action("on_war_relation_added", w.countries[attacker], w.countries[target])
             self._on_action("on_declare_war", w.countries[attacker], w.countries[target])
+            for tag in (attacker, target):
+                if tag not in was_at_war:
+                    self._on_action("on_war", w.countries[tag])
+                    was_at_war.add(tag)
         for tag, country in list(w.countries.items()):
             if country.government != self._government_seen.get(tag):
                 self._on_action("on_government_change", country)
@@ -703,6 +708,7 @@ class Engine:
     def _capitulated(self, loser, victor):
         w = self.w
         self.capitulations.append((w.date, loser, victor))
+        self._on_action("on_capitulation_immediate", w.countries[loser], w.countries[victor])
         self._on_action("on_capitulation", w.countries[loser], w.countries[victor])
 
 
