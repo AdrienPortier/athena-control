@@ -438,7 +438,7 @@ class Board:
             ax.fill_between(dates, self.rates[key][:i + 1], color=colour, alpha=0.25, lw=0)
             ax.plot(dates, self.rates[key][:i + 1], color=colour, lw=1.6)
             ax.set_xlim(self.dates[0], self.data["end"])
-            top_rate = max(1e-9, max(self.rates[key]))
+            top_rate = max(1e-9, max(self.rates[key][:i + 1]))
             ax.set_ylim(0, 1.1 * top_rate)
             now = self.rates[key][i]
             text(1545, top + 14, f"{now:.2f}" if now < 1 else f"{now:.1f}" if now < 10 else number(now), 9, INK)
@@ -449,7 +449,8 @@ class Board:
         for key, label, colour in (("civ", "civiles", SLOTS[0]), ("mil", "militaires", SLOTS[5]),
                                    ("dock", "navales", SLOTS[4])):
             ax.plot(dates, [x[key] for x in self.states[:i + 1]], color=colour, lw=2, label=label)
-        years(ax, self.factory_max * 1.15)
+        fac_high = max(10.0, max(max(x["civ"], x["mil"], x["dock"]) for x in self.states[:i + 1])) * 1.15
+        years(ax, fac_high)
         ax.legend(frameon=False, fontsize=8, loc="upper left", ncol=3)
 
         ax = box(1792, 755, 85, 116, "")
@@ -458,9 +459,10 @@ class Board:
         ax.barh([UNITS.get(k, k) for k in self.units], counts, color=SLOTS[6], height=0.65)
         ax.invert_yaxis()
         ax.set_xticks([])
-        ax.set_xlim(0, self.unit_max * 1.35)
+        u_max = max(5.0, max((max(x["divs"].values(), default=0) for x in self.states[:i + 1]), default=5))
+        ax.set_xlim(0, u_max * 1.35)
         for y, v in enumerate(counts):
-            ax.text(v + self.unit_max * 0.04, y, number(v), va="center", fontsize=9, color=INK)
+            ax.text(v + u_max * 0.04, y, number(v), va="center", fontsize=9, color=INK)
 
         fig.add_artist(Line2D([(SIDE - 10) / W] * 2, [1 - 10 / H, 1 - 1070 / H], color=GRID, lw=1.5))
 
@@ -511,7 +513,7 @@ class Board:
         ax.set_title("Réserve carburant (milliers)", loc="left", fontsize=9.5, color=INK)
         ax.fill_between(dates, [x["fuel"] / 1000 for x in self.states[:i + 1]], color=SLOTS[4], alpha=0.25, lw=0)
         ax.plot(dates, [x["fuel"] / 1000 for x in self.states[:i + 1]], color=SLOTS[4], lw=1.8)
-        years(ax, 1.1 * max(x["fuel_cap"] for x in self.states) / 1000)
+        years(ax, max(10.0, 1.1 * max(x["fuel_cap"] for x in self.states[:i + 1]) / 1000))
 
         # Compact combat log panel (land, air, naval) replacing the redundant 2nd fuel plot
         fig.add_artist(Rectangle((SIDE / W, 1 - 608 / H), SIDE_WIDTH / W, 194 / H,
@@ -537,7 +539,8 @@ class Board:
         ax = box(1378, 925, 527, 123, "Morts cumulés (milliers)")
         for tag, label, colour in DEAD:
             ax.plot(dates, [x["dead"][tag] / 1000 for x in self.states[:i + 1]], color=colour, lw=2, label=label)
-        years(ax, self.dead_max)
+        dead_high = max(10.0, max(max(x["dead"].values()) for x in self.states[:i + 1]) / 1000 * 1.15)
+        years(ax, dead_high)
         ax.legend(frameon=False, fontsize=8, loc="upper left", ncol=3)
 
         camp, members, war = who
