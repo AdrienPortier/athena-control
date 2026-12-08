@@ -241,7 +241,7 @@ Let $(\mathbf{x}_0, \mathbf{u}_{0:T})$ be a shared initial state and control seq
     arr/.style={-{Stealth[length=2.4mm]}, thick, draw=black!80}
 ]
 % Top input scenario
-\node[box, minimum width=5.6cm] (inp) at (0, 0) {\textbf{Probe Scenario} $\mathbf{u}^{(k)}$\\($k=0$: historical AI; \;$k\ge 1$: candidate optimum $\hat{\boldsymbol{\theta}}^*_{k-1}$)};
+\node[box, minimum width=6.0cm] (inp) at (0, 0) {\textbf{Probe Portfolio} $\mathcal{U}^{(k)}$\\($k=0$: historical AI; \;$k\ge 1$: $\hat{\boldsymbol{\theta}}^*_{k-1}$ + \texttt{MF-UCB} elites)};
 
 % Left white-box, right black-box
 \node[whitebox, minimum width=4.1cm] (wb) at (-3.4, -2.0) {\textbf{White-Box Simulator}\\Athena $f_{\mathrm{Athena}}(\cdot;\,\hat{\boldsymbol{\psi}}_k)$};
@@ -266,7 +266,7 @@ Let $(\mathbf{x}_0, \mathbf{u}_{0:T})$ be a shared initial state and control seq
 \draw[arr, dashed, draw=blue!65!black, very thick] (cal.west) -- ++(-0.9, 0) |- node[left, pos=0.25, font=\scriptsize, align=center, text=blue!65!black] {\textbf{Inner loop}\\refine\\$f_{\mathrm{Athena}}, \hat{\boldsymbol{\psi}}$} (wb.west);
 
 % Outer active Sim-to-Real feedback loop (right, green dashed)
-\draw[arr, dashed, draw=green!50!black, very thick] (rob.east) -- ++(1.0, 0) |- node[right, pos=0.25, font=\scriptsize, align=center, text=green!45!black] {\textbf{Outer active loop}\\replay $\hat{\boldsymbol{\theta}}^*_k$ in HOI4\\(on-policy audit)} (inp.east);
+\draw[arr, dashed, draw=green!50!black, very thick] (rob.east) -- ++(1.0, 0) |- node[right, pos=0.25, font=\scriptsize, align=center, text=green!45!black] {\textbf{Outer active loop}\\replay $\hat{\boldsymbol{\theta}}^*_k$ + \texttt{MF-UCB}\\(FP \& FN audit)} (inp.east);
 \end{tikzpicture}%
 }
 \caption{Two-loop Active Sim-to-Real architecture: the \emph{inner loop} (blue) minimizes structural and parametric discrepancy against native \emph{Hearts of Iron IV}, while the \emph{outer loop} (green) replays each candidate optimum $\hat{\boldsymbol{\theta}}^*_k$ in the real game so calibration concentrates directly around the optimal policy region.}
