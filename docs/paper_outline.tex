@@ -56,7 +56,7 @@ J(\boldsymbol{\theta}) = (1-\eta)\, E\bigl[\bar{Z}_T(\boldsymbol{\theta}, S)\big
 \section{The Athena Simulator}
 \label{sec:simulator}
 
-The simulator (\textbf{Athena}) parses local campaign data dynamically without hard-coding unit or map tables, executes deterministic daily/weekly/monthly transitions (with forced \texttt{PYTHONHASHSEED=0} reproducibility), and hashes both source mechanics and local inputs (\texttt{mechanics\_fingerprint}, \texttt{game\_inputs\_fingerprint}). Reconstructed mechanics not directly specified in data files are isolated in explicit module-level \texttt{ASSUMPTIONS}. Table~\ref{tab:evolution} summarizes the archived progression of the simulator and optimization stack (detailed chronologically in \texttt{docs/engine\_evolution/CHANGELOG\_ENGINE.md}).
+The simulator (\textbf{Athena}) parses local campaign data dynamically without hard-coding unit or map tables, executes deterministic daily/weekly/monthly transitions (with forced \texttt{PYTHONHASHSEED=0} reproducibility), and hashes both source mechanics and local inputs (\texttt{mechanics\_fingerprint}, \texttt{game\_inputs\_fingerprint}). Conceptually, this clean-room, data-driven recreation of a proprietary game engine for policy optimization parallels build-order search simulators such as BOSS for \emph{StarCraft} \citep{churchill2011} and empirical combat simulators such as SimulationCraft for \emph{World of Warcraft}, extended here to full-campaign grand-strategy stochastic control. Reconstructed mechanics not directly specified in data files are isolated in explicit module-level \texttt{ASSUMPTIONS}. Table~\ref{tab:evolution} summarizes the archived progression of the simulator and optimization stack (detailed chronologically in \texttt{docs/engine\_evolution/CHANGELOG\_ENGINE.md}).
 
 \begin{table}[h]
 \centering
@@ -423,6 +423,9 @@ Chen, T.~Y., Kuo, F.-C., Liu, H., Poon, P.-L., Towey, D., Tse, T.~H., \& Zhou, Z
 
 \bibitem[Chow et~al.(2015)]{chow2015}
 Chow, Y., Tamar, A., Mannor, S., \& Pavone, M. (2015). Risk-sensitive and robust decision-making: A CVaR optimization approach. \emph{Advances in Neural Information Processing Systems}, 28, 1522--1530.
+
+\bibitem[Churchill and Buro(2011)]{churchill2011}
+Churchill, D., \& Buro, M. (2011). Build order optimization in StarCraft. \emph{Proceedings of the AAAI Conference on Artificial Intelligence and Interactive Digital Entertainment (AIIDE)}, 7(1), 14--19.
 
 \bibitem[de~Boer et~al.(2005)]{deboer2005}
 de~Boer, P.-T., Kroese, D.~P., Mannor, S., \& Rubinstein, R.~Y. (2005). A tutorial on the cross-entropy method. \emph{Annals of Operations Research}, 134(1), 19--67.

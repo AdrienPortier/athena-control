@@ -13,7 +13,7 @@ import numpy as np
 import gamedata as g
 from clausewitz import items, get, values, parse_file
 
-from . import air_aces, air_doctrine, fuel
+from . import air_aces, air_doctrine, calibration, fuel
 from .arsenal import arsenal, num, numbers
 from .content import each
 from .navy import hulls as _navy_hulls
@@ -571,8 +571,9 @@ class AirWar:
 
     def settle(self, groups):
         """Losses, then superiority and the aircraft available to the ground battles."""
+        air_scale = calibration.get(self.w, "air_loss_scale")
         for grp in groups:
-            lost = min(grp["n"], grp["hit"])
+            lost = min(grp["n"], grp["hit"] * air_scale)
             grp["n"] -= lost
             self.lose(grp["tag"], grp["item"], lost)
             if grp["role"] == FIGHTER:

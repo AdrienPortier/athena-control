@@ -13,7 +13,7 @@ import re
 
 import gamedata as g
 from .industry import count
-from . import modifiers, naval_doctrine, sea as seamap
+from . import calibration, modifiers, naval_doctrine, sea as seamap
 from .arsenal import arsenal
 from clausewitz import parse_file, items, get
 
@@ -224,7 +224,8 @@ def safety(w, tags, enemies):
                  for t in tags if t in w.countries)
     cover = mine / (mine + 0.5 * theirs) if mine + theirs > 0 else 1.0
     guard = escort / (escort + 2 * subs) if escort + subs > 0 else 1.0
-    raid = min(RAID_CAP, RAID_PER_SUB * subs) * (1 - cover * 0.8) * (1 - 0.8 * guard)
+    sub_scale = calibration.get(w, "sub_raid_scale")
+    raid = min(RAID_CAP, RAID_PER_SUB * sub_scale * subs) * (1 - cover * 0.8) * (1 - 0.8 * guard)
     st = w.__dict__.get("navy_state")
     lock = mines = 0.0
     if st and tags and enemies:
@@ -568,7 +569,8 @@ def sea_war(w):
                    * max(0.1, 1.0 + naval_doctrine.bonus(w, w.countries[a], "convoy_raiding_efficiency_factor"))
                    * SUB_SORTIE / len(victims[a]) for a in attackers)
         cover = guard / (guard + 2 * subs) if guard + subs > 0 else 1.0
-        raid = min(RAID_CAP, RAID_PER_SUB * subs) * (1 - 0.8 * cover)
+        sub_scale = calibration.get(w, "sub_raid_scale")
+        raid = min(RAID_CAP, RAID_PER_SUB * sub_scale * subs) * (1 - 0.8 * cover)
         old = st["mines"].get(v, 0.0)
         lay = sum(MINE_LAY * (screens(w.countries[a].fleet) + 0.4 * power(w.countries[a].fleet)[1])
                   * max(0.1, 1.0 + naval_doctrine.bonus(w, w.countries[a], "mines_planting_by_fleets_factor"))

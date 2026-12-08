@@ -14,7 +14,7 @@ from scipy.optimize import linear_sum_assignment
 
 from clausewitz import items, get, values
 
-from . import combat, fuel, supply
+from . import calibration, combat, fuel, supply
 from .sea import sea
 from .arsenal import arsenal, num
 from .forces import designs_for
@@ -346,7 +346,7 @@ class Theatre:
         country = self.w.countries[tag]
         s = self.stats(country, d["template"])
         self.casualties[tag] += s["manpower"] * d["str"] * (1 - returned)
-        country.casualties += s["manpower"] * d["str"] * (1 - returned)
+        country.casualties += s["manpower"] * d["str"] * (1 - returned) * calibration.get(w, "pocket_loss_scale")
         country.divisions.remove(d)
 
     # ------------------------------------------------------------------ the day
@@ -1437,7 +1437,7 @@ class Theatre:
                 if before > 0 and row[combat.STR] < before:
                     lost = min(d["str"], before - row[combat.STR])      # share of the full division
                     d["str"] = max(0.0, d["str"] - lost)
-                    country.casualties += lost * s["manpower"]
+                    country.casualties += lost * s["manpower"] * calibration.get(w, "land_casualty_scale")
                     self.casualties[tag] += lost * s["manpower"]
                     share = lost * self.military.get("EQUIPMENT_COMBAT_LOSS_FACTOR", 0.7)
                     for item in d["held"]:

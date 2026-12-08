@@ -24,6 +24,7 @@ from sklearn.neural_network import MLPRegressor
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
+from . import calibration
 from .checkpoints import CheckpointTree, load_checkpoint, save_checkpoint
 from .plots import OUTPUT
 from .value_learner import (
@@ -695,7 +696,8 @@ def _months_since_1936(d):
 
 def _run_episode_v2(args):
     """Run (or resume from checkpoint) one episode up to `end_iso`, saving optional checkpoint."""
-    name, tag, strat, seed, end_iso, historical, load_ckpt, save_ckpt, prev_meta = args
+    psi = args[9] if len(args) > 9 else None
+    name, tag, strat, seed, end_iso, historical, load_ckpt, save_ckpt, prev_meta = args[:9]
     t0 = time.perf_counter()
     end = dt.date.fromisoformat(end_iso)
     end_month = _months_since_1936(end)
@@ -746,6 +748,8 @@ def _run_episode_v2(args):
         war_start_month = None
 
     w = engine.w
+    if psi is not None:
+        calibration.apply(w, psi)
     me = w.countries[tag]
     survived = not me.capitulated and bool(w.owned.get(tag))
 

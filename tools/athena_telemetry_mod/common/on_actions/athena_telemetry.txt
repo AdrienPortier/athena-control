@@ -1,0 +1,43 @@
+# Athena Read-Only Telemetry Mod
+# Logs monthly state snapshots for the 7 major powers into logs/game.log
+# Format: ATHENA|<date>|<tag>|civ=...|mil=...|dock=...|mp=...|pp=...|stab=...|ws=...|divs=...|casualties=...|war=...
+# Zero gameplay changes: strictly read-only logging.
+
+on_actions = {
+	on_startup = {
+		effect = {
+			every_country = {
+				limit = {
+					OR = {
+						tag = GER
+						tag = FRA
+						tag = ENG
+						tag = SOV
+						tag = ITA
+						tag = USA
+						tag = JAP
+					}
+				}
+				log = "ATHENA|[GetDateText]|[THIS.GetTag]|civ=[?num_of_civilian_factories]|mil=[?num_of_military_factories]|dock=[?num_of_naval_factories]|mp=[?manpower_k]|pp=[?political_power]|stab=[?stability]|ws=[?has_war_support]|divs=[?num_divisions]|casualties=[?casualties_k]|war=[?has_war]"
+			}
+		}
+	}
+	on_monthly = {
+		effect = {
+			if = {
+				limit = {
+					OR = {
+						tag = GER
+						tag = FRA
+						tag = ENG
+						tag = SOV
+						tag = ITA
+						tag = USA
+						tag = JAP
+					}
+				}
+				log = "ATHENA|[GetDateText]|[THIS.GetTag]|civ=[?num_of_civilian_factories]|mil=[?num_of_military_factories]|dock=[?num_of_naval_factories]|mp=[?manpower_k]|pp=[?political_power]|stab=[?stability]|ws=[?has_war_support]|divs=[?num_divisions]|casualties=[?casualties_k]|war=[?has_war]"
+			}
+		}
+	}
+}
