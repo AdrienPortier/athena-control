@@ -1,0 +1,112 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=2.5cm]{geometry}
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newcommand{\J}{J}
+\newcommand{\Pp}{\mathbb{P}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Pols}{\Pi}
+\newcommand{\psihat}{\hat{\boldsymbol{\psi}}}
+\title{Formal framework (draft section): objective, estimation, selection, expansion, calibration}
+\author{}\date{}
+\begin{document}\maketitle
+
+\noindent\emph{Status.} Skeleton of the formal section (PLAN\_V3 \S13, statements 1--5 and 6, 7, 9, 10). Every statement lists its
+assumptions; each assumption says how it is checked. Nothing here claims global convergence.
+References marked $\dagger$ are to be verified before submission.
+
+\section{Setting}
+\begin{definition}[Decision problem]
+A game state $s_t$ evolves under the engine $f(\cdot;\boldsymbol\psi)$; the player observes $o_t=\mathrm{view}(s_t)$ and applies a policy
+$\pi\in\Pols_k$ (rules over registered choices). A run is indexed by a seed $\xi$ and produces an outcome vector
+$y(\pi,\xi)$. The player parameter $\omega$ (country, ordered goals, deadline, risk attitude) defines a goal set $G(\omega)$ and
+\begin{equation}
+ \J(\pi;\omega)=\Pp_{\xi\sim\Xi}\big[\,y(\pi,\xi)\in G(\omega)\,\big].
+\end{equation}
+\end{definition}
+\begin{assumption}[Reproducible evaluation]\label{a:repro}
+Given $(\pi,\xi,\boldsymbol\psi,\text{engine version})$, $y$ is deterministic and measurable. \emph{Check:} replay-identity test
+(resumed run $=$ continuous run; \texttt{tests/test\_replay\_identity.py}).
+\end{assumption}
+\begin{assumption}[Independent seeds]\label{a:iid}
+Seeds within a set are i.i.d.\ draws from $\Xi$; the sets $S_{\rm search},S_{\rm sel},S_{\rm test}$ are disjoint.
+\emph{Check:} by construction (\texttt{hoi/evaluation.py}); independence of $\Xi$ across sets is assumed, not tested.
+\end{assumption}
+
+\section{Estimation}
+For $n$ seeds let $\hat p=\frac1n\sum_i \mathbf 1[y(\pi,\xi_i)\in G]$.
+\begin{proposition}[Concentration and interval]\label{p:est}
+Under A\ref{a:repro}--A\ref{a:iid}: $\Pp(|\hat p-\J|\ge t)\le 2e^{-2nt^2}$ (Hoeffding). The Wilson interval has asymptotic coverage
+$1-\alpha$ as $n\to\infty$; for small $n$ coverage is checked numerically (Fig.~\texttt{eval\_protocol\_checks}a).
+\end{proposition}
+\begin{proposition}[Common random numbers]\label{p:crn}
+For two policies evaluated on the same seeds, let $D_i=Y_i-Y_i'$. Then
+$\mathrm{Var}(\bar D)=\frac1n\big(\mathrm{Var}\,Y+\mathrm{Var}\,Y'-2\,\mathrm{Cov}(Y,Y')\big)$, so pairing reduces the variance of the
+difference by the factor $1-\frac{2\,\mathrm{Cov}(Y,Y')}{\mathrm{Var}\,Y+\mathrm{Var}\,Y'}$, which is below 1 iff $\mathrm{Cov}(Y,Y')>0$.
+\end{proposition}
+\begin{proof} Expand the variance of a difference of i.i.d.\ pairs. \end{proof}
+
+\section{Selection and the winner's curse}
+\begin{proposition}[Selection bias]\label{p:curse}
+Let $\hat p_1,\dots,\hat p_K$ be unbiased estimates of $\J_1,\dots,\J_K$. Then
+$\E[\max_i\hat p_i]\ge\max_i\E[\hat p_i]=\max_i\J_i$. If the arm $\hat\imath$ is chosen on $S_{\rm sel}$ and re-estimated on an
+independent $S_{\rm test}$, then $\E[\hat p^{\rm test}_{\hat\imath}\mid\hat\imath]=\J_{\hat\imath}$.
+\end{proposition}
+\begin{proof} $\max$ is convex, so Jensen gives the first claim. The second follows from independence of the two seed sets
+(A\ref{a:iid}). \end{proof}
+The size of the first inequality is quantified by simulation (Fig.~\texttt{eval\_protocol\_checks}b): with 20 equal arms and 24 seeds
+the announced best score exceeds the truth by about 0.19.
+
+\begin{proposition}[Near-optimal set]\label{p:eps}
+Let $r_n=\sqrt{\log(2K/\delta)/(2n)}$, $\mathrm{LCB}_i=\hat p_i-r_n$, $\mathrm{UCB}_i=\hat p_i+r_n$ and
+$\hat S_\varepsilon=\{i:\mathrm{UCB}_i\ge\max_j\mathrm{LCB}_j-\varepsilon\}$. With probability at least $1-\delta$, the true best arm
+$i^\star\in\hat S_\varepsilon$ and every arm outside $\hat S_\varepsilon$ is $\varepsilon$-suboptimal or worse.
+\end{proposition}
+\begin{proof} By Prop.~\ref{p:est} and a union bound, with probability $1-\delta$ all $K$ intervals contain their targets. On that event
+$\mathrm{UCB}_{i^\star}\ge\J_{i^\star}\ge\J_j\ge\mathrm{LCB}_j$ for all $j$, so $i^\star\in\hat S_\varepsilon$; an arm $i\notin\hat S_\varepsilon$
+satisfies $\J_i\le\mathrm{UCB}_i<\max_j\mathrm{LCB}_j-\varepsilon\le\J_{i^\star}-\varepsilon$. \end{proof}
+\begin{remark} The code (\texttt{hoi/racing.py}) uses a normal interval with Bonferroni level $\alpha/K$, hence the statement holds
+asymptotically; the Hoeffding radius above is the finite-sample variant. Sample complexity of successive elimination is
+$O((K/\varepsilon^2)\log(1/\delta))$ (Mason et al.\ 2020$^\dagger$; Jamieson \& Talwalkar 2016$^\dagger$). \end{remark}
+
+\section{Expanding the space of choices}
+\begin{proposition}[Monotone expansion]\label{p:nest}
+If $\Pols_0\subset\Pols_1\subset\cdots$ then $V_k=\sup_{\pi\in\Pols_k}\J(\pi;\omega)$ is non-decreasing. A new choice is embedded
+with its no-op default, so the incumbent keeps its value at the moment of addition.
+\end{proposition}
+\begin{proposition}[Controlled false additions]\label{p:add}
+Test $m$ candidate additions, each by a one-sided paired test of $H_0:\J(\pi_{k+1})-\J(\pi_k)\le0$ at level $\alpha/m$.
+Then the probability of accepting at least one addition with no true gain is at most $\alpha$ (asymptotically, normal approximation).
+\end{proposition}
+\begin{proof} Union bound over the $m$ tests, each with type-I error at most $\alpha/m$ under $H_0$. \end{proof}
+
+\section{Simulator--game gap}
+\begin{proposition}[Simulation lemma, visited-set form]\label{p:sim}
+Let $\Pols_{\rm vis}$ be the policies audited in the game and suppose $\sup_{\pi\in\Pols_{\rm vis}}|\J_{\rm HOI}-\J_{\rm Ath}|\le\delta$.
+If $\hat\pi\in\arg\max_{\Pols_{\rm vis}}\J_{\rm Ath}$ then $\J_{\rm HOI}(\hat\pi)\ge\max_{\pi\in\Pols_{\rm vis}}\J_{\rm HOI}(\pi)-2\delta$.
+\end{proposition}
+\begin{proof} $\J_{\rm HOI}(\hat\pi)\ge\J_{\rm Ath}(\hat\pi)-\delta\ge\J_{\rm Ath}(\pi)-\delta\ge\J_{\rm HOI}(\pi)-2\delta$. \end{proof}
+\begin{remark}$\delta$ is not known: it is estimated from the in-game audits (PLAN\_V3 \S15) with its own confidence interval, on audits held
+out from those used to fit $\boldsymbol\psi$. The statement says nothing about policies outside the audited set or outside the calibrated domain.
+\end{remark}
+
+\section{Restarts: what is and is not guaranteed}
+\begin{proposition}[Independent restarts]\label{p:restart}
+If each of $r$ independent runs enters the basin $B$ of the global optimum with probability at least $p_B$, then the probability that at least
+one does is at least $1-(1-p_B)^r$.
+\end{proposition}
+\begin{remark} $p_B$ is unknown; it is estimated on planted-optimum benchmarks (Fig.~\texttt{planted\_bench\_restarts}). On the benchmark of
+dimension~4 we measured a single-run success rate of $0.33$ and $0.83$ with 8 restarts (6 landscapes); in dimension~6 with a narrow peak
+the method fails even with 6 restarts. \textbf{No global-optimality guarantee is claimed}; diversity mechanisms (niches, archive) address
+this limit and are reported separately.
+\end{remark}
+
+\end{document}
