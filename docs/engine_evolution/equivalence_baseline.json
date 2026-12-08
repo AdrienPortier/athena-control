@@ -1,5 +1,4 @@
 {
- "engine_version": "6611084f2446",
  "windows": {
   "paix_104729": {
    "fp": "8b07bd593bff9600a2fbedb3e6f1397e",
@@ -9,5 +8,7 @@
    "fp": "dd22f9c8d0b4e84735664499303d1560",
    "seconds": 11.8
   }
- }
+ },
+ "engine_version_old_definition": "6611084f2446",
+ "note": "Empreintes d'\u00e9tat valides ; la version porte l'ancienne d\u00e9finition (tous les .py). Nouvelle d\u00e9finition : voir replay_identity.engine_version()."
 }

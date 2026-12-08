@@ -24,6 +24,13 @@ def test_key_accepts_dict_psi():
     assert a != R.ckpt_key('GER', 1, None, [], '1938-01-01', version='v')
 
 
+def test_engine_version_ignores_tooling_modules():
+    import os
+    names = {os.path.basename(f) for f in R.engine_files()}
+    assert "war.py" in names and "player.py" in names and "engine.py" in names
+    assert not names & R.NON_ENGINE and "loop.py" not in names and "progress.py" not in names
+
+
 def test_key_ignores_dict_order():
     a = R.ckpt_key("GER", 1, None, [{"x": 1, "y": 2}], "1938-01-01", version="v")
     b = R.ckpt_key("GER", 1, None, [{"y": 2, "x": 1}], "1938-01-01", version="v")

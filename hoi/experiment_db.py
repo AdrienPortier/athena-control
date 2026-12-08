@@ -152,3 +152,27 @@ def report(db) -> str:
     for r in best_runs(db, n=5):
         lines.append(f"  {r['name']}: z moy={r['mean_z']:.3f} (min {r['min_z']:.3f}, {r['n_runs']} runs)")
     return "\n".join(lines)
+
+
+def report_markdown(db, title: str = "Bilan des expériences") -> str:
+    """Rapport lisible : contenu de la base, meilleures politiques par type de run, journal des changements."""
+    import datetime as _dt
+    c = lambda t: db.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
+    out = [f"# {title}", "", f"_Généré le {_dt.datetime.now().isoformat(timespec='minutes')} depuis `state/athena.db`._", "",
+           f"- politiques : **{c('policies')}**, runs : **{c('runs')}**, audits en jeu : **{c('audits')}**, "
+           f"changements journalisés : **{c('changes')}**",
+           f"- versions du moteur vues : {', '.join(r['sha'] for r in db.execute('SELECT sha FROM engine_versions ORDER BY first_seen'))}",
+           "", "## Runs par type", "", "| type | runs | z moyen |", "|---|---|---|"]
+    for r in db.execute("SELECT kind, COUNT(*) n, AVG(z) m FROM runs GROUP BY kind ORDER BY n DESC"):
+        out.append(f"| {r['kind']} | {r['n']} | {r['m']:.3f} |" if r["m"] is not None else f"| {r['kind']} | {r['n']} | - |")
+    out += ["", "## Meilleures politiques par type de run", ""]
+    for r in db.execute("SELECT DISTINCT kind FROM runs ORDER BY kind"):
+        rows = best_runs(db, kind=r["kind"], n=3)
+        if rows:
+            out.append(f"**{r['kind']}**")
+            out += [f"- {x['name']} : z moyen {x['mean_z']:.3f} (min {x['min_z']:.3f}, {x['n_runs']} runs)" for x in rows]
+            out.append("")
+    out += ["## Journal des changements", "", "| date | type | description | moteur |", "|---|---|---|---|"]
+    for r in db.execute("SELECT * FROM changes ORDER BY ts DESC LIMIT 50"):
+        out.append(f"| {_dt.datetime.fromtimestamp(r['ts']).strftime('%Y-%m-%d %H:%M')} | {r['kind']} | {r['description']} | {r['engine_version']} |")
+    return "\n".join(out) + "\n"
