@@ -401,11 +401,15 @@ Theorem~\ref{thm:both} with $\delta=\delta_{\max}$.
 \node[draw=black!50, dashed, rounded corners=6pt, fill=black!2, fit={(-7.0,-4.0) (7.0,-9.6)}] (frame) {};
 \end{scope}
 \node[font=\scriptsize\itshape, text=black!60, anchor=north west] at (-6.9,-4.05) {iteration $k=0,1,2,\dots$ (Procedure~\ref{proc:loops})};
-\node[font=\scriptsize\itshape, text=black!60, anchor=north east] at (6.9,-4.05) {only B1 changes $\psi$; B3 never reads the game};
+\node[font=\scriptsize\itshape, text=black!60, anchor=north east, text width=3.2cm, align=right] at (6.9,-4.05) {iteration $k+1$ restarts here, at B3};
 \node[ob, text width=5.9cm] (b3) at (-3.6,-5.8) {\textbf{B3 search in Athena}\ funnel (Def.~\ref{def:funnel}) or rollout tree (Def.~\ref{def:rtree}), interchangeable; value $J_{\mathrm A}(\theta;\hat\psi_k)$ on fresh seeds $\Rightarrow$ candidates $\mathcal C_k$, estimate $\hat\theta_k$};
 \node[au, text width=5.9cm] (b2) at (3.6,-5.8) {\textbf{B2 audit in the game}\ play $\hat\theta_k$ and explorers $\mathcal U_k$ $\Rightarrow$ residuals $r$ and discrepancy $\delta(\mathcal A_k;\hat\psi_k)$};
 \node[wb, text width=8.4cm] (b1) at (0,-8.4) {\textbf{B1 repair.} A structural residual above the noise $\sigma_{\mathrm H},\sigma_{\mathrm A}$ is fixed in the code of Athena first; only then $\hat\psi_{k+1}$ is re-estimated (penalized, nested, accepted on audits not used to fit)};
 \draw[ar] (b3)--node[lb,above]{$\hat\theta_k$, portfolio}(b2);
+\draw[ar] (psi.south)--node[lb,pos=0.45,left]{$\Psi_{J_k}$}(psi.south |- b3.north);
+\draw[ar] (th.south)--++(0,-0.55)-|node[lb,pos=0.25,above]{$\Pi_k$}($(b3.north)+(2.4,0)$);
+\draw[da] ($(game.south)+(1.2,0)$)--node[lb,pos=0.3,right]{plays}($(b2.north)+(-2.4,0)$);
+
 \draw[ar] (b2.south)--node[lb,right]{residuals}(3.6,-7.5|-b1.north);
 \draw[ar] (-3.6,-7.5|-b1.north)--node[lb,left]{$\hat\psi_{k+1}$}(b3.south);
 \node[gr, text width=6.0cm] (g1) at (-3.6,-11.5) {\textbf{growth, engine.} If the engine stagnates: repair the code if a mechanic is missing, else add the $q$ registry entries of largest sensitivity (Morris); accept if $L_{\mathrm{val}}$ falls on fresh audits (Proc.~\ref{proc:growth})};
@@ -422,7 +426,7 @@ Theorem~\ref{thm:both} with $\delta=\delta_{\max}$.
 \foreach \i in {1,...,5} \draw[ar] (stoplab.south -| c\i)--(c\i.north);
 \node[bx, text width=3.6cm] (dec) at (0,-18.7) {\textbf{all of C1--C5 hold?}};
 \foreach \i in {1,...,5} \draw[-,thick,draw=red!60!black] (c\i.south)--++(0,-0.3)-|(dec.north);
-\draw[ar] (dec.east)--(8.5,-18.7)--node[lb,pos=0.5,right,rotate=90]{no: $k\leftarrow k+1$, larger budget}(8.5,-4.5)--(7.0,-4.5);
+\draw[ar] (dec.east)--(8.5,-18.7)--node[lb,pos=0.5,right,rotate=90]{no: next iteration with a larger budget}(8.5,-4.5)--(7.0,-4.5);
 \node[ob, text width=6.2cm] (out) at (-3.7,-21.6) {\textbf{Yes: what is certified.} $\hat\theta$ with $\JH(\hat\theta)\ge\max_{\theta\in\mathcal C}\JH(\theta)-2\delta_{\max}-2t$ with probability $\ge1-\delta$ (Theorem~\ref{thm:stop}); the $\varepsilon$-good set $\hat S$ (the optimum is a set, not a point); the calibrated $\hat\psi$; the ledger of spent $\alpha$};
 \node[bx, text width=6.2cm, fill=black!4] (nc) at (3.7,-21.6) {\textbf{What is not claimed.} Optimality is relative to $\omega$, to the searched set $\mathcal C$ and to the spaces $\Psi,\Pi$ reached, nothing outside them. If a criterion fails for lack of budget, the run reports the gap, not an optimum};
 \draw[ar] (dec.south)--node[lb,right]{yes}(0,-19.9)-|(out.north);
@@ -859,46 +863,28 @@ Checkpoint equality requires that every source of randomness belongs to the save
 \end{remark}
 
 % ======================================================================================
-\part{Status of the numerical results}\label{part:status}
+\part{What earlier experiments showed}\label{part:status}
 
+\section{Lessons from earlier experiments}\label{sec:status}
+The numerical campaigns run before this formalization are exploratory: wartime results before 2026-12-08 were computed with a combat generator that was not saved in checkpoints (Remark~\ref{rem:repro}), so they cannot be reproduced, and none of them is a claim in the sense of Theorem~\ref{thm:stop}. They are kept only for what they taught. The final model is the one defined in Parts~I to~III; its results will replace this section once it has been run (Section~\ref{sec:valid}).
 
-\section{Status of the numerical results}\label{sec:status}
-\begin{remark}[Reading rule]\label{rem:status}
-Three facts qualify every number of this section. (i) Wartime results before 2026-12-08 were computed with a combat generator that was not saved in checkpoints (Remark~\ref{rem:repro}): they are \emph{not reproducible} and are exploratory. (ii) Campaigns V2-B and V2-C used the Germany objective of Section~\ref{sec:obj} with $\eta=0.30$, $\alpha_{\mathrm c}=0.25$; campaign V1 used an earlier weighted score of conquest, military and industrial ratios. (iii) The game noise quoted rests on $n=2$ campaigns and has no confidence interval. None of them is a claim in the sense of Theorem~\ref{thm:stop}.
+\begin{remark}[What worked]\label{rem:worked}
+(i) Searching in the simulator and replaying in the game: a policy found against the baseline AI improved the earlier score by about $58\%$ on held-out seeds. (ii) A multi-pass funnel with a final pass on seeds not used in selection (Definition~\ref{def:funnel}) found a policy whose tail value was about $0.56$ against $0.23$ for the baseline on its final pass, while the best single-seed candidate was not retained, as Proposition~\ref{prop:funnel} predicts. (iii) Repairing the code of Athena before touching any scale parameter: four structural repairs of peace-time rules and three of war-time rules removed most of the visible gap to the game, whereas the identity scale vector $\hat\psi_0=\mathbf1_6$ already minimized the loss on a sweep of values.
 \end{remark}
 
-\begin{table}[h]\centering\footnotesize
-\begin{tabular}{@{}p{3.2cm}p{4.4cm}p{6.2cm}@{}}
-\toprule
-Campaign & Search & Result (archived, exploratory)\\\midrule
-V1 & Four strategic families, UCB over families, $58$ full runs, $1936\to1945$-06, held-out prime seeds & best policy $+57.7\%$ over the baseline AI on the earlier score ($0.3347$ vs.\ $0.2122$); capitulates ENG on $4/4$ seeds\\
-V2-A & Funnel $120\to36$ at $1943$-06 & best policy: $883$ factories, capitulation of SOV in $1942$-07, $871$k casualties\\
-V2-B & Funnel $80\to30\to16$ to $1944$-06, four seeds & best policy $E=0.7232$, tail value $0.5577$ vs.\ $0.2328$ for the baseline; single-seed leader collapses on two held-out seeds\\
-V2-C & $42$-parameter policy, domain randomization & best policy tail value $0.435$ vs.\ $0.413$; single-seed leader falls to $0.368$ under randomization\\
-Continuous tree & Four phases, beam $B=4$, $66$ segments & early-rush branches lead at checkpoints and collapse end-to-end ($J_{\mathrm{rob}}$ $0.074$ and $0.000$); illustrates Remark~\ref{rem:myopia}\\\bottomrule
-\end{tabular}
-\caption{Archived campaigns. Values are of the earlier score, not of $J(\cdot;\omega)$.}\label{tab:archived}
-\end{table}
-
-\begin{remark}[What the archived results do support]\label{rem:support}
-Two qualitative facts do not depend on the generator defect: the policy with the best single-seed score was dominated on held-out seeds (an instance of Proposition~\ref{prop:curse}), and a short-horizon beam without deadline evaluation lost the best candidates (Remark~\ref{rem:myopia}). The calibration steps of the earlier campaigns (four structural repairs of peace-time rules, three of war-time rules, identity scales $\hat\psi_0=\mathbf1_6$ minimizing the loss over a sweep of $12$ values in $[0.65,3.80]$) are retained as repairs of the code, and are re-checked by the levels of Table~\ref{tab:levels}.
+\begin{remark}[What did not work]\label{rem:failed}
+(i) Selecting on a single seed: the best single-seed policy was dominated on held-out seeds, an instance of the winner's curse (Proposition~\ref{prop:curse}). (ii) A short-horizon beam ranked on an intermediate indicator kept early-rush branches that led at the checkpoints and collapsed at the deadline, which is why the rollout-scored tree replaces it (Remark~\ref{rem:myopia}, Definition~\ref{def:rtree}). (iii) The game noise was measured on two campaigns only, so $\sigma_{\mathrm H}$ is not usable as an acceptance threshold; it is re-measured in level~0 (Table~\ref{tab:levels}). (iv) Six scale parameters were too few to absorb the remaining gaps and some had no visible effect, which motivates the registry of Section~\ref{sec:param}.
 \end{remark}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.92\textwidth]{figures/calibration_progress.png}
-\caption{Archived calibration progress of Athena against the game, with the measured noise of the game from two campaigns ($n=2$).}\label{fig:calib}
+\caption{Archived calibration progress of Athena against the game (earlier campaigns, noise from two games).}\label{fig:calib}
 \end{figure}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.92\textwidth]{figures/validation_athena_vs_hoi4.png}
-\caption{Archived full-campaign trajectories of GER, $1936$--$1942$-11: Athena (dashed) and game (solid).}\label{fig:traj}
-\end{figure}
+\noindent\emph{Not established}: that Assumption~\ref{ass:delta} or Assumption~\ref{ass:conv} holds; any global optimality claim; the values of $\sigma_{\mathrm H}$ and $\delta_k$.
 
-\medskip\noindent \emph{Not established}: that Assumption~\ref{ass:delta} holds beyond audited policies; any global optimality claim; the values of $\sigma_{\mathrm H}$ and $\delta_k$. \emph{To do}: re-run all campaigns with the reproducible engine under Procedure~\ref{proc:loops}.
 
-\clearpage
 \begin{thebibliography}{99}
 
 \bibitem[Auer et~al.(2002)]{auer2002}
