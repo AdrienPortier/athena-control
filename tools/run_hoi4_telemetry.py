@@ -95,7 +95,7 @@ def main():
             except OSError:
                 pass
 
-        cmd = [exe, "-hands_off", "-start_speed=5", "-debug", "-nolauncher"]
+        cmd = [exe, "-hands_off", "-start_speed=5", "-debug", "-nolauncher", "-nosound"]
         print("Launching:", " ".join(cmd), flush=True)
         proc = subprocess.Popen(cmd, cwd=hoi_root)
         t0 = time.monotonic()
