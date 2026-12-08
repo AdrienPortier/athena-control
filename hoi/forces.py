@@ -67,6 +67,14 @@ def load_oob(w, country, name):
             for model, wing in items(base):
                 if isinstance(wing, list) and get(wing, "amount") is not None:
                     country.air[a.archetype(model)] += num(get(wing, "amount"))
+    for _, units in items(block, "units"):                      # starting ships: one hull per `ship` entry
+        for k, fleet in items(units):
+            if k != "fleet":
+                continue
+            for _, force in items(fleet, "task_force"):
+                for _, ship in items(force, "ship"):
+                    for hull, eq in items(get(ship, "equipment", [])):
+                        country.fleet[hull] += num(get(eq, "amount", 1), 1.0)
     ctx = Ctx(w, country)
     for _, effects in items(block, "instant_effect"):
         run(ctx, effects)
