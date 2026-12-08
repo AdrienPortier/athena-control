@@ -1,0 +1,93 @@
+{
+  "iter": 5,
+  "label": "iter_05_mf_ucb_audit_3strats",
+  "horizon": "1936-01-01 -> 1937-01-01",
+  "spearman_rho_athena12m_vs_hoi4_12m": -0.5,
+  "spearman_rho_cvar_vs_hoi4_12m": 1.0,
+  "strategies": [
+    {
+      "role": "exploit_top1",
+      "name": "lhd_021",
+      "athena_cvar": 0.435,
+      "laws": {
+        "economy": "war_economy",
+        "trade": "export_focus"
+      },
+      "hoi4_1937": {
+        "date": "1937-01-01",
+        "civ": 50.0,
+        "mil": 30.0,
+        "dock": 10.0,
+        "free_civ": 28.0,
+        "divs": 48.0,
+        "total_fac": 90.0,
+        "macro_index": 100.0
+      },
+      "athena_1937": {
+        "civ": 40.0,
+        "mil": 39.0,
+        "dock": 10.0,
+        "free_civ": 10.0,
+        "divs": 38.0,
+        "total_fac": 89.0,
+        "macro_index": 91.8
+      }
+    },
+    {
+      "role": "explore_mf_ucb_1",
+      "name": "lhd_046",
+      "athena_cvar": 0.3886,
+      "laws": {
+        "economy": "partial_economic_mobilisation",
+        "trade": "free_trade"
+      },
+      "hoi4_1937": {
+        "date": "1937-01-01",
+        "civ": 49.0,
+        "mil": 30.0,
+        "dock": 10.0,
+        "free_civ": 27.0,
+        "divs": 48.0,
+        "total_fac": 89.0,
+        "macro_index": 98.5
+      },
+      "athena_1937": {
+        "civ": 55.0,
+        "mil": 28.0,
+        "dock": 10.0,
+        "free_civ": 55.0,
+        "divs": 43.0,
+        "total_fac": 93.0,
+        "macro_index": 116.1
+      }
+    },
+    {
+      "role": "explore_mf_ucb_2",
+      "name": "arch_13_anti_usa_atlantic",
+      "athena_cvar": 0.0737,
+      "laws": {
+        "economy": "civilian_economy",
+        "trade": "limited_exports"
+      },
+      "hoi4_1937": {
+        "date": "1937-01-01",
+        "civ": 48.0,
+        "mil": 30.0,
+        "dock": 10.0,
+        "free_civ": 27.0,
+        "divs": 50.0,
+        "total_fac": 88.0,
+        "macro_index": 97.5
+      },
+      "athena_1937": {
+        "civ": 43.0,
+        "mil": 28.0,
+        "dock": 10.0,
+        "free_civ": 33.0,
+        "divs": 40.0,
+        "total_fac": 81.0,
+        "macro_index": 93.1
+      }
+    }
+  ]
+}

@@ -628,5 +628,25 @@
         "status": "PASS"
       }
     }
+  },
+  {
+    "iter": 5,
+    "timestamp": "2026-12-08T11:18:27",
+    "label": "iter_05_mf_ucb_audit_3strats",
+    "log": "hoi4_mf_ucb_{exploit_top1,explore_mf_ucb_1,explore_mf_ucb_2}.log",
+    "horizon": "1936-01-01 -> 1937-01-01",
+    "spearman_rho_cvar_vs_hoi4": 1.0,
+    "spearman_rho_athena12m_vs_hoi4": -0.5,
+    "GER": {
+      "pass": 17,
+      "total": 26,
+      "mean_clipped": 0.3052
+    },
+    "ALL": {
+      "pass": 82,
+      "total": 182,
+      "mean_clipped": 0.392
+    },
+    "note": "1st MF-UCB comparative audit in native HOI4 across 3 V2-C portfolio strategies (rho_CVaR=+1.000; free_trade overestimate flagged for iter 6)"
   }
 ]
