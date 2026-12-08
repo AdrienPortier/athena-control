@@ -1,0 +1,139 @@
+"""Automated runner for read-only HOI4 telemetry runs using `tools/athena_telemetry_mod/`.
+
+Installs `athena_telemetry`, temporarily activates ONLY `mod/athena_telemetry.mod` in
+`dlc_load.json` (always restoring the original file in a `finally:` block), launches
+`hoi4.exe -hands_off -start_speed=5 -debug`, watches `logs/game.log` until the target
+date `--until` is logged (or `--timeout` expires), copies the captured log to `sim/output/`,
+and cleanly terminates `hoi4.exe`.
+"""
+import argparse
+import datetime as dt
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+
+SIM_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, SIM_DIR)
+
+import gamedata as g
+from tools.validate_hoi4 import LINE_RE, _parse_hoi4_date
+
+
+def install_mod(doc_dir):
+    src = os.path.join(SIM_DIR, "tools", "athena_telemetry_mod")
+    mod_dir = os.path.join(doc_dir, "mod")
+    os.makedirs(mod_dir, exist_ok=True)
+    dst = os.path.join(mod_dir, "athena_telemetry")
+    if os.path.exists(dst):
+        shutil.rmtree(dst)
+    shutil.copytree(src, dst)
+    mod_file = os.path.join(mod_dir, "athena_telemetry.mod")
+    with open(mod_file, "w", encoding="utf-8") as f:
+        f.write(
+            'version="1.0"\n'
+            'tags={\n\t"Utilities"\n}\n'
+            'name="Athena Telemetry (Read-Only)"\n'
+            'supported_version="1.*"\n'
+            'path="mod/athena_telemetry"\n'
+        )
+    return mod_file
+
+
+def latest_logged_date(log_path):
+    if not os.path.exists(log_path):
+        return None, 0
+    latest = None
+    count = 0
+    try:
+        with open(log_path, "r", encoding="utf-8", errors="replace") as f:
+            for line in f:
+                m = LINE_RE.search(line)
+                if not m:
+                    continue
+                d = _parse_hoi4_date(m[1])
+                if d is not None:
+                    count += 1
+                    if latest is None or d > latest:
+                        latest = d
+    except OSError:
+        pass
+    return latest, count
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Run HOI4 hands-off with Athena Telemetry mod.")
+    ap.add_argument("--until", default="1936-02-01", help="Stop once this ISO date is logged")
+    ap.add_argument("--timeout", type=int, default=180, help="Max wall-clock seconds")
+    ap.add_argument("--out", default=os.path.join(SIM_DIR, "output", "hoi4_telemetry_test.log"))
+    args = ap.parse_args()
+
+    target_date = dt.date.fromisoformat(args.until)
+    hoi_root = g.path()
+    exe = os.path.join(hoi_root, "hoi4.exe")
+    doc_dir = os.path.expanduser(r"~\Documents\Paradox Interactive\Hearts of Iron IV")
+    dlc_path = os.path.join(doc_dir, "dlc_load.json")
+    log_path = os.path.join(doc_dir, "logs", "game.log")
+
+    assert os.path.exists(exe), f"hoi4.exe not found at {exe}"
+    install_mod(doc_dir)
+
+    orig_dlc = open(dlc_path, "r", encoding="utf-8").read() if os.path.exists(dlc_path) else None
+    proc = None
+    try:
+        dlc_data = json.loads(orig_dlc) if orig_dlc else {"enabled_mods": [], "disabled_dlcs": []}
+        dlc_data["enabled_mods"] = ["mod/athena_telemetry.mod"]
+        with open(dlc_path, "w", encoding="utf-8") as f:
+            json.dump(dlc_data, f, indent=2)
+
+        # Clear stale game.log before launch so we only read fresh lines
+        if os.path.exists(log_path):
+            try:
+                os.remove(log_path)
+            except OSError:
+                pass
+
+        cmd = [exe, "-hands_off", "-start_speed=5", "-debug", "-nolauncher"]
+        print("Launching:", " ".join(cmd), flush=True)
+        proc = subprocess.Popen(cmd, cwd=hoi_root)
+        t0 = time.monotonic()
+        reached = False
+        last_seen = None
+        last_cnt = 0
+        while time.monotonic() - t0 < args.timeout:
+            time.sleep(3.0)
+            d, cnt = latest_logged_date(log_path)
+            if cnt != last_cnt or d != last_seen:
+                print(f"[{time.monotonic() - t0:5.1f}s] game.log ATHENA lines={cnt}, latest_date={d}", flush=True)
+                last_cnt, last_seen = cnt, d
+            if d is not None and d >= target_date:
+                reached = True
+                time.sleep(2.0)  # let remaining majors flush on that day
+                break
+            if proc.poll() is not None:
+                print(f"hoi4.exe exited early with code {proc.returncode}", flush=True)
+                break
+
+        if os.path.exists(log_path):
+            shutil.copy2(log_path, args.out)
+            print(f"Copied game.log -> {args.out} (reached={reached}, lines={last_cnt}, latest={last_seen})", flush=True)
+        else:
+            print("WARNING: game.log was not created.", flush=True)
+    finally:
+        if proc is not None and proc.poll() is None:
+            proc.terminate()
+            try:
+                proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+            print("Terminated hoi4.exe cleanly.", flush=True)
+        if orig_dlc is not None:
+            with open(dlc_path, "w", encoding="utf-8") as f:
+                f.write(orig_dlc)
+            print("Restored original dlc_load.json.", flush=True)
+
+
+if __name__ == "__main__":
+    main()

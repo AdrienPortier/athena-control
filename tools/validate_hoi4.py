@@ -36,8 +36,8 @@ KV_RE = re.compile(r"([a-z_]+)=([-+]?\d+(?:\.\d+)?)")
 
 
 def _parse_hoi4_date(raw):
-    """Parse HOI4 date strings like '1936.1.1', '1 January, 1936', or '1936-01-01'."""
-    s = raw.strip()
+    """Parse HOI4 date strings like '1936.1.1', ' 12:00, 1 January, 1936', or '1936-01-01'."""
+    s = re.sub(r"^\d{1,2}:\d{2},\s*", "", raw.strip())
     m = re.match(r"(\d{4})[.\-/](\d{1,2})[.\-/](\d{1,2})", s)
     if m:
         return dt.date(int(m[1]), int(m[2]), int(m[3]))
