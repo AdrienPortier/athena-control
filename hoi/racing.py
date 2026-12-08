@@ -110,6 +110,7 @@ class CEMRun:
     best_J_est: float
     curve: list[float]        # meilleur score estimé après chaque génération (anytime)
     n_evals: int
+    mu_path: list = field(default_factory=list)  # centre de la loi q_t à chaque génération
 
 
 def cem(bench_eval: Callable, dim: int, seeds: Sequence[int], generations: int = 15, pop: int = 40,
@@ -120,7 +121,7 @@ def cem(bench_eval: Callable, dim: int, seeds: Sequence[int], generations: int =
     chaque génération utilise une fenêtre glissante différente du jeu de graines."""
     rng = np.random.default_rng(rng_seed)
     mu, sd = np.full(dim, 0.5), np.full(dim, init_sd)
-    curve, best_x, best, n_ev = [], mu.copy(), -1.0, 0
+    curve, best_x, best, n_ev, mu_path = [], mu.copy(), -1.0, 0, []
     for g in range(generations):
         pts = np.clip(rng.normal(mu, sd, size=(pop, dim)), 0, 1)
         off = (g * n_seeds) % max(len(seeds) - n_seeds, 1)
@@ -134,9 +135,10 @@ def cem(bench_eval: Callable, dim: int, seeds: Sequence[int], generations: int =
         if sc[order[0]] > best:
             best, best_x = float(sc[order[0]]), pts[order[0]].copy()
         curve.append(best)
+        mu_path.append(mu.copy())
         if progress is not None:
             progress.step(note=f"génération {g + 1}")
-    return CEMRun(best_x, best, curve, n_ev)
+    return CEMRun(best_x, best, curve, n_ev, mu_path)
 
 
 def independent_restarts(bench_eval: Callable, dim: int, seeds: Sequence[int], r: int = 4,

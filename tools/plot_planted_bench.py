@@ -9,16 +9,17 @@ from hoi import evaluation as E, racing as R
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "figures")
 seeds = E.make_seed_sets().search
-b = R.PlantedBench(dim=4, n_decoys=4, seed=1)
+b = R.PlantedBench(dim=4, n_decoys=4, seed=4)
 b.widths[0] = 0.25
 runs = R.independent_restarts(b.evaluate, 4, seeds, r=8, generations=12, pop=40, n_seeds=8)
 fig, ax = plt.subplots(1, 2, figsize=(11, 4.2))
 for j, r in enumerate(runs):
     good = b.J(r.best_x) > 0.75
-    ax[0].plot(range(1, len(r.curve) + 1), r.curve, color="#1b9e77" if good else "#999999", lw=1.6 if good else 1.0)
+    ax[0].plot(range(1, len(r.mu_path) + 1), [b.J(m) for m in r.mu_path], color="#1b9e77" if good else "#999999",
+               lw=1.8 if good else 1.0, alpha=1 if good else 0.8)
 ax[0].plot([], [], color="#1b9e77", label="redémarrage au pic planté")
 ax[0].plot([], [], color="#999999", label="piégé dans un leurre")
-ax[0].set_xlabel("génération"); ax[0].set_ylabel("meilleur score estimé (courbe à tout instant)")
+ax[0].set_xlabel("génération"); ax[0].set_ylabel("vraie valeur J au centre de la loi de recherche")
 ax[0].set_title("(a) 8 redémarrages indépendants (un paysage)"); ax[0].legend(frameon=False)
 single, multi = [], []
 for bs in range(6):
