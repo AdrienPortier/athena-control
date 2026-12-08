@@ -1,0 +1,710 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[authoryear,round]{natbib}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage{hyperref}
+\emergencystretch=1.5em
+\usepackage[margin=2.5cm]{geometry}
+
+\newtheorem{remark}{Remark}
+\newtheorem{proposition}{Proposition}
+
+\title{Learned-Value Stochastic Control for High-Dimensional Grand-Strategy Simulation:\\
+Methodology, Comparative Analysis, and Existence of Optimal Policies}
+\author{Adrien Portier}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study finite-horizon stochastic optimal control for a complex proprietary grand-strategy game, \emph{Hearts of Iron IV} ($f_{\mathrm{HOI}}$, a closed-source C++ black-box executable with no programmatic control API and $\sim 60$~min measured wall-clock runtime per \texttt{1936--1942} campaign). To make systematic policy optimization tractable, we reconstruct a deterministic, seed-reproducible, data-driven white-box simulator (\textbf{Athena}, $f_{\mathrm{Athena}}(\cdot; \boldsymbol{\psi})$, repository \texttt{athena-control}) directly from the game's Clausewitz script files. Because exact white-box simulation remains computationally expensive on CPU, standard model-free reinforcement learning and hand-crafted intermediate rewards both fail---the former by sample complexity, the latter by specification gaming. We introduce a two-level multi-fidelity framework: (i) \emph{internal multi-fidelity} inside Athena combining a four-pass checkpointed funnel, a hybrid \texttt{MLP + GBDT} surrogate, \texttt{CEM / MAP-Elites}, and held-out multi-seed mean--CVaR validation; and (ii) \emph{external Sim-to-Real multi-fidelity} coupling Athena to the native \emph{Hearts of Iron IV} oracle via differential/metamorphic auditing, inverse parameter calibration $\hat{\boldsymbol{\psi}}$, Multi-Fidelity UCB (\texttt{MF-UCB}) probe portfolios, and domain-randomized CVaR.
+\end{abstract}
+
+\setcounter{tocdepth}{1}
+{\small\tableofcontents}
+\vspace{0.6em}
+
+
+% ======================================================================================
+% TEMPORARY CORRECTION (2026-12-08): notation, definitions, properties and techniques are
+% stated here, BEFORE their first use, each with a reference. A reference marked \tbv{...}
+% exists but one detail (statement, pages) still has to be checked against the source text.
+% ======================================================================================
+\newcommand{\tbv}[1]{\textcolor{red}{[to verify: #1]}}
+\newcommand{\Pj}{\mathbb{P}}
+\newcommand{\Ex}{\mathbb{E}}
+
+\section*{Correction notice (temporary, 2026-12-08)}
+This draft predates three findings. (i)~Until 2026-12-08 the combat module drew its random numbers from a generator that was \emph{not} saved in simulator checkpoints; two identical copies of a wartime state diverged from the first day of war (about 20 men per country). Every wartime result computed before that date (horizons $\ge$ 1939, including the tree-search and \texttt{V2-*} campaigns below) is therefore \emph{not reproducible} and must be read as exploratory only. (ii)~The six-pillar objective used in the later sections is replaced by the player-parameterized success probability $J(\theta;\omega)$ of Section~\ref{sec:prelim}. (iii)~The intrinsic noise of the game quoted below rests on two campaigns ($n=2$) and carries no confidence interval. The sections after the Preliminaries are otherwise unchanged and will be rewritten after the stages of \texttt{PLAN\_V6}.
+
+\section{Preliminaries: Notation, Definitions and Techniques}\label{sec:prelim}
+Each item below is stated before it is used in the rest of the paper. ``Cited'' means a published source states the result (reference checked against its bibliographic record); ``proved'' means the argument is given here; ``assumed'' means it is an explicit hypothesis, with the way it is tested.
+
+\subsection{Notation}
+\begin{table}[h]\centering\small
+\begin{tabular}{@{}p{1.6cm}p{7.6cm}p{3.6cm}@{}}
+\toprule
+Symbol & Meaning (with domain) & Origin\\\midrule
+$\omega$ & Player objective: played country, goals (e.g.\ capitulation of FRA, ENG, SOV), deadline $T_\omega$ (1948-01-01), survival required & chosen\\
+$\theta\in\Pi_k$ & Policy: the set of choices of the player; $\Pi_0\subset\Pi_1\subset\cdots$ are nested spaces & chosen\\
+$\xi$ & Randomness of one game (integer seed, behaviour of other countries) & drawn\\
+$f_{\mathrm{A}}(\theta,\xi;\psi)$, $f_{\mathrm{H}}(\theta,\xi)$ & One game simulated by Athena (parameters $\psi$) / played by HOI4; both return an outcome vector $y$ & computed / measured\\
+$\psi\in\mathbb{R}^6$ & Calibration parameters of Athena (scales of land casualties, pocket losses, air losses, submarine raids, supply attrition, industrial speed); bounds fixed in the code & estimated\\
+$y$ & Outcome vector of a game: capitulation dates of the targets, survival, casualties & measured\\
+$J(\theta;\omega)$ & $\Pj_\xi[\,y(\theta,\xi)\in G(\omega)\,]\in[0,1]$: probability that a game reaches all goals before $T_\omega$ & unknown\\
+$\hat J,n,\alpha$ & Estimator of $J$ (fraction of successes over $n$ common seeds) and its confidence level $1-\alpha$ & computed\\
+$\varepsilon$-good set & $S^\star_\varepsilon(\omega)=\{\theta:J(\theta;\omega)\ge\max_{\theta'}J(\theta';\omega)-\varepsilon\}$ & to be estimated\\
+$\delta_k$ & Simulator--game discrepancy at iteration $k$: $\max$ over the audited policies of $|J_{\mathrm{H}}-J_{\mathrm{A}}|$ (for a state variable: relative gap at the same game date) & measured by audit\\
+$\sigma_{\mathrm{H}},\sigma_{\mathrm{A}}$ & Intrinsic noise of the game / of Athena: spread of a variable across identical repetitions & to be measured\\
+$\varepsilon_{\mathrm{eq}}$ & Equivalence margin: two policies are equivalent if the interval of their difference lies in $\pm\varepsilon_{\mathrm{eq}}$ & fixed before data\\
+$\rho$ & Spearman rank correlation between the Athena ranking and the game ranking & computed\\
+$k$ & Iteration index of the outer loop & counter\\\bottomrule
+\end{tabular}\caption{Notation used throughout. A random variable, its realization, its expectation and its estimator (hat) are always distinguished.}
+\end{table}
+
+\subsection{Estimation and statistical decisions}
+\paragraph{Success probability and its interval (Wilson).} For $n$ independent games with $s$ successes, $\hat J=s/n$. The Wilson interval at level $1-\alpha$ is
+$\dfrac{\hat J+z^2/(2n)}{1+z^2/n}\pm\dfrac{z}{1+z^2/n}\sqrt{\dfrac{\hat J(1-\hat J)}{n}+\dfrac{z^2}{4n^2}}$, with $z=z_{1-\alpha/2}$ the standard normal quantile. \emph{Cited}: \citet{wilson1927}. Example: $s=40$, $n=50$, $\alpha=0.05$ gives about $[0.67,0.89]$.
+\paragraph{Common seeds and paired differences.} Two policies are compared on the same seeds; the difference of their per-seed scores has variance $\mathrm{Var}A+\mathrm{Var}B-2\,\mathrm{Cov}(A,B)$, smaller than with independent seeds when the covariance is positive (identity \emph{proved}: expansion of the variance of a difference). The interval of the mean difference is built on the paired differences.
+\paragraph{Multiple comparisons (Bonferroni).} For $m$ simultaneous intervals, using level $\alpha/m$ for each keeps the probability of any false statement at most $\alpha$ (union bound, \emph{proved}; attributed to \citet{dunn1961}).
+\paragraph{Equivalence is shown, not assumed (TOST).} A non-significant difference does not show equivalence (the interval may be wide). Equivalence within $\pm\varepsilon_{\mathrm{eq}}$ is concluded when the whole interval of the difference lies inside $(-\varepsilon_{\mathrm{eq}},\varepsilon_{\mathrm{eq}})$, which is the two one-sided tests procedure of \citet{schuirmann1987}. The margin is fixed before looking at the data (\emph{design rule}).
+\paragraph{Winner's curse.} For random variables $X_1,\dots,X_K$, $\Ex[\max_iX_i]\ge\max_i\Ex[X_i]$ (the maximum is convex; \emph{proved}); the best of $K$ estimates is therefore optimistic, even when each is unbiased \citep{smith2006}. Consequence: the selected policy is re-evaluated on seeds not used to select it. \tbv{the authors published a correction to the numbers of their Figure~3; the qualitative conclusion is stated to hold}.
+\paragraph{Rank agreement.} Spearman's $\rho=1-\dfrac{6\sum_i d_i^2}{n(n^2-1)}$ for $n$ items without ties, $d_i$ the rank difference \citep{spearman1904}. Example: perfect agreement gives $\rho=1$.
+\paragraph{Change detection (CUSUM).} The cumulative sum $S_t=\max(0,S_{t-1}+r_t-c)$ of residuals $r_t$ minus a reference $c$ signals a drift when it exceeds a threshold \citep{page1954}.
+
+\subsection{Decision model and optimization techniques}
+\paragraph{Partially observable decision process.} The game is modelled as a controlled stochastic process in which the player observes a filtered snapshot $o_t$ of the state $s_t$ and chooses actions from $o_t$ (\emph{definition}; the standard framework is that of \citealp{kaelbling1998}).
+\paragraph{Risk-sensitive objective (CVaR).} For a reward $R$ and a tail level $\alpha_{\mathrm c}\in(0,1]$, $\mathrm{CVaR}_{\alpha_{\mathrm c}}(R)=\max_{t}\{t-\alpha_{\mathrm c}^{-1}\Ex[(t-R)^+]\}$, the mean of the worst $\alpha_{\mathrm c}$ fraction of outcomes; it is the minimization formulation of \citet{rockafellar2000} applied to the loss $-R$ \tbv{volume, issue and pages of the journal record differ between sources}; used for control in \citet{chow2015}.
+\paragraph{Identification of $\varepsilon$-good arms.} Among $K$ candidates with unknown means, an arm is $\varepsilon$-good if its mean is within $\varepsilon$ of the best. Elimination rules based on confidence intervals return, with probability at least $1-\delta_{\mathrm{stat}}$, an $\varepsilon$-optimal arm \citep{evendar2006}, or all $\varepsilon$-good arms \citep{mason2020}. The sample complexity is of order $(K/\varepsilon^2)\log(1/\delta_{\mathrm{stat}})$ up to the exact form given in the cited theorems \tbv{exact statement in \citealp{evendar2006}}.
+\paragraph{Successive halving.} Evaluate all candidates on a small budget, keep the better half, double the budget, repeat \citep{jamieson2016}. \tbv{the abstract does not name the algorithm; the correspondence is read in the full text}.
+\paragraph{Upper confidence bound (UCB).} Choose the arm maximizing $\bar x_i+\sqrt{2\ln N/n_i}$ ($N$ total pulls, $n_i$ pulls of arm $i$) \citep{auer2002}. The multi-fidelity variant used for audits is that of \citet{kandasamy2016}.
+\paragraph{Cross-entropy method, MAP-Elites, Latin hypercube.} Iterative resampling around elite candidates \citep{deboer2005}; an archive that keeps the best candidate in each behaviour cell \citep{mouret2015}; space-filling stratified sampling \citep{mckay1979}.
+
+\subsection{Simulator--game alignment}
+\paragraph{Simulation inequality (proved).} Assume $|J_{\mathrm H}(\theta)-J_{\mathrm A}(\theta)|\le\delta$ for all $\theta$ in the set $\Theta$ searched. If $\hat\theta\in\arg\max_{\Theta}J_{\mathrm A}$ then for every $\theta^\star\in\Theta$:
+$J_{\mathrm H}(\hat\theta)\ge J_{\mathrm A}(\hat\theta)-\delta\ge J_{\mathrm A}(\theta^\star)-\delta\ge J_{\mathrm H}(\theta^\star)-2\delta.$
+The assumption is \emph{not} known to hold; the paper estimates it on audited policies only, and gives no guarantee outside them. This is the elementary form of the simulation-lemma argument \citep[see][]{kearns2002}; \tbv{exact statement of the lemma in that paper}.
+\paragraph{Differential and metamorphic testing.} Running the same input on two implementations and comparing the outputs \citep{mckeeman1998}; checking that a controlled change of input produces the expected relation between outputs \citep{chen2018}.
+\paragraph{Calibration and structural discrepancy.} Estimating simulator parameters from observed data while accounting for a model discrepancy term \citep{kennedy2001}; derivative-free minimization by Powell's conjugate directions method \citep{powell1964}.
+\paragraph{Domain randomization and active simulation randomization.} Sampling simulator parameters from a distribution to obtain robust decisions \citep{tobin2017}, adapted using real-world rollouts \citep{chebotar2019}.
+\paragraph{Space-filling designs of computer experiments.} \citet{sacks1989}.
+
+\subsection*{What is established, what is not}
+\emph{Established} here: the definitions above, the elementary inequalities marked proved. \emph{Not established}: that $|J_{\mathrm H}-J_{\mathrm A}|\le\delta$ holds beyond audited policies; any global optimality claim; the values of $\sigma_{\mathrm H}$ and $\delta_k$ (to be measured by the plan stages). \emph{To do}: replace the later sections by results obtained with the reproducible engine.
+
+\section{Introduction: Optimal Strategy in \emph{Hearts of Iron IV} via a White-Box Proxy}
+\label{sec:intro}
+
+A central methodological distinction governs this entire work:
+\begin{itemize}
+    \item \textbf{Native black-box oracle ($f_{\mathrm{HOI}}$)}: the proprietary \emph{Hearts of Iron IV} executable (\texttt{hoi4.exe}), whose internal C++ combat, AI, and update rules are opaque, non-checkpointable for programmatic branching, and expensive to run ($\sim 60$~min measured wall-clock time per \texttt{1936--1942} hands-off campaign, i.e.\ $\sim 8.9$~min/year on our workstation, versus $\sim 10$~min single-core or $\sim 1.7$~min amortized across 6 workers in Athena).
+    \item \textbf{Reconstructed white-box simulator ($f_{\mathrm{Athena}}(\cdot; \boldsymbol{\psi})$)}: our clean-room Python engine that parses the game's local Clausewitz data files dynamically, supports deterministic seeding (\texttt{PYTHONHASHSEED=0}), exact state checkpointing, parallel CPU execution, and full closed-loop policy parameterization $\pi_{\boldsymbol{\theta}}$.
+\end{itemize}
+Our goal is \emph{not} to optimize Athena in isolation, but to use Athena as a fast, calibrated white-box proxy to discover robust grand-strategy policies $\hat{\boldsymbol{\theta}}^*$ that transfer faithfully to the native black-box game $f_{\mathrm{HOI}}$.
+
+Let $(\Omega, \mathcal{F}, P)$ denote the probability space indexing opponent and event randomness through a seed $S$. On discrete days $t \in \{0, \dots, T\}$, the simulator evolves a high-dimensional internal state $\mathbf{s}_t$ (provinces, factories, equipment stocks, divisions, air/naval assets, intelligence networks, occupation states), summarized monthly by an observable feature vector $\mathbf{x}_t \in \mathbb{R}^{60}$. At each decision step, the agent observes an asymmetric, fog-of-war filtered snapshot $\mathbf{o}_t$ and applies a closed-loop control action $\mathbf{u}_t = \pi_{\boldsymbol{\theta}}(\mathbf{o}_t)$ parameterized by:
+\begin{itemize}
+    \item \textbf{Policy vector} $\boldsymbol{\theta} \in \Theta$ ($42$ strategic/operational parameters in \texttt{V2-C}, encoded as $\mathbf{v}(\boldsymbol{\theta}) \in \mathbb{R}^{49}$ for surrogate modeling): economy branch, construction timings, $17$ military production weights, division templates, doctrines, bidirectional closed-loop law thresholds, dynamic advisors, naval mix, and tactical encirclement/bait posture.
+    \item \textbf{Engine calibration vector} $\boldsymbol{\psi} \in \Psi \subset \mathbb{R}^6$: internal simulator constants (ground casualty scale, pocket loss scale, air loss scale, submarine raid scale, supply attrition scale, industry speed scale; neutral baseline $\boldsymbol{\psi}_0 = \mathbf{1}_6$), fitted against $f_{\mathrm{HOI}}$ in Section~\ref{sec:validation}.
+    \item \textbf{Optimization hyperparameters}: Bolza horizon weight $\lambda \in [0, 1]$, CVaR tail level $\alpha = 0.25$ and risk weight $\eta = 0.30$, UCB exploration weight $\beta = 0.50$, and external MF-UCB discrepancy scale $\zeta_{\mathrm{scale}} = 0.25$.
+\end{itemize}
+
+\subsection{Bolza Trajectory-Averaged Objective and Risk Sensitivity}
+Evaluating a policy solely on a binary terminal event at $T = 1948$ is informative but costly; truncating at an intermediate horizon $T$ (e.g., $1943$) creates a horizon-truncation bias if two policies share the same territorial progress but differ drastically in remaining military-industrial strength. Conversely, adding arbitrary hand-crafted intermediate rewards can alter the optimal policy: \citet{ng1999} showed that potential-based transformations $F(s,a,s') = \gamma \Phi(s') - \Phi(s)$ are necessary and sufficient for policy invariance.
+
+To capture both territorial conquest and durable wartime stability without ad-hoc absolute weights, we define an instantaneous relative score $s(\mathbf{x}_t) \in [0, 1]$ combining weighted major-enemy capitulation/VP progress $P_{\mathrm{VP}}(\mathbf{x}_t)$, relative military superiority $p_{\mathrm{mil}}(\mathbf{x}_t) = r_{\mathrm{mil}}^3/(1+r_{\mathrm{mil}}^3)$, and relative industrial superiority $p_{\mathrm{ind}}(\mathbf{x}_t) = r_{\mathrm{ind}}^3/(1+r_{\mathrm{ind}}^3)$ against all remaining belligerents and external major powers:
+\[
+s(\mathbf{x}_t) = 0.50\, P_{\mathrm{VP}}(\mathbf{x}_t) + 0.25\, p_{\mathrm{mil}}(\mathbf{x}_t) + 0.25\, p_{\mathrm{ind}}(\mathbf{x}_t).
+\]
+Following the average-reward perspective of \citet{mahadevan1996}, we combine terminal and wartime-averaged performance in a Bolza functional ($\lambda \in [0,1]$):
+\[
+\bar{Z}_T(\boldsymbol{\theta}, S) =
+\begin{cases}
+1 & \text{if joint victory occurs before } T, \\
+0 & \text{if the player capitulates before } T, \\
+(1-\lambda)\, s(\mathbf{x}_T) + \lambda\, \frac{1}{|\mathcal{T}_{\mathrm{war}}|} \sum_{t \in \mathcal{T}_{\mathrm{war}}} s(\mathbf{x}_t) & \text{otherwise.}
+\end{cases}
+\]
+To penalize fragile policies that collapse on adverse seeds, we evaluate $\boldsymbol{\theta}$ through a risk-sensitive mean--CVaR criterion \citep{chow2015}:
+\begin{equation}
+\label{eq:objective}
+J(\boldsymbol{\theta}) = (1-\eta)\, E\bigl[\bar{Z}_T(\boldsymbol{\theta}, S)\bigr] + \eta\, \mathrm{CVaR}_{\alpha}\bigl(\bar{Z}_T(\boldsymbol{\theta}, S)\bigr), \qquad \eta \in [0,1],\; \alpha \in (0,1).
+\end{equation}
+
+\section{The Athena White-Box Simulator}
+\label{sec:simulator}
+
+The simulator (\textbf{Athena}) parses local campaign data dynamically without hard-coding unit or map tables, executes deterministic daily/weekly/monthly transitions (with forced \texttt{PYTHONHASHSEED=0} reproducibility), and hashes both source mechanics and local inputs (\texttt{mechanics\_fingerprint}, \texttt{game\_inputs\_fingerprint}). Conceptually, this clean-room, data-driven recreation of a proprietary game engine for policy optimization parallels build-order search simulators such as BOSS for \emph{StarCraft} \citep{churchill2011} and empirical combat simulators such as SimulationCraft for \emph{World of Warcraft}, extended here to full-campaign grand-strategy stochastic control. Reconstructed mechanics not directly specified in data files are isolated in explicit module-level \texttt{ASSUMPTIONS}. Table~\ref{tab:evolution} summarizes the archived progression of the simulator and optimization stack (detailed chronologically in \texttt{docs/engine\_evolution/CHANGELOG\_ENGINE.md}).
+
+\begin{table}[h]
+\centering
+\scriptsize
+\begin{tabular}{@{}p{1.6cm}p{2.3cm}p{5.8cm}p{4.7cm}@{}}
+\toprule
+Milestone & Engine / Search & Key Capabilities Added & Empirical / Verification Outcome \\
+\midrule
+Lot 0--1 & Core engine & Clausewitz parser, map/supply, combat, air, navy, intel, doctrines, peace & $60+$ unit/integration tests passing \\
+\texttt{V1} & Day-1 UCB tree & 4 strategic families, \texttt{GroupKFold} $V_\phi$, 4-seed prime CVaR & $+57.7\%$ CVaR vs.\ AI baseline (4/4 \texttt{ENG} caps) \\
+\texttt{V2-A} & Funnel ($120\to 36$) & Country-agnostic \texttt{--tag}, LHS, \texttt{MLP+GBDT}, \texttt{CEM+MAP-Elites}, micro-levers & Growth Mil-J1: $883$ fac., \texttt{SOV} cap $1942\text{-}07$ \\
+\texttt{V2-B} & Anti-gaming + Meta & \texttt{\_control\_map} cache, paradrops, templates, 100-pt focus-tree objective & Closes \texttt{FRA}-only loophole; \texttt{gen3\_04} top overall \\
+\texttt{V2-C} & 42D Closed-Loop & Bidirectional laws, dynamic advisors, doctrines, mech, \texttt{elastic\_trap} & 42D $\boldsymbol{\theta}$ / 49D surrogate; 12-panel decision sheet \\
+Validation & Sim-to-Real & Differential/metamorphic audit, $\hat{\boldsymbol{\psi}}$ calibration, domain-randomized CVaR & Formalized in Section~\ref{sec:validation} \\
+\bottomrule
+\end{tabular}
+\caption{Archived chronological progression of the Athena engine and optimization framework.}
+\label{tab:evolution}
+\end{table}
+
+\section{Choosing an Optimization Method Under CPU Constraints}
+\label{sec:methods}
+
+Table~\ref{tab:methods} contrasts five candidate optimization paradigms under the computational constraint of an exact CPU simulator ($\sim 10$--$20$~min per full trajectory).
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}p{3.1cm}p{2.3cm}p{4.3cm}p{4.3cm}@{}}
+\toprule
+Method & Sample budget & Strengths & Limitations in Athena \\
+\midrule
+Exact Dynamic Programming & Intractable & Global optimality certificate & Continuous/combinatorial state $\mathbf{x}_t$ and scripted non-Markovian events \\
+Model-Free / Model-Based RL (PPO, MuZero) & $10^4$--$10^6$ runs & Discovers sequential policies from sparse terminal labels & Prohibitive wall-clock cost without simplifying or GPU-vectorizing the engine \\
+Black-Box Search (CEM, CMA-ES, Coordinate) & $10^2$--$10^3$ runs & Derivative-free, direct on exact engine & Wastes full-horizon compute on weak early branches; blind to intermediate state $\mathbf{x}_t$ \\
+Hand-Crafted Surrogate / Fast Proxy & $10^3$--$10^4$ runs & Millisecond evaluation & High risk of misalignment and specification gaming \\
+\textbf{Learned Value $V_\phi$ + UCB + Re-injection (ours)} & $\mathbf{20}$--$\mathbf{100}$ \textbf{runs} & Exploits full monthly state $\mathbf{x}_t$; self-corrects via anti-Goodhart validation; interpretable & Accuracy depends on trajectory diversity and episode-grouped calibration \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of optimization approaches for high-cost exact campaign simulation.}
+\label{tab:methods}
+\end{table}
+
+\subsection{Why We Adopt Closed-Loop Learned-Value Control}
+Our method extracts a monthly state vector $\mathbf{x}_t \in \mathbb{R}^{55}$ and fits an episode-bootstrapped gradient-boosted ensemble $V_\phi(\mathbf{x}_t, t) \approx E[\bar{Z}_T \mid \mathbf{x}_t, t]$ with hyperparameters calibrated strictly via episode-grouped cross-validation (\texttt{GroupKFold} over \texttt{max\_depth}, \texttt{learning\_rate}, \texttt{n\_estimators}, \texttt{min\_samples\_leaf}, and Ridge $\alpha$). Short-horizon candidates are ranked by $\mathrm{UCB}(\mathbf{x}_t) = \hat{V}(\mathbf{x}_t, t) + \beta \hat{\sigma}(\mathbf{x}_t, t)$ (with $\beta = 0.5$), and the top candidates are systematically validated to full horizon and re-injected into the training set. This directly mitigates Goodhart's law while preserving $100\%$ of the exact engine dynamics.
+
+\subsection{Day-1 Strategic-Family Search and Soft High-Quantile UCB Allocation}
+\label{sec:pruning}
+To explore a broad, unconstrained policy space without hard-coded strategic priors, we organize search across $M = 4$ structurally distinct strategic families $\mathcal{B}_0 = \{b_1, \dots, b_4\}$ (\texttt{hoi/tree\_search.py}), crossing economic branch (\texttt{ai} Four-Year Plan with MEFO gold seizure vs.\ \texttt{growth}) with initial construction regime (day-1 military construction \texttt{civ\_until=1936-01-01} vs.\ initial civilian build-up). Crucially, all policy levers---including per-equipment production weights, research priorities, laws, and intelligence agency creation---take effect from Day~1 ($t_0 = \text{1936-01-01}$), avoiding any 1936 production-efficiency or research-slot lag (exact state serialization in \texttt{hoi/checkpoints.py} remains available for optional mid-war branching):
+\begin{enumerate}
+    \item \emph{Stage 1 (Free Branch Sampling)}: Within each family $b_m \in \mathcal{B}_0$, we draw $n_1$ independent policies $\boldsymbol{\theta}_{m,j}$ via Gamma-distributed military production weights (over 10 equipment lines, including light tanks and medium bombers), optional naval-bomber stock caps (\texttt{nav\_bomber\_cap}), and uniform discrete draws over construction switch dates, refineries, dockyards, research/law priorities, intelligence/occupation laws, coastal/border defense parameters, and USSR entry timing. Each branch runs from $t_0$ to $T = \text{1945-06-01}$ (with early termination on joint victory, domination with $r_{\mathrm{mil}} \ge 1.5 \land r_{\mathrm{ind}} \ge 1.8$, or German capitulation).
+    \item \emph{Stage 2 (Adaptive High-Quantile UCB Soft Allocation, No Hard Pruning)}: Rather than permanently discarding families based on their sample mean (which risks eliminating a narrow global optimum whose random draws have high variance), we score each family $b_m$ by the mean of its top-$2$ branches plus an upper confidence bound \citep{auer2002}:
+    \[
+    U(b_m) = \hat{q}_{\mathrm{top}\text{-}2}(b_m) + c\sqrt{\frac{\ln N}{n_m}}, \qquad c = 0.25,
+    \]
+    where $n_m$ is the number of completed branches in family $b_m$ and $N = \sum_k n_k$. Stage~2 allocates waves of new branches adaptively to $\arg\max_m U(b_m)$, concentrating compute on promising families while keeping every family open to recovery.
+    \item \emph{Stage 3 (Held-Out Prime-Seed CVaR Validation)}: The top~3 finalists across all families and the reconstructed AI baseline (\texttt{01\_baseline\_ai}) are evaluated on four disjoint held-out prime seeds $\{104729, 224737, 350377, 479909\}$ and ranked by the mean--CVaR criterion~\eqref{eq:objective} with $\alpha = 0.25$ and $\eta = 0.30$.
+\end{enumerate}
+
+\begin{remark}[Why Soft High-Quantile Allocation Dominates Hard Pruning]
+In global optimization over a strategic family, the relevant quantity is $\max_{\boldsymbol{\theta}} J(b_m, \boldsymbol{\theta})$, not the average over unoptimized random draws. Using $\hat{q}_{\mathrm{top}\text{-}2}(b_m)$ with a UCB bonus prevents premature elimination of high-ceiling, narrow-basin openings while still focusing the majority of the search budget on high-performing regimes.
+\end{remark}
+
+\section{Searching for Strategies Inside Athena (42D Control \& Four-Pass Funnel)}
+\label{sec:general_v2}
+
+To generalize Athena beyond a single nation and resolve both under-sampling in high dimensions and the absence of peace-state incentives, we formulate a country-agnostic second-generation architecture parameterized by any playable tag $c$ (\texttt{GER}, \texttt{SOV}, \texttt{ENG}, \texttt{USA}, \texttt{FRA}, \texttt{ITA}, \texttt{JAP}, or minors).
+
+\subsection{Country-Agnostic Decision Space, Closed-Loop Hysteresis, and Operational Levers}
+We distinguish explicitly between the observed monthly state vector $\mathbf{x}_t \in \mathbb{R}^{60}$ used to approximate the value function $V_\phi(\mathbf{x}_t, t)$ and the decision vector $\boldsymbol{\theta}_c = (\boldsymbol{\theta}_{\mathrm{univ}}, \boldsymbol{\theta}_{\mathrm{prof}}(c))$ (expanded from $30$ parameters in \texttt{V2-A} to $42$ parameters / $49$ encoded surrogate features in \texttt{V2-C}):
+\begin{itemize}
+    \item \emph{Universal strategic and operational levers} ($\boldsymbol{\theta}_{\mathrm{univ}}$, identical across all countries):
+    \begin{enumerate}
+        \item \emph{Industry, resource timing, and trade arbitrage}: construction switch date \texttt{civ\_until}, dockyards, synthetic refinery count \texttt{refineries}, refinery start date \texttt{refineries\_from}, fuel silos \texttt{silos}, and adaptive deficit-driven production reallocation (\texttt{adaptive\_production\_gain}).
+        \item \emph{Division templates, mechanization, and special forces}: unconstrained military production weights across 17 equipment archetypes (including \texttt{mechanized\_equipment}), automatic motorized-to-mechanized and light-to-medium/heavy Panzer upgrades, support/line \texttt{anti\_air}, \texttt{anti\_tank}, \texttt{artillery}, and \texttt{rocket\_artillery}, training mix (\texttt{training\_cap\_factor}, \texttt{armor\_training\_weight}), and special-forces specialization (\texttt{paratrooper}, \texttt{mountaineers}, \texttt{marine}).
+        \item \emph{Proactive airborne operations and naval mix}: \texttt{use\_paradrops} (actively directing fighters to win the $70\%$ air-superiority gate before dropping onto enemy ports/VPs) and explicit naval construction mixes (\texttt{subs}, \texttt{surface}, \texttt{carriers}, \texttt{balanced}).
+        \item \emph{Doctrines, intelligence, occupation, and tactical encirclement}: free switching across grand land, air, and naval doctrines, early intelligence agency, occupation laws, dynamic country-agnostic advisor selection (\texttt{advisor\_focus}), coastal/neutral defense thresholds, casualty-control levers (\texttt{attack\_exchange\_ratio}, \texttt{armor\_spearhead}, \texttt{min\_attack\_ready}), and four tactical maneuver/encirclement doctrines (\texttt{broad\_front}, \texttt{armored\_pincers}, \texttt{elastic\_trap} with frontline bait gaps and flanking shoulders, and \texttt{deep\_infiltration}).
+        \item \emph{Bidirectional closed-loop hysteresis control} ($\mathbf{u}_t = \pi_{\boldsymbol{\theta}}(\mathbf{o}_t)$): all three law slots (\texttt{trade\_laws}, \texttt{economy}, \texttt{mobilization\_laws}) are fully reversible with 180-day per-slot cooldowns: trade laws step down when \texttt{import\_civs/civ} exceeds a threshold and step back up toward \emph{Free Trade} when import stress falls below $50\%$ of that threshold; \emph{Total Mobilisation} steps back to \emph{War Economy} if manpower drops below $50\%$ of its floor; heavy conscription laws demobilize when manpower recovers above $2.5\times$ the trigger threshold. All thresholds belong to $\boldsymbol{\theta}_c$.
+    \end{enumerate}
+    \item \emph{Minimal country profile} ($\boldsymbol{\theta}_{\mathrm{prof}}(c)$): only the $2$--$3$ mutually exclusive early-game focus branches (read dynamically from local focus-tree files) and optional offensive entry timings.
+\end{itemize}
+
+\subsection{Six-Pillar Victorious-Peace Objective, Speed Gradient, and Pareto Preference Learning}
+Because a general definition of a strong campaign must apply equally to attackers, defenders, majors, and minors---and because a slow victory in $1947$ is far inferior to a rapid peace in $1941$--$1942$---we formulate a six-pillar dimensionless evaluation vector $\mathbf{f}(\boldsymbol{\theta}_c, S)$: (i) victorious peace and speed (plus accuracy relative to the planned horizon $H$), (ii) core territorial integrity $p_{\mathrm{core}} = \exp(-\text{core\_lost}/10)$, (iii) relative casualty efficiency $p_{\mathrm{lives}}$ (normalized by national manpower and exchange ratio $K/D$), (iv) industrial superiority $p_{\mathrm{ind}}$, (v) military superiority $p_{\mathrm{mil}}$, and (vi) end-state logistical sustainability $p_{\mathrm{health}}$ (equipment fill, supply, fuel, remaining manpower).
+
+For scalarized ranking immune to partial-peace specification gaming ($\bar{Z}_T \in [0, 1]$, equivalent to a $100$-point additive scale), defeat yields $\bar{Z}_T = 0$, and otherwise:
+\begin{equation}
+\label{eq:peace_obj}
+\bar{Z}_T(\boldsymbol{\theta}_c, S) = 0.10\,C_{\mathrm{tree}}(\mathbf{x}_T) + 0.45\,C_{\mathrm{maj}}(\mathbf{x}_T) + \mathbf{1}_{\text{total peace}}\!\left(0.20 + 0.10\,\frac{T - \tau_{\mathrm{peace}}}{T - t_{\mathrm{war}}}\right) + 0.15\,Q(\mathbf{x}_T),
+\end{equation}
+where $C_{\mathrm{tree}}(\mathbf{x}_T) \in [0, 1]$ is the fraction of historical focus-tree territorial targets controlled/defeated (e.g., for \texttt{GER}: \texttt{AUS}, \texttt{CZE}, \texttt{HOL}, \texttt{BEL}, \texttt{LUX}, \texttt{DEN}, \texttt{NOR}, \texttt{YUG}, \texttt{GRE}), $C_{\mathrm{maj}}(\mathbf{x}_T) \in [0, 1]$ weights major focus-tree enemies ($\frac{5}{45}\texttt{POL} + \frac{10}{45}\texttt{FRA} + \frac{15}{45}\texttt{ENG} + \frac{15}{45}\texttt{SOV}$ for \texttt{GER}), $\mathbf{1}_{\text{total peace}} = 1$ holds \emph{only} when all required major enemies are defeated \emph{and} zero active enemies remain (including \texttt{USA} if engaged), and $Q(\mathbf{x}_T) = 0.40\,p_{\mathrm{ind}} + 0.33\,p_{\mathrm{lives}} + 0.15\,p_{\mathrm{core}} + 0.12\,p_{\mathrm{health}}$. This additive structure eliminates partial-war shortcuts (defeating \texttt{FRA} alone scores $\approx 0.22$) while cleanly ordering one-front victories ($\approx 0.48\text{--}0.55$), two-front victories ($\approx 0.68\text{--}0.70$), and rapid total peace ($0.85\text{--}1.00$).
+
+\begin{remark}[Separating Causal Drivers from Normative Preferences: Pareto Front and Bradley--Terry]
+Supervised learning (\texttt{GBDT + MLP}) on pure binary victory or time-to-peace labels objectively identifies which state features \emph{cause} victory, without manual weights. Conversely, trading off speed, casualties, core integrity, and industry is a normative preference. Rather than relying solely on hand-chosen scalar weights, \texttt{V2-B} retains the non-dominated \emph{Pareto front} over $\mathbf{f}(\boldsymbol{\theta}_c)$ and supports optional pairwise Bradley--Terry preference calibration \citep{bradley1952} from human A/B comparisons.
+\end{remark}
+
+\subsection{Internal Multi-Fidelity Funnel (Inside Athena), Hybrid Surrogate, and Acceleration}
+To search $\Theta$ systematically under CPU constraints, we deploy a four-pass checkpointed \emph{internal multi-fidelity funnel} executed \textbf{entirely inside the Athena white-box simulator} $f_{\mathrm{Athena}}$ (Figure~\ref{fig:funnel}). Here, lower fidelities correspond to truncated simulation horizons (\texttt{1941-01}, \texttt{1943-06}) and fast surrogate predictions, whereas higher fidelities correspond to full-horizon (\texttt{1944-06}) and multi-seed Athena rollouts (external multi-fidelity against native \emph{Hearts of Iron IV} $f_{\mathrm{HOI}}$ is treated separately in Section~\ref{sec:validation}):
+\begin{enumerate}
+    \item \emph{Pass 1 (Space-Filling Screening, $t_0 \to \text{1941-01}$)}: $80\text{--}120$ policies combining diagnostic/meta archetypes and Latin Hypercube samples \citep{mckay1979}, saving exact checkpoints at $\text{1941-01}$.
+    \item \emph{Hybrid Parameter Surrogate (\texttt{MLP + GBDT}) and Horizon Predictor}: A bootstrap ensemble of regularized multi-layer perceptrons (\texttt{MLP}) and gradient-boosted trees (\texttt{GBDT}) maps $\boldsymbol{\theta}_c \mapsto (\hat{J}(\boldsymbol{\theta}_c), \hat{\sigma}(\boldsymbol{\theta}_c), \hat{\tau}_{\mathrm{peace}}(\boldsymbol{\theta}_c))$, with out-of-sample war-end date calibration $\mathrm{MAE}_{\mathrm{date}} = E\bigl[|\hat{\tau}_{\mathrm{peace}}(\boldsymbol{\theta}_c) - \tau_{\mathrm{peace}}|\bigr]$ (in months).
+    \item \emph{Passes 2--3 (Checkpointed Extension + \texttt{CEM / MAP-Elites})}: Survivors resume from checkpoints to $\text{1943-06}$ and $\text{1944-06}$ (or $\text{1947-01}$), augmented by Cross-Entropy Method (\texttt{CEM}) resampling \citep{deboer2005} and crossover across a \texttt{MAP-Elites} quality-diversity archive \citep{mouret2015} indexed by target horizon $H$: Short ($\le\text{1942-06}$), Medium ($\text{1942-06}$ to $\text{1944-06}$), and Long ($\text{1944-06}$ to $\text{1947-01}$), plus diversity niches.
+    \item \emph{Pass 4 (Multi-Seed CVaR and Calibration Audit)}: Finalists and the AI baseline are validated on four held-out prime seeds $\{104729, 224737, 350377, 479909\}$ using mean--CVaR ($\alpha=0.25$, $\eta=0.30$).
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\scriptsize,
+    node distance=0.45cm and 0.65cm,
+    stage/.style={rectangle, rounded corners=3pt, draw=blue!65!black, thick, fill=blue!5, align=center, minimum height=1.05cm, minimum width=2.85cm},
+    surr/.style={rectangle, rounded corners=3pt, draw=orange!70!black, thick, fill=orange!7, align=center, minimum height=0.85cm, minimum width=5.9cm},
+    outbox/.style={rectangle, rounded corners=3pt, draw=green!55!black, thick, fill=green!7, align=center, minimum height=1.05cm, minimum width=2.85cm},
+    arr/.style={-{Stealth[length=2.1mm]}, thick, draw=black!80}
+]
+\node[stage] (p1) {\textbf{Pass 1 (1941-01)}\\Archetypes + LHS\\Save checkpoints};
+\node[stage, right=of p1] (p2) {\textbf{Pass 2 (1943-06)}\\Top survivors +\\CEM / MAP-Elites};
+\node[stage, right=of p2] (p3) {\textbf{Pass 3 (1944-06)}\\Full horizon +\\Pareto front};
+\node[outbox, right=of p3] (p4) {\textbf{Pass 4 (CVaR)}\\4 held-out seeds\\$\hat{\boldsymbol{\theta}}^*$ + Decision Sheet};
+\node[surr, below=0.75cm of p2, xshift=1.75cm] (sg) {\textbf{Hybrid Surrogate (\texttt{MLP + GBDT})}\\UCB acquisition $(\hat{J} + \beta\hat{\sigma})$ + horizon predictor $\hat{\tau}_{\mathrm{peace}}$};
+
+\draw[arr] (p1) -- (p2);
+\draw[arr] (p2) -- (p3);
+\draw[arr] (p3) -- (p4);
+\draw[arr, dashed] (p1.south) |- (sg.west);
+\draw[arr, dashed] (sg.north -| p2.south) -- (p2.south);
+\draw[arr, dashed] (sg.north -| p3.south) -- (p3.south);
+\begin{pgfonlayer}{background}
+\node[draw=blue!45!black, dashed, rounded corners=5pt, inner sep=9pt, fill=blue!2,
+      fit=(p1)(p2)(p3)(p4)(sg),
+      label={[font=\scriptsize\bfseries, text=blue!55!black]above:Internal Multi-Fidelity Loop — Executed Entirely Inside Athena White-Box Simulator ($f_{\mathrm{Athena}}$)}] {};
+\end{pgfonlayer}
+\end{tikzpicture}%
+}
+\caption{Internal multi-fidelity four-pass checkpointed optimization funnel executed entirely inside the Athena white-box simulator $f_{\mathrm{Athena}}$, combining truncated horizons, hybrid \texttt{MLP + GBDT} surrogate guidance, and a \texttt{CEM / MAP-Elites} archive (no calls to \texttt{hoi4.exe}).}
+\label{fig:funnel}
+\end{figure}
+
+\begin{remark}[CPU Acceleration Strategy: Hybrid Caching and Compiled Kernels]
+Because Athena executes discrete Clausewitz rules, graphs, and dynamic dictionaries, GPU accelerators (such as free Google Colab T4 instances with only $2$ vCPUs) do not speed up simulation. Instead, horizontal CPU parallelism (\texttt{--workers N} on multi-core workstations or on-demand 32--64 vCPU cloud nodes) scales linearly, while keeping $95\%$ of the simulator in pure Python for rapid feature iteration and compiling only the hot combat/graph inner loops via Cython or Rust (\texttt{PyO3}) yields $3\text{--}10\times$ per-core speedups without rewriting the engine.
+\end{remark}
+
+\subsection{Continuous Relaxation and Short-Horizon Checkpointed Tree Search}
+A key limitation of static full-horizon parameterizations is twofold: (i) binary operational toggles (\texttt{use\_paradrops}, \texttt{armor\_spearhead}, \texttt{create\_agency}) introduce sharp discontinuities in $J(\boldsymbol{\theta})$, preventing smooth surrogate interpolation and nuanced hybrid strategies (e.g.\ committing a small opportunistic airborne corps without weakening the Eastern Front); and (ii) simulating five years before the first checkpoint ($1936 \to 1941$) spends excessive CPU on early decisions while searching a coupled $42$-dimensional space all at once.
+
+We resolve both issues inside Athena ($f_{\mathrm{Athena}}$) by combining \emph{continuous control relaxation} with a \emph{short-horizon checkpointed beam tree} (Figure~\ref{fig:continuous_tree}):
+\begin{enumerate}
+    \item \emph{Continuous relaxation of binary toggles}: Every operational switch is replaced by a smooth intensity and/or state-contingent threshold: airborne operations use $(\texttt{paradrop\_share} \in [0, 0.30],\; \texttt{paradrop\_air\_threshold} \in [0.55, 0.90])$, naval construction moves onto the continuous simplex $\mathbf{w}_{\mathrm{nav}} = (w_{\mathrm{sub}}, w_{\mathrm{surf}}, w_{\mathrm{cv}}) \in \Delta^2$, armored concentration uses $\texttt{spearhead\_concentration} \in [0, 1]$, and intelligence activation uses a continuous start year $\texttt{agency\_start\_year} \in [1936, 1945]$.
+    \item \emph{Full Day-1 control + piecewise trust-region re-tuning}: Crucially, military production, air/naval allocations, doctrines, and non-historical early-rush diplomacy (e.g.\ \texttt{1936} justifications on minor powers such as \texttt{HOL}, \texttt{POL}, \texttt{BEL}, \texttt{YUG}, \texttt{SWE}, \texttt{CZE}) all start at $t_0 = \text{1936-01}$. Rather than locking subsets of levers to later windows, Phase~1 ($t_0 \to t_1 = \text{1938-01}$) samples the full continuous vector $\boldsymbol{\theta}^{(1)}$ (including early-rush targets), and each subsequent short checkpoint ($t_1 = \text{1938-01}$, $t_2 = \text{1939-09}$, $t_3 = \text{1941-06}$, $t_4 = \text{1944-06}$) applies multiplicative trust-region perturbations $\boldsymbol{\theta}^{(k)} = \boldsymbol{\theta}^{(k-1)} + \Delta\boldsymbol{\theta}^{(k)}$ across all active continuous weights so strategies can pivot smoothly at every stage.
+    \item \emph{Anti-myopia diversified beam}: At each checkpoint $t_k$, exact serialized world states are retained for a diversified beam of width $B = 4$ spanning complementary niches (best \texttt{1936} early-rush conquest, total industry, air/military readiness, and overall score), preventing greedy horizon bias while never re-simulating earlier phases. The top complete tree paths are finally replayed end-to-end ($t_0 \to t_4$) under four held-out prime seeds and domain-randomized $\boldsymbol{\psi} \sim \hat{P}_{\boldsymbol{\psi}}$.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.55cm and 0.9cm,
+    phase/.style={rectangle, rounded corners=3pt, draw=blue!65!black, thick, fill=blue!6, align=center, minimum height=1.2cm, minimum width=2.95cm, font=\scriptsize},
+    beam/.style={circle, draw=orange!75!black, thick, fill=orange!14, inner sep=1.5pt, minimum size=0.55cm, font=\tiny\bfseries},
+    valbox/.style={rectangle, rounded corners=3pt, draw=green!55!black, thick, fill=green!8, align=center, minimum height=1.15cm, minimum width=2.85cm, font=\scriptsize},
+    arr/.style={->, >=stealth, thick, draw=black!70}
+]
+\node[phase] (p1) {\textbf{Phase 1} (\texttt{36--38})\\Full Day-1 $\boldsymbol{\theta}^{(1)}$: eco, prod,\\air, naval $\Delta^2$, \texttt{1936} rushes\\{\tiny 18 continuous branches}};
+\node[beam, right=0.5cm of p1] (b1) {$B\!=\!4$};
+\node[phase, right=0.5cm of b1] (p2) {\textbf{Phase 2} (\texttt{38--39.9})\\Trust-region $\boldsymbol{\theta}^{(1)}\!+\!\Delta\boldsymbol{\theta}^{(2)}$\\Re-tune prod, air, naval, paras\\{\tiny $4 \times 5$ branches}};
+\node[beam, right=0.5cm of p2] (b2) {$B\!=\!4$};
+\node[phase, right=0.5cm of b2] (p3) {\textbf{Phase 3} (\texttt{39.9--41.6})\\Trust-region $\boldsymbol{\theta}^{(2)}\!+\!\Delta\boldsymbol{\theta}^{(3)}$\\West, Sea Lion/paras, tactics\\{\tiny $4 \times 4$ branches}};
+\node[beam, right=0.5cm of p3] (b3) {$B\!=\!4$};
+\node[phase, right=0.5cm of b3] (p4) {\textbf{Phase 4} (\texttt{41.6--44.6})\\Trust-region $\boldsymbol{\theta}^{(3)}\!+\!\Delta\boldsymbol{\theta}^{(4)}$\\Barbarossa \& endgame\\{\tiny $4 \times 3$ branches}};
+\node[valbox, below=0.8cm of p3, xshift=1.4cm] (cv) {\textbf{End-to-End CVaR Validation}\\Replay Top 2 paths $(\boldsymbol{\theta}^{(1:4)})$\\+ baseline $\times 4$ seeds ($\boldsymbol{\psi} \sim \hat{P}_{\boldsymbol{\psi}}$)};
+
+\draw[arr] (p1) -- (b1);
+\draw[arr] (b1) -- (p2);
+\draw[arr] (p2) -- (b2);
+\draw[arr] (b2) -- (p3);
+\draw[arr] (p3) -- (b3);
+\draw[arr] (b3) -- (p4);
+\draw[arr, dashed] (p4.south) |- (cv.east);
+
+\begin{pgfonlayer}{background}
+\node[draw=blue!45!black, dashed, rounded corners=5pt, inner sep=9pt, fill=blue!2,
+      fit=(p1)(b1)(p2)(b2)(p3)(b3)(p4)(cv),
+      label={[font=\scriptsize\bfseries, text=blue!55!black]above:Full-Control Continuous Piecewise-Policy Checkpointed Tree — Inside Athena ($f_{\mathrm{Athena}}$)}] {};
+\end{pgfonlayer}
+\end{tikzpicture}%
+}
+\caption{Full-control continuous piecewise-policy checkpointed beam tree executed inside Athena ($f_{\mathrm{Athena}}$): all continuous levers (industry, Day-1 military/air/naval production, continuous paradrops, and optional \texttt{1936} early-rush diplomacy on minors) are active from $t_0$ and re-tuned via trust-region perturbations at every 18--36~month checkpoint with diversified beams ($B=4$).}
+\label{fig:continuous_tree}
+\end{figure}
+
+\section{Aligning Athena with Real \emph{Hearts of Iron IV} (Auditing \& Calibration)}
+\label{sec:validation}
+
+Whereas Section~\ref{sec:general_v2} operates \emph{internal multi-fidelity} solely within Athena, transferring an optimal policy $\hat{\boldsymbol{\theta}}^*$ to the real game introduces an \emph{external multi-fidelity} problem between two distinct engines: the fast, reconstructed white-box simulator $f_{\mathrm{Athena}}(\cdot; \boldsymbol{\psi})$ (low-fidelity proxy) and the proprietary black-box executable $f_{\mathrm{HOI}}$ (\emph{Hearts of Iron IV}, high-fidelity oracle). Here $\boldsymbol{\psi} = (\psi_{\mathrm{land}}, \psi_{\mathrm{pocket}}, \psi_{\mathrm{air}}, \psi_{\mathrm{sub}}, \psi_{\mathrm{supply}}, \psi_{\mathrm{ind}}) \in \Psi \subset \mathbb{R}^6$ collects the calibratable internal multipliers of Athena (with neutral vanilla baseline $\boldsymbol{\psi} = \mathbf{1}_6$). An uncalibrated white-box simulator exposes optimization to \emph{model gaming}: the optimizer exploits artifacts of $f_{\mathrm{Athena}}$ that do not hold in $f_{\mathrm{HOI}}$.
+
+\subsection{Differential Testing, Metamorphic Gradients, and System Identification}
+Let $(\mathbf{x}_0, \mathbf{u}_{0:T})$ be a shared initial state and control sequence executed on both systems. We formalize fidelity through four complementary mechanisms (Figure~\ref{fig:sim2real}):
+\begin{enumerate}
+    \item \emph{Differential testing and trajectory residuals} \citep{mckeeman1998}: For each test scenario $k$, we measure the state residual
+    \begin{equation}
+    \label{eq:residual}
+    \mathbf{r}_t^{(k)}(\boldsymbol{\psi}) = \mathbf{x}_t^{\mathrm{Athena}}\bigl(\mathbf{u}_{0:t}^{(k)}; \boldsymbol{\psi}\bigr) - \mathbf{x}_t^{\mathrm{HOI}}\bigl(\mathbf{u}_{0:t}^{(k)}\bigr).
+    \end{equation}
+    Active differential testing selects probe scenarios $\mathbf{u}^{(k)}$ that maximize $\|\mathbf{r}_t^{(k)}\|_{\mathbf{W}}$ to uncover omitted rules or implementation bugs rapidly.
+    \item \emph{Metamorphic testing and rank consistency} \citep{chen2018}: For policy optimization, matching \emph{marginal policy effects} is at least as critical as matching absolute levels. For paired controls $(\mathbf{u}, \mathbf{u}')$ differing by a single lever (e.g., \emph{Limited Exports} $\to$ \emph{Free Trade}, or \emph{Four-Year Plan} $\to$ \emph{Economic Growth}), we require directional and quantitative agreement of the policy difference:
+    \begin{equation}
+    \label{eq:metamorphic}
+    \Delta \mathbf{x}_T^{\mathrm{Athena}}(\mathbf{u} \to \mathbf{u}') \approx \Delta \mathbf{x}_T^{\mathrm{HOI}}(\mathbf{u} \to \mathbf{u}'),
+    \end{equation}
+    together with high Spearman rank correlation $\rho \ge 0.80$ across a portfolio of contrasting strategies.
+    \item \emph{System identification and structural discrepancy} \citep{kennedy2001}: Given a calibration set of black-box trajectories $\{(\mathbf{u}^{(k)}, \mathbf{x}_{0:T}^{\mathrm{HOI},(k)})\}_{k=1}^{K}$, internal parameters $\boldsymbol{\psi}$ are calibrated via weighted nonlinear least squares:
+    \begin{equation}
+    \label{eq:calibration}
+    \hat{\boldsymbol{\psi}} = \arg\min_{\boldsymbol{\psi} \in \Psi} \sum_{k=1}^{K} \sum_{t \in \mathcal{T}} \bigl\|\mathbf{r}_t^{(k)}(\boldsymbol{\psi})\bigr\|_{\mathbf{W}}^2.
+    \end{equation}
+    Residual errors that vanish under $\hat{\boldsymbol{\psi}}$ are \emph{parametric}; systematic residuals that persist define the \emph{structural discrepancy} $\boldsymbol{\delta}(\mathbf{x}_t, \mathbf{u}_t) = f_{\mathrm{HOI}}(\mathbf{x}_t, \mathbf{u}_t) - f_{\mathrm{Athena}}(\mathbf{x}_t, \mathbf{u}_t; \hat{\boldsymbol{\psi}})$ and guide targeted mechanical fixes in the white-box code.
+    \item \emph{Residual dynamics and domain-randomized CVaR} \citep{tobin2017,chow2015}: For opaque black-box subsystems (e.g., native C++ tactical AI), an empirical residual corrector $\hat{\boldsymbol{\delta}}_\phi(\mathbf{x}_t, \mathbf{u}_t)$ can be learned on top of the mechanistic transition, $\mathbf{x}_{t+1} = f_{\mathrm{Athena}}(\mathbf{x}_t, \mathbf{u}_t; \hat{\boldsymbol{\psi}}) + \hat{\boldsymbol{\delta}}_\phi(\mathbf{x}_t, \mathbf{u}_t)$. Moreover, to guarantee \emph{Sim-to-Real} policy transfer, the outer optimizer evaluates CVaR not only over random seeds $S$ but also over a calibrated uncertainty distribution $\boldsymbol{\psi} \sim \hat{P}_{\boldsymbol{\psi}}$ centered at $\hat{\boldsymbol{\psi}}$:
+    \begin{equation}
+    \label{eq:sim2real_cvar}
+    J_{\mathrm{rob}}(\boldsymbol{\theta}) = (1 - \eta)\,E_{S,\boldsymbol{\psi}}\bigl[\bar{Z}_T(\boldsymbol{\theta}, S, \boldsymbol{\psi})\bigr] + \eta\,\mathrm{CVaR}_\alpha^{S,\boldsymbol{\psi}}\bigl(\bar{Z}_T(\boldsymbol{\theta}, S, \boldsymbol{\psi})\bigr).
+    \end{equation}
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\small,
+    box/.style={rectangle, rounded corners=4pt, draw=black!75, thick, align=center, minimum height=1.05cm, fill=white},
+    whitebox/.style={box, fill=blue!6, draw=blue!65!black},
+    blackbox/.style={box, fill=gray!16, draw=black!85},
+    evalbox/.style={box, fill=orange!9, draw=orange!75!black},
+    optbox/.style={box, fill=green!8, draw=green!55!black},
+    arr/.style={-{Stealth[length=2.4mm]}, thick, draw=black!80}
+]
+% Top input scenario
+\node[box, minimum width=6.0cm] (inp) at (0, 0) {\textbf{Probe Portfolio} $\mathcal{U}^{(k)}$\\($k=0$: historical AI; \;$k\ge 1$: $\hat{\boldsymbol{\theta}}^*_{k-1}$ + \texttt{MF-UCB} elites)};
+
+% Left white-box, right black-box
+\node[whitebox, minimum width=4.1cm] (wb) at (-3.4, -2.0) {\textbf{White-Box Simulator}\\Athena $f_{\mathrm{Athena}}(\cdot;\,\hat{\boldsymbol{\psi}}_k)$};
+\node[blackbox, minimum width=4.1cm] (bb) at (3.4, -2.0) {\textbf{Black-Box Oracle}\\Native HOI4 $f_{\mathrm{HOI}}$ (\texttt{game.log})};
+
+% Middle audit
+\node[evalbox, minimum width=7.2cm] (res) at (0, -4.1) {\textbf{Differential \& Metamorphic Audit (26 state metrics)}\\$\mathbf{r}_t^{(k)} = \mathbf{x}_t^{\mathrm{Athena}} - \mathbf{x}_t^{\mathrm{HOI}},\qquad \Delta f_{\mathrm{Athena}} \approx \Delta f_{\mathrm{HOI}}$};
+
+% Bottom left calibration, bottom right robust optimization
+\node[whitebox, minimum width=4.3cm] (cal) at (-3.4, -6.2) {\textbf{1. Model Update (Inner Loop)}\\Code fixes ($\boldsymbol{\delta}$) + fit $\hat{\boldsymbol{\psi}}_{k+1}, \hat{P}_{\boldsymbol{\psi}}$};
+\node[optbox, minimum width=4.3cm] (rob) at (3.4, -6.2) {\textbf{2. Robust Control (Outer Loop)}\\$\hat{\boldsymbol{\theta}}^*_k = \arg\max_{\boldsymbol{\theta}} J_{\mathrm{rob}}(\boldsymbol{\theta};\,\hat{P}_{\boldsymbol{\psi}})$};
+
+% Arrows
+\draw[arr] (inp.south -| wb.north) -- (wb.north);
+\draw[arr] (inp.south -| bb.north) -- (bb.north);
+\draw[arr] (wb.south) -- node[left, font=\scriptsize, xshift=-2pt] {$\mathbf{x}_t^{\mathrm{Athena}}$} (res.north -| wb.south);
+\draw[arr] (bb.south) -- node[right, font=\scriptsize, xshift=2pt] {$\mathbf{x}_t^{\mathrm{HOI}}$} (res.north -| bb.south);
+\draw[arr] (res.south -| cal.north) -- (cal.north);
+\draw[arr] (res.south -| rob.north) -- node[right, font=\scriptsize, xshift=2pt] {calibrated $\hat{P}_{\boldsymbol{\psi}}$} (rob.north);
+
+% Inner feedback loop (left, blue dashed)
+\draw[arr, dashed, draw=blue!65!black, very thick] (cal.west) -- ++(-0.9, 0) |- node[left, pos=0.25, font=\scriptsize, align=center, text=blue!65!black] {\textbf{Inner loop}\\refine\\$f_{\mathrm{Athena}}, \hat{\boldsymbol{\psi}}$} (wb.west);
+
+% Outer active Sim-to-Real feedback loop (right, green dashed)
+\draw[arr, dashed, draw=green!50!black, very thick] (rob.east) -- ++(1.0, 0) |- node[right, pos=0.25, font=\scriptsize, align=center, text=green!45!black] {\textbf{Outer active loop}\\replay $\hat{\boldsymbol{\theta}}^*_k$ + \texttt{MF-UCB}\\(FP \& FN audit)} (inp.east);
+\end{tikzpicture}%
+}
+\caption{Two-loop Active Sim-to-Real architecture: the \emph{inner loop} (blue) minimizes structural and parametric discrepancy against native \emph{Hearts of Iron IV}, while the \emph{outer loop} (green) replays each candidate optimum $\hat{\boldsymbol{\theta}}^*_k$ in the real game so calibration concentrates directly around the optimal policy region.}
+\label{fig:sim2real}
+\end{figure}
+
+\subsection{Five-Level Hierarchical Validation Protocol}
+To isolate errors before compounding them, validation proceeds hierarchically across five levels (Table~\ref{tab:validation_levels}) using native plain-text HOI4 saves (\texttt{save\_as\_binary=no}) and a lightweight monthly telemetry hook (\texttt{on\_monthly} writing structured state rows to \texttt{game.log}).
+
+\begin{table}[h]
+\centering
+\scriptsize
+\begin{tabular}{@{}p{0.8cm}p{3.4cm}p{5.5cm}p{4.6cm}@{}}
+\toprule
+Level & Scope & Test Protocol & Acceptance Target \\
+\midrule
+0 & Initial state $t_0$ (\texttt{1936-01-01}) & Day-0 save across 7 majors & $< 1\%$ on all discrete counters \\
+1 & Deterministic peace (\texttt{1936--1939}) & Isolated 4YP/Growth, Free Trade, MEFO, prod & $< 5\%$ factories/stocks, $\pm 3\text{ d}$ techs \\
+2 & Isolated combat \& logistics & Poland 1939, Channel air, U-boats, occupation & $\pm 20\%$ duration, $\pm 25\text{--}30\%$ losses \\
+3 & Full historical AI (\texttt{1936--1943}) & 3--5 HOI4 \texttt{observe} runs vs.\ 10 Athena seeds & Real runs inside $[P_{10}, P_{90}]$ envelope \\
+4 & Strategic transfer (A/B ranking) & 4 contrasting policies replayed to \texttt{1939--1940} & Spearman rank $\rho \ge 0.80$ \\
+\bottomrule
+\end{tabular}
+\caption{Hierarchical five-level validation protocol for Athena against \emph{Hearts of Iron IV}.}
+\label{tab:validation_levels}
+\end{table}
+
+\subsection{Iterative Four-Stage Discrepancy-Minimization Procedure}
+To prevent parametric tuning from masking mechanical bugs, discrepancy minimization between $f_{\mathrm{Athena}}$ and $f_{\mathrm{HOI}}$ follows a strict four-stage loop:
+\begin{enumerate}
+    \item \emph{Structural deterministic fixes ($t_0$ and peace \texttt{1936--1939})}: Any mismatch at $t_0$ or during deterministic peacetime construction/trade/research is traced to its exact Clausewitz rule and fixed directly in the white-box source code (never absorbed into a multiplier) until relative errors drop below $1\%$ at $t_0$ and $5\%$ over three years of peace.
+    \item \emph{Inverse parametric calibration ($\hat{\boldsymbol{\psi}}$ on wartime \texttt{1939--1943})}: Once peacetime dynamics match, wartime constants $\boldsymbol{\psi}$ (ground casualty scale, pocket surrender scale, air loss scale, submarine raid scale, supply attrition) are fitted by minimizing~\eqref{eq:calibration} via derivative-free Powell optimization over $2\text{--}3$ native \texttt{observe} trajectories. Persistent structured residuals indicate remaining structural discrepancy $\boldsymbol{\delta}$ to be fixed in code.
+    \item \emph{Metamorphic policy-gradient audit}: Paired interventions (\emph{Limited Exports} $\to$ \emph{Free Trade}, \emph{Four-Year Plan} $\to$ \emph{Economic Growth}) are checked for matching sign and relative magnitude~\eqref{eq:metamorphic}, verifying that the optimizer preserves the true strategic ranking.
+    \item \emph{Irreducible residual absorption via Sim-to-Real CVaR}: Remaining variance attributable to the opaque native C++ tactical AI is quantified by $\hat{\boldsymbol{\sigma}}_{\boldsymbol{\psi}}$ and injected into domain-randomized CVaR evaluation~\eqref{eq:sim2real_cvar} so $\hat{\boldsymbol{\theta}}^*$ remains robust to residual model error.
+    \item \emph{Active on-policy iteration (outer loop)} \citep{chebotar2019}: Rather than calibrating only on neutral AI baselines, each candidate optimum $\hat{\boldsymbol{\theta}}^*_k$ discovered by Athena is replayed in native \emph{Hearts of Iron IV} to measure the on-policy residual $\mathbf{r}_t(\hat{\boldsymbol{\theta}}^*_k)$ directly in the region of the optimum, adapting the randomization distribution $\hat{P}_{\boldsymbol{\psi}}$ (SimOpt) and re-optimizing $\hat{\boldsymbol{\theta}}^*_{k+1}$ until convergence (Figure~\ref{fig:sim2real}).
+\end{enumerate}
+
+\begin{remark}[Avoiding False Positives and False Negatives: External Multi-Fidelity UCB and Space-Filling Audits]
+Testing only the white-box optimum $\hat{\boldsymbol{\theta}}^*_k$ in the black-box oracle $f_{\mathrm{HOI}}$ eliminates \emph{false positives} (policies that exploit Athena artifacts), but can miss \emph{false negatives}: genuinely strong policies underestimated by Athena that would never be proposed on-policy. Purely random probing, conversely, wastes scarce \texttt{hoi4.exe} budget on clearly dominated policies. Following multi-fidelity bandit optimization \citep{kandasamy2016} and space-filling computer experiments \citep{sacks1989}, each outer-loop audit selects a portfolio $\mathcal{U}^{(k)}$ combining: (i) the current Athena optimum $\hat{\boldsymbol{\theta}}^*_k$ (exploitation), and (ii) diverse \texttt{MAP-Elites} candidates maximizing the bias-adjusted upper bound $\hat{J}_{\mathrm{Athena}}(\boldsymbol{\theta}) + \hat{\zeta}(\boldsymbol{\theta})$, where $\hat{\zeta}(\boldsymbol{\theta}) = \zeta_{\mathrm{scale}} \min_{\boldsymbol{\theta}' \in \mathcal{A}_k} \|\mathbf{v}(\boldsymbol{\theta}) - \mathbf{v}(\boldsymbol{\theta}')\|_2$ ($\zeta_{\mathrm{scale}} = 0.25$) measures epistemic distance from the set $\mathcal{A}_k$ of policies previously audited in native \emph{Hearts of Iron IV}.
+\end{remark}
+
+\subsection{Empirical Calibration Results (\texttt{Iter 0} to \texttt{Iter 5}) and Intrinsic HOI4 Noise Floor}
+Using our automated read-only telemetry mod (\texttt{athena\_telemetry}, launched via \texttt{-hands\_off -start\_speed=4 -debug -nolauncher -nosound}), we collected 26 monthly state metrics across all seven major powers (\texttt{GER}, \texttt{FRA}, \texttt{ENG}, \texttt{SOV}, \texttt{ITA}, \texttt{USA}, \texttt{JAP}), including two independent 60-minute native campaigns (\texttt{1936-01} to \texttt{1942-11}, 83 months, 1\,162 log lines; and \texttt{1936-01} to \texttt{1942-10}, 82 months, 1\,148 lines):
+\begin{itemize}
+    \item \emph{Level-0 ($t_0 = \text{1936-01-01}$) and Peacetime Q1 Fixes (\texttt{Iter 0 $\to$ Iter 1})}: Initial OOB division counts match at $0.0\%$ error across all seven majors, and \texttt{GER}/\texttt{SOV}/\texttt{ITA} factories match at $0.0\%$. Fixing four structural discrepancies identified by the 3-month audit---ruling-party popularity stability bonus ($+0.15\times\text{pop}$), daily active-focus PP cost ($-1.0$/day), peacetime army XP rate, and peacetime air-training share---reduced mean clipped relative error from $0.436 \to 0.305$ ($-30.0\%$) on \texttt{GER} and $0.506 \to 0.392$ ($-22.6\%$) across all seven majors.
+    \item \emph{Intrinsic HOI4 Noise Floor $\sigma_{\mathrm{HOI4}}$ (Run 1 vs.\ Run 2)}: Comparing the two independent native HOI4 runs establishes the irreducible stochastic floor of the oracle itself. On the ten core \texttt{GER} macro/military variables over \texttt{1936--1942-10}, native HOI4 is tightly reproducible (\texttt{civ} $3.3\%$, \texttt{mil} $2.0\%$, \texttt{dock} $1.9\%$, \texttt{stab} $0.15\%$, \texttt{ws} $0.72\%$, \texttt{divs} $5.9\%$, \texttt{casualties} $6.5\%$, \texttt{states} $6.6\%$), while the 26-metric clipped average (including zero-crossing net resource balances and PP spikes) has an intrinsic floor of $0.214$ in peacetime (\texttt{1936--1939}) and $0.348$ over \texttt{1936--1942} (\texttt{GER} $0.421$).
+    \item \emph{Wartime Structural Fixes and Inverse Calibration (\texttt{Iter 2 $\to$ Iter 4})}: Full-campaign differential auditing (\texttt{Iter 2}) revealed that peacetime industry tracked HOI4 within $\sim 5\%$ through \texttt{1939-09}, but exposed three wartime structural bugs: premature peace conferences annexing \texttt{POL}/\texttt{FRA} while \texttt{ENG} still fought, undefended amphibious landings bypassing surface naval superiority (ahistorical \texttt{1941} Sea Lion), and non-aggression pacts blocking Barbarossa. Fixing all three in \texttt{Iter 3} unlocked Barbarossa in Athena (\texttt{GER} casualties rising from flat $153\text{k}$ to $1\,450\text{k}$, \texttt{fuel} passing at $0.097$, \texttt{mp} dropping $1.257 \to 0.718$, \texttt{GER} clipped error $0.744 \to 0.701$; out-of-sample Run~2 check \texttt{Iter 4}: $0.730$). A 12-point parallel inverse calibration sweep over $[0.65, 3.80]$ confirmed that Clausewitz-native identity multipliers $\hat{\boldsymbol{\psi}}_0 = \mathbf{1}$ minimize global seven-major trajectory loss ($4.550$ vs.\ $13.1\text{--}56.7$ for \texttt{land\_casualty\_scale} $\ge 1.8$) and yielded calibrated domain-randomization bands $\hat{\boldsymbol{\sigma}}_0 = [0.25, 0.25, 0.25, 0.25, 0.12, 0.04]$.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/calibration_progress.png}
+\caption{Active Sim-to-Real calibration progress from \texttt{Iter 0} to \texttt{Iter 4} (Athena vs.\ native \emph{Hearts of Iron IV}), benchmarked against the empirical intrinsic HOI4 noise floor $\sigma_{\mathrm{HOI4}}$ measured across two independent 60-minute native campaigns.}
+\label{fig:calib_progress}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/validation_athena_vs_hoi4.png}
+\caption{Full-campaign differential trajectories (\texttt{1936--1942-11}, \texttt{GER}) after \texttt{Iter 3} wartime structural fixes: Athena (dashed blue) vs.\ native \emph{Hearts of Iron IV} oracle (solid black). Peacetime industry, dockyards, and division build-up align closely, while Barbarossa casualties and stability offset identify the next structural targets.}
+\label{fig:val_traj}
+\end{figure}
+
+\section{Existence, Non-Uniqueness, and Strategic Equifinality}
+\label{sec:existence}
+
+\begin{proposition}[Existence on Finite or Compact Policy Spaces]
+If $\Theta$ is finite (discrete grid of strategic choices), then $\arg\max_{\boldsymbol{\theta} \in \Theta} J(\boldsymbol{\theta})$ is nonempty. On a compact mixed space $\Theta \subset \mathbb{R}^p \times \mathcal{D}$, existence holds if $J$ is upper semicontinuous on $\Theta$.
+\end{proposition}
+
+\begin{remark}[Non-Uniqueness, Discontinuities, and Strategic Equifinality]
+In contrast to existence, \textbf{uniqueness of $\boldsymbol{\theta}^*$ cannot be guaranteed in general}:
+\begin{enumerate}
+    \item \emph{Non-concavity and hard thresholds}: engine mechanics contain sharp discontinuities (e.g., world-tension guarantee gate at $0.25$, amphibious landing safety gate at $0.60$, collaboration operation network threshold at $50$, capitulation limits). Thus $J(\boldsymbol{\theta})$ is neither concave nor everywhere continuous.
+    \item \emph{Strategic equifinality}: structurally distinct policies (e.g., early military mobilization with rapid territorial push vs.\ sustained civilian build-up with collaboration and industrial mass) can achieve statistically indistinguishable values of $J(\boldsymbol{\theta})$ within multi-seed uncertainty.
+    \item \emph{Empirical characterization}: rather than claiming a unique global optimum, the empirical protocol characterizes the \emph{near-optimal Rashomon set} $\{\boldsymbol{\theta} \in \Theta : J(\boldsymbol{\theta}) \ge J(\hat{\boldsymbol{\theta}}^*) - \varepsilon\}$ via multi-seed CVaR confidence intervals and local ablation.
+\end{enumerate}
+\end{remark}
+
+\section{Empirical Results: Benchmarks, Risk Control, and Decision Trajectories}
+\label{sec:results}
+
+We ran the full Day-1 tree search in historical mode ($1936\text{-}01 \to 1945\text{-}06$, 6 CPU workers, search seed $202612$, base seed $104729$): $24$ Stage-1 branches ($6$ per strategic family), $18$ Stage-2 branches allocated across $3$ UCB waves, and $16$ Stage-3 multi-seed validation trajectories ($58$ full-horizon runs in $13\,015\text{ s} \approx 3\text{ h }37\text{ min}$).
+
+\subsection{Strategic-Family Exploration and UCB Allocation}
+Table~\ref{tab:families} summarizes the distribution of Bolza scores $\bar{Z}_T$ across the four families. Without any hard-coded prior, high-quantile UCB concentrated all $18$ Stage-2 branches on the two Four-Year Plan families ($13$ on \texttt{trunk\_4yp\_civ36}, $5$ on \texttt{trunk\_4yp\_mil36}), which repeatedly capitulated either the United Kingdom or the Soviet Union by exploiting MEFO gold-reserve seizures on conquered nations. Conversely, the Economic Growth families suffered high capitulation rates ($9/12$ German defeats).
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Strategic family & Completed branches ($n_m$) & Mean $\bar{Z}_T$ & Max $\bar{Z}_T$ \\
+\midrule
+\texttt{trunk\_4yp\_civ36} (Four-Year Plan, Civ 1936) & 19 (6 + 13 UCB) & 0.2057 & 0.3476 \\
+\texttt{trunk\_4yp\_mil36} (Four-Year Plan, Mil Day-1) & 11 (6 + 5 UCB) & 0.1638 & \textbf{0.3510} \\
+\texttt{trunk\_growth\_civ36} (Economic Growth, Civ 1936) & 6 (6 + 0 UCB) & 0.0586 & 0.2482 \\
+\texttt{trunk\_growth\_mil36} (Economic Growth, Mil Day-1) & 6 (6 + 0 UCB) & 0.0182 & 0.1091 \\
+\bottomrule
+\end{tabular}
+\caption{Day-1 exploration ($24$ Stage-1 + $18$ Stage-2 UCB branches, $1936 \to 1945\text{-}06$).}
+\label{tab:families}
+\end{table}
+
+\subsection{Held-Out Multi-Seed CVaR Validation and Value-Model Fit}
+Table~\ref{tab:cvar} reports out-of-sample evaluation of the top~3 finalists and the reconstructed AI baseline across the four prime seeds $\{104729, 224737, 350377, 479909\}$. Two structural insights emerge:
+\begin{enumerate}
+    \item \emph{Substantial gain and tail-risk filtering}: The UCB-discovered policy \texttt{trunk\_4yp\_civ36\_w1\_6} achieves $E[\bar{Z}_T] = 0.3358$ and $J(\boldsymbol{\theta}) = 0.3347$ ($+57.7\%$ over \texttt{01\_baseline\_ai} at $0.2122$), capitulating the United Kingdom on all four seeds ($1941\text{-}06$ to $1941\text{-}11$) with minimal seed dispersion ($[0.3321, 0.3426]$). By contrast, \texttt{trunk\_4yp\_mil36\_b6} reaches the highest single-seed peak ($0.3553$, capitulating the USSR) but exhibits a downside tail ($0.2826$), so the mean--CVaR criterion selects \texttt{trunk\_4yp\_civ36\_w1\_6}---a concrete illustration of both strategic equifinality (Sea Lion vs.\ Barbarossa basins) and CVaR variance control.
+    \item \emph{Calibrated value approximation}: Fitted on all $42$ episodes ($3\,883$ monthly states), the episode-grouped \texttt{GroupKFold} value model $V_\phi(\mathbf{x}_t, t)$ attains out-of-fold $\text{RMSE} = 0.1087$, $R^2 = 0.3783$, and episode-level Spearman rank correlation $\rho = +0.6854$ (calibrated parameters: $\texttt{max\_depth}=3$, $\texttt{lr}=0.10$, $\texttt{n\_estimators}=70$, $\texttt{min\_samples\_leaf}=6$, Ridge $\alpha=100$). The top learned predictors are \texttt{nav\_bombers} ($0.137$), \texttt{consumer} ($0.124$), \texttt{manpower\_k} ($0.086$), \texttt{divisions} ($0.077$), \texttt{free\_civ} ($0.070$), and \texttt{coastal\_guarded} ($0.049$).
+\end{enumerate}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Policy & $E[\bar{Z}_T]$ & $J_{\mathrm{CVaR}}$ & Per-seed $\bar{Z}_T$ & Major caps \\
+\midrule
+\textbf{\#1 \texttt{trunk\_4yp\_civ36\_w1\_6}} (UCB) & \textbf{0.3358} & \textbf{0.3347} & $[0.332, 0.335, 0.334, 0.343]$ & 4/4 ENG \\
+\#2 \texttt{trunk\_4yp\_mil36\_b6} (Stage 1) & 0.3302 & 0.3159 & $[0.339, 0.283, 0.355, 0.344]$ & 3/4 SOV \\
+\#3 \texttt{trunk\_4yp\_civ36\_b1} (Stage 1) & 0.2869 & 0.2688 & $[0.227, 0.340, 0.239, 0.342]$ & 2/4 ENG \\
+\texttt{01\_baseline\_ai} (Reference) & 0.2171 & 0.2122 & $[0.245, 0.205, 0.201, 0.217]$ & 0/4 ENG/SOV \\
+\bottomrule
+\end{tabular}
+\caption{Held-out multi-seed CVaR validation ($\alpha=0.25$, $\eta=0.30$) on prime seeds $\{104729, 224737, 350377, 479909\}$.}
+\label{tab:cvar}
+\end{table}
+
+\subsection{Second-Generation Funnel Benchmark (\texttt{V2-A}, $120 \to 36$ at $1943\text{-}06$)}
+Running Pass~1 ($120$ strategies: $24$ extreme archetypes + $96$ Latin Hypercube points to $1941\text{-}01$) and Pass~2 ($24$ checkpointed survivors + $12$ \texttt{MLP+GBDT / MAP-Elites} candidates to $1943\text{-}06$) resolved the V1 under-sampling bias on \emph{Economic Growth} and demonstrated the impact of the micro-operational casualty levers:
+\begin{itemize}
+    \item \textbf{\#1 \texttt{arch\_14\_growth\_mil\_j1\_clean}} (\emph{Economic Growth}, Mil Day-1, $0$ refineries, armored spearhead, $\texttt{exchange}=1.8$): $\bar{Z} = 0.3302$, $883$ factories ($529$ mil), $193$ divisions, $53.7\text{k}$ aircraft, capitulating \texttt{POL} ($1939\text{-}11$), \texttt{FRA} ($1940\text{-}02$), and \texttt{SOV} ($1942\text{-}07$) with $871\text{k}$ casualties.
+    \item \textbf{\#2 \texttt{lhd\_025}} (Four-Year Plan, Sea Lion basin): $\bar{Z} = 0.2902$, $665$ factories, $229$ divisions, capitulating \texttt{ENG} in June $1941$ ($661\text{k}$ casualties).
+    \item \textbf{Low-casualty Pareto frontier}: \texttt{arch\_08\_inf\_art\_wall} ($\texttt{exchange}=2.4$, $144\text{k}$ casualties, $542$ factories) and \texttt{arch\_05\_heavy\_tank} (heavy tanks + armored spearhead, $167\text{k}$ casualties, $613$ factories, $272$ divisions) confirm that micro-operational stance cuts manpower losses by $5\text{--}8\times$ while maintaining rapid continental victories.
+\end{itemize}
+This \texttt{V2-A} snapshot is archived as the reference baseline for the \texttt{V2-B} Pareto comparison below (Figure~\ref{fig:v2a}).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig_v2a_comparaison.png}
+\caption{\texttt{V2-A} benchmark ($120 \to 36$ strategies at $1943\text{-}06$): score distribution by economic branch, industrial-vs-casualty Pareto frontier, and top-strategy breakdown.}
+\label{fig:v2a}
+\end{figure}
+
+\subsection{Second-Generation \texttt{V2-B} Campaign: Multi-Seed CVaR, Pareto Front, and \texttt{V2-A} Comparison}
+Running the full \texttt{V2-B} funnel with deterministic \texttt{PYTHONHASHSEED=0} ($80$ Pass-1 strategies including $30$ archetypes and $50$ Latin Hypercube points $\to 30$ Pass-2 $\to 16$ Pass-3 to $1944\text{-}06 \to 20$ Pass-4 validation runs across $\{104729, 224737, 350377, 479909\}$ in $13\,195\text{ s}$) yielded four key findings (Table~\ref{tab:v2b}):
+\begin{enumerate}
+    \item \emph{Surrogate-generated policies dominate the funnel}: All top~4 finalists in Pass~3 (\texttt{gen2\_10}, \texttt{gen3\_03}, \texttt{gen3\_02}, \texttt{gen3\_06}) were created by the \texttt{MLP+GBDT / CEM--MAP-Elites} generator rather than initial random draws.
+    \item \emph{Out-of-sample CVaR filtering is indispensable}: \texttt{gen2\_10} achieved the highest single-seed Pass-2 score ($\bar{Z} = 0.907$, victorious peace on $1940\text{-}07\text{-}07$ with $270\text{k}$ casualties), yet collapsed on two held-out seeds ($J_{\mathrm{CVaR}} = 0.190$, mean casualties $1\,505\text{k}$). Conversely, \texttt{gen3\_03} (Four-Year Plan, $16$ refineries starting $1938\text{-}07$, $24$ dockyards, $63.7\%$ fighter/CAS production, \texttt{anti\_air/artillery/engineer/recon} supports, armored spearhead with $\texttt{exchange}=2.26$) achieved $E[\bar{Z}_T] = 0.7232$, $J_{\mathrm{CVaR}} = 0.5577$ ($+139.6\%$ over \texttt{01\_baseline\_ai} at $0.2328$), $75\%$ victorious peace ($3/4$ seeds), only $176\text{k}$ mean casualties, and war-end prediction error $\mathrm{MAE}_{\mathrm{date}} = 13.2$~months.
+    \item \emph{Factual comparison \texttt{V2-B} (Pareto) vs.\ \texttt{V2-A}}: Whereas \texttt{V2-A} selected an unfinished-war industrial maximizer (\texttt{arch\_14\_growth\_mil\_j1\_clean}, $883$ factories, $871\text{k}$ casualties, $0\%$ peace), the 6-pillar Pareto front in \texttt{V2-B} explicitly separates complementary non-dominated trade-offs: low-casualty peace (\texttt{gen3\_03}: $176\text{k}$ dead, $75\%$ peace; \texttt{gen3\_06}: $137\text{k}$ dead, $p_{\mathrm{core}} = 1.0$) versus Eastern-Front industrial mass (\texttt{meta\_25\_space\_marines}: $946$ factories, \texttt{SOV} capitulated $1942\text{-}05$, $p_{\mathrm{core}} = 1.0$).
+    \item \emph{Bimodal value-regression caveat}: Because the Victorious-Peace objective introduces a sharp gap between unfinished war ($\le 0.32$) and peace ($\ge 0.77$), single-stage regression $V_\phi$ exhibited higher out-of-fold error ($\text{RMSE} = 0.2665$ on $36$ episodes), motivating a two-head architecture (binary classifier $\hat{P}(\text{peace})$ plus conditional time-to-peace regressor) in future work.
+\end{enumerate}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Policy (\texttt{V2-B}) & Niche & $E[\bar{Z}_T]$ & $J_{\mathrm{CVaR}}$ & Peace & Mean dead & Date MAE \\
+\midrule
+\textbf{\#1 \texttt{gen3\_03}} (Gen.\ P3) & \texttt{horizon\_medium} & \textbf{0.7232} & \textbf{0.5577} & \textbf{75\%} & \textbf{176k} & 13.2 m \\
+\#2 \texttt{gen3\_04} (Gen.\ P3) & \texttt{horizon\_long} & 0.3894 & 0.3162 & 25\% & 615k & \textbf{11.5 m} \\
+\#3 \texttt{gen3\_02} (Gen.\ P3) & \texttt{top\_overall} & 0.3462 & 0.2871 & 25\% & 278k & 22.1 m \\
+\#4 \texttt{gen2\_10} (Gen.\ P2) & \texttt{peace\_best} & 0.2717 & 0.1902 & 25\% & 1\,505k & 32.0 m \\
+\texttt{01\_baseline\_ai} (Ref.) & \texttt{baseline} & 0.2400 & 0.2328 & 0\% & 317k & --- \\
+\bottomrule
+\end{tabular}
+\caption{\texttt{V2-B} held-out multi-seed CVaR validation ($1936 \to 1944\text{-}06$, $\alpha=0.25$, $\eta=0.30$) on prime seeds $\{104729, 224737, 350377, 479909\}$.}
+\label{tab:v2b}
+\end{table}
+
+Figures~\ref{fig:v2b} and~\ref{fig:gen3_04} illustrate respectively the \texttt{V2-B} multi-seed CVaR portfolio and horizon calibration, and the grouped time-evolution of all recorded decision variables $\mathbf{u}_t$ for the anti-gaming top policy \texttt{gen3\_04} under the additive 100-point objective~\eqref{eq:peace_obj}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig_v2b_comparaison.png}
+\caption{\texttt{V2-B} multi-seed CVaR portfolio, six-pillar Pareto frontier, and out-of-sample war-end date calibration.}
+\label{fig:v2b}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig_gen3_04_decisions.png}
+\caption{Grouped temporal evolution of recorded decision variables $\mathbf{u}_t$ for \texttt{gen3\_04} (\texttt{V2-B}, $1936\text{--}1944$): laws, military production allocations, division training, national focus branches, and fixed parameters $\boldsymbol{\theta}$.}
+\label{fig:gen3_04}
+\end{figure}
+
+\subsection{Calibrated 42D Campaign (\texttt{V2-C}) and First \texttt{MF-UCB} Audit in Native HOI4}
+Following the \texttt{Iter 3} wartime structural fixes and \texttt{Iter 4} calibration $(\hat{\boldsymbol{\psi}}_0, \hat{\boldsymbol{\sigma}}_0)$, we executed a full calibrated 42-dimensional campaign (\texttt{V2-C}, $80 \to 28 \to 12 \to \text{Top 4 + baseline} \times 4\text{ seeds}$ with domain-randomized CVaR in Pass~4, $1936 \to 1944\text{-}06$):
+\begin{itemize}
+    \item \emph{Elimination of ahistorical simulator exploits}: Unlike pre-calibration \texttt{V2-B}, zero policies achieved uncontested Sea Lion once naval superiority was enforced; instead, top policies capitulate \texttt{POL} (\texttt{1939-10} to \texttt{1940-01}), \texttt{FRA} (\texttt{1940-01} to \texttt{1940-05}), and \texttt{SOV} (\texttt{1942-06} to \texttt{1942-11}) while \texttt{ENG} holds behind the Royal Navy.
+    \item \emph{Domain-randomized CVaR selection}: Under perturbed $\boldsymbol{\psi} \sim \mathcal{N}(\hat{\boldsymbol{\psi}}_0, \mathrm{diag}(\hat{\boldsymbol{\sigma}}_0^2))$, \texttt{lhd\_021} wins with $E[\bar{Z}_T] = 0.444$, $J_{\mathrm{CVaR}} = 0.435$ ($+0.022$ over \texttt{01\_baseline\_ai} at $0.413$), cutting mean casualties by $32\%$ ($959\text{k}$ vs.\ $1\,419\text{k}$) with $562$ factories and $\mathrm{MAE}_{\mathrm{date}} = 1.1$~months. Crucially, the single-seed leader \texttt{arch\_12\_sealion\_paradrop} ($0.481$ on Pass~3) drops to $0.368$ CVaR under domain randomization, empirically confirming that single-seed optimization overfits while Sim-to-Real CVaR filters brittle policies.
+    \item \emph{First \texttt{MF-UCB} comparative audit in native HOI4 (\texttt{Iter 5})}: Selecting three diverse policies via~\texttt{select\_audit\_portfolio} (\texttt{exploit\_top1 = lhd\_021}, \texttt{explore\_mf\_ucb\_1 = lhd\_046}, \texttt{explore\_mf\_ucb\_2 = arch\_13\_anti\_usa\_atlantic}) and auditing their macro law profiles in native \emph{Hearts of Iron IV} (\texttt{1936-01} $\to$ \texttt{1937-01}, $\sim 5$~min/run) yielded a Spearman rank correlation of $\rho = +1.000$ between Athena's \texttt{V2-C} CVaR ranking and native HOI4's 1937 macro industrial index ($100.0 > 98.5 > 97.5$). Simultaneously, the audit exposed an Athena overestimate of \emph{Free Trade} available civilian factories ($55$ vs.\ $27$ in HOI4, $\rho_{12\mathrm{m}} = -0.50$), demonstrating how \texttt{MF-UCB} exploration surfaces concrete structural calibration targets for subsequent iterations (Figure~\ref{fig:v2c_audit}).
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/v2c_calibrated_results.png}
+\caption{Calibrated 42D \texttt{V2-C} domain-randomized CVaR portfolio vs.\ AI baseline (left) and first \texttt{MF-UCB} comparative audit in native \emph{Hearts of Iron IV} (right, Spearman $\rho = +1.00$ between Athena CVaR and native 1937 macro index).}
+\label{fig:v2c_audit}
+\end{figure}
+
+\subsection{Short-Horizon Continuous Tree Benchmark: Early-Rush Discovery vs.\ Horizon Myopia}
+Running the four-phase full-control continuous checkpointed tree (Section~\ref{sec:general_v2}, Figure~\ref{fig:continuous_tree}; $66$ short segments in $47$~min + $12$ end-to-end domain-randomized CVaR validations, $95.3$~min total on $6$ cores) yielded a striking empirical illustration of the trade-off between short-horizon branching speed and strategic myopia:
+\begin{itemize}
+    \item \emph{Early-rush and Sea Lion discovery}: Allowing Day-1 continuous controls and \texttt{1936} justifications on minor powers immediately uncovered aggressive trajectories dominating intermediate checkpoints (\texttt{p1\_04\_YUG} capitulating \texttt{FRA} in \texttt{1937-01} with $192$ factories; \texttt{p1\_01\_HOL} annexing \texttt{HOL} in \texttt{1936-10} for $3\text{k}$ casualties, reaching $576$ factories by \texttt{1941-06}, and capitulating \texttt{ENG} on \texttt{1942-06-06} with single-seed $Z = 0.418$).
+    \item \emph{Empirical demonstration of horizon myopia under CVaR}: Because early-rush branches maximized $1938\text{--}1939$ factory counts, they crowded out low-tension historical trajectories from the $B=4$ beam. Under end-to-end held-out multi-seed domain-randomized CVaR, however, the resulting world-tension spike and Eastern Front overextension caused Axis collapse (\texttt{ROM}/\texttt{HUN}/\texttt{ITA} capitulations in \texttt{1942--1943}), dropping the top \texttt{HOL}-rush tree paths to $J_{\mathrm{CVaR}} = 0.074$ and $0.000$ versus $0.413$ for \texttt{01\_baseline\_ai} and $0.435$ for \texttt{V2-C} \texttt{lhd\_021}. Thus, short-horizon checkpointed trees cut search time by $\sim 3\times$ and unlock novel tactical basins (such as \texttt{1942} Sea Lion), but require explicitly reserving beam slots for low-tension non-rush trajectories (or scoring intermediate nodes via the learned full-horizon value function $V_\phi(\mathbf{x}_t, t)$) to avoid short-term industrial myopia.
+\end{itemize}
+
+\clearpage
+\begin{thebibliography}{99}
+
+\bibitem[Auer et~al.(2002)]{auer2002}
+Auer, P., Cesa-Bianchi, N., \& Fischer, P. (2002). Finite-time analysis of the multiarmed bandit problem. \emph{Machine Learning}, 47(2--3), 235--256.
+
+\bibitem[Bradley and Terry(1952)]{bradley1952}
+Bradley, R.~A., \& Terry, M.~E. (1952). Rank analysis of incomplete block designs: I. The method of paired comparisons. \emph{Biometrika}, 39(3/4), 324--345.
+
+\bibitem[Chen et~al.(2018)]{chen2018}
+Chen, T.~Y., Kuo, F.-C., Liu, H., Poon, P.-L., Towey, D., Tse, T.~H., \& Zhou, Z.~Q. (2018). Metamorphic testing: A review of challenges and opportunities. \emph{ACM Computing Surveys}, 51(1), Article 4.
+
+\bibitem[Chebotar et~al.(2019)]{chebotar2019}
+Chebotar, Y., Handa, A., Makoviychuk, V., Macklin, M., Issac, J., Ratliff, N., \& Fox, D. (2019). Closing the sim-to-real loop: Adapting simulation randomization with real world experience. \emph{IEEE International Conference on Robotics and Automation (ICRA)}, 8973--8979.
+
+\bibitem[Chow et~al.(2015)]{chow2015}
+Chow, Y., Tamar, A., Mannor, S., \& Pavone, M. (2015). Risk-sensitive and robust decision-making: A CVaR optimization approach. \emph{Advances in Neural Information Processing Systems}, 28, 1522--1530.
+
+\bibitem[Churchill and Buro(2011)]{churchill2011}
+Churchill, D., \& Buro, M. (2011). Build order optimization in StarCraft. \emph{Proceedings of the AAAI Conference on Artificial Intelligence and Interactive Digital Entertainment (AIIDE)}, 7(1), 14--19.
+
+\bibitem[de~Boer et~al.(2005)]{deboer2005}
+de~Boer, P.-T., Kroese, D.~P., Mannor, S., \& Rubinstein, R.~Y. (2005). A tutorial on the cross-entropy method. \emph{Annals of Operations Research}, 134(1), 19--67.
+
+\bibitem[Kandasamy et~al.(2016)]{kandasamy2016}
+Kandasamy, K., Dasarathy, G., Oliva, J.~B., Schneider, J., \& P\'oczos, B. (2016). Gaussian process bandit optimisation with multi-fidelity evaluations. \emph{Advances in Neural Information Processing Systems}, 29, 992--1000.
+
+\bibitem[Kennedy and O'Hagan(2001)]{kennedy2001}
+Kennedy, M.~C., \& O'Hagan, A. (2001). Bayesian calibration of computer models. \emph{Journal of the Royal Statistical Society: Series B (Statistical Methodology)}, 63(3), 425--464.
+
+\bibitem[Mahadevan(1996)]{mahadevan1996}
+Mahadevan, S. (1996). Average reward reinforcement learning: Foundations, algorithms, and empirical results. \emph{Machine Learning}, 22(1--3), 159--195.
+
+\bibitem[McKay et~al.(1979)]{mckay1979}
+McKay, M.~D., Beckman, R.~J., \& Conover, W.~J. (1979). A comparison of three methods for selecting values of input variables in the analysis of output from a computer code. \emph{Technometrics}, 21(2), 239--245.
+
+\bibitem[McKeeman(1998)]{mckeeman1998}
+McKeeman, W.~M. (1998). Differential testing for software. \emph{Digital Technical Journal}, 10(1), 100--107.
+
+\bibitem[Mouret and Clune(2015)]{mouret2015}
+Mouret, J.-B., \& Clune, J. (2015). Illuminating search spaces by mapping elites. \emph{arXiv preprint arXiv:1504.04909}.
+
+\bibitem[Ng et~al.(1999)]{ng1999}
+Ng, A.~Y., Harada, D., \& Russell, S.~J. (1999). Policy invariance under reward transformations: Theory and application to reward shaping. \emph{Proceedings of the Sixteenth International Conference on Machine Learning (ICML)}, 278--287.
+
+\bibitem[Sacks et~al.(1989)]{sacks1989}
+Sacks, J., Welch, W.~J., Mitchell, T.~J., \& Wynn, H.~P. (1989). Design and analysis of computer experiments. \emph{Statistical Science}, 4(4), 409--423.
+
+\bibitem[Tobin et~al.(2017)]{tobin2017}
+Tobin, J., Fong, R., Ray, A., Schneider, J., Zaremba, W., \& Abbeel, P. (2017). Domain randomization for transferring deep neural networks from simulation to the real world. \emph{IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)}, 23--30.
+
+
+\bibitem[Dunn(1961)]{dunn1961}
+Dunn, O.~J. (1961). Multiple comparisons among means. \emph{Journal of the American Statistical Association}, 56(293), 52--64.
+
+\bibitem[Even-Dar et~al.(2006)]{evendar2006}
+Even-Dar, E., Mannor, S., \& Mansour, Y. (2006). Action elimination and stopping conditions for the multi-armed bandit and reinforcement learning problems. \emph{Journal of Machine Learning Research}, 7, 1079--1105.
+
+\bibitem[Jamieson and Talwalkar(2016)]{jamieson2016}
+Jamieson, K., \& Talwalkar, A. (2016). Non-stochastic best arm identification and hyperparameter optimization. \emph{Proceedings of the 19th International Conference on Artificial Intelligence and Statistics (AISTATS)}, PMLR 51, 240--248.
+
+\bibitem[Kaelbling et~al.(1998)]{kaelbling1998}
+Kaelbling, L.~P., Littman, M.~L., \& Cassandra, A.~R. (1998). Planning and acting in partially observable stochastic domains. \emph{Artificial Intelligence}, 101(1--2), 99--134.
+
+\bibitem[Kearns and Singh(2002)]{kearns2002}
+Kearns, M., \& Singh, S. (2002). Near-optimal reinforcement learning in polynomial time. \emph{Machine Learning}, 49(2--3), 209--232.
+
+\bibitem[Mason et~al.(2020)]{mason2020}
+Mason, B., Jain, L., Tripathy, A., \& Nowak, R. (2020). Finding all $\epsilon$-good arms in stochastic bandits. \emph{Advances in Neural Information Processing Systems}, 33.
+
+\bibitem[Page(1954)]{page1954}
+Page, E.~S. (1954). Continuous inspection schemes. \emph{Biometrika}, 41(1--2), 100--115.
+
+\bibitem[Powell(1964)]{powell1964}
+Powell, M.~J.~D. (1964). An efficient method for finding the minimum of a function of several variables without calculating derivatives. \emph{The Computer Journal}, 7(2), 155--162.
+
+\bibitem[Rockafellar and Uryasev(2000)]{rockafellar2000}
+Rockafellar, R.~T., \& Uryasev, S. (2000). Optimization of conditional value-at-risk. \emph{The Journal of Risk}, 2, 21--41. [volume/issue/pages to be checked against the journal record]
+
+\bibitem[Schuirmann(1987)]{schuirmann1987}
+Schuirmann, D.~J. (1987). A comparison of the two one-sided tests procedure and the power approach for assessing the equivalence of average bioavailability. \emph{Journal of Pharmacokinetics and Biopharmaceutics}, 15(6), 657--680.
+
+\bibitem[Smith and Winkler(2006)]{smith2006}
+Smith, J.~E., \& Winkler, R.~L. (2006). The optimizer's curse: Skepticism and postdecision surprise in decision analysis. \emph{Management Science}, 52(3), 311--322.
+
+\bibitem[Spearman(1904)]{spearman1904}
+Spearman, C. (1904). The proof and measurement of association between two things. \emph{The American Journal of Psychology}, 15(1), 72--101.
+
+\bibitem[Wilson(1927)]{wilson1927}
+Wilson, E.~B. (1927). Probable inference, the law of succession, and statistical inference. \emph{Journal of the American Statistical Association}, 22(158), 209--212.
+
+\end{thebibliography}
+
+\end{document}

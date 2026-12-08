@@ -25,3 +25,6 @@ Dernière mise à jour : 2026-12-08 · plan non validé par l'utilisateur · auc
 | R1–R3 | Rejeu, arrêt, rédaction | à faire | 61 parties marquées non reproductibles | machine à cœurs |
 
 Règles actives : une instance de jeu, ≥ 10 min entre lancements, fenêtre normale, aucune relance après plantage ; `output/NO_GAME_LAUNCH` absent (levé par l'utilisateur).
+
+
+**Mise à jour 2026-12-08** : N0 terminé (flotte initiale corrigée ; 6 écarts de compteurs ≥1 % restants : ENG/FRA/JAP/USA, voir PLAN_V3 §17) → N2 à traiter. Z3 en cours.
