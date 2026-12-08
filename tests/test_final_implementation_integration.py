@@ -80,8 +80,10 @@ class FinalImplementationIntegration(unittest.TestCase):
         w2.join_faction("LIT", "POL")
         w2.add_war("GER", "POL")
         w2.add_war("GER", "LIT")
-        w2.countries["POL"].capitulated = True
-        e2.theatre._peace("GER", "POL")
+        # Le hook de faction vaincue est dans la capitulation (Theatre.capitulate), pas dans _peace :
+        # `_peace` seul attend que tous les ennemis soient à terre (les membres d'une faction continuent de se battre).
+        e2.theatre.capitulate("POL", "GER")
+        self.assertTrue(w2.countries["POL"].capitulated)
         self.assertFalse(w2.at_war("GER", "LIT"))
 
     def test_optimise_fast_mode_exports_separate_artifact_rejected_by_load_search(self):
