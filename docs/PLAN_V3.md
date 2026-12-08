@@ -318,3 +318,5 @@ Un faux travail de 2 min (étapes factices) s'affiche correctement, l'estimation
 | **Audit en jeu** | Faire jouer une stratégie dans HOI4 réel pour vérifier que le simulateur Athena a raison. |
 | **Fidélité d'exécution** | Part des décisions prévues que le jeu a réellement exécutées à la bonne date. |
 | **ψ (psi)** | Les 6 réglages du simulateur qu'on ajuste pour le rapprocher du jeu. |
+- **V3-7 (début)** fait : `hoi/patchdiff.py` — instantané des fichiers du jeu (empreintes), différence entre deux versions, index « module du moteur → dossiers du jeu lus » **extrait du code** (19 modules, 41 chemins), rapport d'impact (modules concernés, fichiers modifiés que personne ne lit). 5 tests. Pas encore fait : sondes de non-régression en jeu et injection des notes de patch.
+- **V3-6 (début)** fait : `hoi/formula_fit.py` — régression parcimonieuse (STLSQ) sur bibliothèque de termes, formule lisible, erreur hors échantillon, **refus de conclure** si elle est trop grande. Sur données synthétiques : retrouve `3a + 0,5ab` et `2 + 1,5 log x`, refuse une fonction hors bibliothèque. Pas encore branché sur des mesures réelles du jeu (exigent des parties).
