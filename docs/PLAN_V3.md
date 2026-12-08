@@ -199,13 +199,14 @@ Critères : pas de calcul long, pas de lancement de HOI4, tests en quelques seco
 
 | Ordre | Lot | Ce qui sera fait | Preuve que ça marche | Estimation |
 |---|---|---|---|---|
+| 0 | **V3-UI** | Module `hoi/progress.py`, `tools/status.py`, `tools/dashboard.py` (§16) : étape, avancement, temps restant estimé | faux travail de 2 min suivi correctement, panne simulée alertée | 1 h 30 |
 | 1 | **V3-0** | Réparer le rejeu de l'arbre v1 (empreinte stratégie + graine + version de moteur) ; test d'identité sur un chemin court | le chemin rejoué redonne la même trajectoire | 1 h 30 |
 | 2 | **Module d'évaluation (V3-P1 protocole)** | Trois jeux de graines disjoints, graines communes, intervalle de Wilson, différence appariée, promotion par bornes (O1, O3) ; **sur données déjà calculées** | tests unitaires ; figure de couverture simulée (énoncé 3 du §13) | 1 h 30 |
 | 3 | **V3-8 (noyau)** | Élimination successive + identification ε-bon + ensemble Ŝ ; **banc d'optima plantés** de petite taille (fonction simulée, pas Athena) ; relances indépendantes (L1) | l'optimum planté est retrouvé, courbes à tout instant tracées en moins de 5 min | 2 h |
 | 4 | **V3-1 (début)** | Schéma SQLite et journal des changements ; import des runs existants (`output/`) | import sans perte, requête « meilleur run par ω » | 1 h 30 |
 | 5 | **Papier** | Squelette LaTeX de la section « Cadre formel » (§13, énoncés 1 à 5) avec hypothèses numérotées ; pas de réécriture complète | compile sans erreur | 1 h |
 
-Total ≈ **7 à 8 h** de travail si tout s'enchaîne ; les lots 1 à 3 tiennent en ≈ **5 h**. Non retenu pour ces heures : registre des choix (V3-2), politiques à règles (V3-3), `athena_pilot` (V3-4), toute exécution en jeu, toute longue expérience.
+Avec V3-UI (+1 h 30) : total ≈ **8 à 10 h**, et sans lui ≈ **7 à 8 h** de travail si tout s'enchaîne ; les lots 1 à 3 tiennent en ≈ **5 h**. Non retenu pour ces heures : registre des choix (V3-2), politiques à règles (V3-3), `athena_pilot` (V3-4), toute exécution en jeu, toute longue expérience.
 
 Remarque : le lot 1 est la condition préalable de tout le reste, car sans rejeu identique les comparaisons de graines ne sont pas fiables.
 
@@ -250,3 +251,38 @@ Campagne de calibration initiale : 3 répétitions A2 de `lhd_021` (σ_HOI4) + 6
 
 ### 15.7 Points à confirmer avec toi
 Nombre d'instances HOI4 possibles en parallèle sur ton poste, plages horaires autorisées (nuits ?), et accord explicite pour lancer le jeu automatiquement (le jeu ne tourne pas sur la machine en ligne).
+
+## 16. Interface de suivi des exécutions (ajout du 8 décembre)
+
+Objectif : à tout moment, voir **quelle étape** tourne, **où elle en est**, et **le temps restant estimé**, sans lire de logs. Obligatoire pour toute exécution de plus d'une minute (simulations, boucle, audits en jeu).
+
+### 16.1 Principe
+- Chaque exécuteur écrit un fichier d'état (`state/progress/<run_id>.json`, écriture atomique) via un petit module `hoi/progress.py` (gestionnaire de contexte). Aucun lien avec le moteur : il ne fait qu'écrire un état.
+- Deux vues lisent ce fichier : `python tools/status.py` (tableau en terminal, rafraîchi) et `python tools/dashboard.py` (page HTML locale `http://localhost:8765`, rafraîchie toutes les 2 s, ouvrable dans le volet navigateur de l'application).
+
+### 16.2 Contenu affiché
+| Champ | Exemple |
+|---|---|
+| Exécution et étape | « Boucle · génération 7/20 · phase 2 : 16 candidats × 6 graines » |
+| Avancement | barre globale et barre de l'étape, éléments faits / total |
+| Temps | écoulé, **restant estimé avec fourchette** (moyenne mobile des durées d'étapes ; l'incertitude est affichée), heure de fin prévue |
+| Audit en jeu | date de jeu actuelle vs date cible (1936-01-01 → 1948-01-01), instance HOI4 vivante ou non, dernière ligne du journal de fidélité |
+| Résultats provisoires | incumbent : J avec intervalle, écart S_sel / S_test, nombre d'audits restants avant décision |
+| Ressources | cœurs utilisés, instance(s) du jeu |
+| Santé | dernière activité (alerte si > N min sans progrès), erreurs, relances automatiques |
+| Historique | durées de chaque étape déjà passée |
+
+### 16.3 Calcul de l'estimation du temps restant
+- Simulations : durée moyenne par run sur les 10 derniers (fenêtre glissante), × runs restants ; fourchette = écart-type de cette moyenne.
+- Audit en jeu : progression = (date_jeu − date_début) / (date_fin − date_début), avec le débit réel mesuré par les 2 premières minutes (≈ 9 min par année de jeu, valeur de départ) ; l'instance doit rester en vie, sinon alerte.
+- Boucle : somme des étapes restantes, chacune estimée avec les durées observées aux générations précédentes ; les audits A2 prévus par la cadence (§15.3) sont comptés à part.
+- Toute estimation affiche sa base (« sur 10 runs, ± 2 min ») : pas de chiffre sans source.
+
+### 16.4 Alertes
+Fin de run, échec, absence de progrès, écart Athena/jeu au-delà de la tolérance (§15.5), dépassement du budget d'audits. Écrites dans l'interface et dans `state/progress/events.log`.
+
+### 16.5 Intégration avec cette conversation
+Pendant mes sessions, je tiens la liste de tâches à jour et j'annonce l'heure de fin estimée à chaque lancement (consigne déjà en vigueur) ; l'interface couvre les exécutions qui continuent quand je ne suis pas là (nuits, machine en ligne : même format, l'état est un simple fichier à rapatrier ou à lire à distance).
+
+### 16.6 Critère d'acceptation et estimation
+Un faux travail de 2 min (étapes factices) s'affiche correctement, l'estimation converge, une panne simulée déclenche l'alerte. Lot **V3-UI** ≈ 1 h 30, à faire avant tout autre lot qui lance quelque chose (il sert à tous les suivants).
