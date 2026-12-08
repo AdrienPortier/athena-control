@@ -18,8 +18,46 @@ from scipy.optimize import minimize
 SIM_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, SIM_DIR)
 
-from hoi import calibration
+from hoi import athena_v2, calibration
 from tools.validate_hoi4 import MAJORS, collect_athena_trajectory, parse_game_log
+
+
+def select_audit_portfolio(episodes, audited_strategies=(), n_explore=2, zeta_scale=0.25):
+    """Multi-Fidelity UCB + Space-Filling audit selector (Kandasamy et al., 2016; Sacks et al., 1989).
+
+    Returns a list of (role, episode) pairs to test in the native HOI4 oracle:
+      - 1 exploitation policy: current white-box optimum (catches false positives / model gaming)
+      - `n_explore` diverse MAP-Elites policies maximizing J_hat + zeta(theta), where zeta(theta)
+        grows with Euclidean distance in strategy-vector space from previously audited HOI4 runs
+        (catches false negatives underestimated by Athena).
+    """
+    if not episodes:
+        return []
+    ranked = sorted(episodes, key=lambda e: -float(e.get("z", 0.0)))
+    chosen = [("exploit_top1", ranked[0])]
+    chosen_vecs = [athena_v2.strategy_to_vector(ranked[0]["strategy"])]
+    audited_vecs = [athena_v2.strategy_to_vector(s) for s in audited_strategies] + chosen_vecs
+
+    archive = athena_v2.build_map_elites_archive(episodes)
+    pool = list({ep["name"]: ep for ep in archive.values()}.values())
+    if len(pool) < n_explore + 1:
+        pool = ranked
+
+    for k in range(n_explore):
+        best_ep, best_score = None, -1e9
+        for ep in pool:
+            if any(ep["name"] == c["name"] for _, c in chosen):
+                continue
+            v = athena_v2.strategy_to_vector(ep["strategy"])
+            min_dist = min(float(np.linalg.norm(v - av)) for av in audited_vecs) if audited_vecs else 1.0
+            # Bias-adjusted multi-fidelity upper bound: J_Athena(theta) + zeta(theta)
+            mf_ucb = float(ep.get("z", 0.0)) + zeta_scale * min_dist
+            if mf_ucb > best_score:
+                best_score, best_ep = mf_ucb, ep
+        if best_ep is not None:
+            chosen.append((f"explore_mf_ucb_{k + 1}", best_ep))
+            audited_vecs.append(athena_v2.strategy_to_vector(best_ep["strategy"]))
+    return chosen
 
 CALIB_KEYS = ("land_casualty_scale", "pocket_loss_scale", "air_loss_scale", "sub_raid_scale")
 FIELD_WEIGHTS = {

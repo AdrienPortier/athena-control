@@ -18,8 +18,8 @@ on_actions = {
 						tag = JAP
 					}
 				}
-				log = "ATHENA1|[GetDateText]|[THIS.GetTag]|civ=[?num_of_civilian_factories]|mil=[?num_of_military_factories]|dock=[?num_of_naval_factories]|free_civ=[?num_of_available_civilian_factories]|mp=[?manpower_k]|pp=[?political_power]|stab=[?stability]|ws=[?has_war_support]|cp=[?command_power]|divs=[?num_divisions]|ships=[?num_ships]|casualties=[?casualties_k]|war=[?has_war]"
-				log = "ATHENA2|[GetDateText]|[THIS.GetTag]|steel=[?resource@steel]|alu=[?resource@aluminium]|rubber=[?resource@rubber]|oil=[?resource@oil]|tungsten=[?resource@tungsten]|chromium=[?resource@chromium]|fuel=[?fuel_k]|fuel_ratio=[?fuel_ratio]|xp_army=[?has_army_experience]|xp_air=[?has_air_experience]|xp_navy=[?has_navy_experience]|states=[?num_controlled_states]|surrender=[?surrender_progress]"
+				log = "ATHENA1|[GetDateText]|[THIS.GetTag]|civ=[?num_of_civilian_factories]|mil=[?num_of_military_factories]|dock=[?num_of_naval_factories]|free_civ=[?num_of_civilian_factories_available_for_projects]|mp=[?manpower_k]|pp=[?political_power]|stab=[?stability]|ws=[?has_war_support]|cp=[?command_power]|divs=[?num_divisions]|ships=[?num_ships]|casualties=[?casualties_k]|war=[?has_war]"
+				log = "ATHENA2|[GetDateText]|[THIS.GetTag]|steel=[?resource@steel]|alu=[?resource@aluminium]|rubber=[?resource@rubber]|oil=[?resource@oil]|tungsten=[?resource@tungsten]|chromium=[?resource@chromium]|fuel=[?fuel_k]|fuel_ratio=[?fuel_ratio]|xp_army=[?army_experience]|xp_air=[?air_experience]|xp_navy=[?navy_experience]|states=[?num_controlled_states]|surrender=[?surrender_progress]"
 			}
 		}
 	}
@@ -37,8 +37,8 @@ on_actions = {
 						tag = JAP
 					}
 				}
-				log = "ATHENA1|[GetDateText]|[THIS.GetTag]|civ=[?num_of_civilian_factories]|mil=[?num_of_military_factories]|dock=[?num_of_naval_factories]|free_civ=[?num_of_available_civilian_factories]|mp=[?manpower_k]|pp=[?political_power]|stab=[?stability]|ws=[?has_war_support]|cp=[?command_power]|divs=[?num_divisions]|ships=[?num_ships]|casualties=[?casualties_k]|war=[?has_war]"
-				log = "ATHENA2|[GetDateText]|[THIS.GetTag]|steel=[?resource@steel]|alu=[?resource@aluminium]|rubber=[?resource@rubber]|oil=[?resource@oil]|tungsten=[?resource@tungsten]|chromium=[?resource@chromium]|fuel=[?fuel_k]|fuel_ratio=[?fuel_ratio]|xp_army=[?has_army_experience]|xp_air=[?has_air_experience]|xp_navy=[?has_navy_experience]|states=[?num_controlled_states]|surrender=[?surrender_progress]"
+				log = "ATHENA1|[GetDateText]|[THIS.GetTag]|civ=[?num_of_civilian_factories]|mil=[?num_of_military_factories]|dock=[?num_of_naval_factories]|free_civ=[?num_of_civilian_factories_available_for_projects]|mp=[?manpower_k]|pp=[?political_power]|stab=[?stability]|ws=[?has_war_support]|cp=[?command_power]|divs=[?num_divisions]|ships=[?num_ships]|casualties=[?casualties_k]|war=[?has_war]"
+				log = "ATHENA2|[GetDateText]|[THIS.GetTag]|steel=[?resource@steel]|alu=[?resource@aluminium]|rubber=[?resource@rubber]|oil=[?resource@oil]|tungsten=[?resource@tungsten]|chromium=[?resource@chromium]|fuel=[?fuel_k]|fuel_ratio=[?fuel_ratio]|xp_army=[?army_experience]|xp_air=[?air_experience]|xp_navy=[?navy_experience]|states=[?num_controlled_states]|surrender=[?surrender_progress]"
 			}
 		}
 	}

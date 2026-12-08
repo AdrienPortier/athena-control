@@ -301,8 +301,12 @@ To prevent parametric tuning from masking mechanical bugs, discrepancy minimizat
     \item \emph{Inverse parametric calibration ($\hat{\boldsymbol{\psi}}$ on wartime \texttt{1939--1943})}: Once peacetime dynamics match, wartime constants $\boldsymbol{\psi}$ (ground casualty scale, pocket surrender scale, air loss scale, submarine raid scale, supply attrition) are fitted by minimizing~\eqref{eq:calibration} via derivative-free Powell optimization over $2\text{--}3$ native \texttt{observe} trajectories. Persistent structured residuals indicate remaining structural discrepancy $\boldsymbol{\delta}$ to be fixed in code.
     \item \emph{Metamorphic policy-gradient audit}: Paired interventions (\emph{Limited Exports} $\to$ \emph{Free Trade}, \emph{Four-Year Plan} $\to$ \emph{Economic Growth}) are checked for matching sign and relative magnitude~\eqref{eq:metamorphic}, verifying that the optimizer preserves the true strategic ranking.
     \item \emph{Irreducible residual absorption via Sim-to-Real CVaR}: Remaining variance attributable to the opaque native C++ tactical AI is quantified by $\hat{\boldsymbol{\sigma}}_{\boldsymbol{\psi}}$ and injected into domain-randomized CVaR evaluation~\eqref{eq:sim2real_cvar} so $\hat{\boldsymbol{\theta}}^*$ remains robust to residual model error.
-    \item \emph{Active on-policy iteration (outer loop)}: Rather than calibrating only on neutral AI baselines, each candidate optimum $\hat{\boldsymbol{\theta}}^*_k$ discovered by Athena is replayed in native \emph{Hearts of Iron IV} to measure the on-policy residual $\mathbf{r}_t(\hat{\boldsymbol{\theta}}^*_k)$ directly in the region of the optimum, triggering targeted recalibration $(\hat{\boldsymbol{\psi}}_{k+1}, f_{\mathrm{Athena}})$ and re-optimization $\hat{\boldsymbol{\theta}}^*_{k+1}$ until convergence (Figure~\ref{fig:sim2real}).
+    \item \emph{Active on-policy iteration (outer loop)} \citep{chebotar2019}: Rather than calibrating only on neutral AI baselines, each candidate optimum $\hat{\boldsymbol{\theta}}^*_k$ discovered by Athena is replayed in native \emph{Hearts of Iron IV} to measure the on-policy residual $\mathbf{r}_t(\hat{\boldsymbol{\theta}}^*_k)$ directly in the region of the optimum, adapting the randomization distribution $\hat{P}_{\boldsymbol{\psi}}$ (SimOpt) and re-optimizing $\hat{\boldsymbol{\theta}}^*_{k+1}$ until convergence (Figure~\ref{fig:sim2real}).
 \end{enumerate}
+
+\begin{remark}[Avoiding False Positives and False Negatives: Multi-Fidelity UCB and Space-Filling Audits]
+Testing only the white-box optimum $\hat{\boldsymbol{\theta}}^*_k$ in the black-box oracle eliminates \emph{false positives} (policies that exploit simulator artifacts), but can miss \emph{false negatives}: genuinely strong policies underestimated by Athena that would never be proposed on-policy. Purely random probing, conversely, wastes scarce oracle budget on clearly dominated policies. Following multi-fidelity bandit optimization \citep{kandasamy2016} and space-filling computer experiments \citep{sacks1989}, each outer-loop audit therefore combines: (i) the current optimum $\hat{\boldsymbol{\theta}}^*_k$ (exploitation), and (ii) diverse \texttt{MAP-Elites} candidates maximizing the bias-adjusted upper bound $\hat{J}_{\mathrm{Athena}}(\boldsymbol{\theta}) + \beta\hat{\sigma}(\boldsymbol{\theta}) + \hat{\zeta}(\boldsymbol{\theta})$, where $\hat{\zeta}(\boldsymbol{\theta})$ grows with distance from previously audited black-box runs.
+\end{remark}
 
 \subsection{Preliminary Level-0 Empirical Audit ($t_0 = \text{1936-01-01}$)}
 A first automated read-only telemetry run of native \emph{Hearts of Iron IV} (\texttt{-hands\_off -start\_speed=5 -debug -nolauncher -nosound} via our \texttt{athena\_telemetry} hook logging \texttt{on\_startup} to \texttt{game.log}) immediately validated the differential pipeline across all seven majors:
@@ -447,6 +451,9 @@ Bradley, R.~A., \& Terry, M.~E. (1952). Rank analysis of incomplete block design
 \bibitem[Chen et~al.(2018)]{chen2018}
 Chen, T.~Y., Kuo, F.-C., Liu, H., Poon, P.-L., Towey, D., Tse, T.~H., \& Zhou, Z.~Q. (2018). Metamorphic testing: A review of challenges and opportunities. \emph{ACM Computing Surveys}, 51(1), Article 4.
 
+\bibitem[Chebotar et~al.(2019)]{chebotar2019}
+Chebotar, Y., Handa, A., Makoviychuk, V., Macklin, M., Issac, J., Ratliff, N., \& Fox, D. (2019). Closing the sim-to-real loop: Adapting simulation randomization with real world experience. \emph{IEEE International Conference on Robotics and Automation (ICRA)}, 8973--8979.
+
 \bibitem[Chow et~al.(2015)]{chow2015}
 Chow, Y., Tamar, A., Mannor, S., \& Pavone, M. (2015). Risk-sensitive and robust decision-making: A CVaR optimization approach. \emph{Advances in Neural Information Processing Systems}, 28, 1522--1530.
 
@@ -455,6 +462,9 @@ Churchill, D., \& Buro, M. (2011). Build order optimization in StarCraft. \emph{
 
 \bibitem[de~Boer et~al.(2005)]{deboer2005}
 de~Boer, P.-T., Kroese, D.~P., Mannor, S., \& Rubinstein, R.~Y. (2005). A tutorial on the cross-entropy method. \emph{Annals of Operations Research}, 134(1), 19--67.
+
+\bibitem[Kandasamy et~al.(2016)]{kandasamy2016}
+Kandasamy, K., Dasarathy, G., Oliva, J.~B., Schneider, J., \& P\'oczos, B. (2016). Gaussian process bandit optimisation with multi-fidelity evaluations. \emph{Advances in Neural Information Processing Systems}, 29, 992--1000.
 
 \bibitem[Kennedy and O'Hagan(2001)]{kennedy2001}
 Kennedy, M.~C., \& O'Hagan, A. (2001). Bayesian calibration of computer models. \emph{Journal of the Royal Statistical Society: Series B (Statistical Methodology)}, 63(3), 425--464.
@@ -473,6 +483,9 @@ Mouret, J.-B., \& Clune, J. (2015). Illuminating search spaces by mapping elites
 
 \bibitem[Ng et~al.(1999)]{ng1999}
 Ng, A.~Y., Harada, D., \& Russell, S.~J. (1999). Policy invariance under reward transformations: Theory and application to reward shaping. \emph{Proceedings of the Sixteenth International Conference on Machine Learning (ICML)}, 278--287.
+
+\bibitem[Sacks et~al.(1989)]{sacks1989}
+Sacks, J., Welch, W.~J., Mitchell, T.~J., \& Wynn, H.~P. (1989). Design and analysis of computer experiments. \emph{Statistical Science}, 4(4), 409--423.
 
 \bibitem[Tobin et~al.(2017)]{tobin2017}
 Tobin, J., Fong, R., Ray, A., Schneider, J., Zaremba, W., \& Abbeel, P. (2017). Domain randomization for transferring deep neural networks from simulation to the real world. \emph{IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)}, 23--30.

@@ -156,6 +156,10 @@ def collect_athena_trajectory(dates_by_tag, seed=0, historical=True, psi=None):
                 continue
             c = w.countries[tag]
             kept = c.eco.get("kept") or {}
+            imps = c.eco.get("imports") or {}
+            need = c.eco.get("needed") or {}
+            def _net_res(rname):
+                return round(float(kept.get(rname, 0) + imps.get(rname, 0) - need.get(rname, 0)), 1)
             f_stk = fuel.stock(w, c)
             f_cap = max(1.0, fuel.capacity(w, c))
             out[tag].append({
@@ -173,12 +177,12 @@ def collect_athena_trajectory(dates_by_tag, seed=0, historical=True, psi=None):
                 "ships": round(float(sum(c.fleet.values())), 1),
                 "casualties": round(float(c.casualties) / 1000.0, 2),
                 "war": 1.0 if w.enemies(tag) else 0.0,
-                "steel": float(kept.get("steel", 0)),
-                "alu": float(kept.get("aluminium", 0)),
-                "rubber": float(kept.get("rubber", 0)),
-                "oil": float(kept.get("oil", 0)),
-                "tungsten": float(kept.get("tungsten", 0)),
-                "chromium": float(kept.get("chromium", 0)),
+                "steel": _net_res("steel"),
+                "alu": _net_res("aluminium"),
+                "rubber": _net_res("rubber"),
+                "oil": _net_res("oil"),
+                "tungsten": _net_res("tungsten"),
+                "chromium": _net_res("chromium"),
                 "fuel": round(f_stk / 1000.0, 2),
                 "fuel_ratio": round(f_stk / f_cap, 4),
                 "xp_army": round(float(c.xp.get("army", 0.0)), 2),
