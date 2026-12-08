@@ -1,0 +1,70 @@
+{
+  "method": "parallel_search_6x6w",
+  "loss_before": 4.550045,
+  "loss_after": 4.550045,
+  "n_evals": 6,
+  "best_idx": 0,
+  "psi_hat": {
+    "land_casualty_scale": 1.0,
+    "pocket_loss_scale": 1.0,
+    "air_loss_scale": 1.0,
+    "sub_raid_scale": 1.0,
+    "supply_attrition_scale": 1.0,
+    "industry_speed_scale": 1.0
+  },
+  "sigma_hat": {
+    "land_casualty_scale": 0.25,
+    "pocket_loss_scale": 0.25,
+    "air_loss_scale": 0.25,
+    "sub_raid_scale": 0.25,
+    "supply_attrition_scale": 0.12,
+    "industry_speed_scale": 0.04
+  },
+  "top5": [
+    {
+      "loss": 4.550045,
+      "psi": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "loss": 4.556055,
+      "psi": [
+        0.65,
+        0.85,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "loss": 7.285462,
+      "psi": [
+        1.35,
+        1.05,
+        1.15,
+        0.8
+      ]
+    },
+    {
+      "loss": 7.852815,
+      "psi": [
+        0.8,
+        0.9,
+        0.85,
+        1.0
+      ]
+    },
+    {
+      "loss": 8.911634,
+      "psi": [
+        0.9,
+        0.95,
+        1.0,
+        1.2
+      ]
+    }
+  ]
+}

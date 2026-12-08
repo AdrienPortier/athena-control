@@ -8,6 +8,7 @@ Usage (from sim/):
     python tools/calibrate_sim.py --log <path/to/game.log> --out output/calibrated_psi.json
 """
 import argparse
+import concurrent.futures
 import json
 import os
 import sys
@@ -122,16 +123,75 @@ def calibrate(hoi4_traj, seed=0, maxiter=18):
     }
 
 
+def _eval_candidate(args):
+    idx, psi_vec, hoi4_traj, seed = args
+    loss = trajectory_loss(psi_vec, hoi4_traj, seed=seed)
+    return idx, [round(float(v), 4) for v in psi_vec], float(loss)
+
+
+def calibrate_parallel(hoi4_traj, seed=0, n_samples=12, workers=6):
+    """Parallel space-filling + targeted coordinate search over CALIB_KEYS on `workers` CPU cores."""
+    rng = np.random.default_rng(seed + 1337)
+    x0 = [calibration.DEFAULT_PSI[k] for k in CALIB_KEYS]
+    # Structured physical probes bracketing [0.65..1.35] around default 1.0
+    candidates = [
+        x0,
+        [0.65, 0.85, 1.0, 1.0],
+        [0.80, 0.90, 0.85, 1.0],
+        [0.90, 0.95, 1.0, 1.2],
+        [1.15, 1.00, 0.85, 1.0],
+        [1.35, 1.05, 1.15, 0.8],
+    ]
+    while len(candidates) < n_samples:
+        vec = [float(rng.uniform(*calibration.PSI_BOUNDS[k])) for k in CALIB_KEYS]
+        candidates.append(vec)
+    candidates = candidates[:n_samples]
+
+    tasks = [(i, vec, hoi4_traj, seed) for i, vec in enumerate(candidates)]
+    results = []
+    with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as ex:
+        for idx, vec, loss in ex.map(_eval_candidate, tasks):
+            results.append((loss, idx, vec))
+            print(f"  [calib {idx+1:2d}/{len(candidates)}] psi={vec} -> loss={loss:.6f}", flush=True)
+
+    loss0 = next(loss for loss, idx, _ in results if idx == 0)
+    results.sort(key=lambda r: r[0])
+    best_loss, best_idx, best_vec = results[0]
+    psi_hat = dict(calibration.DEFAULT_PSI)
+    for k, v in zip(CALIB_KEYS, best_vec):
+        psi_hat[k] = round(float(v), 4)
+    rmse = float(np.sqrt(max(0.0, best_loss)))
+    sigma_hat = {
+        k: round(float(np.clip(0.5 * rmse, 0.05, 0.25)), 4) if k in CALIB_KEYS else calibration.DEFAULT_SIGMA[k]
+        for k in calibration.DEFAULT_PSI
+    }
+    return {
+        "method": f"parallel_search_{n_samples}x{workers}w",
+        "loss_before": round(loss0, 6),
+        "loss_after": round(float(best_loss), 6),
+        "n_evals": len(candidates),
+        "best_idx": int(best_idx),
+        "psi_hat": psi_hat,
+        "sigma_hat": sigma_hat,
+        "top5": [{"loss": round(l, 6), "psi": v} for l, _, v in results[:5]],
+    }
+
+
 def main():
     ap = argparse.ArgumentParser(description="Calibrate Athena psi against HOI4 telemetry.")
     ap.add_argument("--log", required=True, help="Path to HOI4 logs/game.log")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--maxiter", type=int, default=18)
+    ap.add_argument("--workers", type=int, default=1, help="If >1, run fast parallel search across workers")
+    ap.add_argument("--n-samples", type=int, default=12)
     ap.add_argument("--out", default=os.path.join(SIM_DIR, "output", "calibrated_psi.json"))
     args = ap.parse_args()
 
     hoi4_traj = parse_game_log(args.log)
-    result = calibrate(hoi4_traj, seed=args.seed, maxiter=args.maxiter)
+    if args.workers > 1:
+        result = calibrate_parallel(hoi4_traj, seed=args.seed, n_samples=args.n_samples, workers=args.workers)
+    else:
+        result = calibrate(hoi4_traj, seed=args.seed, maxiter=args.maxiter)
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(result, f, indent=2)
     print(json.dumps(result, indent=2))

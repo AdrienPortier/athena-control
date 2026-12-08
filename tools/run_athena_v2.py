@@ -339,6 +339,9 @@ def main():
     ap.add_argument("--seed", type=int, default=104729)
     ap.add_argument("--search-seed", type=int, default=202612)
     ap.add_argument("--val-seeds", type=int, nargs="*", default=None)
+    ap.add_argument("--psi", default=None, help="Path to calibrated_psi.json")
+    ap.add_argument("--domain-randomize", action="store_true", help="Domain-randomize psi in Pass 4 CVaR")
+    ap.add_argument("--no-video", action="store_true", help="Skip 1080p video rendering")
     ap.add_argument("--skip-search", action="store_true")
     ns = ap.parse_args()
 
@@ -368,12 +371,15 @@ def main():
             seed=ns.seed,
             search_seed=ns.search_seed,
             val_seeds=tuple(ns.val_seeds) if ns.val_seeds else DEFAULT_VAL_SEEDS,
+            psi_path=ns.psi,
+            domain_randomize=ns.domain_randomize,
         )
 
     render_v2_chart(results_path, chart_png)
     record_best_v2(results_path, pickle_path, order_json, seed=ns.seed, war_stride=1)
     export_v2_guide(results_path, order_json, guide_md)
-    render_video_subprocess(pickle_path, video_mp4, max_mb=18.5, workers=2)
+    if not ns.no_video:
+        render_video_subprocess(pickle_path, video_mp4, max_mb=18.5, workers=2)
 
     size_mb = os.path.getsize(video_mp4) / (1024 * 1024) if os.path.exists(video_mp4) else 0.0
     print(f"[ALL V2 DONE · {ns.tag}] Total elapsed: {(time.perf_counter() - t0)/60.0:.1f} min | Video: {size_mb:.2f} Mo", flush=True)

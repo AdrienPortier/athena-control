@@ -729,9 +729,16 @@ class Engine:
                     or (wish[target] < 0 and stance.get(target, 0) < 500)):
                 continue
             since = goal.setdefault("since", w.date)
-            if ((w.date - since).days < 30 or target in w.allies(country.tag) or target in country.pacts
-                    or w.countries[target].overlord == country.tag or country.overlord
-                    or not factions.may_declare(w, country.tag, target)):
+            if (w.date - since).days < 30 or target in w.allies(country.tag) or w.countries[target].overlord == country.tag or country.overlord:
+                continue
+            if target in country.pacts:
+                if w.date.year >= 1941 and (stance.get(target, 0) >= 200 or goal.get("type") in ("annex_everything", "take_state_focus")):
+                    country.pacts.discard(target)
+                    w.countries[target].pacts.discard(country.tag)
+                    w.log(country.tag, "diplomacy", "break_pact", target)
+                else:
+                    continue
+            if not factions.may_declare(w, country.tag, target):
                 continue
             if stance.get(target, 0) >= 500 or w.factories(country.tag) > w.factories(target):
                 w.declare_war(country.tag, target, f"war goal {goal.get('type')}, declare_war {stance.get(target, 0):g}, "

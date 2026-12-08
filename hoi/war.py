@@ -549,7 +549,7 @@ class Theatre:
             enemies = w.enemies(tag)
             if not enemies or not country.divisions or country.capitulated or not w.owned[tag]:
                 continue
-            if navy.safety(w, [tag], enemies) < LANDING_SAFETY:
+            if navy.safety(w, [tag], enemies) < LANDING_SAFETY or self.naval_edge(tag, enemies) < NAVAL_EDGE:
                 continue
             friends = self.friends(tag)
             main = self.piece_of(self.home(country), friends)
@@ -1697,20 +1697,22 @@ class Theatre:
                 self.destroy(tag, d, 1.0)
         country.divisions, country.training, country.lines = [], [], []
         self.on_capitulation(tag, victor)
-        peace.after_capitulation(self, tag, victor, shares)
+        faction = w.faction_of(tag)
+        if faction is None:
+            peace.after_capitulation(self, tag, victor, shares)
+        elif peace.faction_defeated(w, tag):
+            losers = [m for m in faction.members
+                      if w.owned.get(m) and (m == tag or w.countries[m].capitulated or w.at_war(victor, m))]
+            winners = [victor] + [a for a in sorted(w.allies(victor)) if w.exists(a)]
+            before = {i: (w.states[i].owner, w.states[i].controller) for l in losers for i in w.owned.get(l, ())}
+            peace.global_peace_conference(w, losers, winners)
+            changed = [i for i, (o, c) in before.items() if (w.states[i].owner, w.states[i].controller) != (o, c)]
+            peace.sync(self, changed)
         self._peace(victor, tag)
 
     def _peace(self, victor, loser):
         """Wars end when nobody on the loser's side can still fight."""
         w = self.w
-        from . import peace
-        faction = w.faction_of(loser)
-        if faction is not None and peace.faction_defeated(w, loser):
-            remaining = [m for m in faction.members
-                         if m != loser and w.owned.get(m) and not w.countries[m].capitulated and w.at_war(victor, m)]
-            if remaining:
-                winners = [victor] + [a for a in sorted(w.allies(victor)) if w.exists(a)]
-                peace.global_peace_conference(w, remaining, winners)
         side = {loser} | {e for e in w.enemies(victor)}
         if all(w.countries[t].capitulated or not w.owned[t] for t in side):
             for t in side:

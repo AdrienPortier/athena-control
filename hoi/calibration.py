@@ -20,8 +20,8 @@ DEFAULT_PSI = {
 }
 
 PSI_BOUNDS = {
-    "land_casualty_scale": (0.50, 2.00),
-    "pocket_loss_scale": (0.50, 1.50),
+    "land_casualty_scale": (0.50, 4.00),
+    "pocket_loss_scale": (0.50, 2.50),
     "air_loss_scale": (0.50, 2.00),
     "sub_raid_scale": (0.40, 2.50),
     "supply_attrition_scale": (0.50, 2.00),

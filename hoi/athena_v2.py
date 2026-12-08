@@ -860,9 +860,12 @@ def run_funnel_v2(
     search_seed=202612,
     val_seeds=DEFAULT_VAL_SEEDS,
     clean_cache=True,
+    psi_path=None,
+    domain_randomize=False,
 ):
     """Run the complete 4-pass multi-fidelity V2 optimization funnel for country `tag`."""
     t0 = time.perf_counter()
+    psi_hat, sigma_hat = calibration.load_calibrated(psi_path) if psi_path else (None, None)
     os.makedirs(OUTPUT, exist_ok=True)
     tag_cache = os.path.join(CACHE_DIR, f"{tag.lower()}_s{seed}")
     tree = CheckpointTree(tag_cache)
@@ -877,7 +880,7 @@ def run_funnel_v2(
         p1_strats = archs + sample_lhd_strategies(n=n_pass1 - len(archs), tag=tag, seed=search_seed)
 
     p1_jobs = [
-        (name, tag, strat, seed, pass1_end, historical, None, tree.path_for(name, pass1_end), None)
+        (name, tag, strat, seed, pass1_end, historical, None, tree.path_for(name, pass1_end), None, psi_hat)
         for name, strat in p1_strats
     ]
     print(f"[Pass 1 · {tag}] Screening {len(p1_jobs)} strategies (1936-01 -> {pass1_end}) on {workers} workers...", flush=True)
@@ -907,10 +910,10 @@ def run_funnel_v2(
 
     gen2_batch = generate_surrogate_batch(p1_eps, surrogate, n_select=n_gen2, tag=tag, seed=search_seed + 2)
     p2_jobs = [
-        (ep["name"], tag, ep["strategy"], seed, pass2_end, historical, ep["ckpt_path"], tree.path_for(ep["name"], pass2_end), ep)
+        (ep["name"], tag, ep["strategy"], seed, pass2_end, historical, ep["ckpt_path"], tree.path_for(ep["name"], pass2_end), ep, psi_hat)
         for ep in keep2_eps
     ] + [
-        (f"gen2_{i+1:02d}", tag, s, seed, pass2_end, historical, None, tree.path_for(f"gen2_{i+1:02d}", pass2_end), None)
+        (f"gen2_{i+1:02d}", tag, s, seed, pass2_end, historical, None, tree.path_for(f"gen2_{i+1:02d}", pass2_end), None, psi_hat)
         for i, (s, _, _, _) in enumerate(gen2_batch)
     ]
     print(f"[Pass 2 · {tag}] Extending {len(keep2_eps)} survivors + {len(gen2_batch)} MLP+GBDT/MAP-Elites -> {pass2_end}...", flush=True)
@@ -944,9 +947,9 @@ def run_funnel_v2(
         if ep.get("peace_month") is not None:
             already_peace.append(ep)
         else:
-            p3_jobs.append((ep["name"], tag, ep["strategy"], seed, pass3_end, historical, ep["ckpt_path"], None, ep))
+            p3_jobs.append((ep["name"], tag, ep["strategy"], seed, pass3_end, historical, ep["ckpt_path"], None, ep, psi_hat))
     for i, (s, _, _, _) in enumerate(gen3_batch):
-        p3_jobs.append((f"gen3_{i+1:02d}", tag, s, seed, pass3_end, historical, None, None, None))
+        p3_jobs.append((f"gen3_{i+1:02d}", tag, s, seed, pass3_end, historical, None, None, None, psi_hat))
 
     print(f"[Pass 3 · {tag}] Long-horizon {len(p3_jobs)} runs -> {pass3_end} (+{len(already_peace)} already at peace)...", flush=True)
     if p3_jobs:
@@ -988,9 +991,11 @@ def run_funnel_v2(
         val_jobs = []
         for pname, (_, ep) in portfolio_map.items():
             for vs in val_seeds:
-                val_jobs.append((f"{pname}__s{vs}", tag, ep["strategy"], int(vs), pass3_end, historical, None, None, None))
+                psi_vs = calibration.sample_psi(psi_hat, sigma_hat, seed=int(vs)) if (domain_randomize and psi_hat) else psi_hat
+                val_jobs.append((f"{pname}__s{vs}", tag, ep["strategy"], int(vs), pass3_end, historical, None, None, None, psi_vs))
         for vs in val_seeds:
-            val_jobs.append((f"01_baseline_ai__s{vs}", tag, baseline_strat, int(vs), pass3_end, historical, None, None, None))
+            psi_vs = calibration.sample_psi(psi_hat, sigma_hat, seed=int(vs)) if (domain_randomize and psi_hat) else psi_hat
+            val_jobs.append((f"01_baseline_ai__s{vs}", tag, baseline_strat, int(vs), pass3_end, historical, None, None, None, psi_vs))
 
         print(f"[Pass 4 · {tag}] Multi-seed CVaR + Calibration ({len(portfolio_map)} portfolio + baseline x {len(val_seeds)} seeds = {len(val_jobs)} runs)...", flush=True)
         with multiprocessing.Pool(processes=min(workers, len(val_jobs))) as pool:
