@@ -54,8 +54,8 @@ CANDIDATES = [
     ("industry.speed_civ", "industry", "define", "NProduction.BASE_FACTORY_SPEED", "vitesse de construction d'une usine civile", 0.7, 1.4, 0.10),
     ("industry.speed_mil", "industry", "define", "NProduction.BASE_FACTORY_SPEED_MIL", "vitesse de production d'une usine militaire", 0.7, 1.4, 0.10),
     ("industry.resource_lack_penalty", "industry", "define", "NProduction.PRODUCTION_RESOURCE_LACK_PENALTY", "pénalité par unité de ressource manquante", 0.5, 2.0, 0.25),
-    ("industry.efficiency_gain", "industry", "literal", "hoi/industry.py:465:0.001", "gain quotidien d'efficacité de ligne (ASSUMED)", 0.5, 2.0, 0.25),
-    ("industry.model_change_keep", "industry", "literal", "hoi/industry.py:489:0.7", "part d'efficacité gardée en changeant de modèle (ASSUMED)", 0.5, 1.3, 0.15),
+    ("industry.efficiency_gain", "industry", "literal", "hoi/industry.py:industry.efficiency_gain:0.001", "gain quotidien d'efficacité de ligne (ASSUMED)", 0.5, 2.0, 0.25),
+    ("industry.model_change_keep", "industry", "literal", "hoi/industry.py:industry.model_change_keep:0.7", "part d'efficacité gardée en changeant de modèle (ASSUMED)", 0.5, 1.3, 0.15),
 ]
 
 
@@ -81,6 +81,11 @@ def _nominal(kind: str, source: str, dfn: dict) -> float:
     if kind == "literal":
         path, line, number = source.split(":")
         lines = open(os.path.join(ROOT, path), encoding="utf-8").read().split("\n")
+        if not line.isdigit():                           # lot B2 : le nombre est lu par psi.literal(w, "<clé>", nombre) ; on cherche la ligne par la clé
+            hits = [i for i, t in enumerate(lines) if f'"{line}"' in t]
+            if len(hits) != 1:
+                raise ValueError(f"clé {line} introuvable (ou en double) dans {path}")
+            line = str(hits[0] + 1)
         text = lines[int(line) - 1]
         if not re.search(r"(?<![\d.])" + re.escape(number) + r"(?![\d])", text):
             raise ValueError(f"le nombre {number} n'est pas à {path}:{line} : {text.strip()[:80]}")

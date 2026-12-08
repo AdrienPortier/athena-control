@@ -53,8 +53,12 @@ def test_literal_entries_point_at_the_real_line(reg):
     for e in reg["entries"]:
         if e["kind"] == "literal":
             path, line, number = e["source"].split(":")
-            text = open(os.path.join(ROOT, path), encoding="utf-8").read().split("\n")[int(line) - 1]
-            assert number in text, (e["id"], text)
+            lines = open(os.path.join(ROOT, path), encoding="utf-8").read().splitlines()
+            if not line.isdigit():                       # lot B2 : source = clé lue par psi.literal
+                hits = [t for t in lines if '"' + line + '"' in t]
+                assert len(hits) == 1 and number in hits[0], (e["id"], hits)
+                continue
+            assert number in lines[int(line) - 1], (e["id"], lines[int(line) - 1])
 
 
 def test_missing_sources_fail_loudly():

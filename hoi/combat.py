@@ -31,17 +31,17 @@ def seed(value):
 
 
 @njit(cache=True)
-def _fill(side, engaged, width, over_max, reinforce, start):
+def _fill(side, engaged, width, over_max, reinforce, start, retreat):
     """Put divisions in the line while their width fits; later arrivals need the reinforce roll."""
     used = 0.0
     for i in range(side.shape[0]):
         if engaged[i]:
-            if side[i, ORG] <= RETREAT_ORG * side[i, ORG_MAX] or side[i, STR] <= 0.05:
+            if side[i, ORG] <= retreat * side[i, ORG_MAX] or side[i, STR] <= 0.05:
                 engaged[i] = False
             else:
                 used += side[i, WIDTH]
     for i in range(side.shape[0]):
-        if engaged[i] or side[i, ORG] <= RETREAT_ORG * side[i, ORG_MAX] or side[i, STR] <= 0.05:
+        if engaged[i] or side[i, ORG] <= retreat * side[i, ORG_MAX] or side[i, STR] <= 0.05:
             continue
         if used >= width or used + side[i, WIDTH] > width * (1 + over_max):
             continue
@@ -99,19 +99,19 @@ def day(attackers, defenders, width, c):
 
     c = [hit chance defended, undefended, org dice mean, org damage, str dice mean, str damage,
          armoured org dice mean, night penalty, over width penalty max, stacking start,
-         stacking penalty, reinforce chance]
+         stacking penalty, reinforce chance, retreat org threshold]
     """
     a_in = np.zeros(attackers.shape[0], dtype=np.bool_)
     b_in = np.zeros(defenders.shape[0], dtype=np.bool_)
     over_max = c[8]
     hours = 0
     for hour in range(24):
-        used_a = _fill(attackers, a_in, width, over_max, c[11], hour == 0)
-        used_b = _fill(defenders, b_in, width, over_max, c[11], hour == 0)
+        used_a = _fill(attackers, a_in, width, over_max, c[11], hour == 0, c[12])
+        used_b = _fill(defenders, b_in, width, over_max, c[11], hour == 0, c[12])
         if not b_in.any():
             broken = True
             for i in range(defenders.shape[0]):
-                if defenders[i, ORG] > RETREAT_ORG * defenders[i, ORG_MAX] and defenders[i, STR] > 0.05:
+                if defenders[i, ORG] > c[12] * defenders[i, ORG_MAX] and defenders[i, STR] > 0.05:
                     broken = False
             if broken:
                 return hours, True
@@ -129,13 +129,14 @@ def day(attackers, defenders, width, c):
         hours += 1
     broken = True
     for i in range(defenders.shape[0]):
-        if defenders[i, ORG] > RETREAT_ORG * defenders[i, ORG_MAX] and defenders[i, STR] > 0.05:
+        if defenders[i, ORG] > c[12] * defenders[i, ORG_MAX] and defenders[i, STR] > 0.05:
             broken = False
     return hours, broken
 
 
 def constants(w):
-    d = w.c.defines["NMilitary"]
+    from . import psi
+    d = psi.defines(w, "NMilitary")
     return np.array([1 - d.get("BASE_CHANCE_TO_AVOID_HIT", 90) / 100,
                      1 - d.get("CHANCE_TO_AVOID_HIT_AT_NO_DEF", 60) / 100,
                      (1 + d.get("LAND_COMBAT_ORG_DICE_SIZE", 4)) / 2,
@@ -147,4 +148,5 @@ def constants(w):
                      -d.get("COMBAT_OVER_WIDTH_PENALTY_MAX", -0.33),
                      d.get("COMBAT_STACKING_START", 5),
                      d.get("COMBAT_STACKING_PENALTY", -0.02),
-                     d.get("REINFORCE_CHANCE", 0.02)], dtype=np.float64)
+                     d.get("REINFORCE_CHANCE", 0.02),
+                     RETREAT_ORG * psi.factor(w, "combat.retreat_org")], dtype=np.float64)

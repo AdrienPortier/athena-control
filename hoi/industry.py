@@ -14,6 +14,7 @@ from clausewitz import items, get
 from . import fuel
 from .arsenal import arsenal, num, numbers
 from .content import load
+from . import psi as _psi
 from .forces import design
 from .modifiers import total, stability
 from .world import SHARED
@@ -68,7 +69,7 @@ def static(name):
 
 
 def define(w, block, name, default):
-    return w.c.defines.get(block, {}).get(name, default)
+    return _psi.defines(w, block).get(name, default)
 
 
 def count(w, tag, kind):
@@ -462,7 +463,7 @@ def production(w, country):
             line["progress"] -= pieces * d["ic"]
             country.produced[line["item"]] += pieces
             (country.air if PLANE in line["item"] else country.equipment)[line["item"]] += pieces
-        line["efficiency"] = min(cap, line["efficiency"] + 0.001 * gain * cap * cap / max(0.01, line["efficiency"]))
+        line["efficiency"] = min(cap, line["efficiency"] + _psi.literal(w, "industry.efficiency_gain", 0.001) * gain * cap * cap / max(0.01, line["efficiency"]))
 
 
 def allocate(w, country, wanted):
@@ -486,7 +487,7 @@ def allocate(w, country, wanted):
         progress = sum(x["progress"] for x in previous)
         model = previous[0]["model"] if previous else None
         if previous and model != d["model"] and not previous[0].get("modules"):
-            efficiency = max(start, efficiency * 0.7)
+            efficiency = max(start, efficiency * _psi.literal(w, "industry.model_change_keep", 0.7))
         if n > had and had:
             efficiency = (efficiency * had + start * (n - had)) / n
         keep_design = previous and previous[0].get("modules")

@@ -1,0 +1,73 @@
+"""Lot B2 : ψ branché au moteur. Aucune partie longue ; la porte GB (empreinte identique à ψ = 1) est mesurée par tools/p1_bench.py."""
+import json
+import os
+import types
+
+import pytest
+
+from hoi import calibration, combat, psi
+from hoi.setup import new_world
+from hoi.world import Settings
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+@pytest.fixture(scope="module")
+def world():
+    return new_world(Settings(seed=1, historical=True, player="GER"), journal=False)
+
+
+def eng(w):
+    return types.SimpleNamespace(w=w, theatre=None)
+
+
+def test_identity_returns_original_objects(world):
+    psi.apply(eng(world), {k: 1.0 for k in psi.WIRED})
+    assert world.psi is None and world.psi_defs is None
+    assert psi.defines(world, "NSupply") is world.c.defines["NSupply"]
+    assert list(combat.constants(world)) == list(combat.constants(world))
+    assert combat.constants(world)[12] == combat.RETREAT_ORG
+
+
+def test_scaling_defines_literals_and_retreat(world):
+    base = world.c.defines["NSupply"]["SUPPLY_BASE_MULT"]
+    psi.apply(eng(world), {"supply.base_mult": 1.5, "combat.retreat_org": 2.0, "industry.efficiency_gain": 0.5, "legacy.air_loss_scale": 1.3})
+    try:
+        assert psi.defines(world, "NSupply")["SUPPLY_BASE_MULT"] == pytest.approx(base * 1.5)
+        assert world.c.defines["NSupply"]["SUPPLY_BASE_MULT"] == base            # contenu partagé intact
+        assert psi.defines(world, "NMilitary") is world.c.defines["NMilitary"]   # bloc non touché : même objet
+        assert combat.constants(world)[12] == pytest.approx(0.10)
+        assert psi.literal(world, "industry.efficiency_gain", 0.001) == pytest.approx(0.0005)
+        assert psi.literal(world, "industry.model_change_keep", 0.7) == 0.7
+        assert calibration.get(world, "air_loss_scale") == pytest.approx(1.3)
+    finally:
+        psi.apply(eng(world), None)
+    assert world.psi is None and calibration.get(world, "air_loss_scale") == 1.0
+
+
+def test_rejects_unknown_and_nonpositive(world):
+    with pytest.raises(KeyError):
+        psi.apply(eng(world), {"nope": 1.0})
+    with pytest.raises(ValueError):
+        psi.apply(eng(world), {"supply.base_mult": 0.0})
+
+
+def test_nominals_match_the_game_files_and_registry(world):
+    for k, (block, name, nominal) in psi.DEFINES.items():
+        assert world.c.defines[block][name] == pytest.approx(nominal), k
+    path = os.path.join(ROOT, "output", "registry.json")
+    if os.path.exists(path):
+        reg = {e["id"]: e for e in json.load(open(path, encoding="utf-8"))["entries"]}
+        assert set(reg) == set(psi.WIRED)                       # le registre ne contient que des entrées branchées
+        for k, e in reg.items():
+            nominal = psi.DEFINES[k][2] if k in psi.DEFINES else psi.CONSTANTS.get(k, psi.LITERALS.get(k, 1.0))
+            assert e["nominal"] == pytest.approx(nominal), k
+
+
+def test_scaled_combat_constants_change_the_right_entries(world):
+    psi.apply(eng(world), {"combat.org_damage": 2.0, "combat.reinforce_chance": 0.5})
+    try:
+        c = combat.constants(world)
+        assert c[3] == pytest.approx(0.106) and c[11] == pytest.approx(0.01) and c[5] == pytest.approx(0.06)
+    finally:
+        psi.apply(eng(world), None)

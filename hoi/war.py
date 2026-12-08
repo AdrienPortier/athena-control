@@ -146,9 +146,10 @@ class Theatre:
         from .effects_economy import local_geography
         self.geo = local_geography(w)           # the shared map plus this world's railways
         self.sea = sea(w.c, self.geo)
-        self.d = w.c.defines["NSupply"]
+        from . import psi as _psi
+        self.d = _psi.defines(w, "NSupply")
         self.convoy_per_supply = w.c.defines["NCountry"]["SUPPLY_CONVOY_FACTOR"]
-        self.military = w.c.defines["NMilitary"]
+        self.military = _psi.defines(w, "NMilitary")
         self.constants = combat.constants(w)
         # numba keeps its own generator outside the pickled world: reseed it before every fight from a stream we own
         self._combat_rng = random.Random(w.settings.seed % (2 ** 31))
