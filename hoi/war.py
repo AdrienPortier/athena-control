@@ -5,6 +5,7 @@ Rules read from the files are combined with reconstructed formulas and operation
 documented in ASSUMPTIONS. Weather, generals, occupation, air and naval transport are connected;
 their presence does not imply a complete or externally validated model.
 """
+import random
 import datetime as dt
 import math
 from collections import Counter, deque
@@ -149,7 +150,8 @@ class Theatre:
         self.convoy_per_supply = w.c.defines["NCountry"]["SUPPLY_CONVOY_FACTOR"]
         self.military = w.c.defines["NMilitary"]
         self.constants = combat.constants(w)
-        combat.seed(w.settings.seed % (2 ** 31))
+        # numba keeps its own generator outside the pickled world: reseed it before every fight from a stream we own
+        self._combat_rng = random.Random(w.settings.seed % (2 ** 31))
         self.held = {}                       # province -> tag, where it differs from its state
         self._stats = {}                     # (tag, template) -> statistics, refreshed weekly
         self._teams = {}                     # tag -> levels of its commanders, refreshed weekly
@@ -1332,7 +1334,7 @@ class Theatre:
         a = a[np.argsort(-a[:, combat.ORG], kind="stable")]
         b = b[np.argsort(-b[:, combat.ORG], kind="stable")]
         flown = self.air_support(q, a, b, attackers, defenders, False)
-        _, broken = combat.day(a, b, float(width), self.constants)
+        _, broken = self._combat_day(a, b, width)
         self.strafe(flown, q, False)
         lost_a = 1 - float(a[:, combat.ORG].sum()) / a0
         lost_b = 1 - float(b[:, combat.ORG].sum()) / b0
@@ -1427,7 +1429,7 @@ class Theatre:
         b_order = np.argsort(-b[:, combat.ORG], kind="stable")
         a, b = a[a_order], b[b_order]
         flown = self.air_support(q, a, b, attackers, defenders, True)
-        _, broken = combat.day(a, b, float(width), self.constants)
+        _, broken = self._combat_day(a, b, width)
         self.strafe(flown, q, True)
         for array, order, group, full in ((a, a_order, attackers, a_full), (b, b_order, defenders, b_full)):
             for row, i in zip(array, order):
@@ -1710,6 +1712,12 @@ class Theatre:
             changed = [i for i, (o, c) in before.items() if (w.states[i].owner, w.states[i].controller) != (o, c)]
             peace.sync(self, changed)
         self._peace(victor, tag)
+
+    def _combat_day(self, a, b, width):
+        if not hasattr(self, "_combat_rng"):               # checkpoint written before this stream existed
+            self._combat_rng = random.Random(self.w.settings.seed % (2 ** 31))
+        combat.seed(self._combat_rng.getrandbits(31))
+        return combat.day(a, b, float(width), self.constants)
 
     def _peace(self, victor, loser):
         """Wars end when nobody on the loser's side can still fight."""

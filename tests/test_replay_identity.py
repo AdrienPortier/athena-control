@@ -69,3 +69,18 @@ def test_resume_equals_continuous_run():
     b = build(); run_to(b, "1936-02-01"); b = pickle.loads(pickle.dumps(b, protocol=pickle.HIGHEST_PROTOCOL))
     b.policies["GER"].update_strategy(strat); run_to(b, "1936-04-01")
     assert fp(a) == fp(b)
+
+
+@pytest.mark.slow
+def test_wartime_replay_is_deterministic_and_resumable():
+    """En guerre (114 guerres, 1941-06-01) : deux copies identiques, une reprise et ψ0 donnent la même empreinte.
+
+    Régression : le générateur aléatoire de numba (combat) n'était pas dans le monde sauvegardé."""
+    import glob, os, sys
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+    ck = "cache/continuous_tree/ger_p1_01_HOL_p2_03_p3_00.pkl"
+    if not os.path.exists(ck):
+        pytest.skip("checkpoint de guerre absent")
+    from tools.check_wartime_replay import main
+    out = main(ck, 5)
+    assert out["deterministe"] and out["reprise_ok"] and out["psi0_ok"]
