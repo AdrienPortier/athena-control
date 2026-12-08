@@ -11,7 +11,7 @@ Tout est testé (`pytest tests/test_<module>.py`). Aucun module ne lance HOI4, s
 | `hoi/loop.py` | La boucle améliorante (proposer, évaluer, promouvoir, archiver, réagir à la stagnation) | `experiment_db`, `progress` |
 | `hoi/convergence.py` | Critères : plateau, accord entre relances, recoupement des niches | — |
 | `hoi/choices.py` | Registre des choix : fiches, légalité, interrupteurs, espaces de recherche | `player.DEFAULT` |
-| `hoi/rules.py`, `hoi/rule_search.py` | Politiques à règles (JSON) et recherche de leur structure | `view.snapshot` |
+| `hoi/rules.py`, `hoi/rule_search.py`, `hoi/behavior.py` | Politiques à règles (JSON), recherche de leur structure, extraction de règles depuis des parties | `view.snapshot` |
 | `hoi/objective.py` | Objectif ω (pays, buts, échéance, survie, départages) | résultats de partie |
 | `hoi/adversary.py` | Interface des adversaires (natif, passif) : portes ouvertes | moteur |
 | `hoi/athena_problem.py` | Branche la boucle sur le moteur Athena | `choices`, `optimise.run` |
