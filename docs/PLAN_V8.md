@@ -67,11 +67,12 @@ Règles gardées : aucune exécution numérique ni lancement du jeu sans l'avoir
 Estimation : travail sans jeu ≈ 82 h (A 4, B 21, C 18, G1 8, T1 3, H 13, S 10, D3 5) ; lots avec le jeu E ≈ 30 h et F ≈ 4 h de travail : total ≈ 116 h en séquentiel, ≈ 90 h avec le parallélisme A/B/C/T1 et S/H. Calcul sans jeu ≈ 8 h ; jeu ≈ 20–40 h. Les durées sont des estimations (± 50 %), à corriger dans l'état au fil des mesures.
 
 ## 5. Les 5 prochains lots (dans l'ordre)
-1. **A1** Objectif Z_GER (sans calcul).
-2. **T1** Outils statistiques testés (sans calcul).
-3. **B1** Extraction du registre ψ (dépend de la décision n°1).
-4. **C1** Extraction des créneaux (dépend de la décision n°2).
-5. **A2** Séparation des graines.
+Fait : **A1** (2026-12-08) : `hoi/objective_ger.py` + `tests/test_objective_ger.py` (11 tests, porte GA passée) ; `rollout_tree.py` utilise la définition unique.
+1. **T1** Outils statistiques testés (sans calcul).
+2. **A2** Séparation des graines (sans calcul).
+3. **B1** Extraction du registre ψ : courte liste initiale par module (combat, ravitaillement, industrie), à valider avec toi.
+4. **C1** Extraction des créneaux (les 42 d'abord, traduits).
+5. **P1** Accélération : économies statistiques, cache des scripts (une mesure avant/après, annoncée).
 
 ## 6. Décisions de l'utilisateur (2026-12-08) et ce qui reste
 Tranchées :

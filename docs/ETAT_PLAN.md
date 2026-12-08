@@ -55,3 +55,5 @@ Détail, durées et portes : `docs/PLAN_V7.md`.
 | S1–S4 | une méthode de recherche par module | S3 écrit, non évalué | accord avant exécution |
 | D3, E, F | croissance, lots de jeu V6, rejeu et papier | à faire | — |
 Détail, durées et portes : `docs/PLAN_V8.md`. Papier : quatre parties, théorème de convergence (Thm. 9.2), partie IV réduite aux leçons.
+
+**Mise à jour 2026-12-08 (V8)** : A1 terminé (objectif Z_GER générique, 11 tests passés, `rollout_tree` branché). Prochains lots : T1, A2, B1, C1, P1. Aucune exécution en cours.

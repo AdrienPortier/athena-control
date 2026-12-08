@@ -58,17 +58,15 @@ def _reseed(eng, seed):
 
 
 def z_score(eng, end, tag=TAG) -> float:
-    """Objectif de l'utilisateur pour l'Allemagne (papier, éq. peace_obj) : conquêtes de l'arbre de focus, majeures capitulées,
-    paix totale avec bonus de rapidité, qualité (industrie, pertes, intégrité, santé logistique) ; 0 si capitulation."""
-    from .continuous_tree import _compute_z
-    return float(_compute_z(eng, tag, end)[3])
+    """Score Z de l'objectif de l'Allemagne (hoi/objective_ger.py, papier : éq. peace_obj)."""
+    from . import objective_ger
+    return objective_ger.get().score(eng, end)
 
 
 def mean_cvar(scores, eta=0.30, alpha=0.25):
-    """J = (1-η)·moyenne + η·CVaR_α (moyenne des plus mauvais α) sur des graines hors sélection."""
-    xs = sorted(scores)
-    k = max(1, int(round(alpha * len(xs))))
-    return (1 - eta) * sum(xs) / len(xs) + eta * sum(xs[:k]) / k
+    """J = (1-η)·moyenne + η·CVaR_α sur des graines hors sélection (définition unique : objective_ger.mean_cvar)."""
+    from . import objective_ger
+    return objective_ger.mean_cvar(scores, eta, alpha)
 
 
 def seg_task(args):
