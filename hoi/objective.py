@@ -100,3 +100,28 @@ def lexicographic_key(results, omega: Omega) -> tuple:
         elif tb == "factory_days":
             key.append(-sum((y["factory_days"] or 0.0) for y in ys) / n)
     return tuple(key)
+
+
+def omega_score(omega: Omega):
+    """Score d'une partie dans [0,1] pour l'optimiseur : `score_fn` compatible avec `AthenaProblem`.
+
+    Proxy lisse de J (qui est binaire par partie) : fraction des buts atteints à temps (0,8), plus 0,2 si tous le sont,
+    modulé par l'avance sur l'échéance ; 0 si la survie exigée est perdue. La moyenne sur les graines estime J en
+    récompensant les progrès partiels, ce qui évite un paysage plat ; le CLASSEMENT final se fait sur J (lexicographic_key),
+    jamais sur ce proxy.
+    """
+    t0 = dt.date(1936, 1, 1).toordinal()
+    dl = dt.date.fromisoformat(omega.deadline).toordinal()
+
+    def score(result: dict) -> float:
+        y = outcome_vector(result, omega)
+        if omega.require_survival and not y["survived"]:
+            return 0.0
+        n = max(1, len(y["goal_dates"]))
+        got = sum(t is not None for t in y["goal_dates"])
+        s = 0.8 * got / n
+        if got == n:
+            s += 0.2 * (dl - completion_date(y).toordinal()) / max(1, dl - t0)
+        return max(0.0, min(1.0, s))
+
+    return score

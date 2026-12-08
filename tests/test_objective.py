@@ -61,3 +61,15 @@ def test_country_parameter_is_open():
     assert O.reached(O.outcome_vector(r, w), w)       # pays joué et buts ne sont pas « GER » en dur
     lost = run([{"date": "1943-01-01", "loser": "FRA", "victor": "GER", "credited": False}] + r["capitulations"])
     assert not O.reached(O.outcome_vector(lost, w), w)  # la France capitule : le joueur FRA perd
+
+
+def test_omega_score_is_smooth_bounded_and_monotone():
+    w = O.omega_default()
+    sc = O.omega_score(w)
+    ev = lambda *c: {"survived": True, "capitulations": [{"date": d, "loser": l, "victor": "GER", "credited": True} for l, d in c]}
+    none, one = sc(ev()), sc(ev(("FRA", "1940-06-01")))
+    allg_late = sc(ev(("FRA", "1940-06-01"), ("ENG", "1946-01-01"), ("SOV", "1947-06-01")))
+    allg_early = sc(ev(("FRA", "1940-06-01"), ("ENG", "1941-01-01"), ("SOV", "1942-06-01")))
+    assert 0.0 == none < one < allg_late < allg_early <= 1.0
+    dead = ev(("FRA", "1940-06-01")); dead["survived"] = False
+    assert sc(dead) == 0.0
