@@ -247,5 +247,132 @@
         "status": "PASS"
       }
     }
+  },
+  {
+    "iter": 2,
+    "timestamp": "2026-12-08T04:12:41",
+    "commit": "271fd4f",
+    "label": "iter_02_baseline_1936_1942_run1",
+    "log_file": "hoi4_telemetry_1936_1943_run1.log",
+    "all_pass": 16,
+    "all_total": 182,
+    "all_median_err": 0.5343,
+    "all_mean_err_clipped": 0.8215,
+    "ger_pass": 2,
+    "ger_total": 26,
+    "ger_median_err": 0.376,
+    "ger_mean_err_clipped": 0.7436,
+    "delta_vs_prev": {
+      "all_pass": -66,
+      "all_mean_err_clipped": 0.4295,
+      "ger_pass": -15,
+      "ger_mean_err_clipped": 0.4384
+    },
+    "ger_fields": {
+      "civ": {
+        "err": 0.1022,
+        "status": "FAIL"
+      },
+      "mil": {
+        "err": 0.3379,
+        "status": "FAIL"
+      },
+      "dock": {
+        "err": 0.0747,
+        "status": "WARN"
+      },
+      "free_civ": {
+        "err": 0.2313,
+        "status": "FAIL"
+      },
+      "mp": {
+        "err": 1.2568,
+        "status": "FAIL"
+      },
+      "pp": {
+        "err": 93.0057,
+        "status": "FAIL"
+      },
+      "stab": {
+        "err": 0.1605,
+        "status": "FAIL"
+      },
+      "ws": {
+        "err": 0.0693,
+        "status": "WARN"
+      },
+      "cp": {
+        "err": 1.6812,
+        "status": "FAIL"
+      },
+      "divs": {
+        "err": 0.1547,
+        "status": "WARN"
+      },
+      "ships": {
+        "err": 0.3826,
+        "status": "FAIL"
+      },
+      "casualties": {
+        "err": 0.2438,
+        "status": "PASS"
+      },
+      "war": {
+        "err": 0.4578,
+        "status": "FAIL"
+      },
+      "steel": {
+        "err": 0.3693,
+        "status": "FAIL"
+      },
+      "alu": {
+        "err": 1.0886,
+        "status": "FAIL"
+      },
+      "rubber": {
+        "err": 3.5701,
+        "status": "FAIL"
+      },
+      "oil": {
+        "err": 0.9592,
+        "status": "FAIL"
+      },
+      "tungsten": {
+        "err": 1.0347,
+        "status": "FAIL"
+      },
+      "chromium": {
+        "err": 36.8394,
+        "status": "FAIL"
+      },
+      "fuel": {
+        "err": 0.1669,
+        "status": "WARN"
+      },
+      "fuel_ratio": {
+        "err": 0.1284,
+        "status": "FAIL"
+      },
+      "xp_army": {
+        "err": 1.7403,
+        "status": "FAIL"
+      },
+      "xp_air": {
+        "err": 0.8129,
+        "status": "FAIL"
+      },
+      "xp_navy": {
+        "err": 1.605,
+        "status": "FAIL"
+      },
+      "states": {
+        "err": 0.2744,
+        "status": "FAIL"
+      },
+      "surrender": {
+        "err": 0.0,
+        "status": "PASS"
+      }
+    }
   }
 ]

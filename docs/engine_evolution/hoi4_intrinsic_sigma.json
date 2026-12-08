@@ -1,0 +1,359 @@
+{
+  "runs": [
+    "hoi4_telemetry_1936_1943_run1.log (1936-01..1942-11, 83m)",
+    "hoi4_telemetry_1936_1943_run2.log (1936-01..1942-10, 82m)"
+  ],
+  "runtime_wall_clock_sec": {
+    "run1": 3600,
+    "run2": 3600,
+    "years_per_hour": 6.75
+  },
+  "peacetime_1936_1939_08": {
+    "summary": {
+      "GER": {
+        "pass": 17,
+        "total": 26,
+        "mean_clipped": 0.2584
+      },
+      "FRA": {
+        "pass": 20,
+        "total": 26,
+        "mean_clipped": 0.1126
+      },
+      "ENG": {
+        "pass": 20,
+        "total": 26,
+        "mean_clipped": 0.1306
+      },
+      "SOV": {
+        "pass": 19,
+        "total": 26,
+        "mean_clipped": 0.2783
+      },
+      "ITA": {
+        "pass": 14,
+        "total": 26,
+        "mean_clipped": 0.2895
+      },
+      "USA": {
+        "pass": 21,
+        "total": 26,
+        "mean_clipped": 0.0878
+      },
+      "JAP": {
+        "pass": 13,
+        "total": 26,
+        "mean_clipped": 0.3387
+      },
+      "ALL": {
+        "mean_clipped": 0.2137
+      }
+    },
+    "GER": {
+      "civ": {
+        "mean_rel_err": 0.0244,
+        "max_rel_err": 0.0781,
+        "status": "PASS"
+      },
+      "mil": {
+        "mean_rel_err": 0.0123,
+        "max_rel_err": 0.0526,
+        "status": "PASS"
+      },
+      "dock": {
+        "mean_rel_err": 0.0,
+        "max_rel_err": 0.0,
+        "status": "PASS"
+      },
+      "free_civ": {
+        "mean_rel_err": 0.0874,
+        "max_rel_err": 0.2821,
+        "status": "PASS"
+      },
+      "mp": {
+        "mean_rel_err": 0.0566,
+        "max_rel_err": 0.3358,
+        "status": "PASS"
+      },
+      "pp": {
+        "mean_rel_err": 0.4127,
+        "max_rel_err": 7.488,
+        "status": "WARN"
+      },
+      "stab": {
+        "mean_rel_err": 0.0028,
+        "max_rel_err": 0.1216,
+        "status": "PASS"
+      },
+      "ws": {
+        "mean_rel_err": 0.0018,
+        "max_rel_err": 0.0495,
+        "status": "PASS"
+      },
+      "cp": {
+        "mean_rel_err": 0.4062,
+        "max_rel_err": 15.4145,
+        "status": "WARN"
+      },
+      "divs": {
+        "mean_rel_err": 0.0407,
+        "max_rel_err": 0.1429,
+        "status": "PASS"
+      },
+      "ships": {
+        "mean_rel_err": 0.0137,
+        "max_rel_err": 0.0435,
+        "status": "PASS"
+      },
+      "casualties": {
+        "mean_rel_err": 0.0,
+        "max_rel_err": 0.0,
+        "status": "PASS"
+      },
+      "war": {
+        "mean_rel_err": 0.0,
+        "max_rel_err": 0.0,
+        "status": "PASS"
+      },
+      "steel": {
+        "mean_rel_err": 0.0246,
+        "max_rel_err": 0.0816,
+        "status": "PASS"
+      },
+      "alu": {
+        "mean_rel_err": 0.037,
+        "max_rel_err": 0.1919,
+        "status": "PASS"
+      },
+      "rubber": {
+        "mean_rel_err": 1.3765,
+        "max_rel_err": 7.0,
+        "status": "FAIL"
+      },
+      "oil": {
+        "mean_rel_err": 0.2423,
+        "max_rel_err": 3.125,
+        "status": "FAIL"
+      },
+      "tungsten": {
+        "mean_rel_err": 0.2581,
+        "max_rel_err": 2.0,
+        "status": "FAIL"
+      },
+      "chromium": {
+        "mean_rel_err": 1.0064,
+        "max_rel_err": 7.0,
+        "status": "FAIL"
+      },
+      "fuel": {
+        "mean_rel_err": 0.005,
+        "max_rel_err": 0.0406,
+        "status": "PASS"
+      },
+      "fuel_ratio": {
+        "mean_rel_err": 0.0053,
+        "max_rel_err": 0.0501,
+        "status": "PASS"
+      },
+      "xp_army": {
+        "mean_rel_err": 1.2546,
+        "max_rel_err": 19.2104,
+        "status": "FAIL"
+      },
+      "xp_air": {
+        "mean_rel_err": 1.1208,
+        "max_rel_err": 5.0569,
+        "status": "FAIL"
+      },
+      "xp_navy": {
+        "mean_rel_err": 0.329,
+        "max_rel_err": 2.454,
+        "status": "WARN"
+      },
+      "states": {
+        "mean_rel_err": 0.0,
+        "max_rel_err": 0.0,
+        "status": "PASS"
+      },
+      "surrender": {
+        "mean_rel_err": 0.0,
+        "max_rel_err": 0.0,
+        "status": "PASS"
+      }
+    }
+  },
+  "full_1936_1942_10": {
+    "summary": {
+      "GER": {
+        "pass": 12,
+        "total": 26,
+        "mean_clipped": 0.4206
+      },
+      "FRA": {
+        "pass": 12,
+        "total": 26,
+        "mean_clipped": 0.22
+      },
+      "ENG": {
+        "pass": 12,
+        "total": 26,
+        "mean_clipped": 0.2966
+      },
+      "SOV": {
+        "pass": 15,
+        "total": 26,
+        "mean_clipped": 0.345
+      },
+      "ITA": {
+        "pass": 10,
+        "total": 26,
+        "mean_clipped": 0.3857
+      },
+      "USA": {
+        "pass": 14,
+        "total": 26,
+        "mean_clipped": 0.384
+      },
+      "JAP": {
+        "pass": 12,
+        "total": 26,
+        "mean_clipped": 0.3832
+      },
+      "ALL": {
+        "mean_clipped": 0.3479
+      }
+    },
+    "GER": {
+      "civ": {
+        "mean_rel_err": 0.0329,
+        "max_rel_err": 0.1383,
+        "status": "PASS"
+      },
+      "mil": {
+        "mean_rel_err": 0.0198,
+        "max_rel_err": 0.1325,
+        "status": "PASS"
+      },
+      "dock": {
+        "mean_rel_err": 0.019,
+        "max_rel_err": 0.2174,
+        "status": "PASS"
+      },
+      "free_civ": {
+        "mean_rel_err": 0.2313,
+        "max_rel_err": 3.4667,
+        "status": "FAIL"
+      },
+      "mp": {
+        "mean_rel_err": 0.172,
+        "max_rel_err": 0.9955,
+        "status": "WARN"
+      },
+      "pp": {
+        "mean_rel_err": 0.9448,
+        "max_rel_err": 15.8131,
+        "status": "FAIL"
+      },
+      "stab": {
+        "mean_rel_err": 0.0015,
+        "max_rel_err": 0.1216,
+        "status": "PASS"
+      },
+      "ws": {
+        "mean_rel_err": 0.0072,
+        "max_rel_err": 0.1289,
+        "status": "PASS"
+      },
+      "cp": {
+        "mean_rel_err": 0.6757,
+        "max_rel_err": 15.4145,
+        "status": "FAIL"
+      },
+      "divs": {
+        "mean_rel_err": 0.059,
+        "max_rel_err": 0.2,
+        "status": "PASS"
+      },
+      "ships": {
+        "mean_rel_err": 0.0526,
+        "max_rel_err": 0.5263,
+        "status": "PASS"
+      },
+      "casualties": {
+        "mean_rel_err": 0.0647,
+        "max_rel_err": 0.5318,
+        "status": "PASS"
+      },
+      "war": {
+        "mean_rel_err": 0.0,
+        "max_rel_err": 0.0,
+        "status": "PASS"
+      },
+      "steel": {
+        "mean_rel_err": 0.1827,
+        "max_rel_err": 1.4118,
+        "status": "WARN"
+      },
+      "alu": {
+        "mean_rel_err": 0.0928,
+        "max_rel_err": 0.3396,
+        "status": "PASS"
+      },
+      "rubber": {
+        "mean_rel_err": 1.4823,
+        "max_rel_err": 9.0,
+        "status": "FAIL"
+      },
+      "oil": {
+        "mean_rel_err": 0.314,
+        "max_rel_err": 3.125,
+        "status": "FAIL"
+      },
+      "tungsten": {
+        "mean_rel_err": 1.3065,
+        "max_rel_err": 39.0,
+        "status": "FAIL"
+      },
+      "chromium": {
+        "mean_rel_err": 2.2602,
+        "max_rel_err": 54.0,
+        "status": "FAIL"
+      },
+      "fuel": {
+        "mean_rel_err": 0.1084,
+        "max_rel_err": 0.6038,
+        "status": "WARN"
+      },
+      "fuel_ratio": {
+        "mean_rel_err": 0.0611,
+        "max_rel_err": 0.3171,
+        "status": "WARN"
+      },
+      "xp_army": {
+        "mean_rel_err": 2.402,
+        "max_rel_err": 50.3635,
+        "status": "FAIL"
+      },
+      "xp_air": {
+        "mean_rel_err": 0.6815,
+        "max_rel_err": 5.0569,
+        "status": "FAIL"
+      },
+      "xp_navy": {
+        "mean_rel_err": 0.3611,
+        "max_rel_err": 2.454,
+        "status": "WARN"
+      },
+      "states": {
+        "mean_rel_err": 0.0656,
+        "max_rel_err": 0.4,
+        "status": "PASS"
+      },
+      "surrender": {
+        "mean_rel_err": 0.0,
+        "max_rel_err": 0.0,
+        "status": "PASS"
+      }
+    }
+  }
+}
