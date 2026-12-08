@@ -80,8 +80,8 @@ Estimation : travail sans jeu ≈ 82 h (A 4, B 21, C 18, G1 8, T1 3, H 13, S 10,
 4. Échéances : T_ω = 1948-01-01 pour le résultat final, 1943-06 pour les essais de méthode.
 5. Accord avant les deux premières exécutions numériques : S3 (arbre vs plat) et H2 (jeu planté).
 
-## 7. Extensions : non historique, autres objectifs, multijoueur
-Ces trois extensions ne sont **pas** réalisées avant que ω_GER soit validé (porte GF, puis lots E). Mais le code des lots actuels doit leur laisser la porte ouverte ; c'est le coût réel à payer maintenant (contraintes C-x ci-dessous), le reste vient après.
+## 7. Extensions : non historique, autres objectifs (multijoueur en réserve)
+Les deux premières extensions ne sont **pas** réalisées avant que ω_GER soit validé (porte GF, puis lots E). Mais le code des lots actuels doit leur laisser la porte ouverte ; c'est le coût réel à payer maintenant (contraintes C-x ci-dessous), le reste vient après.
 
 ### 7.1 Contraintes à respecter dès maintenant (peu coûteuses)
 - **C-1 Objectif générique** : A1 écrit `objective_ger.py` derrière une interface `Objective(omega) -> score ∈ [0,1], deadline` ; ω_GER n'en est qu'une instance. Aucun module ne code « GER » en dur hors de l'objectif et de l'extraction des créneaux.
@@ -103,15 +103,11 @@ Le papier traite chaque ω fixé ; le théorème de convergence vaut pour chaque
 - **X2 Test sur un second objectif** (sans jeu d'abord, via le jeu planté H2 pour ω₂) : la procédure et ses portes passent sans changer le code hors objectif. Travail 4 h, calcul ≈ 2 h. Accord avant exécution.
 - **X3 Autre pays** : extraction des créneaux (C1) et des audits pour un autre pays ; les niveaux de validation de V6 existent pour 7 puissances au niveau 0, mais les audits de la boucle externe sont à refaire pour ce pays. Travail ≈ 6 h par pays, jeu ≈ 10–20 h par pays.
 
-### 7.4 Multijoueur (lots MP, tout à la fin, seulement dans le simulateur au début)
-Formalisation : jeu à n joueurs, chacun avec ω_i et θ_i ; valeur J_i(θ_i, θ_{−i}) ; solution = équilibre de Nash approché ; mesure = exploitabilité de θ_i (gain maximal d'une réponse unilatérale). Les garanties du papier (valeur, écart δ_k) s'appliquent à un joueur contre un environnement fixé ; pour deux optimiseurs qui s'adaptent, **aucune garantie de convergence n'est connue** (la dynamique de meilleures réponses peut osciller) ; le papier le dira avant de l'utiliser. Le jeu réel ne se laisse pas piloter automatiquement avec plusieurs pays humains (seul le pays par défaut avec `-hands_off`), donc les audits multi-joueurs en jeu sont hors de portée : on n'audite qu'un joueur contre l'IA.
-- **MP1 Formalisation** : section du papier (définitions, exploitabilité, limites). Travail 6 h.
-- **MP2 Moteur à plusieurs politiques contrôlées** : deux pays pilotés par deux optimiseurs, tests d'égalité avec le cas à un joueur quand l'autre politique est l'IA. Travail 8 h.
-- **MP3 Boucle de meilleures réponses** (alternance, exploitabilité, arrêt) : Travail 8 h, calcul : ≈ K fois celui d'un joueur (K tours), à décider selon P1/P2.
-- **MP4 Information asymétrique et limites humaines** (question de recherche de départ : probabilité de gain d'un joueur humain) : modèle d'un joueur à actions bruitées (`HumanPolicy` existe) comme environnement ; sans garantie théorique nouvelle. Travail 6 h.
+### 7.4 Multijoueur : en réserve (décision du 2026-12-08)
+Mis de côté : bien plus compliqué que le cas à un joueur. Il change la nature du problème (équilibre de Nash approché au lieu d'un optimum ; les garanties du papier valent pour un joueur contre un environnement fixé, et aucune garantie de convergence n'est connue pour deux optimiseurs qui s'adaptent) et le jeu réel ne se pilote pas avec plusieurs pays humains (seul le pays par défaut avec `-hands_off`), donc aucun audit en jeu n'est possible. **Aucun lot n'est planifié, aucune heure n'est comptée.** Seule trace conservée dans le code : les contraintes C-4 et C-5 (dictionnaire de politiques par pays ; environnement dans l'identifiant des résultats), peu coûteuses. Pistes pour plus tard, sans engagement : formalisation par exploitabilité, moteur à plusieurs politiques contrôlées, meilleures réponses alternées, joueur humain bruité (`HumanPolicy`) comme environnement.
 
 ### 7.5 Estimation et ordre
-Contraintes C-1 à C-5 : ≈ 4 h réparties dans A1, B1, C1, G1 (déjà comptées pour moitié). Lots NH ≈ 12 h de travail + 4–6 h de jeu ; X ≈ 7 h + 10–20 h de jeu par pays ; MP ≈ 28 h de travail + calcul lourd. Ordre : GF → lots E pour ω_GER historique → NH → X → MP. Chaque extension passe les mêmes portes que ω_GER (GB, GF, V6) avant d'être utilisée.
+Contraintes C-1 à C-5 : ≈ 4 h réparties dans A1, B1, C1, G1 (déjà comptées pour moitié). Lots NH ≈ 12 h de travail + 4–6 h de jeu ; X ≈ 7 h + 10–20 h de jeu par pays ; multijoueur : en réserve, non compté. Ordre : GF → lots E pour ω_GER historique → NH → X. Chaque extension passe les mêmes portes que ω_GER (GB, GF, V6) avant d'être utilisée.
 
 ### 7.6 Toujours hors périmètre
 Réseau résiduel pour absorber un écart nommable ; machine distante avant P1 ; réécriture complète du moteur avant mesure (voir P1/P2).
