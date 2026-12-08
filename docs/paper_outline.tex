@@ -882,6 +882,38 @@ The numerical campaigns run before this formalization are exploratory: wartime r
 \caption{Archived calibration progress of Athena against the game (earlier campaigns, noise from two games).}\label{fig:calib}
 \end{figure}
 
+\section{Checks of the machinery on toy and planted problems}\label{sec:checks}
+The components of Parts~I--III were implemented and tested before any large campaign. These checks concern \emph{the code and the statistics}, on toy functions or on the unchanged engine; they are not results about the game, and they are not evidence that Assumption~\ref{ass:conv} holds. The planted-game experiment (a hidden engine playing the role of $f_{\mathrm H}$, with $\nu=0$ and $\nu>0$) is the numerical test of Theorem~\ref{thm:conv}; its results will be added here when it has run.
+
+\begin{table}[htbp]\centering\small
+\begin{tabular}{@{}p{3.3cm}p{5.2cm}p{6.2cm}@{}}
+\hline
+Check & Setting & Outcome\\
+\hline
+Gate GB (parameters $\psi$) & 20 engine constants wired to the registry; one campaign 1936--1938, fixed seed & $\psi=1$ (absent or explicit) gives the same result fingerprint as the engine before wiring; $\psi\neq1$ changes it\\
+Gate GC (slots) & 300 decoded strategies, the baseline and 30 archetypes & slot dictionary $\to$ strategy is the identity; membership in $\Pi_0$ is recovered by exact decoding (30 of 30 random members); the baseline is outside $\Pi_0$ for two slots\\
+Gate GE (growth) & four frozen groups, one with a real gain, $\alpha=0.05$ & the useful group is accepted; over 150 runs with no useful group, false acceptance stays below $\alpha$\\
+Two-loop driver & toy game with $\nu=0$, 4 free slots, 300 games per audit & stops at iteration 5 with C1--C5 true; audited discrepancy $0.005$ (game noise), $t_k=0.11$, calibrated parameter $0.60=\psi^\star$; the bound $\delta_k\approx0.5$ is dominated by $(L_{\mathrm H}+L_{\mathrm A})h_k$, so the guarantee is loose\\
+Speed (profile) & 1936--1938 campaign, 102\,s & two local rewrites of hot functions gave no measurable gain ($102.3$\,s versus $101.9$\,s, identical results), so speed comes from the statistics (common seeds, funnel passes) and from parallel runs, not from local rewriting\\
+\hline
+\end{tabular}
+\caption{Checks of the implemented machinery (all on toy or planted data, except the engine fingerprint and the profile).}\label{tab:checks}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=10.5cm,height=5.6cm,xlabel={number of audits $N$},ylabel={$h_N/h_2$},xmode=log,log basis x=2,xtick={2,4,8,16,32,48},xticklabels={2,4,8,16,32,48},ymin=0,ymax=1.05,legend pos=south west,legend style={font=\footnotesize},grid=major,grid style={black!10}]
+\addplot[thick,blue!60!black,mark=*] coordinates {(2,1.0)(4,0.936)(8,0.885)(16,0.848)(32,0.811)(48,0.800)};
+\addplot[thick,red!70!black,mark=square*,dashed] coordinates {(2,1.0)(4,0.947)(8,0.902)(16,0.850)(32,0.824)(48,0.805)};
+\addplot[thick,green!40!black,mark=triangle*] coordinates {(2,1.0)(4,0.794)(8,0.559)(16,0.500)(32,0.412)(48,0.353)};
+\addplot[thick,orange!80!black,mark=diamond*,dashed] coordinates {(2,1.0)(4,0.853)(8,0.706)(16,0.559)(32,0.500)(48,0.441)};
+\legend{full space, maximin; full space, random; 4 free slots, maximin; 4 free slots, random}
+\end{axis}
+\end{tikzpicture}
+\caption{Fill distance of the audited set (relative to $N=2$) in the schema metric: 58 slots, mostly categorical (top two curves) against a 4-slot real subspace (bottom two). In the full space the distances concentrate near $0.5$ and neither rule reduces $h_N$ appreciably with at most $48$ audits; this is Remark~\ref{rem:convscope}(c).}\label{fig:fill}
+\end{figure}
+
+
 \noindent\emph{Not established}: that Assumption~\ref{ass:delta} or Assumption~\ref{ass:conv} holds; any global optimality claim; the values of $\sigma_{\mathrm H}$ and $\delta_k$.
 
 

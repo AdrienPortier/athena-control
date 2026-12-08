@@ -1,0 +1,21 @@
+\contentsline {section}{\numberline {1}Introduction}{2}{section.1}%
+\contentsline {part}{I\hspace {1em}Framework}{2}{part.1}%
+\contentsline {section}{\numberline {2}Setting}{3}{section.2}%
+\contentsline {section}{\numberline {3}The objective for Germany}{4}{section.3}%
+\contentsline {section}{\numberline {4}Parameter spaces: calibration of the engine and strategy of the player}{4}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Parameters of the engine}{4}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Parameters of the strategy}{5}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}How the two sets interact}{6}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}Adaptive growth of both spaces}{6}{subsection.4.4}%
+\contentsline {section}{\numberline {5}The two-loop procedure}{9}{section.5}%
+\contentsline {section}{\numberline {6}Validation levels}{10}{section.6}%
+\contentsline {part}{II\hspace {1em}Mathematical properties}{10}{part.2}%
+\contentsline {section}{\numberline {7}Statistical tools}{10}{section.7}%
+\contentsline {section}{\numberline {8}Alignment between the simulator and the game}{14}{section.8}%
+\contentsline {section}{\numberline {9}Convergence of the calibrated simulator and near-optimality}{15}{section.9}%
+\contentsline {section}{\numberline {10}Existence and non-uniqueness}{17}{section.10}%
+\contentsline {part}{III\hspace {1em}Search methods}{17}{part.3}%
+\contentsline {section}{\numberline {11}Search inside the simulator}{17}{section.11}%
+\contentsline {part}{IV\hspace {1em}What earlier experiments showed}{20}{part.4}%
+\contentsline {section}{\numberline {12}Lessons from earlier experiments}{20}{section.12}%
+\contentsline {section}{\numberline {13}Checks of the machinery on toy and planted problems}{20}{section.13}%
