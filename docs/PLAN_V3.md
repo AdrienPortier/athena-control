@@ -199,7 +199,7 @@ Critères : pas de calcul long, pas de lancement de HOI4, tests en quelques seco
 
 | Ordre | Lot | Ce qui sera fait | Preuve que ça marche | Estimation |
 |---|---|---|---|---|
-| 0 | **V3-UI** | Module `hoi/progress.py`, `tools/status.py`, `tools/dashboard.py` (§16) : étape, avancement, temps restant estimé | faux travail de 2 min suivi correctement, panne simulée alertée | 1 h 30 |
+| 0 | **V3-UI** | Module `hoi/progress.py`, `tools/status.py`, `tools/progress_dashboard.py` (§16) : étape, avancement, temps restant estimé | faux travail de 2 min suivi correctement, panne simulée alertée | 1 h 30 |
 | 1 | **V3-0** | Réparer le rejeu de l'arbre v1 (empreinte stratégie + graine + version de moteur) ; test d'identité sur un chemin court | le chemin rejoué redonne la même trajectoire | 1 h 30 |
 | 2 | **Module d'évaluation (V3-P1 protocole)** | Trois jeux de graines disjoints, graines communes, intervalle de Wilson, différence appariée, promotion par bornes (O1, O3) ; **sur données déjà calculées** | tests unitaires ; figure de couverture simulée (énoncé 3 du §13) | 1 h 30 |
 | 3 | **V3-8 (noyau)** | Élimination successive + identification ε-bon + ensemble Ŝ ; **banc d'optima plantés** de petite taille (fonction simulée, pas Athena) ; relances indépendantes (L1) | l'optimum planté est retrouvé, courbes à tout instant tracées en moins de 5 min | 2 h |
@@ -258,7 +258,7 @@ Objectif : à tout moment, voir **quelle étape** tourne, **où elle en est**, e
 
 ### 16.1 Principe
 - Chaque exécuteur écrit un fichier d'état (`state/progress/<run_id>.json`, écriture atomique) via un petit module `hoi/progress.py` (gestionnaire de contexte). Aucun lien avec le moteur : il ne fait qu'écrire un état.
-- Deux vues lisent ce fichier : `python tools/status.py` (tableau en terminal, rafraîchi) et `python tools/dashboard.py` (page HTML locale `http://localhost:8765`, rafraîchie toutes les 2 s, ouvrable dans le volet navigateur de l'application).
+- Deux vues lisent ce fichier : `python tools/status.py` (tableau en terminal, rafraîchi) et `python tools/progress_dashboard.py` (page HTML locale `http://localhost:8765`, rafraîchie toutes les 2 s, ouvrable dans le volet navigateur de l'application).
 
 ### 16.2 Contenu affiché
 | Champ | Exemple |
