@@ -52,3 +52,42 @@ Je réponds par écrit à ces six questions ; si une réponse est non, je corrig
 4. La comparaison est-elle à conditions égales (même politique, version, horizon) ?
 5. Le bruit de référence est-il connu et plus petit que l'effet annoncé ?
 6. Un lecteur qui ne connaît pas HOI4 comprend-il ce qui est affirmé et ce qui ne l'est pas ?
+
+## 9. Rédaction du plan (clair, séparé, reprenable après interruption)
+Objectif du plan : **implémenter toute la structure, boucles de rétroaction comprises**, pas une liste de tâches indépendantes. Un plan qui ne dit pas quelle mesure alimente quelle correction n'est pas un plan.
+
+### 9.1 Structure obligatoire d'un plan
+1. **But et critère d'arrêt** en tête : la phrase qui dit quand tout est fini, avec les nombres.
+2. **Schéma des boucles** : pour chaque boucle, quatre éléments écrits : *ce qu'elle mesure*, *ce qu'elle corrige*, *quand elle s'arrête*, *ce qui la relance*. Les boucles sont nommées (interne, externe, optimisation) et leurs liens sont explicites (la sortie de X est l'entrée de Y).
+3. **Portes** (gates) : seuils chiffrés qui autorisent le passage à l'étape suivante, et la **route d'échec** de chacune (où on retourne, pourquoi).
+4. **Étapes séparées** : une section par étape, jamais mélangées ; une étape est terminée quand sa porte est franchie.
+5. **Lots atomiques** dans chaque étape (voir 9.2).
+6. **Ordre et dépendances** : une ligne `A → B → C`, avec ce qui peut se faire en parallèle.
+7. **Ce qui exige l'utilisateur** : décisions, autorisations (jeu, machine), isolées dans un bloc final unique.
+8. **Hors périmètre** : ce qui n'est volontairement pas fait.
+
+### 9.2 Un lot est une unité reprenable
+Chaque lot est décrit par la même fiche, dans cet ordre :
+`ID` · `Étape / boucle` · `Entrée` (fichiers, versions, résultats requis) · `Action` · `Sortie` (fichiers produits, chemins exacts) · `Test de réussite` (commande + critère chiffré) · `Statut` (à faire / en cours / fait / bloqué) · `Reprise` (la commande qui relance le lot sans rien casser) · `Jeu ?` (oui / non) · `Durée`.
+Règles :
+- **Idempotent** : relancer un lot terminé ou interrompu ne produit pas de doublon ni de corruption (écriture atomique, sorties versionnées par empreinte de moteur).
+- **Petit** : un lot tient en une session ; sinon on le découpe.
+- **Fini = testé** : un lot n'est « fait » que si son test de réussite passe, et que le résultat est consigné.
+
+### 9.3 État vivant, séparé du plan
+- Le plan (`PLAN_*.md`) décrit **ce qu'on veut** ; il change rarement et par décision.
+- L'état (`docs/ETAT_PLAN.md`) décrit **où on en est** : une ligne par lot avec statut, date, commit, résultat clé, prochaine action. Il se met à jour **à chaque lot**, avant de passer au suivant.
+- Le journal (`PLAN_V3.md` §17) décrit **ce qui s'est passé** : horodaté, avec corrections explicites.
+- Après toute interruption, on reprend ainsi : lire `ETAT_PLAN.md` → trouver le premier lot « en cours » ou « à faire » dont les entrées sont prêtes → lancer sa commande `Reprise`.
+
+### 9.4 Boucles de rétroaction : règles de conception
+1. Chaque boucle a un **indice d'itération** (k), conservé dans l'état et dans les noms de sortie.
+2. À chaque itération on enregistre : l'entrée, la mesure, la décision prise, la sortie, et **pourquoi** (la ligne de la table de décision appliquée).
+3. Les boucles n'ont pas de sortie silencieuse : elles terminent par un critère d'arrêt vérifié, ou par un **constat d'impasse** écrit (« l'écart ne décroît plus avant le bruit ; mécanique manquante »).
+4. Une boucle qui franchit un budget (temps, parties en jeu, graines) s'arrête et le dit ; elle ne continue pas sans décision.
+5. Aucune boucle ne relance automatiquement le jeu après un plantage.
+
+### 9.5 Rédaction
+- Un plan se lit sans l'historique : définitions, noms de fichiers et de commandes complets.
+- Les nombres du plan (seuils, durées, effectifs) sont soit mesurés (avec source), soit marqués *à mesurer*, jamais devinés.
+- Le plan dit ce que chaque lot **déjà fait** a démontré, et ce qu'il n'a **pas** démontré.
