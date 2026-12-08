@@ -128,6 +128,10 @@ dans une étape distincte**. Garder ouvertes, sans les implémenter : le mode no
 un autre pays que l'Allemagne avec d'autres objectifs. Seule la stratégie allemande est visée pour l'instant. Voir
 `docs/PLAN_BOUCLE_AUTONOME.md` (section « Deux étapes »).
 
+**17. Bilan et performance (8 décembre 2026)** : stocker la plupart des simulations et des corrections pour faire un bilan de ce qui a
+marché et des ajouts les plus utiles (journal des changements, attribution avant/après et ablation, voir `docs/PLAN_BOUCLE_AUTONOME.md` §3.G).
+Question posée : recoder des parties en Cython ou autre ? Réponse après profilage (voir ce document).
+
 ## 1. Réponses retenues
 
 | Question | Réponse |

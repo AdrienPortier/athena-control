@@ -190,6 +190,16 @@ On suppose aujourd'hui une version fixe (1.20.1.0). Le cadre doit néanmoins acc
    tout écart au-delà du bruit relance la calibration ou la découverte de formule de cette mécanique (§E), puis la ré-évaluation des meilleures stratégies.
 
 ### G. Base d'expériences et rapports automatiques
+- **Journal des changements (consigne du 2026-12-08).** On stocke la plupart des simulations **et** des corrections, pour faire un bilan de
+  ce qui a marché et de ce qui a le plus apporté. Chaque correction, mécanique ajoutée, recalibration ou nouveau choix du registre est une
+  ligne du journal (commit, module, nature : bug / mécanique / calibration / recherche / objectif, date). Chaque run enregistre le commit du
+  moteur qui l'a produit. Les échecs et résultats négatifs sont conservés.
+- **Bilan d'attribution automatique** : (a) *avant/après* de chaque changement sur un banc figé (mêmes graines, mêmes politiques) : variation de
+  l'écart Athena/HOI4 et de J(π ; ω) ; (b) *ablation* de chaque choix ajouté au registre (le fixer à sa valeur par défaut et ré-optimiser le reste) :
+  gain apporté ; (c) classement des contributions (approximation de Shapley si les effets interagissent). Condition : toute mécanique est derrière
+  un **interrupteur** déclaré (registre de drapeaux), pour qu'une ablation ne demande aucun codage.
+- **Volume** : le cache actuel pèse 3,1 Go pour ~60 checkpoints. On garde en base la trajectoire mensuelle compacte de toutes les parties
+  et on élague les checkpoints (seuls ceux de S*(ω) et des jalons sont conservés).
 - **SQLite** : une ligne par run (politique, graine, ψ, mode d'IA, version du moteur, version du jeu, moteur Athena ou HOI4, issue, trajectoire résumée).
   Tout ce que la boucle décide est reconstructible.
 - **Rapport quotidien généré** (Markdown + un jeu de figures **fixe**, produit par la boucle) :
@@ -255,6 +265,35 @@ lisible pour un joueur (« si tu vises X, fais ceci ; si tu acceptes plus de ris
 | Plusieurs instances d'HOI4 en parallèle | **inconnu** (lanceur, Steam) | à tester tôt : cela multiplie le budget de la boucle lente |
 
 Les vérifications en jeu sont rares et précieuses. D'où l'importance des règles de §D pour bien les allouer.
+
+### Performance du moteur : mesure du 2026-12-08 et décision
+Profil `cProfile` de 6 mois de guerre (1939-09 → 1940-03, checkpoint `p1_01_HOL_p2_03`, `tools/profile_segment.py`) : 197 s sous profileur
+(le profileur ralentit d'un facteur 2 à 3 ; non mesuré sans lui).
+
+| Où va le temps | Part |
+|---|---|
+| appels C (surtout `dict.get` : **117 millions d'appels**, 14,4 %), `sum`, `isinstance` | 36,7 % |
+| `war.py` (statistiques de combat recalculées : 18,7 M évaluations de générateurs pour 1,57 M appels de `stats`) | 21,3 % |
+| `script.py` (interpréteur des conditions Clausewitz, 4,2 M évaluations) | 10,2 % |
+| `supply.py` (`reach` : 41 000 appels, 8 s) | 4,7 % |
+| `world.py` (`factories` recalculé, 7,8 M termes) | 4,6 % |
+| le reste (moteur, mer, industrie, air, modificateurs…) | ~22 % |
+
+**Lecture :** le moteur est limité par des millions de petits accès à des dictionnaires Python, avec beaucoup de recalculs. Ce n'est pas une boucle numérique.
+Cython seul sur ce code gagne peu (typer des dictionnaires n'accélère presque rien) ; un vrai gain demande de changer les structures (tableaux).
+
+| Option | Gain total estimé | Coût / risque |
+|---|---|---|
+| 1. **Caches par jour** (`stats`, `factories`, `reach`) et élimination des recalculs | 1,3 à 1,6× | faible ; invalidation à tester |
+| 2. **Précompiler les scripts** Clausewitz en fonctions Python une fois | 1,1 à 1,3× | moyen |
+| 3. **Graphe de ravitaillement** en tableaux (`scipy.sparse`, parcours en largeur) | 1,05 à 1,1× | moyen |
+| 4. Cython / Numba / Rust sur 2 ou 3 noyaux (combat, ravitaillement) | 1,2 à 1,4× en plus, borné par la loi d'Amdahl | élevé : compilateur C sous Windows, `pickle` des checkpoints, 383 tests |
+| 5. Réécrire l'état en tableaux (`war.py`, 1 722 lignes) | 5 à 10× possible | très élevé ; c'est une refonte |
+
+**Décision proposée :** pas de Cython maintenant. Dans l'ordre : options 1 puis 2 (gain attendu cumulé 1,5 à 2×, soit ~16 parties/h au lieu de ~8),
+chacune vérifiée par une **suite d'équivalence** (même trajectoire qu'avant sur 3 graines). On n'envisage 4 que si un noyau pèse plus de 30 % du total après 1 et 2.
+Toute optimisation qui change l'ordre des opérations flottantes change les trajectoires : elle reçoit une **nouvelle version de moteur**, inscrite au journal des changements (§G)
+pour ne pas casser le rejeu bit à bit. Le parallélisme sur 6 cœurs est déjà linéaire ; le plafond réel du cycle lent reste HOI4 (~9 min par année de jeu).
 
 ## 7. Feuille de route (aucune ligne n'est commencée)
 | Lot | Contenu | Réutilise | Effort | Critère d'acceptation |
