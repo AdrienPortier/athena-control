@@ -1,0 +1,2043 @@
+[
+ {
+  "id": "p1_00",
+  "depth": 1,
+  "date": "1938-01-01",
+  "survived": true,
+  "z": 0.0889,
+  "metrics": {
+   "civ": 42.0,
+   "mil": 53.0,
+   "dock": 10.0,
+   "total_fac": 105.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 53.0,
+   "dead_k": 0.0,
+   "ships": 52.0,
+   "states": 24.0
+  },
+  "air": {
+   "small_plane_airframe": 922,
+   "medium_plane_airframe": 480,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 490,
+   "small_plane_naval_bomber_airframe": 268
+  },
+  "caps": {},
+  "tension": 38.13,
+  "enemies": []
+ },
+ {
+  "id": "p1_01_HOL",
+  "depth": 1,
+  "date": "1938-01-01",
+  "survived": true,
+  "z": 0.1009,
+  "metrics": {
+   "civ": 52.0,
+   "mil": 63.0,
+   "dock": 13.0,
+   "total_fac": 128.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 66.0,
+   "dead_k": 2.8,
+   "ships": 40.4,
+   "states": 29.0
+  },
+  "air": {
+   "small_plane_airframe": 952,
+   "medium_plane_airframe": 479,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 422,
+   "small_plane_naval_bomber_airframe": 223
+  },
+  "caps": {
+   "HOL": "1936-10-26",
+   "MEN": "1937-11-04"
+  },
+  "tension": 63.93000000000001,
+  "enemies": []
+ },
+ {
+  "id": "p1_01_HOL_p2_00",
+  "depth": 2,
+  "date": "1939-09-01",
+  "survived": true,
+  "z": 0.1698,
+  "metrics": {
+   "civ": 116.0,
+   "mil": 131.0,
+   "dock": 23.0,
+   "total_fac": 270.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 162.0,
+   "dead_k": 41.7,
+   "ships": 52.9,
+   "states": 63.0
+  },
+  "air": {
+   "small_plane_airframe": 3151,
+   "medium_plane_airframe": 466,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 1519,
+   "small_plane_naval_bomber_airframe": 564
+  },
+  "caps": {
+   "HOL": "1936-10-26",
+   "MEN": "1937-11-04",
+   "POL": "1939-08-23"
+  },
+  "tension": 88.92299999999997,
+  "enemies": [
+   "ENG",
+   "JOR",
+   "KUW",
+   "OMA",
+   "PAL"
+  ]
+ },
+ {
+  "id": "p1_01_HOL_p2_01",
+  "depth": 2,
+  "date": "1939-09-01",
+  "survived": true,
+  "z": 0.1777,
+  "metrics": {
+   "civ": 113.0,
+   "mil": 130.0,
+   "dock": 23.0,
+   "total_fac": 266.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 175.0,
+   "dead_k": 75.2,
+   "ships": 51.3,
+   "states": 63.0
+  },
+  "air": {
+   "small_plane_airframe": 3301,
+   "medium_plane_airframe": 418,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 1694,
+   "small_plane_naval_bomber_airframe": 442
+  },
+  "caps": {
+   "HOL": "1936-10-26",
+   "MEN": "1937-11-04",
+   "POL": "1939-07-24"
+  },
+  "tension": 92.948,
+  "enemies": [
+   "ENG",
+   "JOR",
+   "KUW",
+   "OMA",
+   "PAL"
+  ]
+ },
+ {
+  "id": "p1_01_HOL_p2_02",
+  "depth": 2,
+  "date": "1939-09-01",
+  "survived": true,
+  "z": 0.1696,
+  "metrics": {
+   "civ": 114.0,
+   "mil": 132.0,
+   "dock": 24.0,
+   "total_fac": 270.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 180.0,
+   "dead_k": 110.5,
+   "ships": 51.5,
+   "states": 63.0
+  },
+  "air": {
+   "small_plane_airframe": 3176,
+   "medium_plane_airframe": 420,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 1129,
+   "small_plane_naval_bomber_airframe": 467
+  },
+  "caps": {
+   "HOL": "1936-10-26",
+   "MEN": "1937-11-04",
+   "POL": "1939-07-29"
+  },
+  "tension": 88.99799999999999,
+  "enemies": [
+   "ENG",
+   "JOR",
+   "KUW",
+   "OMA",
+   "PAL"
+  ]
+ },
+ {
+  "id": "p1_01_HOL_p2_03",
+  "depth": 2,
+  "date": "1939-09-01",
+  "survived": true,
+  "z": 0.1233,
+  "metrics": {
+   "civ": 89.0,
+   "mil": 110.0,
+   "dock": 13.0,
+   "total_fac": 212.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 198.0,
+   "dead_k": 2.8,
+   "ships": 55.4,
+   "states": 44.0
+  },
+  "air": {
+   "small_plane_airframe": 3363,
+   "medium_plane_airframe": 479,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 1292,
+   "small_plane_naval_bomber_airframe": 691
+  },
+  "caps": {
+   "HOL": "1936-10-26",
+   "MEN": "1937-11-04"
+  },
+  "tension": 81.08800000000001,
+  "enemies": []
+ },
+ {
+  "id": "p1_01_HOL_p2_03_p3_00",
+  "depth": 3,
+  "date": "1941-06-01",
+  "survived": true,
+  "z": 0.3217,
+  "metrics": {
+   "civ": 145.0,
+   "mil": 298.0,
+   "dock": 36.0,
+   "total_fac": 479.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 186.0,
+   "dead_k": 755.7,
+   "ships": 49.2,
+   "states": 126.0
+  },
+  "air": {
+   "small_plane_airframe": 10105,
+   "medium_plane_airframe": 77,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 3334,
+   "small_plane_naval_bomber_airframe": 1665
+  },
+  "caps": {
+   "HOL": "1936-10-26",
+   "MEN": "1937-11-04",
+   "POL": "1939-09-26",
+   "LUX": "1940-03-21",
+   "BEL": "1940-04-08",
+   "FRA": "1940-04-22",
+   "ETH": "1940-08-14",
+   "GRE": "1941-05-12"
+  },
+  "tension": 100.0,
+  "enemies": [
+   "ENG",
+   "GRE",
+   "JAP",
+   "JOR",
+   "KUW",
+   "NOR",
+   "OMA",
+   "PAL",
+   "PHI",
+   "USA"
+  ]
+ },
+ {
+  "id": "p1_01_HOL_p2_03_p3_01",
+  "depth": 3,
+  "date": "1941-06-01",
+  "survived": true,
+  "z": 0.3266,
+  "metrics": {
+   "civ": 169.0,
+   "mil": 336.0,
+   "dock": 38.0,
+   "total_fac": 543.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 120.0,
+   "dead_k": 1177.2,
+   "ships": 48.7,
+   "states": 139.0
+  },
+  "air": {
+   "small_plane_airframe": 7215,
+   "medium_plane_airframe": 153,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 4001,
+   "small_plane_naval_bomber_airframe": 1315
+  },
+  "caps": {
+   "HOL": "1936-10-26",
+   "MEN": "1937-11-04",
+   "POL": "1939-09-26",
+   "LUX": "1940-03-19",
+   "BEL": "1940-05-12",
+   "FRA": "1940-05-31",
+   "ETH": "1940-06-23",
+   "OMA": "1940-12-19",
+   "GRE": "1941-01-27",
+   "YUG": "1941-04-23",
+   "ECU": "1941-05-22"
+  },
+  "tension": 100.0,
+  "enemies": [
+   "ENG",
+   "GRE",
+   "JAP",
+   "JOR",
+   "KUW",
+   "NOR",
+   "PAL",
+   "PHI",
+   "USA"
+  ]
+ },
+ {
+  "id": "p1_01_HOL_p2_03_p3_02",
+  "depth": 3,
+  "date": "1941-06-01",
+  "survived": true,
+  "z": 0.3161,
+  "metrics": {
+   "civ": 184.0,
+   "mil": 353.0,
+   "dock": 39.0,
+   "total_fac": 576.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 168.0,
+   "dead_k": 910.6,
+   "ships": 49.9,
+   "states": 142.0
+  },
+  "air": {
+   "small_plane_airframe": 11021,
+   "medium_plane_airframe": 87,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 2489,
+   "small_plane_naval_bomber_airframe": 1621
+  },
+  "caps": {
+   "HOL": "1936-10-26",
+   "MEN": "1937-11-04",
+   "POL": "1939-09-28",
+   "FIN": "1939-12-12",
+   "LUX": "1940-03-18",
+   "BEL": "1940-04-15",
+   "FRA": "1940-04-28",
+   "ETH": "1941-02-17",
+   "YUG": "1941-04-11",
+   "GRE": "1941-04-21",
+   "ECU": "1941-05-12",
+   "D02": "1941-05-29"
+  },
+  "tension": 100.0,
+  "enemies": [
+   "ENG",
+   "ETH",
+   "GRE",
+   "JAP",
+   "JOR",
+   "KUW",
+   "NOR",
+   "OMA",
+   "PAL",
+   "PHI",
+   "USA"
+  ]
+ },
+ {
+  "id": "p1_01_HOL_p2_03_p3_03",
+  "depth": 3,
+  "date": "1941-06-01",
+  "survived": true,
+  "z": 0.3071,
+  "metrics": {
+   "civ": 156.0,
+   "mil": 319.0,
+   "dock": 36.0,
+   "total_fac": 511.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 207.0,
+   "dead_k": 652.2,
+   "ships": 49.2,
+   "states": 123.0
+  },
+  "air": {
+   "small_plane_airframe": 10388,
+   "medium_plane_airframe": 86,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 3144,
+   "small_plane_naval_bomber_airframe": 2246
+  },
+  "caps": {
+   "HOL": "1936-10-26",
+   "MEN": "1937-11-04",
+   "POL": "1939-09-30",
+   "FIN": "1939-12-13",
+   "LUX": "1940-03-18",
+   "BEL": "1940-04-13",
+   "FRA": "1940-04-26",
+   "ETH": "1940-11-29",
+   "OMA": "1940-12-20"
+  },
+  "tension": 100.0,
+  "enemies": [
+   "ENG",
+   "GRE",
+   "JAP",
+   "JOR",
+   "KUW",
+   "NOR",
+   "PAL",
+   "PHI",
+   "USA"
+  ]
+ },
+ {
+  "id": "p1_01_HOL_p2_04",
+  "depth": 2,
+  "date": "1939-09-01",
+  "survived": true,
+  "z": 0.17,
+  "metrics": {
+   "civ": 114.0,
+   "mil": 131.0,
+   "dock": 24.0,
+   "total_fac": 269.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 175.0,
+   "dead_k": 115.1,
+   "ships": 52.3,
+   "states": 63.0
+  },
+  "air": {
+   "small_plane_airframe": 2184,
+   "medium_plane_airframe": 388,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 1157,
+   "small_plane_naval_bomber_airframe": 628
+  },
+  "caps": {
+   "HOL": "1936-10-26",
+   "MEN": "1937-11-04",
+   "POL": "1939-07-23"
+  },
+  "tension": 100.0,
+  "enemies": [
+   "ENG",
+   "JOR",
+   "KUW",
+   "OMA",
+   "PAL"
+  ]
+ },
+ {
+  "id": "p1_02_POL",
+  "depth": 1,
+  "date": "1938-01-01",
+  "survived": true,
+  "z": 0.1364,
+  "metrics": {
+   "civ": 62.0,
+   "mil": 72.0,
+   "dock": 13.0,
+   "total_fac": 147.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 58.0,
+   "dead_k": 29.6,
+   "ships": 37.9,
+   "states": 42.0
+  },
+  "air": {
+   "small_plane_airframe": 823,
+   "medium_plane_airframe": 442,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 301,
+   "small_plane_naval_bomber_airframe": 280
+  },
+  "caps": {
+   "POL": "1937-03-16"
+  },
+  "tension": 63.93000000000001,
+  "enemies": []
+ },
+ {
+  "id": "p1_02_POL_p2_00",
+  "depth": 2,
+  "date": "1939-09-01",
+  "survived": true,
+  "z": 0.1609,
+  "metrics": {
+   "civ": 100.0,
+   "mil": 118.0,
+   "dock": 17.0,
+   "total_fac": 235.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 133.0,
+   "dead_k": 29.6,
+   "ships": 50.9,
+   "states": 58.0
+  },
+  "air": {
+   "small_plane_airframe": 3678,
+   "medium_plane_airframe": 442,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 1015,
+   "small_plane_naval_bomber_airframe": 935
+  },
+  "caps": {
+   "POL": "1937-03-16",
+   "MEN": "1938-06-24"
+  },
+  "tension": 81.00199999999997,
+  "enemies": []
+ },
+ {
+  "id": "p1_02_POL_p2_01",
+  "depth": 2,
+  "date": "1939-09-01",
+  "survived": true,
+  "z": 0.1495,
+  "metrics": {
+   "civ": 79.0,
+   "mil": 99.0,
+   "dock": 17.0,
+   "total_fac": 195.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 112.0,
+   "dead_k": 29.6,
+   "ships": 50.9,
+   "states": 52.0
+  },
+  "air": {
+   "small_plane_airframe": 3309,
+   "medium_plane_airframe": 442,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 936,
+   "small_plane_naval_bomber_airframe": 950
+  },
+  "caps": {
+   "POL": "1937-03-16",
+   "MEN": "1938-03-06"
+  },
+  "tension": 83.89799999999998,
+  "enemies": []
+ },
+ {
+  "id": "p1_02_POL_p2_02",
+  "depth": 2,
+  "date": "1939-09-01",
+  "survived": true,
+  "z": 0.143,
+  "metrics": {
+   "civ": 79.0,
+   "mil": 97.0,
+   "dock": 17.0,
+   "total_fac": 193.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 116.0,
+   "dead_k": 94.9,
+   "ships": 50.9,
+   "states": 49.0
+  },
+  "air": {
+   "small_plane_airframe": 3619,
+   "medium_plane_airframe": 436,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 802,
+   "small_plane_naval_bomber_airframe": 773
+  },
+  "caps": {
+   "POL": "1937-03-16",
+   "MEN": "1938-06-13",
+   "AFG": "1938-11-27"
+  },
+  "tension": 87.93299999999999,
+  "enemies": [
+   "CZE"
+  ]
+ },
+ {
+  "id": "p1_02_POL_p2_03",
+  "depth": 2,
+  "date": "1939-09-01",
+  "survived": true,
+  "z": 0.1608,
+  "metrics": {
+   "civ": 100.0,
+   "mil": 119.0,
+   "dock": 17.0,
+   "total_fac": 236.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 125.0,
+   "dead_k": 29.6,
+   "ships": 50.9,
+   "states": 58.0
+  },
+  "air": {
+   "small_plane_airframe": 3419,
+   "medium_plane_airframe": 442,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 957,
+   "small_plane_naval_bomber_airframe": 940
+  },
+  "caps": {
+   "POL": "1937-03-16",
+   "MEN": "1938-04-23"
+  },
+  "tension": 88.87599999999998,
+  "enemies": []
+ },
+ {
+  "id": "p1_02_POL_p2_04",
+  "depth": 2,
+  "date": "1939-09-01",
+  "survived": true,
+  "z": 0.1497,
+  "metrics": {
+   "civ": 81.0,
+   "mil": 100.0,
+   "dock": 17.0,
+   "total_fac": 198.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 123.0,
+   "dead_k": 29.6,
+   "ships": 50.9,
+   "states": 52.0
+  },
+  "air": {
+   "small_plane_airframe": 4490,
+   "medium_plane_airframe": 442,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 828,
+   "small_plane_naval_bomber_airframe": 1080
+  },
+  "caps": {
+   "POL": "1937-03-16",
+   "MEN": "1938-03-15"
+  },
+  "tension": 76.01299999999999,
+  "enemies": []
+ },
+ {
+  "id": "p1_03_BEL",
+  "depth": 1,
+  "date": "1938-01-01",
+  "survived": true,
+  "z": 0.0601,
+  "metrics": {
+   "civ": 22.0,
+   "mil": 13.0,
+   "dock": 7.0,
+   "total_fac": 42.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 29.0,
+   "dead_k": 139.8,
+   "ships": 22.9,
+   "states": 24.0
+  },
+  "air": {
+   "small_plane_airframe": 315,
+   "medium_plane_airframe": 400,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 183,
+   "small_plane_naval_bomber_airframe": 10
+  },
+  "caps": {
+   "MEN": "1937-10-28"
+  },
+  "tension": 63.95,
+  "enemies": [
+   "BEL",
+   "COG",
+   "ENG",
+   "FRA",
+   "JOR",
+   "KUW",
+   "LEB",
+   "NZL",
+   "OMA",
+   "PAL",
+   "SYR"
+  ]
+ },
+ {
+  "id": "p1_04_YUG",
+  "depth": 1,
+  "date": "1938-01-01",
+  "survived": true,
+  "z": 0.1744,
+  "metrics": {
+   "civ": 98.0,
+   "mil": 73.0,
+   "dock": 21.0,
+   "total_fac": 192.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 19.0,
+   "dead_k": 201.9,
+   "ships": 49.0,
+   "states": 99.0
+  },
+  "air": {
+   "small_plane_airframe": 392,
+   "medium_plane_airframe": 415,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 320,
+   "small_plane_naval_bomber_airframe": 241
+  },
+  "caps": {
+   "FRA": "1937-01-31",
+   "MEN": "1937-10-09"
+  },
+  "tension": 63.85000000000001,
+  "enemies": [
+   "ROM",
+   "YUG"
+  ]
+ },
+ {
+  "id": "p1_04_YUG_p2_00",
+  "depth": 2,
+  "date": "1939-09-01",
+  "survived": true,
+  "z": 0.1534,
+  "metrics": {
+   "civ": 94.0,
+   "mil": 164.0,
+   "dock": 22.0,
+   "total_fac": 280.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 52.0,
+   "dead_k": 837.3,
+   "ships": 80.4,
+   "states": 99.0
+  },
+  "air": {
+   "small_plane_airframe": 2364,
+   "medium_plane_airframe": 366,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 1716,
+   "small_plane_naval_bomber_airframe": 1222
+  },
+  "caps": {
+   "FRA": "1937-01-31",
+   "MEN": "1937-10-09",
+   "AFG": "1938-07-08"
+  },
+  "tension": 75.19749999999999,
+  "enemies": [
+   "ROM",
+   "SOV",
+   "YUG"
+  ]
+ },
+ {
+  "id": "p1_04_YUG_p2_00_p3_00",
+  "depth": 3,
+  "date": "1941-06-01",
+  "survived": true,
+  "z": 0.1995,
+  "metrics": {
+   "civ": 108.0,
+   "mil": 176.0,
+   "dock": 26.0,
+   "total_fac": 310.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 45.0,
+   "dead_k": 1462.4,
+   "ships": 67.6,
+   "states": 107.0
+  },
+  "air": {
+   "small_plane_airframe": 4906,
+   "medium_plane_airframe": 297,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 4216,
+   "small_plane_naval_bomber_airframe": 3017
+  },
+  "caps": {
+   "FRA": "1937-01-31",
+   "MEN": "1937-10-09",
+   "AFG": "1938-07-08",
+   "ETH": "1940-02-23",
+   "ROM": "1941-03-20",
+   "ECU": "1941-05-01",
+   "POL": "1941-05-13",
+   "YUG": "1941-05-13"
+  },
+  "tension": 100.0,
+  "enemies": [
+   "ENG",
+   "GRE",
+   "JAP",
+   "KUW",
+   "OMA",
+   "POL",
+   "ROM",
+   "SOV"
+  ]
+ },
+ {
+  "id": "p1_04_YUG_p2_00_p3_01",
+  "depth": 3,
+  "date": "1941-06-01",
+  "survived": true,
+  "z": 0.1525,
+  "metrics": {
+   "civ": 112.0,
+   "mil": 176.0,
+   "dock": 25.0,
+   "total_fac": 313.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 35.0,
+   "dead_k": 1466.3,
+   "ships": 62.5,
+   "states": 111.0
+  },
+  "air": {
+   "small_plane_airframe": 5824,
+   "medium_plane_airframe": 315,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 4535,
+   "small_plane_naval_bomber_airframe": 3683
+  },
+  "caps": {
+   "FRA": "1937-01-31",
+   "MEN": "1937-10-09",
+   "AFG": "1938-07-08",
+   "ETH": "1940-07-16",
+   "YUG": "1940-09-26"
+  },
+  "tension": 100.0,
+  "enemies": [
+   "JAP",
+   "ROM",
+   "SOV"
+  ]
+ },
+ {
+  "id": "p1_04_YUG_p2_00_p3_02",
+  "depth": 3,
+  "date": "1941-06-01",
+  "survived": true,
+  "z": 0.168,
+  "metrics": {
+   "civ": 114.0,
+   "mil": 173.0,
+   "dock": 25.0,
+   "total_fac": 312.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 36.0,
+   "dead_k": 1506.7,
+   "ships": 82.1,
+   "states": 107.0
+  },
+  "air": {
+   "small_plane_airframe": 5040,
+   "medium_plane_airframe": 320,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 4065,
+   "small_plane_naval_bomber_airframe": 2914
+  },
+  "caps": {
+   "FRA": "1937-01-31",
+   "MEN": "1937-10-09",
+   "AFG": "1938-07-08",
+   "YUG": "1940-08-24",
+   "ETH": "1940-08-30",
+   "ROM": "1940-11-22"
+  },
+  "tension": 100.0,
+  "enemies": [
+   "JAP",
+   "SOV"
+  ]
+ },
+ {
+  "id": "p1_04_YUG_p2_00_p3_03",
+  "depth": 3,
+  "date": "1941-06-01",
+  "survived": true,
+  "z": 0.1983,
+  "metrics": {
+   "civ": 108.0,
+   "mil": 188.0,
+   "dock": 27.0,
+   "total_fac": 323.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 33.0,
+   "dead_k": 1449.1,
+   "ships": 66.8,
+   "states": 103.0
+  },
+  "air": {
+   "small_plane_airframe": 6210,
+   "medium_plane_airframe": 310,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 6709,
+   "small_plane_naval_bomber_airframe": 2704
+  },
+  "caps": {
+   "FRA": "1937-01-31",
+   "MEN": "1937-10-09",
+   "AFG": "1938-07-08",
+   "ETH": "1940-08-02",
+   "YUG": "1941-01-01",
+   "ROM": "1941-04-19",
+   "POL": "1941-04-29",
+   "ECU": "1941-05-02"
+  },
+  "tension": 100.0,
+  "enemies": [
+   "ENG",
+   "GRE",
+   "JAP",
+   "KUW",
+   "OMA",
+   "PAL",
+   "POL",
+   "ROM",
+   "SOV"
+  ]
+ },
+ {
+  "id": "p1_04_YUG_p2_01",
+  "depth": 2,
+  "date": "1939-09-01",
+  "survived": true,
+  "z": 0.1564,
+  "metrics": {
+   "civ": 95.0,
+   "mil": 162.0,
+   "dock": 24.0,
+   "total_fac": 281.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 41.0,
+   "dead_k": 698.4,
+   "ships": 79.8,
+   "states": 99.0
+  },
+  "air": {
+   "small_plane_airframe": 3221,
+   "medium_plane_airframe": 369,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 1795,
+   "small_plane_naval_bomber_airframe": 1241
+  },
+  "caps": {
+   "FRA": "1937-01-31",
+   "MEN": "1937-10-09",
+   "AFG": "1938-06-08"
+  },
+  "tension": 71.24749999999999,
+  "enemies": [
+   "ROM",
+   "SOV",
+   "YUG"
+  ]
+ },
+ {
+  "id": "p1_04_YUG_p2_02",
+  "depth": 2,
+  "date": "1939-09-01",
+  "survived": true,
+  "z": 0.1549,
+  "metrics": {
+   "civ": 94.0,
+   "mil": 171.0,
+   "dock": 24.0,
+   "total_fac": 289.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 59.0,
+   "dead_k": 787.7,
+   "ships": 80.0,
+   "states": 99.0
+  },
+  "air": {
+   "small_plane_airframe": 2361,
+   "medium_plane_airframe": 362,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 1899,
+   "small_plane_naval_bomber_airframe": 1332
+  },
+  "caps": {
+   "FRA": "1937-01-31",
+   "MEN": "1937-10-09",
+   "AFG": "1938-10-13",
+   "ETH": "1938-12-19"
+  },
+  "tension": 75.1475,
+  "enemies": [
+   "ROM",
+   "SOV",
+   "YUG"
+  ]
+ },
+ {
+  "id": "p1_04_YUG_p2_03",
+  "depth": 2,
+  "date": "1939-09-01",
+  "survived": true,
+  "z": 0.17,
+  "metrics": {
+   "civ": 104.0,
+   "mil": 164.0,
+   "dock": 25.0,
+   "total_fac": 293.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 46.0,
+   "dead_k": 812.3,
+   "ships": 80.4,
+   "states": 109.0
+  },
+  "air": {
+   "small_plane_airframe": 2896,
+   "medium_plane_airframe": 369,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 1388,
+   "small_plane_naval_bomber_airframe": 1273
+  },
+  "caps": {
+   "FRA": "1937-01-31",
+   "MEN": "1937-10-09",
+   "AFG": "1938-05-20",
+   "YUG": "1939-05-30"
+  },
+  "tension": 82.39249999999998,
+  "enemies": [
+   "ROM",
+   "SOV"
+  ]
+ },
+ {
+  "id": "p1_04_YUG_p2_03_p3_00",
+  "depth": 3,
+  "date": "1941-06-01",
+  "survived": true,
+  "z": 0.1617,
+  "metrics": {
+   "civ": 105.0,
+   "mil": 164.0,
+   "dock": 27.0,
+   "total_fac": 296.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 0.0,
+   "dead_k": 1693.7,
+   "ships": 86.4,
+   "states": 115.0
+  },
+  "air": {
+   "small_plane_airframe": 8234,
+   "medium_plane_airframe": 327,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 3454,
+   "small_plane_naval_bomber_airframe": 3339
+  },
+  "caps": {
+   "FRA": "1937-01-31",
+   "MEN": "1937-10-09",
+   "AFG": "1938-05-20",
+   "YUG": "1939-05-30",
+   "ROM": "1939-10-30",
+   "ETH": "1940-08-08",
+   "ECU": "1941-05-13"
+  },
+  "tension": 100.0,
+  "enemies": [
+   "JAP",
+   "SOV"
+  ]
+ },
+ {
+  "id": "p1_04_YUG_p2_03_p3_01",
+  "depth": 3,
+  "date": "1941-06-01",
+  "survived": true,
+  "z": 0.1739,
+  "metrics": {
+   "civ": 109.0,
+   "mil": 172.0,
+   "dock": 28.0,
+   "total_fac": 309.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 35.0,
+   "dead_k": 1468.5,
+   "ships": 85.5,
+   "states": 115.0
+  },
+  "air": {
+   "small_plane_airframe": 9185,
+   "medium_plane_airframe": 326,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 3240,
+   "small_plane_naval_bomber_airframe": 3777
+  },
+  "caps": {
+   "FRA": "1937-01-31",
+   "MEN": "1937-10-09",
+   "AFG": "1938-05-20",
+   "YUG": "1939-05-30",
+   "ROM": "1939-10-02",
+   "ECU": "1941-04-21"
+  },
+  "tension": 100.0,
+  "enemies": [
+   "JAP",
+   "SOV"
+  ]
+ },
+ {
+  "id": "p1_04_YUG_p2_03_p3_02",
+  "depth": 3,
+  "date": "1941-06-01",
+  "survived": true,
+  "z": 0.1445,
+  "metrics": {
+   "civ": 95.0,
+   "mil": 169.0,
+   "dock": 28.0,
+   "total_fac": 292.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 20.0,
+   "dead_k": 1541.4,
+   "ships": 72.7,
+   "states": 108.0
+  },
+  "air": {
+   "small_plane_airframe": 8526,
+   "medium_plane_airframe": 318,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 2758,
+   "small_plane_naval_bomber_airframe": 2905
+  },
+  "caps": {
+   "FRA": "1937-01-31",
+   "MEN": "1937-10-09",
+   "AFG": "1938-05-20",
+   "YUG": "1939-05-30",
+   "ROM": "1940-04-01",
+   "ECU": "1941-03-31",
+   "HUN": "1941-05-27"
+  },
+  "tension": 100.0,
+  "enemies": [
+   "D03",
+   "ENG",
+   "GRE",
+   "JAP",
+   "KUW",
+   "OMA",
+   "PAL",
+   "POL",
+   "ROM",
+   "SOV"
+  ]
+ },
+ {
+  "id": "p1_04_YUG_p2_03_p3_03",
+  "depth": 3,
+  "date": "1941-06-01",
+  "survived": true,
+  "z": 0.1813,
+  "metrics": {
+   "civ": 113.0,
+   "mil": 173.0,
+   "dock": 30.0,
+   "total_fac": 316.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 29.0,
+   "dead_k": 1540.4,
+   "ships": 85.2,
+   "states": 116.0
+  },
+  "air": {
+   "small_plane_airframe": 7225,
+   "medium_plane_airframe": 321,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 3273,
+   "small_plane_naval_bomber_airframe": 3432
+  },
+  "caps": {
+   "FRA": "1937-01-31",
+   "MEN": "1937-10-09",
+   "AFG": "1938-05-20",
+   "YUG": "1939-05-30",
+   "ROM": "1939-10-18",
+   "ETH": "1939-11-12",
+   "ECU": "1941-04-14"
+  },
+  "tension": 100.0,
+  "enemies": [
+   "D03",
+   "ENG",
+   "GRE",
+   "JAP",
+   "KUW",
+   "PAL",
+   "PER",
+   "POL",
+   "SOV"
+  ]
+ },
+ {
+  "id": "p1_04_YUG_p2_04",
+  "depth": 2,
+  "date": "1939-09-01",
+  "survived": true,
+  "z": 0.1682,
+  "metrics": {
+   "civ": 117.0,
+   "mil": 178.0,
+   "dock": 25.0,
+   "total_fac": 320.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 55.0,
+   "dead_k": 826.6,
+   "ships": 79.9,
+   "states": 114.0
+  },
+  "air": {
+   "small_plane_airframe": 2073,
+   "medium_plane_airframe": 368,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 1566,
+   "small_plane_naval_bomber_airframe": 1313
+  },
+  "caps": {
+   "FRA": "1937-01-31",
+   "MEN": "1937-10-09",
+   "AFG": "1938-07-24",
+   "YUG": "1939-08-06"
+  },
+  "tension": 71.91749999999999,
+  "enemies": [
+   "ROM",
+   "SOV"
+  ]
+ },
+ {
+  "id": "p1_04_YUG_p2_04_p3_00",
+  "depth": 3,
+  "date": "1941-06-01",
+  "survived": true,
+  "z": 0.196,
+  "metrics": {
+   "civ": 93.0,
+   "mil": 166.0,
+   "dock": 24.0,
+   "total_fac": 283.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 9.0,
+   "dead_k": 1716.6,
+   "ships": 81.9,
+   "states": 122.0
+  },
+  "air": {
+   "small_plane_airframe": 5626,
+   "medium_plane_airframe": 326,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 4137,
+   "small_plane_naval_bomber_airframe": 3532
+  },
+  "caps": {
+   "FRA": "1937-01-31",
+   "MEN": "1937-10-09",
+   "AFG": "1938-07-24",
+   "YUG": "1939-08-06",
+   "ETH": "1939-12-30",
+   "ROM": "1940-08-15",
+   "HUN": "1941-04-24",
+   "ECU": "1941-05-12",
+   "POL": "1941-05-21"
+  },
+  "tension": 100.0,
+  "enemies": [
+   "JAP",
+   "SOV"
+  ]
+ },
+ {
+  "id": "p1_04_YUG_p2_04_p3_01",
+  "depth": 3,
+  "date": "1941-06-01",
+  "survived": true,
+  "z": 0.1778,
+  "metrics": {
+   "civ": 124.0,
+   "mil": 192.0,
+   "dock": 25.0,
+   "total_fac": 341.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 1.0,
+   "dead_k": 1666.1,
+   "ships": 63.6,
+   "states": 125.0
+  },
+  "air": {
+   "small_plane_airframe": 4887,
+   "medium_plane_airframe": 326,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 5101,
+   "small_plane_naval_bomber_airframe": 4099
+  },
+  "caps": {
+   "FRA": "1937-01-31",
+   "MEN": "1937-10-09",
+   "AFG": "1938-07-24",
+   "YUG": "1939-08-06",
+   "ETH": "1939-11-24",
+   "ROM": "1940-09-29",
+   "ECU": "1941-06-01"
+  },
+  "tension": 100.0,
+  "enemies": [
+   "JAP",
+   "SOV"
+  ]
+ },
+ {
+  "id": "p1_04_YUG_p2_04_p3_02",
+  "depth": 3,
+  "date": "1941-06-01",
+  "survived": true,
+  "z": 0.1682,
+  "metrics": {
+   "civ": 114.0,
+   "mil": 177.0,
+   "dock": 25.0,
+   "total_fac": 316.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 2.0,
+   "dead_k": 1688.8,
+   "ships": 80.1,
+   "states": 123.0
+  },
+  "air": {
+   "small_plane_airframe": 4373,
+   "medium_plane_airframe": 325,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 3758,
+   "small_plane_naval_bomber_airframe": 3539
+  },
+  "caps": {
+   "FRA": "1937-01-31",
+   "MEN": "1937-10-09",
+   "AFG": "1938-07-24",
+   "YUG": "1939-08-06",
+   "ETH": "1939-11-25",
+   "ROM": "1940-08-17"
+  },
+  "tension": 100.0,
+  "enemies": [
+   "JAP",
+   "SOV"
+  ]
+ },
+ {
+  "id": "p1_04_YUG_p2_04_p3_03",
+  "depth": 3,
+  "date": "1941-06-01",
+  "survived": true,
+  "z": 0.1773,
+  "metrics": {
+   "civ": 122.0,
+   "mil": 189.0,
+   "dock": 25.0,
+   "total_fac": 336.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 15.0,
+   "dead_k": 1667.7,
+   "ships": 80.6,
+   "states": 124.0
+  },
+  "air": {
+   "small_plane_airframe": 5714,
+   "medium_plane_airframe": 323,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 4560,
+   "small_plane_naval_bomber_airframe": 3561
+  },
+  "caps": {
+   "FRA": "1937-01-31",
+   "MEN": "1937-10-09",
+   "AFG": "1938-07-24",
+   "YUG": "1939-08-06",
+   "ETH": "1939-11-24",
+   "ROM": "1940-09-24"
+  },
+  "tension": 100.0,
+  "enemies": [
+   "JAP",
+   "SOV"
+  ]
+ },
+ {
+  "id": "p1_05",
+  "depth": 1,
+  "date": "1938-01-01",
+  "survived": true,
+  "z": 0.088,
+  "metrics": {
+   "civ": 62.0,
+   "mil": 44.0,
+   "dock": 10.0,
+   "total_fac": 116.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 45.0,
+   "dead_k": 0.0,
+   "ships": 38.0,
+   "states": 24.0
+  },
+  "air": {
+   "small_plane_airframe": 666,
+   "medium_plane_airframe": 480,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 259,
+   "small_plane_naval_bomber_airframe": 274
+  },
+  "caps": {
+   "MEN": "1937-11-10"
+  },
+  "tension": 38.13,
+  "enemies": []
+ },
+ {
+  "id": "p1_06",
+  "depth": 1,
+  "date": "1938-01-01",
+  "survived": true,
+  "z": 0.0899,
+  "metrics": {
+   "civ": 54.0,
+   "mil": 42.0,
+   "dock": 10.0,
+   "total_fac": 106.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 58.0,
+   "dead_k": 0.0,
+   "ships": 38.0,
+   "states": 24.0
+  },
+  "air": {
+   "small_plane_airframe": 765,
+   "medium_plane_airframe": 480,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 386,
+   "small_plane_naval_bomber_airframe": 169
+  },
+  "caps": {},
+  "tension": 38.13,
+  "enemies": []
+ },
+ {
+  "id": "p1_07",
+  "depth": 1,
+  "date": "1938-01-01",
+  "survived": true,
+  "z": 0.0882,
+  "metrics": {
+   "civ": 48.0,
+   "mil": 47.0,
+   "dock": 10.0,
+   "total_fac": 105.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 52.0,
+   "dead_k": 0.0,
+   "ships": 38.0,
+   "states": 24.0
+  },
+  "air": {
+   "small_plane_airframe": 846,
+   "medium_plane_airframe": 480,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 350,
+   "small_plane_naval_bomber_airframe": 236
+  },
+  "caps": {
+   "MEN": "1937-10-08"
+  },
+  "tension": 38.13,
+  "enemies": []
+ },
+ {
+  "id": "p1_08",
+  "depth": 1,
+  "date": "1938-01-01",
+  "survived": true,
+  "z": 0.09,
+  "metrics": {
+   "civ": 55.0,
+   "mil": 41.0,
+   "dock": 10.0,
+   "total_fac": 106.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 53.0,
+   "dead_k": 0.0,
+   "ships": 39.0,
+   "states": 24.0
+  },
+  "air": {
+   "small_plane_airframe": 816,
+   "medium_plane_airframe": 480,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 276,
+   "small_plane_naval_bomber_airframe": 157
+  },
+  "caps": {
+   "MEN": "1937-10-08"
+  },
+  "tension": 38.13,
+  "enemies": []
+ },
+ {
+  "id": "p1_09",
+  "depth": 1,
+  "date": "1938-01-01",
+  "survived": true,
+  "z": 0.0881,
+  "metrics": {
+   "civ": 58.0,
+   "mil": 35.0,
+   "dock": 10.0,
+   "total_fac": 103.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 55.0,
+   "dead_k": 0.0,
+   "ships": 52.0,
+   "states": 24.0
+  },
+  "air": {
+   "small_plane_airframe": 606,
+   "medium_plane_airframe": 480,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 332,
+   "small_plane_naval_bomber_airframe": 290
+  },
+  "caps": {
+   "MEN": "1937-10-07"
+  },
+  "tension": 38.13,
+  "enemies": []
+ },
+ {
+  "id": "p1_10",
+  "depth": 1,
+  "date": "1938-01-01",
+  "survived": true,
+  "z": 0.0876,
+  "metrics": {
+   "civ": 68.0,
+   "mil": 29.0,
+   "dock": 10.0,
+   "total_fac": 107.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 52.0,
+   "dead_k": 0.0,
+   "ships": 38.0,
+   "states": 24.0
+  },
+  "air": {
+   "small_plane_airframe": 684,
+   "medium_plane_airframe": 480,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 240,
+   "small_plane_naval_bomber_airframe": 165
+  },
+  "caps": {
+   "MEN": "1937-10-14"
+  },
+  "tension": 38.13,
+  "enemies": []
+ },
+ {
+  "id": "p1_10_p2_00",
+  "depth": 2,
+  "date": "1939-09-01",
+  "survived": true,
+  "z": 0.1011,
+  "metrics": {
+   "civ": 104.0,
+   "mil": 70.0,
+   "dock": 14.0,
+   "total_fac": 188.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 100.0,
+   "dead_k": 0.0,
+   "ships": 49.0,
+   "states": 31.0
+  },
+  "air": {
+   "small_plane_airframe": 1905,
+   "medium_plane_airframe": 480,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 517,
+   "small_plane_naval_bomber_airframe": 372
+  },
+  "caps": {
+   "MEN": "1937-10-14",
+   "AFG": "1939-08-09"
+  },
+  "tension": 63.91799999999998,
+  "enemies": []
+ },
+ {
+  "id": "p1_10_p2_01",
+  "depth": 2,
+  "date": "1939-09-01",
+  "survived": true,
+  "z": 0.1006,
+  "metrics": {
+   "civ": 104.0,
+   "mil": 70.0,
+   "dock": 14.0,
+   "total_fac": 188.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 98.0,
+   "dead_k": 0.0,
+   "ships": 49.0,
+   "states": 31.0
+  },
+  "air": {
+   "small_plane_airframe": 1890,
+   "medium_plane_airframe": 480,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 493,
+   "small_plane_naval_bomber_airframe": 369
+  },
+  "caps": {
+   "MEN": "1937-10-14"
+  },
+  "tension": 63.89299999999998,
+  "enemies": []
+ },
+ {
+  "id": "p1_10_p2_02",
+  "depth": 2,
+  "date": "1939-09-01",
+  "survived": true,
+  "z": 0.1005,
+  "metrics": {
+   "civ": 104.0,
+   "mil": 70.0,
+   "dock": 14.0,
+   "total_fac": 188.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 101.0,
+   "dead_k": 0.0,
+   "ships": 49.0,
+   "states": 31.0
+  },
+  "air": {
+   "small_plane_airframe": 1776,
+   "medium_plane_airframe": 480,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 535,
+   "small_plane_naval_bomber_airframe": 356
+  },
+  "caps": {
+   "MEN": "1937-10-14",
+   "AFG": "1939-08-31"
+  },
+  "tension": 63.91799999999998,
+  "enemies": []
+ },
+ {
+  "id": "p1_10_p2_03",
+  "depth": 2,
+  "date": "1939-09-01",
+  "survived": true,
+  "z": 0.1006,
+  "metrics": {
+   "civ": 104.0,
+   "mil": 69.0,
+   "dock": 14.0,
+   "total_fac": 187.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 97.0,
+   "dead_k": 0.0,
+   "ships": 49.0,
+   "states": 31.0
+  },
+  "air": {
+   "small_plane_airframe": 1994,
+   "medium_plane_airframe": 480,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 542,
+   "small_plane_naval_bomber_airframe": 368
+  },
+  "caps": {
+   "MEN": "1937-10-14"
+  },
+  "tension": 63.89299999999998,
+  "enemies": []
+ },
+ {
+  "id": "p1_10_p2_04",
+  "depth": 2,
+  "date": "1939-09-01",
+  "survived": true,
+  "z": 0.1005,
+  "metrics": {
+   "civ": 104.0,
+   "mil": 70.0,
+   "dock": 14.0,
+   "total_fac": 188.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 101.0,
+   "dead_k": 0.0,
+   "ships": 49.0,
+   "states": 31.0
+  },
+  "air": {
+   "small_plane_airframe": 1662,
+   "medium_plane_airframe": 480,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 502,
+   "small_plane_naval_bomber_airframe": 373
+  },
+  "caps": {
+   "MEN": "1937-10-14"
+  },
+  "tension": 59.94299999999998,
+  "enemies": []
+ },
+ {
+  "id": "p1_11",
+  "depth": 1,
+  "date": "1938-01-01",
+  "survived": true,
+  "z": 0.0877,
+  "metrics": {
+   "civ": 59.0,
+   "mil": 43.0,
+   "dock": 10.0,
+   "total_fac": 112.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 52.0,
+   "dead_k": 0.0,
+   "ships": 50.0,
+   "states": 24.0
+  },
+  "air": {
+   "small_plane_airframe": 760,
+   "medium_plane_airframe": 480,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 244,
+   "small_plane_naval_bomber_airframe": 259
+  },
+  "caps": {},
+  "tension": 38.13,
+  "enemies": []
+ },
+ {
+  "id": "p1_12_CZE",
+  "depth": 1,
+  "date": "1938-01-01",
+  "survived": true,
+  "z": 0.0842,
+  "metrics": {
+   "civ": 44.0,
+   "mil": 54.0,
+   "dock": 10.0,
+   "total_fac": 108.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 44.0,
+   "dead_k": 82.2,
+   "ships": 37.8,
+   "states": 24.0
+  },
+  "air": {
+   "small_plane_airframe": 723,
+   "medium_plane_airframe": 453,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 343,
+   "small_plane_naval_bomber_airframe": 164
+  },
+  "caps": {
+   "MEN": "1937-10-09"
+  },
+  "tension": 39.99,
+  "enemies": [
+   "CZE",
+   "ROM"
+  ]
+ },
+ {
+  "id": "p1_13",
+  "depth": 1,
+  "date": "1938-01-01",
+  "survived": true,
+  "z": 0.0881,
+  "metrics": {
+   "civ": 64.0,
+   "mil": 37.0,
+   "dock": 10.0,
+   "total_fac": 111.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 56.0,
+   "dead_k": 0.0,
+   "ships": 38.0,
+   "states": 24.0
+  },
+  "air": {
+   "small_plane_airframe": 794,
+   "medium_plane_airframe": 480,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 246,
+   "small_plane_naval_bomber_airframe": 273
+  },
+  "caps": {
+   "MEN": "1937-09-23"
+  },
+  "tension": 38.13,
+  "enemies": []
+ },
+ {
+  "id": "p1_14",
+  "depth": 1,
+  "date": "1938-01-01",
+  "survived": true,
+  "z": 0.0876,
+  "metrics": {
+   "civ": 68.0,
+   "mil": 29.0,
+   "dock": 10.0,
+   "total_fac": 107.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 55.0,
+   "dead_k": 0.0,
+   "ships": 40.0,
+   "states": 24.0
+  },
+  "air": {
+   "small_plane_airframe": 648,
+   "medium_plane_airframe": 480,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 312,
+   "small_plane_naval_bomber_airframe": 261
+  },
+  "caps": {
+   "MEN": "1937-08-18"
+  },
+  "tension": 38.13,
+  "enemies": []
+ },
+ {
+  "id": "p1_15_BEL",
+  "depth": 1,
+  "date": "1938-01-01",
+  "survived": true,
+  "z": 0.0923,
+  "metrics": {
+   "civ": 38.0,
+   "mil": 36.0,
+   "dock": 8.0,
+   "total_fac": 82.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 40.0,
+   "dead_k": 95.9,
+   "ships": 23.1,
+   "states": 24.0
+  },
+  "air": {
+   "small_plane_airframe": 600,
+   "medium_plane_airframe": 434,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 259,
+   "small_plane_naval_bomber_airframe": 39
+  },
+  "caps": {},
+  "tension": 63.51,
+  "enemies": [
+   "AFG",
+   "BEL",
+   "COG",
+   "ENG",
+   "FRA",
+   "JOR",
+   "KUW",
+   "LEB",
+   "NZL",
+   "OMA",
+   "PAL",
+   "SYR"
+  ]
+ },
+ {
+  "id": "p1_16",
+  "depth": 1,
+  "date": "1938-01-01",
+  "survived": true,
+  "z": 0.09,
+  "metrics": {
+   "civ": 59.0,
+   "mil": 35.0,
+   "dock": 10.0,
+   "total_fac": 104.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 62.0,
+   "dead_k": 0.0,
+   "ships": 53.0,
+   "states": 24.0
+  },
+  "air": {
+   "small_plane_airframe": 757,
+   "medium_plane_airframe": 480,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 296,
+   "small_plane_naval_bomber_airframe": 172
+  },
+  "caps": {
+   "MEN": "1937-10-14"
+  },
+  "tension": 38.13,
+  "enemies": []
+ },
+ {
+  "id": "p1_17",
+  "depth": 1,
+  "date": "1938-01-01",
+  "survived": true,
+  "z": 0.09,
+  "metrics": {
+   "civ": 58.0,
+   "mil": 35.0,
+   "dock": 10.0,
+   "total_fac": 103.0,
+   "fighters": 0.0,
+   "cas": 0.0,
+   "transport": 80.0,
+   "divs": 52.0,
+   "dead_k": 0.0,
+   "ships": 38.0,
+   "states": 24.0
+  },
+  "air": {
+   "small_plane_airframe": 885,
+   "medium_plane_airframe": 480,
+   "transport_plane_equipment": 80,
+   "small_plane_cas_airframe": 375,
+   "small_plane_naval_bomber_airframe": 181
+  },
+  "caps": {
+   "MEN": "1937-10-20"
+  },
+  "tension": 38.13,
+  "enemies": []
+ }
+]
