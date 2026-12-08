@@ -1,0 +1,52 @@
+"""Identité de rejeu : clé de cache par contenu (V3-0).
+
+Cause établie le 2026-12-08 : l'ancien cache nommait les points de reprise par nom de nœud
+(`ger_p1_01_HOL.pkl`), sans tenir compte de la graine, de ψ, des stratégies appliquées ni de la
+version du moteur. Un fichier d'une exécution antérieure pouvait donc être rechargé sous le même
+nom. Le test de reprise (sérialisation + application du patch) est, lui, identique à l'exécution
+continue (voir tests/test_replay_identity.py).
+
+La clé ci-dessous dépend de tout ce qui détermine l'état : version du moteur, joueur, graine, ψ,
+et la chaîne complète des stratégies par phase.
+"""
+from __future__ import annotations
+
+import functools
+import glob
+import hashlib
+import json
+import os
+
+_PKG = os.path.dirname(os.path.abspath(__file__))
+
+
+@functools.lru_cache(maxsize=1)
+def engine_version() -> str:
+    """Empreinte du code du moteur (tous les .py du paquet hoi)."""
+    h = hashlib.sha256()
+    for fn in sorted(glob.glob(os.path.join(_PKG, "*.py"))):
+        if os.path.basename(fn) in ("progress.py",):
+            continue  # le suivi n'influence pas les trajectoires
+        with open(fn, "rb") as f:
+            h.update(os.path.basename(fn).encode() + b"\0" + f.read())
+    return h.hexdigest()[:12]
+
+
+def _canon(x):
+    return json.dumps(x, sort_keys=True, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o))
+
+
+def _psi_canon(psi):
+    if psi is None:
+        return None
+    if isinstance(psi, dict):
+        return {k: round(float(v), 12) for k, v in sorted(psi.items())}
+    return [round(float(v), 12) for v in psi]
+
+
+def ckpt_key(tag: str, seed: int, psi, chain: list[dict], end_iso: str, version: str | None = None) -> str:
+    """Clé de contenu d'un point de reprise : (moteur, joueur, graine, ψ, stratégies jusqu'ici, date)."""
+    payload = _canon({"v": version or engine_version(), "tag": tag, "seed": seed,
+                      "psi": _psi_canon(psi),
+                      "chain": chain, "end": end_iso})
+    return hashlib.sha256(payload.encode()).hexdigest()[:20]

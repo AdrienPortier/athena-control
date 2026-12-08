@@ -27,6 +27,7 @@ import numpy as np
 from . import air, athena_v2, calibration
 from .ai import AI
 from .engine import Engine
+from .replay_identity import ckpt_key
 from .player import Player
 from .plots import OUTPUT
 from .setup import new_world
@@ -389,14 +390,15 @@ def run_continuous_tree(
             strats = _sample_full_day1(n_branch, seed=search_seed + 10)
             for j, st in enumerate(strats):
                 nid = f"p1_{j:02d}" + (f"_{st['early_justify_target']}" if st.get("early_justify_target") else "")
-                ck = os.path.join(TREE_CACHE_DIR, f"{tag.lower()}_{nid}.pkl")
+                ck = os.path.join(TREE_CACHE_DIR, f"{tag.lower()}_{ckpt_key(tag, seed, psi_hat, [st], p_end)}.pkl")
                 jobs.append((nid, tag, st, seed, p_end, None, ck, psi_hat, []))
         else:
             for b_i, parent in enumerate(beam):
                 strats = _retune_continuous(parent["patches"][-1], n_branch, p_idx, seed=search_seed + 100 * (p_idx + 1) + b_i)
                 for j, st in enumerate(strats):
                     nid = f"{parent['node_id']}_p{p_idx+1}_{j:02d}"
-                    ck = os.path.join(TREE_CACHE_DIR, f"{tag.lower()}_{nid}.pkl") if p_idx < len(PHASES) - 1 else None
+                    ck = (os.path.join(TREE_CACHE_DIR, f"{tag.lower()}_{ckpt_key(tag, seed, psi_hat, list(parent['patches']) + [st], p_end)}.pkl")
+                          if p_idx < len(PHASES) - 1 else None)
                     jobs.append((nid, tag, st, seed, p_end, parent["ckpt_path"], ck, psi_hat, parent["patches"]))
 
         tp = time.perf_counter()
