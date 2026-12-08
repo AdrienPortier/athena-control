@@ -8,6 +8,7 @@
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
 \usepackage{hyperref}
+\emergencystretch=1.5em
 \usepackage[margin=2.5cm]{geometry}
 
 \newtheorem{remark}{Remark}
@@ -161,13 +162,14 @@ To search $\Theta$ systematically under CPU constraints, we use a four-pass chec
     \item \emph{Pass 4 (Multi-Seed CVaR and Calibration Audit)}: Finalists and the AI baseline are validated on four held-out prime seeds $\{104729, 224737, 350377, 479909\}$ using mean--CVaR ($\alpha=0.25$, $\eta=0.30$).
 \end{enumerate}
 
-\begin{figure}[h]
+\begin{figure}[htbp]
 \centering
+\resizebox{0.96\textwidth}{!}{%
 \begin{tikzpicture}[
     font=\scriptsize,
     node distance=0.45cm and 0.65cm,
     stage/.style={rectangle, rounded corners=3pt, draw=blue!65!black, thick, fill=blue!5, align=center, minimum height=1.05cm, minimum width=2.85cm},
-    surr/.style={rectangle, rounded corners=3pt, draw=orange!70!black, thick, fill=orange!7, align=center, minimum height=0.85cm, minimum width=4.6cm},
+    surr/.style={rectangle, rounded corners=3pt, draw=orange!70!black, thick, fill=orange!7, align=center, minimum height=0.85cm, minimum width=5.9cm},
     outbox/.style={rectangle, rounded corners=3pt, draw=green!55!black, thick, fill=green!7, align=center, minimum height=1.05cm, minimum width=2.85cm},
     arr/.style={-{Stealth[length=2.1mm]}, thick, draw=black!80}
 ]
@@ -175,15 +177,16 @@ To search $\Theta$ systematically under CPU constraints, we use a four-pass chec
 \node[stage, right=of p1] (p2) {\textbf{Pass 2 (1943-06)}\\Top survivors +\\CEM / MAP-Elites};
 \node[stage, right=of p2] (p3) {\textbf{Pass 3 (1944-06)}\\Full horizon +\\Pareto front};
 \node[outbox, right=of p3] (p4) {\textbf{Pass 4 (CVaR)}\\4 held-out seeds\\$\hat{\boldsymbol{\theta}}^*$ + Decision Sheet};
-\node[surr, below=0.65cm of p2, xshift=1.4cm] (sg) {\textbf{Hybrid Surrogate (\texttt{MLP + GBDT})}\\UCB acquisition $(\hat{J} + \beta\hat{\sigma})$ + horizon predictor $\hat{\tau}_{\mathrm{peace}}$};
+\node[surr, below=0.75cm of p2, xshift=1.75cm] (sg) {\textbf{Hybrid Surrogate (\texttt{MLP + GBDT})}\\UCB acquisition $(\hat{J} + \beta\hat{\sigma})$ + horizon predictor $\hat{\tau}_{\mathrm{peace}}$};
 
 \draw[arr] (p1) -- (p2);
 \draw[arr] (p2) -- (p3);
 \draw[arr] (p3) -- (p4);
 \draw[arr, dashed] (p1.south) |- (sg.west);
-\draw[arr, dashed] (sg.north) -- (p2.south);
-\draw[arr, dashed] (sg.east) -| (p3.south);
-\end{tikzpicture}
+\draw[arr, dashed] (sg.north -| p2.south) -- (p2.south);
+\draw[arr, dashed] (sg.north -| p3.south) -- (p3.south);
+\end{tikzpicture}%
+}
 \caption{Four-pass checkpointed multi-fidelity optimization funnel with hybrid \texttt{MLP + GBDT} surrogate guidance and \texttt{CEM / MAP-Elites} archive.}
 \label{fig:funnel}
 \end{figure}
@@ -225,11 +228,12 @@ Let $(\mathbf{x}_0, \mathbf{u}_{0:T})$ be a shared initial state and control seq
     \end{equation}
 \end{enumerate}
 
-\begin{figure}[h]
+\begin{figure}[htbp]
 \centering
+\resizebox{0.92\textwidth}{!}{%
 \begin{tikzpicture}[
     font=\small,
-    node distance=0.85cm and 1.3cm,
+    node distance=0.85cm and 1.1cm,
     box/.style={rectangle, rounded corners=3pt, draw=black!75, thick, align=center, minimum height=1.0cm, minimum width=3.1cm, fill=white},
     whitebox/.style={box, fill=blue!6, draw=blue!65!black},
     blackbox/.style={box, fill=gray!18, draw=black!85},
@@ -239,13 +243,13 @@ Let $(\mathbf{x}_0, \mathbf{u}_{0:T})$ be a shared initial state and control seq
 ]
 \node[box, minimum width=4.2cm] (inp) {Shared input scenario\\$(\mathbf{x}_0,\;\mathbf{u}_{0:T})$};
 
-\node[whitebox, below left=0.95cm and 0.9cm of inp] (wb) {\textbf{White-Box Engine}\\Athena $f_{\mathrm{Athena}}(\cdot;\,\boldsymbol{\psi})$};
-\node[blackbox, below right=0.95cm and 0.9cm of inp] (bb) {\textbf{Black-Box Oracle}\\HOI4 $f_{\mathrm{HOI}}$ (\texttt{.hoi4} / \texttt{game.log})};
+\node[whitebox, below left=0.95cm and 0.65cm of inp] (wb) {\textbf{White-Box Engine}\\Athena $f_{\mathrm{Athena}}(\cdot;\,\boldsymbol{\psi})$};
+\node[blackbox, below right=0.95cm and 0.65cm of inp] (bb) {\textbf{Black-Box Oracle}\\HOI4 $f_{\mathrm{HOI}}$ (\texttt{.hoi4} / \texttt{game.log})};
 
-\node[evalbox, below=2.6cm of inp, minimum width=5.6cm] (res) {Differential \& Metamorphic Audit\\$\mathbf{r}_t = \mathbf{x}_t^{\mathrm{Athena}} - \mathbf{x}_t^{\mathrm{HOI}},\quad \Delta f_{\mathrm{Athena}} \approx \Delta f_{\mathrm{HOI}}$};
+\node[evalbox, below=2.55cm of inp, minimum width=5.6cm] (res) {Differential \& Metamorphic Audit\\$\mathbf{r}_t = \mathbf{x}_t^{\mathrm{Athena}} - \mathbf{x}_t^{\mathrm{HOI}},\quad \Delta f_{\mathrm{Athena}} \approx \Delta f_{\mathrm{HOI}}$};
 
-\node[whitebox, below left=0.95cm and 0.3cm of res, minimum width=3.5cm] (cal) {Calibration $\hat{\boldsymbol{\psi}}$ \&\\Structural Code Fixes ($\boldsymbol{\delta}$)};
-\node[optbox, below right=0.95cm and 0.3cm of res, minimum width=3.7cm] (rob) {Domain-Randomized CVaR\\$\hat{\boldsymbol{\theta}}^* = \arg\max_{\boldsymbol{\theta}} J_{\mathrm{rob}}(\boldsymbol{\theta})$};
+\node[whitebox, below left=0.95cm and 0.25cm of res, minimum width=3.5cm] (cal) {Calibration $\hat{\boldsymbol{\psi}}$ \&\\Structural Code Fixes ($\boldsymbol{\delta}$)};
+\node[optbox, below right=0.95cm and 0.25cm of res, minimum width=3.7cm] (rob) {Domain-Randomized CVaR\\$\hat{\boldsymbol{\theta}}^* = \arg\max_{\boldsymbol{\theta}} J_{\mathrm{rob}}(\boldsymbol{\theta})$};
 
 \draw[arr] (inp.south west) -- (wb.north);
 \draw[arr] (inp.south east) -- (bb.north);
@@ -253,8 +257,9 @@ Let $(\mathbf{x}_0, \mathbf{u}_{0:T})$ be a shared initial state and control seq
 \draw[arr] (bb.south) -- node[right, font=\scriptsize, xshift=2pt] {$\mathbf{x}_t^{\mathrm{HOI}}$} (res.north east);
 \draw[arr] (res.south west) -- (cal.north);
 \draw[arr] (res.south east) -- node[right, font=\scriptsize, xshift=2pt] {$\hat{P}_{\boldsymbol{\psi}}$} (rob.north);
-\draw[arr, dashed, draw=blue!65!black] (cal.west) -- ++(-0.85,0) |- node[left, pos=0.25, font=\scriptsize, align=center] {update\\$\boldsymbol{\psi}, f_{\mathrm{Athena}}$} (wb.west);
-\end{tikzpicture}
+\draw[arr, dashed, draw=blue!65!black] (cal.west) -- ++(-0.75,0) |- node[left, pos=0.25, font=\scriptsize, align=center] {update\\$\boldsymbol{\psi}, f_{\mathrm{Athena}}$} (wb.west);
+\end{tikzpicture}%
+}
 \caption{Closed-loop black-box validation and Sim-to-Real calibration architecture connecting the reconstructed white-box simulator (Athena) to the native \emph{Hearts of Iron IV} oracle.}
 \label{fig:sim2real}
 \end{figure}
@@ -390,20 +395,21 @@ Policy (\texttt{V2-B}) & Niche & $E[\bar{Z}_T]$ & $J_{\mathrm{CVaR}}$ & Peace & 
 
 Figures~\ref{fig:v2b} and~\ref{fig:gen3_04} illustrate respectively the \texttt{V2-B} multi-seed CVaR portfolio and horizon calibration, and the grouped time-evolution of all recorded decision variables $\mathbf{u}_t$ for the anti-gaming top policy \texttt{gen3\_04} under the additive 100-point objective~\eqref{eq:peace_obj}.
 
-\begin{figure}[h]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.96\textwidth]{figures/fig_v2b_comparaison.png}
 \caption{\texttt{V2-B} multi-seed CVaR portfolio, six-pillar Pareto frontier, and out-of-sample war-end date calibration.}
 \label{fig:v2b}
 \end{figure}
 
-\begin{figure}[h]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.96\textwidth]{figures/fig_gen3_04_decisions.png}
-\caption{Grouped temporal evolution of recorded decision variables $\mathbf{u}_t$ for \texttt{gen3\_04} ($1936\text{--}1944$): laws, military production allocations, division training, national focus branches, and fixed parameters $\boldsymbol{\theta}$.}
+\caption{Grouped temporal evolution of recorded decision variables $\mathbf{u}_t$ for \texttt{gen3\_04} (\texttt{V2-B}, $1936\text{--}1944$): laws, military production allocations, division training, national focus branches, and fixed parameters $\boldsymbol{\theta}$.}
 \label{fig:gen3_04}
 \end{figure}
 
+\clearpage
 \begin{thebibliography}{99}
 
 \bibitem[Auer et~al.(2002)]{auer2002}
