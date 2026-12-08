@@ -67,12 +67,12 @@ Règles gardées : aucune exécution numérique ni lancement du jeu sans l'avoir
 Estimation : travail sans jeu ≈ 82 h (A 4, B 21, C 18, G1 8, T1 3, H 13, S 10, D3 5) ; lots avec le jeu E ≈ 30 h et F ≈ 4 h de travail : total ≈ 116 h en séquentiel, ≈ 90 h avec le parallélisme A/B/C/T1 et S/H. Calcul sans jeu ≈ 8 h ; jeu ≈ 20–40 h. Les durées sont des estimations (± 50 %), à corriger dans l'état au fil des mesures.
 
 ## 5. Les 5 prochains lots (dans l'ordre)
-Faits : **A1** (2026-12-08) `hoi/objective_ger.py` + 11 tests, porte GA passée. **T1** (2026-12-08) `hoi/stats_tools.py` + 20 tests. **A2** (2026-12-08) `hoi/seed_roles.py` + 8 tests : carnet de graines à trois rôles (search, select, test), tirages déterministes et disjoints, graines historiques réservables, garde `require(role, graines)` qui lève `SeedReuse`, journal obligatoire (avec but) pour le rôle test, persistance sur disque. **À brancher aux lots S1, S3 et G1** : ils doivent tirer leurs graines du carnet et appeler `require` (l'arbre à rollouts utilise aujourd'hui des graines codées en dur : 1, 1000·phase + r + 1, 500 + r ; à remplacer au lot S3).
-1. **B1** Extraction du registre ψ : courte liste initiale par module (combat, ravitaillement, industrie), à valider avec toi.
-2. **C1** Extraction des créneaux (les 42 d'abord, traduits).
-3. **P1** Accélération : économies statistiques, cache des scripts (une mesure avant/après, annoncée).
-4. **S1** Entonnoir sur Z_GER, graines tirées du carnet.
-5. **B2** Branchement de ψ dans le moteur (porte GB).
+Faits : **A1** `hoi/objective_ger.py` (11 tests). **T1** `hoi/stats_tools.py` (20 tests). **A2** `hoi/seed_roles.py` (8 tests ; à brancher aux lots S1, S3, G1). **B1** (2026-12-08) `tools/build_registry.py` + `tests/test_registry.py` (6 tests) : registre de 20 entrées dans `output/registry.json` : 6 actives (les multiplicateurs existants) et 14 candidates (combat 4, ravitaillement 5, industrie 5), chacune avec sa valeur nominale retrouvée à sa source (fichier de définitions du jeu, constante d'Athena ou nombre à une ligne précise) ; la construction échoue si une source manque. **Liste candidate à valider par l'utilisateur** (voir la réponse du 2026-12-08). Notes pour B2 : `RETREAT_ORG` est une constante globale compilée par numba (à passer en argument) ; `industry.efficiency_gain` (0,001, industry.py:465) et `industry.model_change_keep` (0,7, industry.py:489) sont des nombres écrits en dur à remplacer par des constantes nommées.
+1. **C1** Extraction des créneaux (les 42 d'abord, traduits).
+2. **P1** Accélération : économies statistiques, cache des scripts (une mesure avant/après, annoncée).
+3. **S1** Entonnoir sur Z_GER, graines tirées du carnet.
+4. **B2** Branchement de ψ dans le moteur (porte GB), sur la liste validée.
+5. **C2** Correspondance des 42 paramètres avec les créneaux (porte GC).
 
 ## 6. Décisions de l'utilisateur (2026-12-08) et ce qui reste
 Tranchées :

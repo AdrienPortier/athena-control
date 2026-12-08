@@ -59,3 +59,4 @@ Détail, durées et portes : `docs/PLAN_V8.md`. Papier : quatre parties, théor�
 **Mise à jour 2026-12-08 (V8)** : A1 terminé (objectif Z_GER générique, 11 tests passés, `rollout_tree` branché). Prochains lots : T1, A2, B1, C1, P1. Aucune exécution en cours.
 **Mise à jour 2026-12-08 (V8)** : T1 terminé (`hoi/stats_tools.py`, 20 tests ; 31 tests au total avec A1). Prochains lots : A2, B1, C1, P1, S1. Aucune exécution en cours.
 **Mise à jour 2026-12-08 (V8)** : A2 terminé (`hoi/seed_roles.py`, 8 tests ; 39 tests au total avec A1 et T1). Prochains lots : B1, C1, P1, S1, B2. Aucune exécution en cours.
+**Mise à jour 2026-12-08 (V8)** : B1 terminé (registre de 20 entrées dont 14 candidates, 6 tests ; en attente de validation de la liste par l'utilisateur). Prochains lots : C1, P1, S1, B2, C2. Aucune exécution en cours.
