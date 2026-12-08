@@ -185,7 +185,7 @@ def collect_athena_trajectory(dates_by_tag, seed=0, historical=True, psi=None):
                 "xp_air": round(float(c.xp.get("air", 0.0)), 2),
                 "xp_navy": round(float(c.xp.get("navy", 0.0)), 2),
                 "states": float(len(w.owned.get(tag, ()))),
-                "surrender": round(float(eng.theatre.surrender(tag)) if hasattr(eng.theatre, "surrender") else 0.0, 4),
+                "surrender": round(float((eng.theatre.surrender(tag) if hasattr(eng.theatre, "surrender") else 0.0) or 0.0), 4),
             })
 
     if w.date in want:
