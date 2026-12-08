@@ -3,4 +3,4 @@ tags={
 	"Utilities"
 }
 name="Athena Telemetry (Read-Only)"
-supported_version="1.*"
+supported_version="1.20.*"
