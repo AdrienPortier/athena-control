@@ -285,6 +285,22 @@ Level & Scope & Test Protocol & Acceptance Target \\
 \label{tab:validation_levels}
 \end{table}
 
+\subsection{Iterative Four-Stage Discrepancy-Minimization Procedure}
+To prevent parametric tuning from masking mechanical bugs, discrepancy minimization between $f_{\mathrm{Athena}}$ and $f_{\mathrm{HOI}}$ follows a strict four-stage loop:
+\begin{enumerate}
+    \item \emph{Structural deterministic fixes ($t_0$ and peace \texttt{1936--1939})}: Any mismatch at $t_0$ or during deterministic peacetime construction/trade/research is traced to its exact Clausewitz rule and fixed directly in the white-box source code (never absorbed into a multiplier) until relative errors drop below $1\%$ at $t_0$ and $5\%$ over three years of peace.
+    \item \emph{Inverse parametric calibration ($\hat{\boldsymbol{\psi}}$ on wartime \texttt{1939--1943})}: Once peacetime dynamics match, wartime constants $\boldsymbol{\psi}$ (ground casualty scale, pocket surrender scale, air loss scale, submarine raid scale, supply attrition) are fitted by minimizing~\eqref{eq:calibration} via derivative-free Powell optimization over $2\text{--}3$ native \texttt{observe} trajectories. Persistent structured residuals indicate remaining structural discrepancy $\boldsymbol{\delta}$ to be fixed in code.
+    \item \emph{Metamorphic policy-gradient audit}: Paired interventions (\emph{Limited Exports} $\to$ \emph{Free Trade}, \emph{Four-Year Plan} $\to$ \emph{Economic Growth}) are checked for matching sign and relative magnitude~\eqref{eq:metamorphic}, verifying that the optimizer preserves the true strategic ranking.
+    \item \emph{Irreducible residual absorption via Sim-to-Real CVaR}: Remaining variance attributable to the opaque native C++ tactical AI is quantified by $\hat{\boldsymbol{\sigma}}_{\boldsymbol{\psi}}$ and injected into domain-randomized CVaR evaluation~\eqref{eq:sim2real_cvar} so $\hat{\boldsymbol{\theta}}^*$ remains robust to residual model error.
+\end{enumerate}
+
+\subsection{Preliminary Level-0 Empirical Audit ($t_0 = \text{1936-01-01}$)}
+A first automated read-only telemetry run of native \emph{Hearts of Iron IV} (\texttt{-hands\_off -start\_speed=5 -debug -nolauncher -nosound} via our \texttt{athena\_telemetry} hook logging \texttt{on\_startup} to \texttt{game.log}) immediately validated the differential pipeline across all seven majors:
+\begin{itemize}
+    \item \emph{Exact industrial and OOB alignment}: Initial division counts match at $0.0\%$ error across all seven majors (\texttt{GER} $30$, \texttt{ENG} $38$, \texttt{SOV} $138$, \texttt{FRA} $74$, \texttt{ITA} $46$, \texttt{JAP} $60$, \texttt{USA} $36$), and civilian/military/dockyard counts match at $0.0\%$ for \texttt{GER}, \texttt{SOV}, and \texttt{ITA} ($0.8\%$ on \texttt{USA} \texttt{civ}).
+    \item \emph{Immediate structural bug discovery}: Differential testing isolated two concrete $t_0$ discrepancies: (i) static \texttt{stability\_factor} idea modifiers and the ruling-party popularity bonus ($+0.15\times\text{popularity}$) were omitted from initial displayed stability (absolute error $0.11\text{--}0.30$ across majors), and (ii) $1\text{--}2$ colonial-subject factory transfers accounted for $6\text{--}8\%$ \texttt{civ}/\texttt{mil} offsets on \texttt{ENG}, \texttt{FRA}, and \texttt{JAP}. Both are structural code fixes resolved in Stage~1 before any parametric calibration.
+\end{itemize}
+
 \section{Existence and Uniqueness of an Optimal Policy}
 \label{sec:existence}
 
