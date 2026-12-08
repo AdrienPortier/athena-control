@@ -3,6 +3,8 @@
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
 \usepackage{hyperref}
 \usepackage[margin=2.5cm]{geometry}
 
@@ -141,6 +143,94 @@ To search $\Theta$ systematically under CPU constraints, we use a four-pass chec
 \begin{remark}[CPU Acceleration Strategy: Hybrid Caching and Compiled Kernels]
 Because Athena executes discrete Clausewitz rules, graphs, and dynamic dictionaries, GPU accelerators (such as free Google Colab T4 instances with only $2$ vCPUs) do not speed up simulation. Instead, horizontal CPU parallelism (\texttt{--workers N} on multi-core workstations or on-demand 32--64 vCPU cloud nodes) scales linearly, while keeping $95\%$ of the simulator in pure Python for rapid feature iteration and compiling only the hot combat/graph inner loops via Cython or Rust (\texttt{PyO3}) yields $3\text{--}10\times$ per-core speedups without rewriting the engine.
 \end{remark}
+
+\section{Black-Box Validation, System Identification, and Sim-to-Real Calibration}
+\label{sec:validation}
+
+Before trusting an optimal policy $\hat{\boldsymbol{\theta}}^*$ discovered by a reconstructed simulator, one must quantify and minimize the discrepancy between the white-box model $f_{\mathrm{Athena}}(\cdot; \boldsymbol{\psi})$ (parameterized by internal engine constants $\boldsymbol{\psi}$, e.g., combat exchange rates, attrition, pocket thresholds, air/naval loss coefficients) and the reference black-box game $f_{\mathrm{HOI}}$ (\emph{Hearts of Iron IV}). An uncalibrated simulator exposes optimization to \emph{model gaming}: the optimizer exploits artifacts of $f_{\mathrm{Athena}}$ that do not transfer to $f_{\mathrm{HOI}}$.
+
+\subsection{Differential Testing, Metamorphic Gradients, and System Identification}
+Let $(\mathbf{x}_0, \mathbf{u}_{0:T})$ be a shared initial state and control sequence executed on both systems. We formalize fidelity through four complementary mechanisms (Figure~\ref{fig:sim2real}):
+\begin{enumerate}
+    \item \emph{Differential testing and trajectory residuals}: For each test scenario $k$, we measure the state residual
+    \begin{equation}
+    \label{eq:residual}
+    \mathbf{r}_t^{(k)}(\boldsymbol{\psi}) = \mathbf{x}_t^{\mathrm{Athena}}\bigl(\mathbf{u}_{0:t}^{(k)}; \boldsymbol{\psi}\bigr) - \mathbf{x}_t^{\mathrm{HOI}}\bigl(\mathbf{u}_{0:t}^{(k)}\bigr).
+    \end{equation}
+    Active differential testing selects probe scenarios $\mathbf{u}^{(k)}$ that maximize $\|\mathbf{r}_t^{(k)}\|_{\mathbf{W}}$ to uncover omitted rules or implementation bugs rapidly.
+    \item \emph{Metamorphic testing and rank consistency}: For policy optimization, matching \emph{marginal policy effects} is at least as critical as matching absolute levels. For paired controls $(\mathbf{u}, \mathbf{u}')$ differing by a single lever (e.g., \emph{Limited Exports} $\to$ \emph{Free Trade}, or \emph{Four-Year Plan} $\to$ \emph{Economic Growth}), we require directional and quantitative agreement of the policy difference:
+    \begin{equation}
+    \label{eq:metamorphic}
+    \Delta \mathbf{x}_T^{\mathrm{Athena}}(\mathbf{u} \to \mathbf{u}') \approx \Delta \mathbf{x}_T^{\mathrm{HOI}}(\mathbf{u} \to \mathbf{u}'),
+    \end{equation}
+    together with high Spearman rank correlation $\rho \ge 0.80$ across a portfolio of contrasting strategies.
+    \item \emph{System identification and structural discrepancy}: Given a calibration set of black-box trajectories $\{(\mathbf{u}^{(k)}, \mathbf{x}_{0:T}^{\mathrm{HOI},(k)})\}_{k=1}^{K}$, internal parameters $\boldsymbol{\psi}$ are calibrated via weighted nonlinear least squares:
+    \begin{equation}
+    \label{eq:calibration}
+    \hat{\boldsymbol{\psi}} = \arg\min_{\boldsymbol{\psi} \in \Psi} \sum_{k=1}^{K} \sum_{t \in \mathcal{T}} \bigl\|\mathbf{r}_t^{(k)}(\boldsymbol{\psi})\bigr\|_{\mathbf{W}}^2.
+    \end{equation}
+    Residual errors that vanish under $\hat{\boldsymbol{\psi}}$ are \emph{parametric}; systematic residuals that persist define the \emph{structural discrepancy} $\boldsymbol{\delta}(\mathbf{x}_t, \mathbf{u}_t) = f_{\mathrm{HOI}}(\mathbf{x}_t, \mathbf{u}_t) - f_{\mathrm{Athena}}(\mathbf{x}_t, \mathbf{u}_t; \hat{\boldsymbol{\psi}})$ and guide targeted mechanical fixes in the white-box code.
+    \item \emph{Residual dynamics and domain-randomized CVaR}: For opaque black-box subsystems (e.g., native C++ tactical AI), an empirical residual corrector $\hat{\boldsymbol{\delta}}_\phi(\mathbf{x}_t, \mathbf{u}_t)$ can be learned on top of the mechanistic transition, $\mathbf{x}_{t+1} = f_{\mathrm{Athena}}(\mathbf{x}_t, \mathbf{u}_t; \hat{\boldsymbol{\psi}}) + \hat{\boldsymbol{\delta}}_\phi(\mathbf{x}_t, \mathbf{u}_t)$. Moreover, to guarantee \emph{Sim-to-Real} policy transfer, the outer optimizer evaluates CVaR not only over random seeds $S$ but also over a calibrated uncertainty distribution $\boldsymbol{\psi} \sim \hat{P}_{\boldsymbol{\psi}}$ centered at $\hat{\boldsymbol{\psi}}$:
+    \begin{equation}
+    \label{eq:sim2real_cvar}
+    J_{\mathrm{rob}}(\boldsymbol{\theta}) = (1 - \eta)\,E_{S,\boldsymbol{\psi}}\bigl[\bar{Z}_T(\boldsymbol{\theta}, S, \boldsymbol{\psi})\bigr] + \eta\,\mathrm{CVaR}_\alpha^{S,\boldsymbol{\psi}}\bigl(\bar{Z}_T(\boldsymbol{\theta}, S, \boldsymbol{\psi})\bigr).
+    \end{equation}
+\end{enumerate}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+    font=\small,
+    node distance=0.85cm and 1.3cm,
+    box/.style={rectangle, rounded corners=3pt, draw=black!75, thick, align=center, minimum height=1.0cm, minimum width=3.1cm, fill=white},
+    whitebox/.style={box, fill=blue!6, draw=blue!65!black},
+    blackbox/.style={box, fill=gray!18, draw=black!85},
+    evalbox/.style={box, fill=orange!8, draw=orange!70!black},
+    optbox/.style={box, fill=green!7, draw=green!55!black},
+    arr/.style={-{Stealth[length=2.4mm]}, thick, draw=black!80}
+]
+\node[box, minimum width=4.2cm] (inp) {Shared input scenario\\$(\mathbf{x}_0,\;\mathbf{u}_{0:T})$};
+
+\node[whitebox, below left=0.95cm and 0.9cm of inp] (wb) {\textbf{White-Box Engine}\\Athena $f_{\mathrm{Athena}}(\cdot;\,\boldsymbol{\psi})$};
+\node[blackbox, below right=0.95cm and 0.9cm of inp] (bb) {\textbf{Black-Box Oracle}\\HOI4 $f_{\mathrm{HOI}}$ (\texttt{.hoi4} / \texttt{game.log})};
+
+\node[evalbox, below=2.6cm of inp, minimum width=5.6cm] (res) {Differential \& Metamorphic Audit\\$\mathbf{r}_t = \mathbf{x}_t^{\mathrm{Athena}} - \mathbf{x}_t^{\mathrm{HOI}},\quad \Delta f_{\mathrm{Athena}} \approx \Delta f_{\mathrm{HOI}}$};
+
+\node[whitebox, below left=0.95cm and 0.3cm of res, minimum width=3.5cm] (cal) {Calibration $\hat{\boldsymbol{\psi}}$ \&\\Structural Code Fixes ($\boldsymbol{\delta}$)};
+\node[optbox, below right=0.95cm and 0.3cm of res, minimum width=3.7cm] (rob) {Domain-Randomized CVaR\\$\hat{\boldsymbol{\theta}}^* = \arg\max_{\boldsymbol{\theta}} J_{\mathrm{rob}}(\boldsymbol{\theta})$};
+
+\draw[arr] (inp.south west) -- (wb.north);
+\draw[arr] (inp.south east) -- (bb.north);
+\draw[arr] (wb.south) -- node[left, font=\scriptsize, xshift=-2pt] {$\mathbf{x}_t^{\mathrm{Athena}}$} (res.north west);
+\draw[arr] (bb.south) -- node[right, font=\scriptsize, xshift=2pt] {$\mathbf{x}_t^{\mathrm{HOI}}$} (res.north east);
+\draw[arr] (res.south west) -- (cal.north);
+\draw[arr] (res.south east) -- node[right, font=\scriptsize, xshift=2pt] {$\hat{P}_{\boldsymbol{\psi}}$} (rob.north);
+\draw[arr, dashed, draw=blue!65!black] (cal.west) -- ++(-0.85,0) |- node[left, pos=0.25, font=\scriptsize, align=center] {update\\$\boldsymbol{\psi}, f_{\mathrm{Athena}}$} (wb.west);
+\end{tikzpicture}
+\caption{Closed-loop black-box validation and Sim-to-Real calibration architecture connecting the reconstructed white-box simulator (Athena) to the native \emph{Hearts of Iron IV} oracle.}
+\label{fig:sim2real}
+\end{figure}
+
+\subsection{Five-Level Hierarchical Validation Protocol}
+To isolate errors before compounding them, validation proceeds hierarchically across five levels (Table~\ref{tab:validation_levels}) using native plain-text HOI4 saves (\texttt{save\_as\_binary=no}) and a lightweight monthly telemetry hook (\texttt{on\_monthly} writing structured state rows to \texttt{game.log}).
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Level & Scope & Test Protocol & Acceptance Target \\
+\midrule
+0 & Initial state $t_0$ (\texttt{1936-01-01}) & Day-0 save across 7 majors & $< 1\%$ on all discrete counters \\
+1 & Deterministic peace (\texttt{1936--1939}) & Isolated 4YP/Growth, Free Trade, MEFO, prod & $< 5\%$ factories/stocks, $\pm 3\text{ d}$ techs \\
+2 & Isolated combat \& logistics & Poland 1939, Channel air, U-boats, occupation & $\pm 20\%$ duration, $\pm 25\text{--}30\%$ losses \\
+3 & Full historical AI (\texttt{1936--1943}) & 3--5 HOI4 \texttt{observe} runs vs.\ 10 Athena seeds & Real runs inside $[P_{10}, P_{90}]$ envelope \\
+4 & Strategic transfer (A/B ranking) & 4 contrasting policies replayed to \texttt{1939--1940} & Spearman rank $\rho \ge 0.80$ \\
+\bottomrule
+\end{tabular}
+\caption{Hierarchical five-level validation protocol for Athena against \emph{Hearts of Iron IV}.}
+\label{tab:validation_levels}
+\end{table}
 
 \section{Existence and Uniqueness of an Optimal Policy}
 \label{sec:existence}
