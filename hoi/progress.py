@@ -53,12 +53,15 @@ def eta_from_durations(durations: list[float], remaining: int) -> dict:
 
 
 def eta_from_game_date(frac: float, wall_elapsed_s: float, samples_s: float | None = None,
-                       years_total: float = 12.0) -> dict:
-    """Audit en jeu : progression frac ∈ [0,1] de la période de jeu ; débit mesuré après 2 min sinon a priori."""
+                       years_total: float = 12.0, kind: str = "hoi4") -> dict:
+    """Progression frac ∈ [0,1] de la période simulée. HOI4 réel : débit mesuré après 2 min, sinon a priori
+    (≈ 9 min par année de jeu). Moteur Athena : pas d'a priori (son débit dépend de la guerre), mesure après 20 s."""
     frac = min(max(frac, 0.0), 1.0)
     if frac >= 1.0:
         return {"mean_s": 0.0, "basis": "terminé"}
-    if wall_elapsed_s >= 120 and frac > 0.005:
+    if kind != "hoi4" and (wall_elapsed_s < 20 or frac <= 0.005):
+        return {"mean_s": None, "low_s": None, "high_s": None, "basis": "pas encore de mesure (moteur Athena : débit variable)"}
+    if (wall_elapsed_s >= 120 or kind != "hoi4") and frac > 0.005:
         rate = frac / wall_elapsed_s
         basis = f"débit mesuré sur {wall_elapsed_s/60:.1f} min"
     else:
@@ -67,8 +70,22 @@ def eta_from_game_date(frac: float, wall_elapsed_s: float, samples_s: float | No
     return {"mean_s": (1.0 - frac) / rate, "basis": basis}
 
 
+KINDS = {
+    "athena": "Moteur Athena (simulation Python)",
+    "hoi4": "En jeu (HOI4 réel)",
+    "bench": "Banc mathématique (sans moteur)",
+    "analyse": "Analyse / figures / papier",
+    "mixte": "Moteur Athena + jeu HOI4",
+}
+
+
 class Progress:
-    def __init__(self, run_id: str, title: str, state_dir: str | None = None):
+    def __init__(self, run_id: str, title: str, state_dir: str | None = None, kind: str = "athena",
+                 detail: str = ""):
+        if kind not in KINDS:
+            raise ValueError(f"kind inconnu : {kind} (attendu : {sorted(KINDS)})")
+        self.kind = kind
+        self.detail = detail            # précision libre : graine, politique, ψ, machine…
         self.run_id = run_id
         self.title = title
         self.dir = state_dir or STATE_DIR
@@ -171,7 +188,8 @@ class Progress:
         if self.status != "running":
             return {"mean_s": 0.0, "low_s": 0.0, "high_s": 0.0, "basis": self.status}
         if self.game is not None:
-            e = eta_from_game_date(self.game["fraction"], now - self.t0, years_total=self.game["years_total"])
+            e = eta_from_game_date(self.game["fraction"], now - self.t0, years_total=self.game["years_total"],
+                                   kind="hoi4" if self.kind in ("hoi4", "mixte") else "athena")
             e.setdefault("low_s", e["mean_s"] * 0.8 if e["mean_s"] is not None else None)
             e.setdefault("high_s", e["mean_s"] * 1.3 if e["mean_s"] is not None else None)
             return e
@@ -200,6 +218,7 @@ class Progress:
         eta_t = None if eta.get("mean_s") is None else _iso(now + eta["mean_s"])
         return {
             "run_id": self.run_id, "title": self.title, "status": self.status,
+            "kind": self.kind, "kind_label": KINDS[self.kind], "detail": self.detail,
             "stage": self.stage_name, "stage_done": self.stage_done, "stage_total": self.stage_total,
             "unit": self.unit, "global_fraction": glob_frac, "note": self.note,
             "started": _iso(self.t0), "elapsed_s": now - self.t0, "eta": eta, "eta_clock": eta_t,

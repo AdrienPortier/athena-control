@@ -38,7 +38,7 @@ def test_failure_alerts(tmp_path):
 
 
 def test_game_date_eta(tmp_path):
-    p = P.Progress("t3", "audit", state_dir=str(tmp_path))
+    p = P.Progress("t3", "audit", state_dir=str(tmp_path), kind="hoi4")
     p.set_game_date("1942-01-01", "1936-01-01", "1948-01-01")
     s = p.snapshot()
     assert abs(s["global_fraction"] - 0.5) < 0.01
@@ -58,3 +58,20 @@ def test_eta_formula_range():
     assert e["mean_s"] == 10.0 and e["low_s"] == e["high_s"] == 10.0
     e = P.eta_from_durations([1.0, 3.0], 4)
     assert e["low_s"] < e["mean_s"] < e["high_s"]
+
+
+def test_kind_is_recorded_and_validated(tmp_path):
+    import pytest
+    p = P.Progress("k1", "audit", state_dir=str(tmp_path), kind="hoi4", detail="1936->1948, politique lhd_021")
+    s = p.snapshot()
+    assert s["kind"] == "hoi4" and "HOI4" in s["kind_label"] and s["detail"].startswith("1936")
+    assert P.Progress("k2", "x", state_dir=str(tmp_path)).snapshot()["kind"] == "athena"   # défaut : moteur
+    with pytest.raises(ValueError):
+        P.Progress("k3", "x", state_dir=str(tmp_path), kind="inconnu")
+
+
+def test_engine_eta_has_no_hoi4_prior(tmp_path):
+    p = P.Progress("t4", "sim", state_dir=str(tmp_path), kind="athena")
+    p.set_game_date("1939-01-01", "1936-01-01", "1944-06-01")
+    s = p.snapshot()
+    assert s["eta"]["mean_s"] is None and "pas encore" in s["eta"]["basis"]

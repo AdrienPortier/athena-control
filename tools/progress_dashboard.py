@@ -17,7 +17,8 @@ h2{margin:0 0 4px;font-size:17px}.sub{color:#666;font-size:13px;margin-bottom:8p
 .bar{height:14px;background:#e8e8e8;border-radius:7px;overflow:hidden}.bar>div{height:100%;background:#2a78c8}
 .done .bar>div{background:#2e8b57}.failed .bar>div,.dead .bar>div{background:#c0392b}
 .k{display:grid;grid-template-columns:150px 1fr;gap:2px 10px;font-size:14px;margin-top:8px}.k b{color:#555;font-weight:600}
-.alert{color:#c0392b;font-size:13px}.tag{font-size:12px;padding:1px 8px;border-radius:9px;background:#eef;margin-left:8px}
+.alert{color:#c0392b;font-size:13px}.kind{font-size:12px;padding:2px 9px;border-radius:9px;margin-left:8px;font-weight:600;color:#fff}.k-athena{background:#2a78c8}.k-hoi4{background:#c0580f}.k-bench{background:#6b6b6b}.k-analyse{background:#7a4fa3}.k-mixte{background:#1b8a6b}
+.tag{font-size:12px;padding:1px 8px;border-radius:9px;background:#eef;margin-left:8px}
 </style><body><h1 style="font-size:20px">Suivi des exécutions</h1><div id="r">Chargement…</div>
 <script>
 const f=s=>{if(s==null)return'?';s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;
@@ -27,10 +28,10 @@ document.getElementById('r').innerHTML=d.length?d.map(r=>{
 const e=r.eta||{},pct=(100*r.global_fraction).toFixed(1),cls=r.dead?'dead':r.status;
 const clock=r.eta_clock?r.eta_clock.slice(11,16):'?';
 const res=Object.entries(r.results||{}).map(([k,v])=>`${k} = ${typeof v==='number'?v.toFixed(3):v}`).join(' · ');
-const g=r.game?`<b>Jeu</b><span>${r.game.current} → ${r.game.end} · instance ${r.game.instance_alive?'vivante':'<span class=alert>ARRÊTÉE</span>'}</span>`:'';
+const hoi=(r.kind==='hoi4'||r.kind==='mixte');const g=r.game?`<b>${hoi?'Date de jeu HOI4':'Date simulée (moteur)'}</b><span>${r.game.current} → ${r.game.end}${hoi?' · instance HOI4 '+(r.game.instance_alive?'vivante':'<span class=alert>ARRÊTÉE</span>'):''}</span>`:'';
 const idle=(r.status==='running'&&r.idle_s>120)?`<div class=alert>Aucun progrès depuis ${f(r.idle_s)}</div>`:'';
-return `<div class="run ${cls}"><h2>${r.title}<span class=tag>${r.dead?'MORT ?':r.status}</span></h2>
-<div class=sub>${r.run_id} · démarré ${r.started.slice(0,16).replace('T',' ')}</div>
+return `<div class="run ${cls}"><h2>${r.title}<span class='kind k-${r.kind||'athena'}'>${r.kind_label||'non précisé'}</span><span class=tag>${r.dead?'MORT ?':r.status}</span></h2>
+<div class=sub>${r.detail?r.detail+' · ':''}${r.run_id} · démarré ${r.started.slice(0,16).replace('T',' ')}</div>
 <div class=bar><div style="width:${pct}%"></div></div>
 <div class=k><b>Avancement</b><span>${pct} %</span>
 <b>Étape</b><span>${r.stage||'-'} (${r.stage_done}/${r.stage_total} ${r.unit})</span>

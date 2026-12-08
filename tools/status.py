@@ -20,6 +20,7 @@ def render(recs: list[dict]) -> str:
     for r in recs:
         st = "MORT?" if stale(r) else r["status"]
         lines.append(f"{r['run_id']}  ·  {r['title']}  ·  {st}")
+        lines.append(f"  type  : {r.get('kind_label', 'non précisé')}" + (f" — {r['detail']}" if r.get("detail") else ""))
         lines.append(f"  étape : {r['stage'] or '-'}  ({r['stage_done']}/{r['stage_total']} {r['unit']})")
         lines.append(f"  global: {bar(r['global_fraction'])}")
         e = r["eta"]
@@ -31,7 +32,9 @@ def render(recs: list[dict]) -> str:
             lines.append(f"  temps : écoulé {fmt_dur(r['elapsed_s'])} · restant : pas encore de mesure")
         if r.get("game"):
             g = r["game"]
-            lines.append(f"  jeu   : {g['current']} → {g['end']} · instance {'vivante' if g['instance_alive'] else 'ARRÊTÉE'}")
+            where = "date de jeu HOI4" if r.get("kind") in ("hoi4", "mixte") else "date simulée (moteur)"
+            alive = f" · instance HOI4 {'vivante' if g['instance_alive'] else 'ARRÊTÉE'}" if r.get("kind") in ("hoi4", "mixte") else ""
+            lines.append(f"  {where} : {g['current']} → {g['end']}{alive}")
         if r.get("results"):
             lines.append("  résultats provisoires : " + ", ".join(f"{k}={v}" for k, v in r["results"].items()))
         if r["status"] == "running" and r["idle_s"] > 120:
