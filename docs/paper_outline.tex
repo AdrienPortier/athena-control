@@ -885,6 +885,43 @@ The numerical campaigns run before this formalization are exploratory: wartime r
 \section{Checks of the machinery on toy and planted problems}\label{sec:checks}
 The components of Parts~I--III were implemented and tested before any large campaign. These checks concern \emph{the code and the statistics}, on toy functions or on the unchanged engine; they are not results about the game, and they are not evidence that Assumption~\ref{ass:conv} holds. The planted-game experiment (a hidden engine playing the role of $f_{\mathrm H}$, with $\nu=0$ and $\nu>0$) is the numerical test of Theorem~\ref{thm:conv}; its results will be added here when it has run.
 
+\subsection{The planted game: a fake game to test the method}\label{sec:planted}
+\paragraph{Why it is needed.} The method claims that, for a fixed objective, calibrating Athena on audits in the game and optimizing in Athena ends with a policy that is nearly optimal in the game (Theorem~\ref{thm:conv}). We cannot check this claim on the real game, because we do not know the best policy of the real game and each real game costs about an hour. We therefore build a \emph{fake game} whose rules we know completely, run the whole method against it as if it were the real game, and compare the outcome with the truth that we planted.
+
+\paragraph{What the fake game is.} It is a second copy of Athena, called the \emph{hidden engine} $f_{\mathrm H}$, in which a few engine constants are secretly changed: the registry parameters take values $\psi^\star\neq 1$ (for example a faster factory construction or stronger supply). The method plays the role of the experimenter and does not know $\psi^\star$. It only sees what it would see in the real game: scores of games it chooses to play (Assumption~\ref{ass:conv}(E)). The simulator $f_{\mathrm A}(\cdot;\psi)$ is the ordinary Athena with the registry set to $\psi$, starting from $\psi=1$.
+
+\paragraph{The procedure.} One run of the experiment is Procedure~\ref{proc:loops} with the hidden engine in place of the game:
+\begin{enumerate}
+\item \emph{Search} (B3). Using $f_{\mathrm A}(\cdot;\hat\psi_k)$, find good candidate policies with the funnel.
+\item \emph{Audit} (B2). Choose a few of them with the audit rule (largest distance to what was already audited, plus an exploration term) and \emph{play them in the hidden engine}, with several seeds each, to obtain $\hat J_{\mathrm H}(a)$.
+\item \emph{Calibrate} (B1). Choose $\hat\psi_{k+1}$ so that $f_{\mathrm A}(a;\hat\psi_{k+1})$ matches $\hat J_{\mathrm H}(a)$ on the audited policies.
+\item \emph{Measure and test.} Compute the audited discrepancy $\delta$, the accuracy $t_k$ and the bound $\delta_k$ of Theorem~\ref{thm:conv}, and the stopping tests C1--C5. If they do not all hold, return to step 1.
+\end{enumerate}
+At the end we open the hidden engine and compare with the truth: how far $\hat\psi$ is from $\psi^\star$, how well $f_{\mathrm A}(\cdot;\hat\psi)$ reproduces $f_{\mathrm H}$ on policies that were \emph{not} audited, and how much value is lost by the final policy with respect to the best policy of $f_{\mathrm H}$ (found separately, at a cost that the real game would not allow). Figure~\ref{fig:planted} shows the process.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[bb, text width=4.6cm, align=center] (H) at (4.6,0) {\textbf{Hidden engine} $f_{\mathrm H}$: Athena with secret $\psi^\star$ (plays the role of the game)};
+\node[wb, text width=4.6cm, align=center] (A) at (-4.6,0) {\textbf{Athena} $f_{\mathrm A}(\cdot;\hat\psi_k)$, starting at $\psi=1$ (the simulator)};
+\node[ob, text width=4.6cm, align=center] (S) at (-4.6,-2.6) {\textbf{1. Search} candidate policies in Athena (funnel)};
+\node[au, text width=4.6cm, align=center] (P) at (4.6,-2.6) {\textbf{2. Audit} play a few candidates in the hidden engine, several seeds each};
+\node[wb, text width=4.6cm, align=center] (C) at (0,-5.2) {\textbf{3. Calibrate} $\hat\psi_{k+1}$ so that Athena matches the audited scores};
+\node[bx, draw=red!60!black, fill=red!5, text width=4.6cm, align=center] (T) at (0,-7.4) {\textbf{4. Test} $\delta$, $t_k$, $\delta_k$ and C1--C5; stop or return to 1};
+\node[ob, text width=11.2cm, align=center] (V) at (0,-9.9) {\textbf{Open the hidden engine and compare with the truth:} $\hat\psi$ against $\psi^\star$; error of Athena on unaudited policies; value lost with respect to the best policy of $f_{\mathrm H}$};
+\draw[da] (A)--(S); \draw[da] (H)--(P);
+\draw[ar] (S)--node[lb,above]{candidates}(P);
+\draw[ar] (P.south) -- ++(0,-1.0) -- (4.6,-5.2) -- (C.east);
+\draw[ar] (C.west) -- (-4.6,-5.2) -- (S.south);
+\draw[ar] (C)--(T);
+\draw[ar] (T)--(V);
+\end{tikzpicture}
+\caption{The planted-game experiment. The hidden engine is a copy of Athena with secret parameters; the method sees only the scores of the games it plays there. Only at the end is the secret revealed and compared with what the method found.}\label{fig:planted}
+\end{figure}
+
+\paragraph{Two cases.} In the case $\nu=0$ the secret $\psi^\star$ lies among the registry parameters that the method may calibrate; the theorem predicts that $\delta_k$ falls to the noise level and the loss is at most $2\delta_k+\varepsilon_k$. In the case $\nu>0$ the secret changes a constant that is \emph{not} in the registry; the method cannot match the hidden engine exactly, and the experiment checks that it reports a residual discrepancy instead of claiming convergence (stopping test C5).
+
+\paragraph{What it proves and what it does not.} A success shows that the loop, the statistics and the stopping tests work when the model is correct up to $\nu$ and the game is a noisy simulator of the same family. It does not show that Athena reproduces the real game: the hidden engine shares all the code of Athena, so every mechanic that Athena lacks is lacking in both. Only the audits in the real game can address that, and this is the role of the later campaigns.
+
 \begin{table}[htbp]\centering\small
 \begin{tabular}{@{}p{3.3cm}p{5.2cm}p{6.2cm}@{}}
 \hline

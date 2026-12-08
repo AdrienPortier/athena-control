@@ -19,3 +19,9 @@
 \contentsline {part}{IV\hspace {1em}What earlier experiments showed}{20}{part.4}%
 \contentsline {section}{\numberline {12}Lessons from earlier experiments}{20}{section.12}%
 \contentsline {section}{\numberline {13}Checks of the machinery on toy and planted problems}{20}{section.13}%
+\contentsline {subsection}{\numberline {13.1}The planted game: a fake game to test the method}{21}{subsection.13.1}%
+\contentsline {paragraph}{Why it is needed.}{21}{section*.2}%
+\contentsline {paragraph}{What the fake game is.}{21}{section*.3}%
+\contentsline {paragraph}{The procedure.}{21}{section*.4}%
+\contentsline {paragraph}{Two cases.}{21}{section*.5}%
+\contentsline {paragraph}{What it proves and what it does not.}{21}{section*.6}%
