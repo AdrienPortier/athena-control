@@ -67,12 +67,12 @@ Règles gardées : aucune exécution numérique ni lancement du jeu sans l'avoir
 Estimation : travail sans jeu ≈ 82 h (A 4, B 21, C 18, G1 8, T1 3, H 13, S 10, D3 5) ; lots avec le jeu E ≈ 30 h et F ≈ 4 h de travail : total ≈ 116 h en séquentiel, ≈ 90 h avec le parallélisme A/B/C/T1 et S/H. Calcul sans jeu ≈ 8 h ; jeu ≈ 20–40 h. Les durées sont des estimations (± 50 %), à corriger dans l'état au fil des mesures.
 
 ## 5. Les 5 prochains lots (dans l'ordre)
-Faits : **A1** (2026-12-08) `hoi/objective_ger.py` + 11 tests, porte GA passée. **T1** (2026-12-08) `hoi/stats_tools.py` + 20 tests (Wilson comparé à scipy, exemple du papier n = 1521 pour K = 50, couverture par tirages, contrôle d'erreur du TOST, CVaR égal à la forme de Rockafellar–Uryasev) ; `objective_ger.mean_cvar` utilise maintenant le CVaR exact (poids fractionnaire au bord).
-1. **A2** Séparation des graines (sans calcul).
-2. **B1** Extraction du registre ψ : courte liste initiale par module (combat, ravitaillement, industrie), à valider avec toi.
-3. **C1** Extraction des créneaux (les 42 d'abord, traduits).
-4. **P1** Accélération : économies statistiques, cache des scripts (une mesure avant/après, annoncée).
-5. **S1** Entonnoir sur Z_GER (graines fraîches en dernière passe).
+Faits : **A1** (2026-12-08) `hoi/objective_ger.py` + 11 tests, porte GA passée. **T1** (2026-12-08) `hoi/stats_tools.py` + 20 tests. **A2** (2026-12-08) `hoi/seed_roles.py` + 8 tests : carnet de graines à trois rôles (search, select, test), tirages déterministes et disjoints, graines historiques réservables, garde `require(role, graines)` qui lève `SeedReuse`, journal obligatoire (avec but) pour le rôle test, persistance sur disque. **À brancher aux lots S1, S3 et G1** : ils doivent tirer leurs graines du carnet et appeler `require` (l'arbre à rollouts utilise aujourd'hui des graines codées en dur : 1, 1000·phase + r + 1, 500 + r ; à remplacer au lot S3).
+1. **B1** Extraction du registre ψ : courte liste initiale par module (combat, ravitaillement, industrie), à valider avec toi.
+2. **C1** Extraction des créneaux (les 42 d'abord, traduits).
+3. **P1** Accélération : économies statistiques, cache des scripts (une mesure avant/après, annoncée).
+4. **S1** Entonnoir sur Z_GER, graines tirées du carnet.
+5. **B2** Branchement de ψ dans le moteur (porte GB).
 
 ## 6. Décisions de l'utilisateur (2026-12-08) et ce qui reste
 Tranchées :
