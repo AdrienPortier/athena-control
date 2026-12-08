@@ -73,12 +73,14 @@ Estimation : travail sans jeu ≈ 82 h (A 4, B 21, C 18, G1 8, T1 3, H 13, S 10,
 4. **C1** Extraction des créneaux (dépend de la décision n°2).
 5. **A2** Séparation des graines.
 
-## 6. Ce qui exige l'utilisateur
-1. Registre ψ : toutes les constantes des fichiers du jeu, ou une liste choisie par module ?
-2. Les 42 créneaux de V2-C : gardés puis traduits, ou regénérés depuis les fichiers ?
-3. Marges ε_eq (0,10 recherche, 0,05 final : défauts non confirmés).
-4. Échéances : T_ω = 1948-01-01 pour le résultat final, 1943-06 pour les essais de méthode.
-5. Accord avant les deux premières exécutions numériques : S3 (arbre vs plat) et H2 (jeu planté).
+## 6. Décisions de l'utilisateur (2026-12-08) et ce qui reste
+Tranchées :
+1. **Registre ψ : on commence petit et on étend** (c'est la règle de croissance du papier). Registre initial = une courte liste de constantes par module, en commençant par le combat, le ravitaillement et l'industrie, que je propose et que tu valides au lot B1 ; la procédure d'expansion ajoute des entrées seulement quand la calibration stagne.
+2. **42 créneaux** : explication demandée ; je retiens par défaut « garder puis traduire » (cohérent avec « commencer petit et étendre », décision 1) : les 42 paramètres actuels forment le premier espace Π_0, traduits en créneaux et vérifiés par la porte GC, puis la croissance dégèle des créneaux tirés des fichiers du jeu. À corriger si tu préfères tout regénérer.
+3. **ε_eq : 0,10 en recherche, 0,05 en final** (confirmé).
+4. **Échéances : 1946-01-01 pour le résultat final, 1944-01-01 pour les essais de méthode** (je lis « 46 et 44 » ainsi ; correction bienvenue). Conséquence : une campagne coûte environ 25 min par cœur pour le final et environ 15 min pour un essai (extrapolation des profils, non mesurée au-delà de 1941).
+Reste :
+5. **Accord avant les deux premières exécutions numériques** de calcul sans jeu (S3 arbre/plat, H2 jeu planté) : à demander quand ces lots seront prêts, après P1 ; rien n'est lancé d'ici là.
 
 ## 7. Extensions : non historique, autres objectifs (multijoueur en réserve)
 Les deux premières extensions ne sont **pas** réalisées avant que ω_GER soit validé (porte GF, puis lots E). Mais le code des lots actuels doit leur laisser la porte ouverte ; c'est le coût réel à payer maintenant (contraintes C-x ci-dessous), le reste vient après.
