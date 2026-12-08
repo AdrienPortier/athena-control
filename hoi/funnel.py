@@ -43,7 +43,7 @@ class Result:
 
 def search(evaluate: Callable[[Sequence[float], int, int], float], candidates: Sequence[Sequence[float]], schedule: Sequence[Pass],
            book: SeedBook, objective: Objective, n_test: int = 16, final_level: int | None = None, delta: float = 0.05,
-           stall_eps: float = 0.0, budget_games: int | None = None) -> Result:
+           stall_eps: float = 0.0, budget_games: int | None = None, evaluate_many: Callable | None = None) -> Result:
     alive = list(range(len(candidates)))
     games, hist, stopped = 0, [], "schedule"
     best_prev = -np.inf
@@ -57,7 +57,12 @@ def search(evaluate: Callable[[Sequence[float], int, int], float], candidates: S
             break
         seeds = book.draw("select", p.n_seeds, f"passe {k} niveau {p.level}")
         book.require("select", seeds, "entonnoir")
-        scores = {i: [evaluate(candidates[i], s, p.level) for s in seeds] for i in alive}      # mêmes graines pour tous
+        if evaluate_many is not None:                                                         # évaluation par lot (parallèle) : liste de (u, graine, niveau)
+            jobs = [(candidates[i], s, p.level) for i in alive for s in seeds]
+            flat = evaluate_many(jobs)
+            scores = {i: list(flat[n * len(seeds):(n + 1) * len(seeds)]) for n, i in enumerate(alive)}
+        else:
+            scores = {i: [evaluate(candidates[i], s, p.level) for s in seeds] for i in alive}      # mêmes graines pour tous
         games += cost
         vals = {i: objective.value(scores[i]) for i in alive}
         order = sorted(alive, key=lambda i: (-vals[i], i))
@@ -73,7 +78,7 @@ def search(evaluate: Callable[[Sequence[float], int, int], float], candidates: S
     lvl = final_level if final_level is not None else (schedule[-1].level if schedule else 0)
     tseeds = book.draw("test", n_test, "estimation finale du vainqueur de l'entonnoir")
     book.require("test", tseeds, "estimation finale")
-    tscores = [evaluate(candidates[winner], s, lvl) for s in tseeds]
+    tscores = evaluate_many([(candidates[winner], s, lvl) for s in tseeds]) if evaluate_many is not None else [evaluate(candidates[winner], s, lvl) for s in tseeds]
     games += n_test
     half = st.hoeffding_accuracy(n_test, delta)
     mean = float(np.mean(tscores))

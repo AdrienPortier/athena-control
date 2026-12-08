@@ -15,7 +15,9 @@ from __future__ import annotations
 
 from . import calibration
 
-# id -> (genre, bloc, nom du define)
+# id -> (bloc, nom(s) du define, nominal). Note (2026-12-09) : la vitesse d'usine est un mélange eco["powered"]·POWERED + (1−eco["powered"])·BASE
+# (industry.speed) ; avec presque toutes les usines alimentées, scaler BASE seul n'a aucun effet (mesuré : sondage H2). Le facteur ψ porte donc
+# sur les deux taux ; le nominal du registre reste celui de BASE.
 DEFINES = {
     "combat.org_damage": ("NMilitary", "LAND_COMBAT_ORG_DAMAGE_MODIFIER", 0.053),
     "combat.str_damage": ("NMilitary", "LAND_COMBAT_STR_DAMAGE_MODIFIER", 0.06),
@@ -25,8 +27,8 @@ DEFINES = {
     "supply.rail_flow_per_level": ("NSupply", "RAILWAY_FLOW_PER_LEVEL", 5.0),
     "supply.rail_base_flow": ("NSupply", "RAILWAY_BASE_FLOW", 10.0),
     "supply.river_penalty": ("NSupply", "SUPPLY_FLOW_PENALTY_CROSSING_RIVERS", 0.2),
-    "industry.speed_civ": ("NProduction", "BASE_FACTORY_SPEED", 4.0),
-    "industry.speed_mil": ("NProduction", "BASE_FACTORY_SPEED_MIL", 3.5),
+    "industry.speed_civ": ("NProduction", ("BASE_FACTORY_SPEED", "POWERED_FACTORY_SPEED"), 4.0),   # le facteur porte sur les deux taux (voir note)
+    "industry.speed_mil": ("NProduction", ("BASE_FACTORY_SPEED_MIL", "POWERED_FACTORY_SPEED_MIL"), 3.5),
     "industry.resource_lack_penalty": ("NProduction", "PRODUCTION_RESOURCE_LACK_PENALTY", -0.05),
 }
 CONSTANTS = {"combat.retreat_org": 0.05}
@@ -55,10 +57,11 @@ def apply(engine, factors: dict | None) -> None:
         over: dict[str, dict] = {}
         for k, f in w.psi.items():
             if k in DEFINES:
-                block, name, nominal = DEFINES[k]
+                block, names, nominal = DEFINES[k]
                 src = w.c.defines.get(block, {})
                 cur = over.setdefault(block, dict(src))
-                cur[name] = cur.get(name, nominal) * f
+                for name in ((names,) if isinstance(names, str) else names):
+                    cur[name] = cur.get(name, nominal) * f
         w.psi_defs = over or None
     legacy = {k[len("legacy."):]: v for k, v in factors.items() if k.startswith("legacy.")}
     calibration.apply(w, legacy or None)

@@ -53,7 +53,8 @@ def test_rejects_unknown_and_nonpositive(world):
 
 
 def test_nominals_match_the_game_files_and_registry(world):
-    for k, (block, name, nominal) in psi.DEFINES.items():
+    for k, (block, names, nominal) in psi.DEFINES.items():
+        name = names if isinstance(names, str) else names[0]
         assert world.c.defines[block][name] == pytest.approx(nominal), k
     path = os.path.join(ROOT, "output", "registry.json")
     if os.path.exists(path):
@@ -69,5 +70,17 @@ def test_scaled_combat_constants_change_the_right_entries(world):
     try:
         c = combat.constants(world)
         assert c[3] == pytest.approx(0.106) and c[11] == pytest.approx(0.01) and c[5] == pytest.approx(0.06)
+    finally:
+        psi.apply(eng(world), None)
+
+
+def test_factory_speed_psi_scales_both_rates(world):
+    """Constat H2 : la vitesse est un mélange alimentée/non alimentée ; ψ doit porter sur les deux sinon il est sans effet."""
+    from hoi import industry
+    psi.apply(eng(world), {"industry.speed_civ": 1.25})
+    try:
+        base = industry.define(world, "NProduction", "BASE_FACTORY_SPEED", 0)
+        powered = industry.define(world, "NProduction", "POWERED_FACTORY_SPEED", 0)
+        assert base == pytest.approx(5.0) and powered == pytest.approx(world.c.defines["NProduction"]["POWERED_FACTORY_SPEED"] * 1.25)
     finally:
         psi.apply(eng(world), None)

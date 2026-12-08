@@ -51,6 +51,8 @@ class Loop:
     book: SeedBook
     psi0: dict
     cfg: Config = field(default_factory=Config)
+    play_many: Callable | None = None                     # optionnel : liste de (politique, graines) -> liste de listes de scores (parallèle)
+    j_a_many: Callable | None = None                      # optionnel : (politiques, psi) -> liste de J_A (parallèle, avec cache)
     planted_ok: Callable[[], bool] | None = None          # C4 : résultat du contrôle sur jeu planté (H2) ; None = non vérifié (C4 faux)
     journal: list = field(default_factory=list)
     audits: list = field(default_factory=list)
@@ -63,16 +65,17 @@ class Loop:
         for k in range(cfg.max_iter):
             cands, theta = self.search(psi, k)                                                              # B3
             pool = list(cands) + list(self.explorers(k, rng))
-            ja_pool = [self.j_a(p, psi) for p in pool]
+            ja_pool = self.j_a_many(pool, psi) if self.j_a_many else [self.j_a(p, psi) for p in pool]
             dist = lambda a, b: Q.policy_distance(a, b)
             pick = audit_rule.select_audits(pool, self.audits, min(cfg.portfolio - 1, len(pool)), dist, ja=ja_pool, zeta=cfg.zeta)
             portfolio = [theta] + [pool[i] for i in pick]
-            for pol in portfolio:                                                                           # B2
-                seeds = self.book.draw("search", cfg.n_audit_games, f"audit k={k}")
+            plays = [(pol, self.book.draw("search", cfg.n_audit_games, f"audit k={k}")) for pol in portfolio]   # B2
+            outs = self.play_many(plays) if self.play_many else [self.play(pol, sd) for pol, sd in plays]
+            for (pol, _), o in zip(plays, outs):
                 self.audits.append(pol)
-                self.jh.append(float(np.mean(self.play(pol, seeds))))
+                self.jh.append(float(np.mean(o)))
             psi = self.calibrate(self.audits, self.jh, psi)                                                 # B1
-            ja = [self.j_a(a, psi) for a in self.audits]
+            ja = self.j_a_many(self.audits, psi) if self.j_a_many else [self.j_a(a, psi) for a in self.audits]
             probes = list(self.explorers(k + 1000, rng))[:60] or pool[:60]
             rep = Q.report(self.audits, self.jh, ja, cfg.n_audit_games, probes, cfg.eps_opt, cfg.delta)
             tests = self._stop_tests(theta, psi, rep, k)
@@ -87,16 +90,20 @@ class Loop:
     def _stop_tests(self, theta: dict, psi: dict, rep: dict, k: int) -> dict:
         cfg = self.cfg
         seeds = self.book.draw("select", cfg.n_stop_games, f"tests d'arrêt k={k}")
-        best = [float(x) for x in self.play(theta, seeds)]
+        other, _ = self.search(psi, 10_000 + k)                                                             # redémarrage indépendant
+        alt_theta = self._best_of(other, psi)
+        if self.play_many:
+            best, alt = (list(map(float, v)) for v in self.play_many([(theta, seeds), (alt_theta, seeds)]))
+        else:
+            best, alt = [float(x) for x in self.play(theta, seeds)], [float(x) for x in self.play(alt_theta, seeds)]
         self.best_hist.append(best)
         c1 = rep["t_k"] <= cfg.t_target                                                                     # précision des estimations
         c2 = growth.stagnates(self.best_hist, cfg.plateau_r, cfg.eps_eq, cfg.delta)                         # plateau
-        other, _ = self.search(psi, 10_000 + k)                                                             # redémarrage indépendant
-        alt = [float(x) for x in self.play(self._best_of(other, psi), seeds)]
         c3 = bool(st.tost_equivalent(best, alt, cfg.eps_eq, cfg.delta, paired=True)["equivalent"])
         c4 = bool(self.planted_ok()) if self.planted_ok else False
         c5 = rep["discrepancy"] <= cfg.delta_max
         return dict(C1=bool(c1), C2=bool(c2), C3=bool(c3), C4=c4, C5=bool(c5))
 
     def _best_of(self, cands: Sequence[dict], psi: dict) -> dict:
-        return max(cands, key=lambda p: self.j_a(p, psi))
+        vals = self.j_a_many(list(cands), psi) if self.j_a_many else [self.j_a(p, psi) for p in cands]
+        return cands[int(np.argmax(vals))]
