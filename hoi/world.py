@@ -432,6 +432,7 @@ class World:
     def set_overlord(self, subject, overlord, autonomy="autonomy_puppet"):
         country = self.country(subject)
         country.overlord = overlord
+        self._subjects_cache = None           # overlord links changed: the date-keyed cache would be stale
         country.autonomy = autonomy if overlord else None
         country.freedom = None                # restarts at the floor of the new level (subjects.py)
         if overlord:
@@ -464,6 +465,7 @@ class World:
             self.set_overlord(subject, None)
         country = self.countries[target]
         country.overlord = None
+        self._subjects_cache = None
         country.focus = None
         for other in self.countries.values():
             other.wargoals.pop(target, None)

@@ -567,6 +567,7 @@ def _settle(w, loser, winners, main, result, factories_before, war_start, frac,
     for s in w.subjects(loser):
         w.set_overlord(s, None)
     country.overlord = None
+    w._subjects_cache = None
     country.focus = None
     for other in w.countries.values():
         other.wargoals.pop(loser, None)
