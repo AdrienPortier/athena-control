@@ -29,3 +29,15 @@ Règles actives : une instance de jeu, ≥ 10 min entre lancements, fenêtre nor
 
 **Mise à jour 2026-12-08** : N0 terminé (flotte initiale corrigée ; 6 écarts de compteurs ≥1 % restants : ENG/FRA/JAP/USA, voir PLAN_V3 §17) → N2 à traiter. Z3 en cours.
 Z3 terminé (σ_A mesuré, voir PLAN_V3 §17). Prochain : N2.
+
+
+## Plan V7 (implémentation du papier) — 2026-12-08
+| Lot | Contenu | Statut | Prochaine action |
+|---|---|---|---|
+| A1–A2 | objectif ω_GER, séparation des graines | à faire | écrire `hoi/objective_ger.py` |
+| B1–B5 | registre ψ, branchement, sensibilité, calibration, expansion | à faire | décision utilisateur n°1 |
+| C1–C4 | schéma de décision, correspondance 42 créneaux, nouveauté, admissibilité | à faire | décision utilisateur n°2 |
+| D1–D3 | entonnoir ω_GER, arbre à rollouts (écrit, non évalué), croissance adaptative | D2 écrit, non exécuté | accord avant exécution |
+| E | lots de jeu de V6 (Z2, C1, C2, N1, N3–N7, A_k) | à faire | après B2, C2 |
+| F | rejeu, papier | à faire | — |
+Détail, durées et portes : `docs/PLAN_V7.md`.

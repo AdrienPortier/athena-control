@@ -57,6 +57,20 @@ def _reseed(eng, seed):
         th._combat_rng = random.Random(seed % (2 ** 31))
 
 
+def z_score(eng, end, tag=TAG) -> float:
+    """Objectif de l'utilisateur pour l'Allemagne (papier, éq. peace_obj) : conquêtes de l'arbre de focus, majeures capitulées,
+    paix totale avec bonus de rapidité, qualité (industrie, pertes, intégrité, santé logistique) ; 0 si capitulation."""
+    from .continuous_tree import _compute_z
+    return float(_compute_z(eng, tag, end)[3])
+
+
+def mean_cvar(scores, eta=0.30, alpha=0.25):
+    """J = (1-η)·moyenne + η·CVaR_α (moyenne des plus mauvais α) sur des graines hors sélection."""
+    xs = sorted(scores)
+    k = max(1, int(round(alpha * len(xs))))
+    return (1 - eta) * sum(xs) / len(xs) + eta * sum(xs[:k]) / k
+
+
 def seg_task(args):
     """(clé, stratégie de la phase, graine, date de fin, checkpoint parent ou None, checkpoint de sortie)."""
     key, strat, seed, end_iso, parent, out = args
@@ -76,18 +90,17 @@ def seg_task(args):
 def rollout_task(args):
     """Continue le nœud jusqu'à l'échéance avec sa politique ; renvoie le score de ω (0..1) pour cette graine."""
     ckpt, seed, end_iso, omega = args
-    from .objective import omega_score
     with open(ckpt, "rb") as f:
         eng = pickle.load(f)
     _reseed(eng, seed)
-    _advance(eng, dt.date.fromisoformat(end_iso))
-    return omega_score(omega)(result_of(eng))
+    end = dt.date.fromisoformat(end_iso)
+    _advance(eng, end)
+    return z_score(eng, end)
 
 
 def full_task(args):
     """Rejoue de 1936 une politique par phases (liste de stratégies, dates de bascule) sur une graine ; score de ω."""
     patches, switches, seed, end_iso, omega = args
-    from .objective import omega_score
     eng = _new_engine(patches[0], seed)
     pl = eng.policies[TAG]
     w = eng.w
@@ -102,7 +115,7 @@ def full_task(args):
         eng.day()
         if w.countries[TAG].capitulated or not w.owned.get(TAG):
             break
-    return omega_score(omega)(result_of(eng))
+    return z_score(eng, end)
 
 
 def _mean(xs):
@@ -115,7 +128,7 @@ def tree_search(omega, switches, n_root, beam, children, rollouts, seeds, workdi
     Retourne (meilleur chemin = liste de stratégies, valeur estimée, journal des phases).
     """
     from .continuous_tree import _retune_continuous, _sample_full_day1
-    end = omega.deadline
+    end = omega['deadline']
     log = []
     frontier = []                                    # nœuds : dict(path, ckpt, value)
     roots = _sample_full_day1(n_root, seed=seed)
@@ -166,7 +179,7 @@ def flat_search(omega, n_cand, seeds_per, workers, progress=None, seed=7):
     from .continuous_tree import _sample_full_day1
     cands = _sample_full_day1(n_cand, seed=seed)
     with ProcessPoolExecutor(workers) as ex:
-        jobs = [([c], [], 500 + r, omega.deadline, omega) for c in cands for r in range(seeds_per)]
+        jobs = [([c], [], 500 + r, omega['deadline'], omega) for c in cands for r in range(seeds_per)]
         sc = list(ex.map(full_task, jobs))
     vals = [_mean(sc[i * seeds_per:(i + 1) * seeds_per]) for i in range(len(cands))]
     best = max(range(len(cands)), key=lambda i: vals[i])
