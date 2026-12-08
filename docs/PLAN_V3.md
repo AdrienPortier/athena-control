@@ -301,3 +301,20 @@ Un faux travail de 2 min (étapes factices) s'affiche correctement, l'estimation
 - **V3-4 (compilateur, sans lancement)** fait : `hoi/pilot.py` compile une stratégie vers un paquet `athena_pilot` (lois, ordre de focus, déclaration de guerre à l'URSS, raffineries), déclare ce qu'il ne compile pas (production, recherche, conseillers, doctrines : risque principal) et la fidélité attendue de chaque action (`exact` / `approx` avec la raison). Les noms d'effets et de déclencheurs sont vérifiés contre la documentation du jeu (`effects_documentation.md`, `triggers_documentation.md` de l'installation) ; le journal `ATHENAPILOT|date|id|executed` est analysé et la fidélité d'exécution se mesure à ± N jours. `tools/run_pilot_audit.py` enchaîne compilation, paquet, lancement et rapport, **mais ne lance HOI4 qu'avec `--confirm-launch`** (jamais lancé ici ; un `--dry-run` a été exécuté : 4 actions, 1 choix non compilé). Limites : la complétion des focus est instantanée (ignore durée et prérequis), les lois sont à cible statique, la province des raffineries est tirée au hasard. 7 tests.
 - **Adaptateur boucle ↔ moteur Athena** (`hoi/athena_problem.py`) : un bras est un vecteur de [0,1]^d décodé par le registre en stratégie légale ; le score par défaut (usines totales à l'horizon) n'est qu'une mesure de **plomberie**, pas l'objectif ω (qui exige l'horizon complet, `optimise.score`). Tests avec un faux moteur ; test de fumée sur le vrai moteur (`tools/smoke_loop_engine.py`).
 - **Convergence de la boucle (banc planté)** : `tools/plot_loop_convergence.py`, 6 paysages × 4 relances indépendantes, 25 cycles : **79 % des relances atteignent le pic** (paysages : 100 %, 50 %, 25 %, 100 %, 100 %, 100 %). Le recoupement des relances n'est calculé que parmi celles qui réussissent (critère faible, à durcir avant le papier) ; les paysages 1 et 2 restent difficiles.
+
+## 18. Lexique (en langage simple)
+| Terme | Sens |
+|---|---|
+| **Paysage** (ou banc d'essai) | Problème fabriqué dont je connais la meilleure réponse ; sert à tester la méthode avant HOI4. |
+| **Pic planté / leurre** | Le meilleur choix caché dans le paysage / de faux bons choix qui piègent une recherche paresseuse. |
+| **J** | Valeur d'une stratégie, de 0 à 1. Dans le vrai problème : probabilité d'atteindre les buts du joueur à temps. |
+| **Graine** | Numéro qui fixe le hasard d'une partie ; la même graine rejoue la même partie. |
+| **S_search / S_sel / S_test** | Trois jeux de graines : pour chercher, pour choisir, pour juger à la fin (jamais vu avant). |
+| **Cycle** | Un tour de la boucle : proposer, tester, garder la meilleure seulement si le gain est démontré. |
+| **Incumbent** | La meilleure stratégie gardée à cet instant. |
+| **Relance** | Nouveau lancement complet de la recherche, de zéro, avec un autre hasard. |
+| **Recoupement** | Les relances réussies retrouvent-elles la même réponse ? |
+| **Ensemble quasi-optimal (S\*)** | Toutes les stratégies dont on ne peut pas dire qu'elles sont moins bonnes que la meilleure. |
+| **Audit en jeu** | Faire jouer une stratégie dans HOI4 réel pour vérifier que le simulateur Athena a raison. |
+| **Fidélité d'exécution** | Part des décisions prévues que le jeu a réellement exécutées à la bonne date. |
+| **ψ (psi)** | Les 6 réglages du simulateur qu'on ajuste pour le rapprocher du jeu. |
