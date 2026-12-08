@@ -30,7 +30,7 @@ We study finite-horizon stochastic optimal control for a complex proprietary gra
 {\small\tableofcontents}
 \vspace{0.6em}
 
-\section{Introduction and Problem Formulation}
+\section{Introduction: Optimal Strategy in \emph{Hearts of Iron IV} via a White-Box Proxy}
 \label{sec:intro}
 
 A central methodological distinction governs this entire work:
@@ -69,7 +69,7 @@ To penalize fragile policies that collapse on adverse seeds, we evaluate $\bolds
 J(\boldsymbol{\theta}) = (1-\eta)\, E\bigl[\bar{Z}_T(\boldsymbol{\theta}, S)\bigr] + \eta\, \mathrm{CVaR}_{\alpha}\bigl(\bar{Z}_T(\boldsymbol{\theta}, S)\bigr), \qquad \eta \in [0,1],\; \alpha \in (0,1).
 \end{equation}
 
-\section{The Athena Simulator}
+\section{The Athena White-Box Simulator}
 \label{sec:simulator}
 
 The simulator (\textbf{Athena}) parses local campaign data dynamically without hard-coding unit or map tables, executes deterministic daily/weekly/monthly transitions (with forced \texttt{PYTHONHASHSEED=0} reproducibility), and hashes both source mechanics and local inputs (\texttt{mechanics\_fingerprint}, \texttt{game\_inputs\_fingerprint}). Conceptually, this clean-room, data-driven recreation of a proprietary game engine for policy optimization parallels build-order search simulators such as BOSS for \emph{StarCraft} \citep{churchill2011} and empirical combat simulators such as SimulationCraft for \emph{World of Warcraft}, extended here to full-campaign grand-strategy stochastic control. Reconstructed mechanics not directly specified in data files are isolated in explicit module-level \texttt{ASSUMPTIONS}. Table~\ref{tab:evolution} summarizes the archived progression of the simulator and optimization stack (detailed chronologically in \texttt{docs/engine\_evolution/CHANGELOG\_ENGINE.md}).
@@ -93,7 +93,7 @@ Validation & Sim-to-Real & Differential/metamorphic audit, $\hat{\boldsymbol{\ps
 \label{tab:evolution}
 \end{table}
 
-\section{Comparative Analysis of Optimization Methods}
+\section{Choosing an Optimization Method Under CPU Constraints}
 \label{sec:methods}
 
 Table~\ref{tab:methods} contrasts five candidate optimization paradigms under the computational constraint of an exact CPU simulator ($\sim 10$--$20$~min per full trajectory).
@@ -136,7 +136,7 @@ To explore a broad, unconstrained policy space without hard-coded strategic prio
 In global optimization over a strategic family, the relevant quantity is $\max_{\boldsymbol{\theta}} J(b_m, \boldsymbol{\theta})$, not the average over unoptimized random draws. Using $\hat{q}_{\mathrm{top}\text{-}2}(b_m)$ with a UCB bonus prevents premature elimination of high-ceiling, narrow-basin openings while still focusing the majority of the search budget on high-performing regimes.
 \end{remark}
 
-\section{General Country-Agnostic Methodology and Horizon-Conditioned Portfolio Search}
+\section{Searching for Strategies Inside Athena (42D Control \& Four-Pass Funnel)}
 \label{sec:general_v2}
 
 To generalize Athena beyond a single nation and resolve both under-sampling in high dimensions and the absence of peace-state incentives, we formulate a country-agnostic second-generation architecture parameterized by any playable tag $c$ (\texttt{GER}, \texttt{SOV}, \texttt{ENG}, \texttt{USA}, \texttt{FRA}, \texttt{ITA}, \texttt{JAP}, or minors).
@@ -216,7 +216,7 @@ To search $\Theta$ systematically under CPU constraints, we deploy a four-pass c
 Because Athena executes discrete Clausewitz rules, graphs, and dynamic dictionaries, GPU accelerators (such as free Google Colab T4 instances with only $2$ vCPUs) do not speed up simulation. Instead, horizontal CPU parallelism (\texttt{--workers N} on multi-core workstations or on-demand 32--64 vCPU cloud nodes) scales linearly, while keeping $95\%$ of the simulator in pure Python for rapid feature iteration and compiling only the hot combat/graph inner loops via Cython or Rust (\texttt{PyO3}) yields $3\text{--}10\times$ per-core speedups without rewriting the engine.
 \end{remark}
 
-\section{External Multi-Fidelity Validation, System Identification, and Sim-to-Real Calibration}
+\section{Aligning Athena with Real \emph{Hearts of Iron IV} (Auditing \& Calibration)}
 \label{sec:validation}
 
 Whereas Section~\ref{sec:general_v2} operates \emph{internal multi-fidelity} solely within Athena, transferring an optimal policy $\hat{\boldsymbol{\theta}}^*$ to the real game introduces an \emph{external multi-fidelity} problem between two distinct engines: the fast, reconstructed white-box simulator $f_{\mathrm{Athena}}(\cdot; \boldsymbol{\psi})$ (low-fidelity proxy) and the proprietary black-box executable $f_{\mathrm{HOI}}$ (\emph{Hearts of Iron IV}, high-fidelity oracle). Here $\boldsymbol{\psi} = (\psi_{\mathrm{land}}, \psi_{\mathrm{pocket}}, \psi_{\mathrm{air}}, \psi_{\mathrm{sub}}, \psi_{\mathrm{supply}}, \psi_{\mathrm{ind}}) \in \Psi \subset \mathbb{R}^6$ collects the calibratable internal multipliers of Athena (with neutral vanilla baseline $\boldsymbol{\psi} = \mathbf{1}_6$). An uncalibrated white-box simulator exposes optimization to \emph{model gaming}: the optimizer exploits artifacts of $f_{\mathrm{Athena}}$ that do not hold in $f_{\mathrm{HOI}}$.
@@ -336,7 +336,7 @@ A first automated read-only telemetry run of native \emph{Hearts of Iron IV} (\t
     \item \emph{Immediate structural bug discovery}: Differential testing isolated two concrete $t_0$ discrepancies: (i) static \texttt{stability\_factor} idea modifiers and the ruling-party popularity bonus ($+0.15\times\text{popularity}$) were omitted from initial displayed stability (absolute error $0.11\text{--}0.30$ across majors), and (ii) $1\text{--}2$ colonial-subject factory transfers accounted for $6\text{--}8\%$ \texttt{civ}/\texttt{mil} offsets on \texttt{ENG}, \texttt{FRA}, and \texttt{JAP}. Both are structural code fixes resolved in Stage~1 before any parametric calibration.
 \end{itemize}
 
-\section{Existence and Uniqueness of an Optimal Policy}
+\section{Existence, Non-Uniqueness, and Strategic Equifinality}
 \label{sec:existence}
 
 \begin{proposition}[Existence on Finite or Compact Policy Spaces]
@@ -352,7 +352,7 @@ In contrast to existence, \textbf{uniqueness of $\boldsymbol{\theta}^*$ cannot b
 \end{enumerate}
 \end{remark}
 
-\section{Empirical Results}
+\section{Empirical Results: Benchmarks, Risk Control, and Decision Trajectories}
 \label{sec:results}
 
 We ran the full Day-1 tree search in historical mode ($1936\text{-}01 \to 1945\text{-}06$, 6 CPU workers, search seed $202612$, base seed $104729$): $24$ Stage-1 branches ($6$ per strategic family), $18$ Stage-2 branches allocated across $3$ UCB waves, and $16$ Stage-3 multi-seed validation trajectories ($58$ full-horizon runs in $13\,015\text{ s} \approx 3\text{ h }37\text{ min}$).
