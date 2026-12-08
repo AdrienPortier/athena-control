@@ -117,7 +117,7 @@ def render_on_actions(actions: list[PilotAction], tag: str = "GER") -> str:
 def write_package(actions, skipped, out_dir: str, tag: str = "GER", name: str = "athena_pilot") -> dict:
     os.makedirs(os.path.join(out_dir, "common", "on_actions"), exist_ok=True)
     with open(os.path.join(out_dir, "descriptor.mod"), "w", encoding="utf-8") as f:
-        f.write(f'version="1.0"\ntags={{\n\t"Utilities"\n}}\nname="{name}"\nsupported_version="1.20.*"\n')
+        f.write(f'version="1.0"\ntags={{\n\t"Utilities"\n}}\nname="{name}"\nsupported_version="1.*"\n')
     with open(os.path.join(out_dir, "common", "on_actions", f"{name}.txt"), "w", encoding="utf-8") as f:
         f.write(render_on_actions(actions, tag))
     manifest = {"tag": tag, "actions": [a.__dict__ | {"effects": list(a.effects), "triggers": list(a.triggers)}

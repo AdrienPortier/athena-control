@@ -64,7 +64,7 @@ def main():
     shutil.rmtree(dst, ignore_errors=True)
     shutil.copytree(pkg, dst)
     with open(os.path.join(mod_dir, "athena_pilot.mod"), "w", encoding="utf-8") as f:
-        f.write('version="1.0"\ntags={\n\t"Utilities"\n}\nname="Athena Pilot"\nsupported_version="1.20.*"\npath="mod/athena_pilot"\n')
+        f.write('version="1.0"\ntags={\n\t"Utilities"\n}\nname="Athena Pilot"\nsupported_version="1.*"\npath="mod/athena_pilot"\n')
 
     exe = os.path.join(g.path(), "hoi4.exe")
     dlc_path = os.path.join(doc_dir, "dlc_load.json")
@@ -80,11 +80,7 @@ def main():
             json.dump(data, open(dlc_path, "w", encoding="utf-8"), indent=2)
             if os.path.exists(log_path):
                 os.remove(log_path)
-            si = subprocess.STARTUPINFO()          # fenêtre réduite sans voler le focus : le jeu tourne en arrière-plan, sans bruit
-            si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
-            si.wShowWindow = 7                      # SW_SHOWMINNOACTIVE
-            proc = subprocess.Popen([exe, "-hands_off", "-start_speed=4", "-debug", "-nolauncher", "-nosound"],
-                                    cwd=g.path(), startupinfo=si)
+            proc = subprocess.Popen([exe, "-hands_off", "-start_speed=4", "-debug", "-nolauncher", "-nosound"], cwd=g.path())
             t0 = time.monotonic()
             while time.monotonic() - t0 < a.timeout:
                 time.sleep(5)

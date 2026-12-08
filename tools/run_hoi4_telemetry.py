@@ -36,7 +36,7 @@ def install_mod(doc_dir):
             'version="1.0"\n'
             'tags={\n\t"Utilities"\n}\n'
             'name="Athena Telemetry (Read-Only)"\n'
-            'supported_version="1.20.*"\n'
+            'supported_version="1.*"\n'
             'path="mod/athena_telemetry"\n'
         )
     return mod_file
