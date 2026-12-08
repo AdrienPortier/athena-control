@@ -37,6 +37,9 @@ def release_dlc(doc_dir: str) -> None:
     recover_dlc(doc_dir)
 
 
+MIN_GAP_S = 600           # 10 min entre deux lancements : Steam doit avoir libéré l'instance précédente
+
+
 def check_can_launch(doc_dir: str, quiet_after_crash_s: int = 3600) -> None:
     """Lève SystemExit avec la raison si le lancement n'est pas permis."""
     recover_dlc(doc_dir)
@@ -44,8 +47,16 @@ def check_can_launch(doc_dir: str, quiet_after_crash_s: int = 3600) -> None:
         raise SystemExit(f"Lancement bloqué : {LOCK} existe (l'utilisateur doit le supprimer).")
     if hoi4_running():
         raise SystemExit("Lancement refusé : hoi4.exe tourne déjà.")
+    stamp = os.path.join(SIM_DIR, "output", ".last_game_launch")
+    if os.path.exists(stamp) and time.time() - os.path.getmtime(stamp) < MIN_GAP_S:
+        raise SystemExit(f"Lancement refusé : moins de {MIN_GAP_S // 60} min depuis le précédent.")
     crashes = os.path.join(doc_dir, "crashes")
     if os.path.isdir(crashes):
         newest = max((os.path.getmtime(os.path.join(crashes, d)) for d in os.listdir(crashes)), default=0)
         if time.time() - newest < quiet_after_crash_s:
             raise SystemExit("Lancement refusé : un plantage du jeu date de moins d'une heure ; à examiner d'abord.")
+
+
+def mark_launched() -> None:
+    with open(os.path.join(SIM_DIR, "output", ".last_game_launch"), "w") as f:
+        f.write(time.ctime())

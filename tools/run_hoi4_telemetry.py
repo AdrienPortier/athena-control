@@ -99,6 +99,7 @@ def main():
 
         cmd = [exe, "-hands_off", "-start_speed=4", "-debug", "-nolauncher", "-nosound"]
         print("Launching:", " ".join(cmd), flush=True)
+        game_guard.mark_launched()
         proc = subprocess.Popen(cmd, cwd=hoi_root)
         t0 = time.monotonic()
         reached = False

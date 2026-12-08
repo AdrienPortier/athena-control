@@ -81,6 +81,7 @@ def main():
             json.dump(data, open(dlc_path, "w", encoding="utf-8"), indent=2)
             if os.path.exists(log_path):
                 os.remove(log_path)
+            game_guard.mark_launched()
             proc = subprocess.Popen([exe, "-hands_off", "-start_speed=4", "-debug", "-nolauncher", "-nosound"], cwd=g.path())
             t0 = time.monotonic()
             while time.monotonic() - t0 < a.timeout:
