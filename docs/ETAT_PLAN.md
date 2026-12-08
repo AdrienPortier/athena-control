@@ -1,24 +1,27 @@
-# État du plan (document vivant, à mettre à jour à chaque lot)
+# État du plan V6 (document vivant)
 
-Plan de référence : `PLAN_V5_METHODOLOGIE.md`. Journal : `PLAN_V3.md` §17. Règles : `PROMPT_RIGUEUR.md`.
+Plan : `PLAN_V6.md`. Journal : `PLAN_V3.md` §17. Règles : `PROMPT_RIGUEUR.md`.
 
-**Reprise après interruption** : lire ce tableau → premier lot « en cours » ou « à faire » dont les entrées sont prêtes → lancer sa commande de reprise.
+**Reprise après interruption** : lire ce tableau → premier lot « à faire » dont les entrées sont prêtes → lancer sa commande de reprise (définie à l'écriture du lot).
 
-Dernière mise à jour : 2026-12-08
+Dernière mise à jour : 2026-12-08 · plan non validé par l'utilisateur · aucun lot en cours
 
-| Lot | Contenu | Statut | Résultat clé / démontré | Prochaine action |
+| Lot | Contenu | Statut | Établi | Prochaine action |
 |---|---|---|---|---|
-| M0.2 | Niveau 0 : état initial 1936 des 7 puissances, Athena contre télémétrie du jeu | en cours | Athena et jeu chargés pour GER/USA/JAP ; comparaison des 7 pays à écrire (tools/level0_check.py) | écrire le script, produire le tableau d'écarts |
-| M1.1 | Niveau 1 : paix 1936→1939 | à faire | usines civiles 51/49–50 OK ; militaires 28/30 = 6,7 % (échec) | part militaire de l'IA ; ravitaillement, stocks, techs |
-| M0.3 | Compilation construction/lois dans athena_pilot | à faire | A0 : 6/6 actions exécutées (hors construction) | compiler l'ordre de construction |
-| M0.1 | σ_HOI4 : 3 répétitions | à faire (jeu, accord requis) | bruit estimé sur 2 anciennes parties : 2 % usines civiles à 1 an, 30 % États en 1942 | 3 lancements espacés ≥ 10 min |
-| M1.2 | Niveau 2 : combat et logistique isolés | à faire | combat reproductible depuis le correctif RNG | Pologne 1939 : durée, pertes |
-| M1.3 | T2 : calibration de ψ | à faire | industry_speed_scale sans effet sur le biais civil | fit sur 2–3 trajectoires, 1 hors ajustement |
-| M1.4 | T3 : paires métamorphiques | à faire | — | commerce limité→libre, plan quadriennal→croissance |
-| M1.5 | T4 : σ̂_ψ et CVaR | à faire | — | estimer σ̂_ψ |
-| M1.6 | Niveau 3 : enveloppe P10–P90 | à faire | 1 graine : France 1940-02-11 contre 1940-06 dans le jeu | 10 graines d'Athena contre 3–5 parties réelles |
-| M2.k | Boucle externe (k ≥ 1) | à faire | — | après la sortie de l'itération 0 |
+| Z1 | Reproductibilité du moteur | fait | combat reproductible (1 checkpoint, 15 j) | identité entre processus à démontrer |
+| Z2 | σ_H : 3 parties identiques | à faire (jeu, accord requis) | — | fixer ε_eq puis autoriser |
+| Z3 | σ_A : 10 graines IA pure | à faire | — | lancer (sans jeu) |
+| N0 | Niveau 0 : 7 puissances 1936-01-01 | à faire | — | écrire la comparaison |
+| N1 | Niveau 1 : paix 1936→1939, politique égale | à faire | civ 51/49–50, mil 28/30 (n petit) | après Z3 |
+| N2 | Corrections structurelles T1 | à faire | écart usines militaires connu | après N1 |
+| C1 | Compiler construction et lois | à faire | pilote 6/6 sans construction | écrire |
+| C2 | Audit A0 de validation | à faire (jeu) | — | après C1 |
+| N3 | Niveau 2 combat isolé | à faire | — | après N2 |
+| N4 | T2 calibration ψ | à faire | industry_speed_scale sans effet | après N3 |
+| N5 | T3 paires métamorphiques | à faire (jeu) | — | après N4 |
+| N6 | T4 σ̂_ψ et CVaR | à faire | — | après N5 |
+| N7 | Niveau 3 enveloppe P10–P90 | à faire | France 1940-02-11/1940-06 (n=1/2) | après N6 |
+| A_k | Boucle externe k ≥ 1 | à faire | — | après G5 |
+| R1–R3 | Rejeu, arrêt, rédaction | à faire | 61 parties marquées non reproductibles | machine à cœurs |
 
-## Verrous et règles actives
-- Jeu : une instance, ≥ 10 min entre lancements, fenêtre normale, aucune relance après plantage ; `output/NO_GAME_LAUNCH` absent (levé par l'utilisateur).
-- Tests : `python -m pytest -q` ; suivi des exécutions : `python tools/status.py`.
+Règles actives : une instance de jeu, ≥ 10 min entre lancements, fenêtre normale, aucune relance après plantage ; `output/NO_GAME_LAUNCH` absent (levé par l'utilisateur).

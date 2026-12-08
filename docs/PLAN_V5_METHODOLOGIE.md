@@ -1,3 +1,4 @@
+> **Remplacé par PLAN_V6.md** (écrit selon PROMPT_RIGUEUR.md §9).
 # Plan de la suite, selon la méthodologie du papier (remplace PLAN_V4_SUITE)
 
 Source : `paper_outline.tex` (§ « Aligning Athena with real HOI4 » : validation à 5 niveaux, procédure en 4 temps, boucle externe active, portefeuille MF-UCB) et `PLAN_V3.md` §13 à §15, `PLAN_BOUCLE_AUTONOME.md` §4 bis (cinq preuves de convergence). Rien n'est lancé.
