@@ -216,6 +216,54 @@ To search $\Theta$ systematically under CPU constraints, we deploy a four-pass c
 Because Athena executes discrete Clausewitz rules, graphs, and dynamic dictionaries, GPU accelerators (such as free Google Colab T4 instances with only $2$ vCPUs) do not speed up simulation. Instead, horizontal CPU parallelism (\texttt{--workers N} on multi-core workstations or on-demand 32--64 vCPU cloud nodes) scales linearly, while keeping $95\%$ of the simulator in pure Python for rapid feature iteration and compiling only the hot combat/graph inner loops via Cython or Rust (\texttt{PyO3}) yields $3\text{--}10\times$ per-core speedups without rewriting the engine.
 \end{remark}
 
+\subsection{Continuous Relaxation and Short-Horizon Checkpointed Tree Search}
+A key limitation of static full-horizon parameterizations is twofold: (i) binary operational toggles (\texttt{use\_paradrops}, \texttt{armor\_spearhead}, \texttt{create\_agency}) introduce sharp discontinuities in $J(\boldsymbol{\theta})$, preventing smooth surrogate interpolation and nuanced hybrid strategies (e.g.\ committing a small opportunistic airborne corps without weakening the Eastern Front); and (ii) simulating five years before the first checkpoint ($1936 \to 1941$) spends excessive CPU on early decisions while searching a coupled $42$-dimensional space all at once.
+
+We resolve both issues inside Athena ($f_{\mathrm{Athena}}$) by combining \emph{continuous control relaxation} with a \emph{short-horizon checkpointed beam tree} (Figure~\ref{fig:continuous_tree}):
+\begin{enumerate}
+    \item \emph{Continuous relaxation of binary toggles}: Every operational switch is replaced by a smooth intensity and/or state-contingent threshold: airborne operations use $(\texttt{paradrop\_share} \in [0, 0.30],\; \texttt{paradrop\_air\_threshold} \in [0.55, 0.90])$, naval construction moves onto the continuous simplex $\mathbf{w}_{\mathrm{nav}} = (w_{\mathrm{sub}}, w_{\mathrm{surf}}, w_{\mathrm{cv}}) \in \Delta^2$, armored concentration uses $\texttt{spearhead\_concentration} \in [0, 1]$, and intelligence activation uses a continuous start year $\texttt{agency\_start\_year} \in [1936, 1945]$.
+    \item \emph{Full Day-1 control + piecewise trust-region re-tuning}: Crucially, military production, air/naval allocations, doctrines, and non-historical early-rush diplomacy (e.g.\ \texttt{1936} justifications on minor powers such as \texttt{HOL}, \texttt{POL}, \texttt{BEL}, \texttt{YUG}, \texttt{SWE}, \texttt{CZE}) all start at $t_0 = \text{1936-01}$. Rather than locking subsets of levers to later windows, Phase~1 ($t_0 \to t_1 = \text{1938-01}$) samples the full continuous vector $\boldsymbol{\theta}^{(1)}$ (including early-rush targets), and each subsequent short checkpoint ($t_1 = \text{1938-01}$, $t_2 = \text{1939-09}$, $t_3 = \text{1941-06}$, $t_4 = \text{1944-06}$) applies multiplicative trust-region perturbations $\boldsymbol{\theta}^{(k)} = \boldsymbol{\theta}^{(k-1)} + \Delta\boldsymbol{\theta}^{(k)}$ across all active continuous weights so strategies can pivot smoothly at every stage.
+    \item \emph{Anti-myopia diversified beam}: At each checkpoint $t_k$, exact serialized world states are retained for a diversified beam of width $B = 4$ spanning complementary niches (best \texttt{1936} early-rush conquest, total industry, air/military readiness, and overall score), preventing greedy horizon bias while never re-simulating earlier phases. The top complete tree paths are finally replayed end-to-end ($t_0 \to t_4$) under four held-out prime seeds and domain-randomized $\boldsymbol{\psi} \sim \hat{P}_{\boldsymbol{\psi}}$.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.55cm and 0.9cm,
+    phase/.style={rectangle, rounded corners=3pt, draw=blue!65!black, thick, fill=blue!6, align=center, minimum height=1.2cm, minimum width=2.95cm, font=\scriptsize},
+    beam/.style={circle, draw=orange!75!black, thick, fill=orange!14, inner sep=1.5pt, minimum size=0.55cm, font=\tiny\bfseries},
+    valbox/.style={rectangle, rounded corners=3pt, draw=green!55!black, thick, fill=green!8, align=center, minimum height=1.15cm, minimum width=2.85cm, font=\scriptsize},
+    arr/.style={->, >=stealth, thick, draw=black!70}
+]
+\node[phase] (p1) {\textbf{Phase 1} (\texttt{36--38})\\Full Day-1 $\boldsymbol{\theta}^{(1)}$: eco, prod,\\air, naval $\Delta^2$, \texttt{1936} rushes\\{\tiny 18 continuous branches}};
+\node[beam, right=0.5cm of p1] (b1) {$B\!=\!4$};
+\node[phase, right=0.5cm of b1] (p2) {\textbf{Phase 2} (\texttt{38--39.9})\\Trust-region $\boldsymbol{\theta}^{(1)}\!+\!\Delta\boldsymbol{\theta}^{(2)}$\\Re-tune prod, air, naval, paras\\{\tiny $4 \times 5$ branches}};
+\node[beam, right=0.5cm of p2] (b2) {$B\!=\!4$};
+\node[phase, right=0.5cm of b2] (p3) {\textbf{Phase 3} (\texttt{39.9--41.6})\\Trust-region $\boldsymbol{\theta}^{(2)}\!+\!\Delta\boldsymbol{\theta}^{(3)}$\\West, Sea Lion/paras, tactics\\{\tiny $4 \times 4$ branches}};
+\node[beam, right=0.5cm of p3] (b3) {$B\!=\!4$};
+\node[phase, right=0.5cm of b3] (p4) {\textbf{Phase 4} (\texttt{41.6--44.6})\\Trust-region $\boldsymbol{\theta}^{(3)}\!+\!\Delta\boldsymbol{\theta}^{(4)}$\\Barbarossa \& endgame\\{\tiny $4 \times 3$ branches}};
+\node[valbox, below=0.8cm of p3, xshift=1.4cm] (cv) {\textbf{End-to-End CVaR Validation}\\Replay Top 2 paths $(\boldsymbol{\theta}^{(1:4)})$\\+ baseline $\times 4$ seeds ($\boldsymbol{\psi} \sim \hat{P}_{\boldsymbol{\psi}}$)};
+
+\draw[arr] (p1) -- (b1);
+\draw[arr] (b1) -- (p2);
+\draw[arr] (p2) -- (b2);
+\draw[arr] (b2) -- (p3);
+\draw[arr] (p3) -- (b3);
+\draw[arr] (b3) -- (p4);
+\draw[arr, dashed] (p4.south) |- (cv.east);
+
+\begin{pgfonlayer}{background}
+\node[draw=blue!45!black, dashed, rounded corners=5pt, inner sep=9pt, fill=blue!2,
+      fit=(p1)(b1)(p2)(b2)(p3)(b3)(p4)(cv),
+      label={[font=\scriptsize\bfseries, text=blue!55!black]above:Full-Control Continuous Piecewise-Policy Checkpointed Tree — Inside Athena ($f_{\mathrm{Athena}}$)}] {};
+\end{pgfonlayer}
+\end{tikzpicture}%
+}
+\caption{Full-control continuous piecewise-policy checkpointed beam tree executed inside Athena ($f_{\mathrm{Athena}}$): all continuous levers (industry, Day-1 military/air/naval production, continuous paradrops, and optional \texttt{1936} early-rush diplomacy on minors) are active from $t_0$ and re-tuned via trust-region perturbations at every 18--36~month checkpoint with diversified beams ($B=4$).}
+\label{fig:continuous_tree}
+\end{figure}
+
 \section{Aligning Athena with Real \emph{Hearts of Iron IV} (Auditing \& Calibration)}
 \label{sec:validation}
 
@@ -489,6 +537,13 @@ Following the \texttt{Iter 3} wartime structural fixes and \texttt{Iter 4} calib
 \caption{Calibrated 42D \texttt{V2-C} domain-randomized CVaR portfolio vs.\ AI baseline (left) and first \texttt{MF-UCB} comparative audit in native \emph{Hearts of Iron IV} (right, Spearman $\rho = +1.00$ between Athena CVaR and native 1937 macro index).}
 \label{fig:v2c_audit}
 \end{figure}
+
+\subsection{Short-Horizon Continuous Tree Benchmark: Early-Rush Discovery vs.\ Horizon Myopia}
+Running the four-phase full-control continuous checkpointed tree (Section~\ref{sec:general_v2}, Figure~\ref{fig:continuous_tree}; $66$ short segments in $47$~min + $12$ end-to-end domain-randomized CVaR validations, $95.3$~min total on $6$ cores) yielded a striking empirical illustration of the trade-off between short-horizon branching speed and strategic myopia:
+\begin{itemize}
+    \item \emph{Early-rush and Sea Lion discovery}: Allowing Day-1 continuous controls and \texttt{1936} justifications on minor powers immediately uncovered aggressive trajectories dominating intermediate checkpoints (\texttt{p1\_04\_YUG} capitulating \texttt{FRA} in \texttt{1937-01} with $192$ factories; \texttt{p1\_01\_HOL} annexing \texttt{HOL} in \texttt{1936-10} for $3\text{k}$ casualties, reaching $576$ factories by \texttt{1941-06}, and capitulating \texttt{ENG} on \texttt{1942-06-06} with single-seed $Z = 0.418$).
+    \item \emph{Empirical demonstration of horizon myopia under CVaR}: Because early-rush branches maximized $1938\text{--}1939$ factory counts, they crowded out low-tension historical trajectories from the $B=4$ beam. Under end-to-end held-out multi-seed domain-randomized CVaR, however, the resulting world-tension spike and Eastern Front overextension caused Axis collapse (\texttt{ROM}/\texttt{HUN}/\texttt{ITA} capitulations in \texttt{1942--1943}), dropping the top \texttt{HOL}-rush tree paths to $J_{\mathrm{CVaR}} = 0.074$ and $0.000$ versus $0.413$ for \texttt{01\_baseline\_ai} and $0.435$ for \texttt{V2-C} \texttt{lhd\_021}. Thus, short-horizon checkpointed trees cut search time by $\sim 3\times$ and unlock novel tactical basins (such as \texttt{1942} Sea Lion), but require explicitly reserving beam slots for low-tension non-rush trajectories (or scoring intermediate nodes via the learned full-horizon value function $V_\phi(\mathbf{x}_t, t)$) to avoid short-term industrial myopia.
+\end{itemize}
 
 \clearpage
 \begin{thebibliography}{99}

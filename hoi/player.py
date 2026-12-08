@@ -72,6 +72,11 @@ DEFAULT = dict(economy="growth",        # HEURISTIC. "ai": the historical plan (
                naval_mix=None,               # optional naval ship mix ("subs", "surface", "carriers", "balanced")
                adaptive_production_gain=None,  # optional float in [0.0, 2.5]: closed-loop deficit boost on military production
                use_paradrops=None,           # optional bool: proactively win air superiority & paradrop enemy ports/VPs
+               paradrop_share=None,          # optional float in [0.0, 0.30]: continuous airborne effort (0=off, >0.02=active)
+               paradrop_air_threshold=None,  # optional float in [0.55, 0.90]: min air superiority ratio to launch paradrop
+               spearhead_concentration=None, # optional float in [0.0, 1.0]: continuous armor spearhead focus (replaces binary armor_spearhead)
+               agency_start_year=None,       # optional float in [1936.0, 1945.0]: continuous year to open intel agency (>=1944.5=never)
+               naval_mix_weights=None,       # optional tuple (w_sub, w_surf, w_cv) on simplex Delta^2
                inf_support=None,             # optional list of support companies (anti_air, anti_tank, artillery, rocket_artillery, ...)
                inf_line_extra=None,          # optional line battalion added to infantry template once unlocked
                special_forces_focus=None,    # optional str: "paratrooper" | "mountaineers" | "marine"
@@ -417,11 +422,27 @@ class Player:
             self._france_cap_date = w.date
         return snap
 
+    def update_strategy(self, patch):
+        """Dynamically update continuous/phase parameters at a checkpoint node t_k without resetting world state."""
+        if not patch:
+            return
+        for k, v in patch.items():
+            if k in self.strategy:
+                self.strategy[k] = v
+        # Refresh cached derived attributes if civ_until or ussr_date changed
+        if "civ_until" in patch and patch["civ_until"] is not None:
+            self.civ_until = dt.date.fromisoformat(patch["civ_until"]) if isinstance(patch["civ_until"], str) else patch["civ_until"]
+        if "ussr_date" in patch:
+            self.ussr_date = dt.date.fromisoformat(patch["ussr_date"]) if isinstance(patch["ussr_date"], str) else patch["ussr_date"]
+
     def apply_intel(self, w, tag="GER"):
         """Apply weekly intel, occupation law and coastal/border defense settings for `tag`."""
         from . import intel
         country = w.countries.get(tag)
-        if country is not None and self.strategy["create_agency"] and not intel.has_agency(country):
+        cur_year = w.date.year + (w.date.month - 1) / 12.0
+        agency_yr = self.strategy.get("agency_start_year")
+        want_agency = bool(self.strategy["create_agency"]) or (agency_yr is not None and float(agency_yr) < 1944.5 and cur_year >= float(agency_yr))
+        if country is not None and want_agency and not intel.has_agency(country):
             intel.create_agency(w, country)
         if country is not None and self.strategy["occupation_law"] is not None:
             country.occupation_law = self.strategy["occupation_law"]
@@ -430,11 +451,14 @@ class Player:
             if getattr(w, "intel_weights", None) is None:
                 w.intel_weights = {}
             w.intel_weights[tag] = dict(weights)
+        spear = self.strategy.get("spearhead_concentration")
+        if spear is None and self.strategy["armor_spearhead"] is not None:
+            spear = 0.9 if self.strategy["armor_spearhead"] else 0.0
         if (
             self.strategy["coastal_garrison_share"] is not None
             or self.strategy["neutral_threat_floor"] is not None
             or self.strategy["attack_exchange_ratio"] is not None
-            or self.strategy["armor_spearhead"] is not None
+            or spear is not None
             or self.strategy["min_attack_ready"] is not None
             or self.strategy["tactical_doctrine"] is not None
         ):
@@ -444,7 +468,8 @@ class Player:
                 coastal_garrison_share=self.strategy["coastal_garrison_share"] or 0.0,
                 neutral_threat_floor=self.strategy["neutral_threat_floor"] or 0.0,
                 attack_exchange_ratio=self.strategy["attack_exchange_ratio"],
-                armor_spearhead=bool(self.strategy["armor_spearhead"]),
+                armor_spearhead=bool(spear and spear > 0.5),
+                spearhead_concentration=float(spear) if spear is not None else 0.0,
                 min_attack_ready=self.strategy["min_attack_ready"] or 0.0,
                 tactical_doctrine=self.strategy["tactical_doctrine"],
             )
@@ -456,11 +481,19 @@ class Player:
                 air=self.strategy["air_doctrine"],
                 sea=self.strategy["naval_doctrine"],
             )
-        if self.strategy["naval_mix"] is not None:
+        nmw = self.strategy.get("naval_mix_weights")
+        if nmw is not None and len(nmw) == 3:
+            ws, wsu, wcv = (float(nmw[0]), float(nmw[1]), float(nmw[2]))
+            best_nm = "subs" if ws >= max(wsu, wcv) + 0.12 else ("carriers" if wcv >= max(ws, wsu) + 0.12 else ("surface" if wsu >= max(ws, wcv) + 0.12 else "balanced"))
+            if getattr(w, "naval_policy", None) is None:
+                w.naval_policy = {}
+            w.naval_policy[tag] = best_nm
+        elif self.strategy["naval_mix"] is not None:
             if getattr(w, "naval_policy", None) is None:
                 w.naval_policy = {}
             w.naval_policy[tag] = self.strategy["naval_mix"]
-        if self.strategy["use_paradrops"] and country is not None:
+        p_share = self.strategy.get("paradrop_share")
+        if (self.strategy["use_paradrops"] or (p_share is not None and float(p_share) > 0.02)) and country is not None:
             self._maybe_plan_paradrop(w, country, tag)
         if country is not None and (
             self.strategy["inf_support"] or self.strategy["inf_line_extra"]
@@ -539,18 +572,21 @@ class Player:
         if getattr(w, "paradrop_region", None) is None:
             w.paradrop_region = {}
         w.paradrop_region[tag] = target_region
-        if theatre.air.superiority_ratio(tag, target_region) < 0.70:
+        air_thr = float(self.strategy.get("paradrop_air_threshold") or 0.70)
+        if theatre.air.superiority_ratio(tag, target_region) < air_thr:
             return
-        # Pick up to 2 idle/non-fighting divisions (preferring paratroopers if trained)
+        # Continuous paradrop commitment: scales from 1 to 6 divisions with paradrop_share
+        p_share = self.strategy.get("paradrop_share")
+        max_divs = max(1, min(6, int(round(1 + 16.0 * float(p_share))))) if p_share is not None else 2
         queued = {q["division_idx"] for q in operations.state(w)["paradrops"] if q["tag"] == tag}
-        if len(queued) >= 2:
+        if len(queued) >= max_divs:
             return
         cands = [
             idx for idx, d in enumerate(country.divisions)
             if idx not in queued and not d.get("fighting") and not d.get("sea")
         ]
         cands.sort(key=lambda idx: (0 if "paratrooper" in country.divisions[idx].get("template", "").lower() else 1, idx))
-        for idx in cands[:2 - len(queued)]:
+        for idx in cands[:max_divs - len(queued)]:
             operations.plan_paradrop(w, tag, idx, target_prov)
 
     def _manual_entries(self):

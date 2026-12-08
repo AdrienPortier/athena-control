@@ -1338,14 +1338,15 @@ class Theatre:
         lost_b = 1 - float(b[:, combat.ORG].sum()) / b0
         exchange = policy.get("attack_exchange_ratio")
         exchange = float(exchange) if exchange is not None else EXCHANGE[tag in w.aggressors]
-        if policy.get("armor_spearhead"):
+        spear_c = float(policy.get("spearhead_concentration") or (0.9 if policy.get("armor_spearhead") else 0.0))
+        if spear_c > 0.05:
             has_armor = any(
                 any(tok in bat for tok in ("armor", "tank", "motorized", "mechanized"))
                 for t, d in attackers
                 for bat in w.countries[t].templates.get(d["template"], {}).get("battalions", ())
             )
             if not has_armor:
-                exchange = max(exchange, 2.6)
+                exchange = max(exchange, 1.0 + 1.8 * min(1.0, spear_c))
         return broken or lost_b >= exchange * max(lost_a, 1e-6)
 
     def vp(self, p):
