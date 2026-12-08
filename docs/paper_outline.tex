@@ -230,37 +230,46 @@ Let $(\mathbf{x}_0, \mathbf{u}_{0:T})$ be a shared initial state and control seq
 
 \begin{figure}[htbp]
 \centering
-\resizebox{0.92\textwidth}{!}{%
+\resizebox{0.96\textwidth}{!}{%
 \begin{tikzpicture}[
     font=\small,
-    node distance=0.85cm and 1.1cm,
-    box/.style={rectangle, rounded corners=3pt, draw=black!75, thick, align=center, minimum height=1.0cm, minimum width=3.1cm, fill=white},
+    box/.style={rectangle, rounded corners=4pt, draw=black!75, thick, align=center, minimum height=1.05cm, fill=white},
     whitebox/.style={box, fill=blue!6, draw=blue!65!black},
-    blackbox/.style={box, fill=gray!18, draw=black!85},
-    evalbox/.style={box, fill=orange!8, draw=orange!70!black},
-    optbox/.style={box, fill=green!7, draw=green!55!black},
+    blackbox/.style={box, fill=gray!16, draw=black!85},
+    evalbox/.style={box, fill=orange!9, draw=orange!75!black},
+    optbox/.style={box, fill=green!8, draw=green!55!black},
     arr/.style={-{Stealth[length=2.4mm]}, thick, draw=black!80}
 ]
-\node[box, minimum width=4.2cm] (inp) {Shared input scenario\\$(\mathbf{x}_0,\;\mathbf{u}_{0:T})$};
+% Top input scenario
+\node[box, minimum width=5.6cm] (inp) at (0, 0) {\textbf{Probe Scenario} $\mathbf{u}^{(k)}$\\($k=0$: historical AI; \;$k\ge 1$: candidate optimum $\hat{\boldsymbol{\theta}}^*_{k-1}$)};
 
-\node[whitebox, below left=0.95cm and 0.65cm of inp] (wb) {\textbf{White-Box Engine}\\Athena $f_{\mathrm{Athena}}(\cdot;\,\boldsymbol{\psi})$};
-\node[blackbox, below right=0.95cm and 0.65cm of inp] (bb) {\textbf{Black-Box Oracle}\\HOI4 $f_{\mathrm{HOI}}$ (\texttt{.hoi4} / \texttt{game.log})};
+% Left white-box, right black-box
+\node[whitebox, minimum width=4.1cm] (wb) at (-3.4, -2.0) {\textbf{White-Box Simulator}\\Athena $f_{\mathrm{Athena}}(\cdot;\,\hat{\boldsymbol{\psi}}_k)$};
+\node[blackbox, minimum width=4.1cm] (bb) at (3.4, -2.0) {\textbf{Black-Box Oracle}\\Native HOI4 $f_{\mathrm{HOI}}$ (\texttt{game.log})};
 
-\node[evalbox, below=2.55cm of inp, minimum width=5.6cm] (res) {Differential \& Metamorphic Audit\\$\mathbf{r}_t = \mathbf{x}_t^{\mathrm{Athena}} - \mathbf{x}_t^{\mathrm{HOI}},\quad \Delta f_{\mathrm{Athena}} \approx \Delta f_{\mathrm{HOI}}$};
+% Middle audit
+\node[evalbox, minimum width=7.2cm] (res) at (0, -4.1) {\textbf{Differential \& Metamorphic Audit (26 state metrics)}\\$\mathbf{r}_t^{(k)} = \mathbf{x}_t^{\mathrm{Athena}} - \mathbf{x}_t^{\mathrm{HOI}},\qquad \Delta f_{\mathrm{Athena}} \approx \Delta f_{\mathrm{HOI}}$};
 
-\node[whitebox, below left=0.95cm and 0.25cm of res, minimum width=3.5cm] (cal) {Calibration $\hat{\boldsymbol{\psi}}$ \&\\Structural Code Fixes ($\boldsymbol{\delta}$)};
-\node[optbox, below right=0.95cm and 0.25cm of res, minimum width=3.7cm] (rob) {Domain-Randomized CVaR\\$\hat{\boldsymbol{\theta}}^* = \arg\max_{\boldsymbol{\theta}} J_{\mathrm{rob}}(\boldsymbol{\theta})$};
+% Bottom left calibration, bottom right robust optimization
+\node[whitebox, minimum width=4.3cm] (cal) at (-3.4, -6.2) {\textbf{1. Model Update (Inner Loop)}\\Code fixes ($\boldsymbol{\delta}$) + fit $\hat{\boldsymbol{\psi}}_{k+1}, \hat{P}_{\boldsymbol{\psi}}$};
+\node[optbox, minimum width=4.3cm] (rob) at (3.4, -6.2) {\textbf{2. Robust Control (Outer Loop)}\\$\hat{\boldsymbol{\theta}}^*_k = \arg\max_{\boldsymbol{\theta}} J_{\mathrm{rob}}(\boldsymbol{\theta};\,\hat{P}_{\boldsymbol{\psi}})$};
 
-\draw[arr] (inp.south west) -- (wb.north);
-\draw[arr] (inp.south east) -- (bb.north);
-\draw[arr] (wb.south) -- node[left, font=\scriptsize, xshift=-2pt] {$\mathbf{x}_t^{\mathrm{Athena}}$} (res.north west);
-\draw[arr] (bb.south) -- node[right, font=\scriptsize, xshift=2pt] {$\mathbf{x}_t^{\mathrm{HOI}}$} (res.north east);
-\draw[arr] (res.south west) -- (cal.north);
-\draw[arr] (res.south east) -- node[right, font=\scriptsize, xshift=2pt] {$\hat{P}_{\boldsymbol{\psi}}$} (rob.north);
-\draw[arr, dashed, draw=blue!65!black] (cal.west) -- ++(-0.75,0) |- node[left, pos=0.25, font=\scriptsize, align=center] {update\\$\boldsymbol{\psi}, f_{\mathrm{Athena}}$} (wb.west);
+% Arrows
+\draw[arr] (inp.south -| wb.north) -- (wb.north);
+\draw[arr] (inp.south -| bb.north) -- (bb.north);
+\draw[arr] (wb.south) -- node[left, font=\scriptsize, xshift=-2pt] {$\mathbf{x}_t^{\mathrm{Athena}}$} (res.north -| wb.south);
+\draw[arr] (bb.south) -- node[right, font=\scriptsize, xshift=2pt] {$\mathbf{x}_t^{\mathrm{HOI}}$} (res.north -| bb.south);
+\draw[arr] (res.south -| cal.north) -- (cal.north);
+\draw[arr] (res.south -| rob.north) -- node[right, font=\scriptsize, xshift=2pt] {calibrated $\hat{P}_{\boldsymbol{\psi}}$} (rob.north);
+
+% Inner feedback loop (left, blue dashed)
+\draw[arr, dashed, draw=blue!65!black, very thick] (cal.west) -- ++(-0.9, 0) |- node[left, pos=0.25, font=\scriptsize, align=center, text=blue!65!black] {\textbf{Inner loop}\\refine\\$f_{\mathrm{Athena}}, \hat{\boldsymbol{\psi}}$} (wb.west);
+
+% Outer active Sim-to-Real feedback loop (right, green dashed)
+\draw[arr, dashed, draw=green!50!black, very thick] (rob.east) -- ++(1.0, 0) |- node[right, pos=0.25, font=\scriptsize, align=center, text=green!45!black] {\textbf{Outer active loop}\\replay $\hat{\boldsymbol{\theta}}^*_k$ in HOI4\\(on-policy audit)} (inp.east);
 \end{tikzpicture}%
 }
-\caption{Closed-loop black-box validation and Sim-to-Real calibration architecture connecting the reconstructed white-box simulator (Athena) to the native \emph{Hearts of Iron IV} oracle.}
+\caption{Two-loop Active Sim-to-Real architecture: the \emph{inner loop} (blue) minimizes structural and parametric discrepancy against native \emph{Hearts of Iron IV}, while the \emph{outer loop} (green) replays each candidate optimum $\hat{\boldsymbol{\theta}}^*_k$ in the real game so calibration concentrates directly around the optimal policy region.}
 \label{fig:sim2real}
 \end{figure}
 
@@ -292,6 +301,7 @@ To prevent parametric tuning from masking mechanical bugs, discrepancy minimizat
     \item \emph{Inverse parametric calibration ($\hat{\boldsymbol{\psi}}$ on wartime \texttt{1939--1943})}: Once peacetime dynamics match, wartime constants $\boldsymbol{\psi}$ (ground casualty scale, pocket surrender scale, air loss scale, submarine raid scale, supply attrition) are fitted by minimizing~\eqref{eq:calibration} via derivative-free Powell optimization over $2\text{--}3$ native \texttt{observe} trajectories. Persistent structured residuals indicate remaining structural discrepancy $\boldsymbol{\delta}$ to be fixed in code.
     \item \emph{Metamorphic policy-gradient audit}: Paired interventions (\emph{Limited Exports} $\to$ \emph{Free Trade}, \emph{Four-Year Plan} $\to$ \emph{Economic Growth}) are checked for matching sign and relative magnitude~\eqref{eq:metamorphic}, verifying that the optimizer preserves the true strategic ranking.
     \item \emph{Irreducible residual absorption via Sim-to-Real CVaR}: Remaining variance attributable to the opaque native C++ tactical AI is quantified by $\hat{\boldsymbol{\sigma}}_{\boldsymbol{\psi}}$ and injected into domain-randomized CVaR evaluation~\eqref{eq:sim2real_cvar} so $\hat{\boldsymbol{\theta}}^*$ remains robust to residual model error.
+    \item \emph{Active on-policy iteration (outer loop)}: Rather than calibrating only on neutral AI baselines, each candidate optimum $\hat{\boldsymbol{\theta}}^*_k$ discovered by Athena is replayed in native \emph{Hearts of Iron IV} to measure the on-policy residual $\mathbf{r}_t(\hat{\boldsymbol{\theta}}^*_k)$ directly in the region of the optimum, triggering targeted recalibration $(\hat{\boldsymbol{\psi}}_{k+1}, f_{\mathrm{Athena}})$ and re-optimization $\hat{\boldsymbol{\theta}}^*_{k+1}$ until convergence (Figure~\ref{fig:sim2real}).
 \end{enumerate}
 
 \subsection{Preliminary Level-0 Empirical Audit ($t_0 = \text{1936-01-01}$)}
