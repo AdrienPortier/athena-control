@@ -21,6 +21,34 @@ on_actions = {
 				log = "ATHENA1|[GetDateText]|[THIS.GetTag]|civ=[?num_of_civilian_factories]|mil=[?num_of_military_factories]|dock=[?num_of_naval_factories]|free_civ=[?num_of_civilian_factories_available_for_projects]|mp=[?manpower_k]|pp=[?political_power]|stab=[?stability]|ws=[?has_war_support]|cp=[?command_power]|divs=[?num_divisions]|ships=[?num_ships]|casualties=[?casualties_k]|war=[?has_war]"
 				log = "ATHENA2|[GetDateText]|[THIS.GetTag]|steel=[?resource@steel]|alu=[?resource@aluminium]|rubber=[?resource@rubber]|oil=[?resource@oil]|tungsten=[?resource@tungsten]|chromium=[?resource@chromium]|fuel=[?fuel_k]|fuel_ratio=[?fuel_ratio]|xp_army=[?army_experience]|xp_air=[?air_experience]|xp_navy=[?navy_experience]|states=[?num_controlled_states]|surrender=[?surrender_progress]"
 			}
+			every_state = {
+				limit = {
+					OR = {
+						is_owned_by = ENG
+						is_owned_by = FRA
+						is_owned_by = JAP
+						is_owned_by = USA
+						is_owned_by = GER
+					}
+				}
+				log = "ATHENA_ST|[THIS.GetID]|[THIS.GetName]|owner=[THIS.GetOwner.GetTag]|ctrl=[THIS.GetController.GetTag]"
+				if = { limit = { industrial_complex > 0 } log = "ATHENA_ST_B|[THIS.GetID]|civ>0" }
+				if = { limit = { industrial_complex > 1 } log = "ATHENA_ST_B|[THIS.GetID]|civ>1" }
+				if = { limit = { industrial_complex > 2 } log = "ATHENA_ST_B|[THIS.GetID]|civ>2" }
+				if = { limit = { industrial_complex > 3 } log = "ATHENA_ST_B|[THIS.GetID]|civ>3" }
+				if = { limit = { industrial_complex > 4 } log = "ATHENA_ST_B|[THIS.GetID]|civ>4" }
+				if = { limit = { arms_factory > 0 } log = "ATHENA_ST_B|[THIS.GetID]|mil>0" }
+				if = { limit = { arms_factory > 1 } log = "ATHENA_ST_B|[THIS.GetID]|mil>1" }
+				if = { limit = { arms_factory > 2 } log = "ATHENA_ST_B|[THIS.GetID]|mil>2" }
+				if = { limit = { dockyard > 0 } log = "ATHENA_ST_B|[THIS.GetID]|dock>0" }
+				if = { limit = { dockyard > 1 } log = "ATHENA_ST_B|[THIS.GetID]|dock>1" }
+				if = { limit = { dockyard > 2 } log = "ATHENA_ST_B|[THIS.GetID]|dock>2" }
+				if = { limit = { dockyard > 3 } log = "ATHENA_ST_B|[THIS.GetID]|dock>3" }
+				if = { limit = { is_core_of = ENG } log = "ATHENA_ST_B|[THIS.GetID]|core=ENG" }
+				if = { limit = { is_core_of = FRA } log = "ATHENA_ST_B|[THIS.GetID]|core=FRA" }
+				if = { limit = { is_core_of = JAP } log = "ATHENA_ST_B|[THIS.GetID]|core=JAP" }
+				if = { limit = { is_core_of = USA } log = "ATHENA_ST_B|[THIS.GetID]|core=USA" }
+			}
 		}
 	}
 	on_monthly = {

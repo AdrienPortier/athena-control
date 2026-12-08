@@ -60,3 +60,39 @@ def check_can_launch(doc_dir: str, quiet_after_crash_s: int = 3600) -> None:
 def mark_launched() -> None:
     with open(os.path.join(SIM_DIR, "output", ".last_game_launch"), "w") as f:
         f.write(time.ctime())
+
+
+def hide_game_windows(pid: int, poll_s: float = 0.4):
+    """Fantôme : cache (SW_HIDE) toute fenêtre de haut niveau du processus `pid`, donc aussi son bouton de barre des tâches.
+
+    Lance un thread démon qui tourne tant que le processus vit. Aucun effet hors Windows.
+    """
+    import threading
+    if os.name != "nt":
+        return None
+    import ctypes
+    from ctypes import wintypes
+    user32 = ctypes.windll.user32
+    EnumProc = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+
+    def loop():
+        def cb(hwnd, _):
+            p = wintypes.DWORD()
+            user32.GetWindowThreadProcessId(hwnd, ctypes.byref(p))
+            if p.value == pid and user32.IsWindowVisible(hwnd):
+                user32.ShowWindow(hwnd, 0)       # SW_HIDE
+            return True
+        while True:
+            h = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)   # PROCESS_QUERY_LIMITED_INFORMATION
+            if not h:
+                return
+            code = wintypes.DWORD()
+            ctypes.windll.kernel32.GetExitCodeProcess(h, ctypes.byref(code))
+            ctypes.windll.kernel32.CloseHandle(h)
+            if code.value != 259:                # STILL_ACTIVE
+                return
+            user32.EnumWindows(EnumProc(cb), 0)
+            time.sleep(poll_s)
+    t = threading.Thread(target=loop, daemon=True)
+    t.start()
+    return t

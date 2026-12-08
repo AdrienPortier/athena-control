@@ -101,6 +101,7 @@ def main():
         print("Launching:", " ".join(cmd), flush=True)
         game_guard.mark_launched()
         proc = subprocess.Popen(cmd, cwd=hoi_root)
+        game_guard.hide_game_windows(proc.pid)
         t0 = time.monotonic()
         reached = False
         last_seen = None
