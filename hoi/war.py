@@ -708,7 +708,8 @@ class Theatre:
                 scache = self._supply_cache = {}
             cached = scache.get(group)
             if cached is not None and cached[0] == sig:
-                ratios = cached[1]
+                ratios = dict(cached[1])                    # land ratios only: air supply is applied again below, each day
+                self._air_resupply(group, demand, ratios)
                 for p, r in ratios.items():
                     self.ratios[group, p] = r
                 self.supply_log[group] = (sum(demand.values()), sum(demand[p] * ratios[p] for p in demand))
@@ -748,24 +749,27 @@ class Theatre:
                                 / demand[p]) if demand[p] > 0 else 1.0
                     local = min(local, ratios[p])
                     ratios[p] = local + (ratios[p] - local) * share
-            deficits = {p: demand[p] * (1.0 - ratios[p]) for p in demand if ratios[p] < 1.0 - 1e-9}
-            if deficits:
-                for member in sorted(group):
-                    if not deficits:
-                        break
-                    delivered = self.air.deliver_supply(member, deficits, self.geo)
-                    for p, amount in delivered.items():
-                        if amount > 0 and demand[p] > 0:
-                            ratios[p] = min(1.0, ratios[p] + amount / demand[p])
-                            rem = demand[p] * (1.0 - ratios[p])
-                            if rem <= 1e-9:
-                                deficits.pop(p, None)
-                            else:
-                                deficits[p] = rem
-            scache[group] = (sig, ratios)
+            scache[group] = (sig, dict(ratios))             # the land result, before any air delivery
+            self._air_resupply(group, demand, ratios)
             for p, r in ratios.items():
                 self.ratios[group, p] = r
             self.supply_log[group] = (sum(demand.values()), sum(demand[p] * ratios[p] for p in demand))
+
+    def _air_resupply(self, group, demand, ratios):
+        """Transport aircraft fill part of the shortfall (and burn fuel): done every day, never cached."""
+        deficits = {p: demand[p] * (1.0 - ratios[p]) for p in demand if ratios[p] < 1.0 - 1e-9}
+        for member in sorted(group):
+            if not deficits:
+                break
+            delivered = self.air.deliver_supply(member, deficits, self.geo)
+            for p, amount in delivered.items():
+                if amount > 0 and demand[p] > 0:
+                    ratios[p] = min(1.0, ratios[p] + amount / demand[p])
+                    rem = demand[p] * (1.0 - ratios[p])
+                    if rem <= 1e-9:
+                        deficits.pop(p, None)
+                    else:
+                        deficits[p] = rem
 
     def around(self, start, allowed, steps):
         seen = set(start)
