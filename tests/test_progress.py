@@ -41,8 +41,9 @@ def test_game_date_eta(tmp_path):
     p = P.Progress("t3", "audit", state_dir=str(tmp_path), kind="hoi4")
     p.set_game_date("1942-01-01", "1936-01-01", "1948-01-01")
     s = p.snapshot()
-    assert abs(s["global_fraction"] - 0.5) < 0.01
+    assert abs(s["item_fraction"] - 0.5) < 0.01          # moitié de la période de jeu simulée
     assert "a priori" in s["eta"]["basis"]
+    assert s["global_fraction"] < 0.01                    # barre = temps écoulé / (écoulé + restant) : tout juste démarré
     # a priori : 6 années restantes × 9 min
     assert abs(s["eta"]["mean_s"] - 6 * 9 * 60) < 120
     p.finish()
@@ -75,3 +76,18 @@ def test_engine_eta_has_no_hoi4_prior(tmp_path):
     p.set_game_date("1939-01-01", "1936-01-01", "1944-06-01")
     s = p.snapshot()
     assert s["eta"]["mean_s"] is None and "pas encore" in s["eta"]["basis"]
+
+
+def test_bar_follows_elapsed_time(tmp_path):
+    import time as _t
+    p = P.Progress("t5", "barre", state_dir=str(tmp_path))
+    p.stage("A", total=4)
+    _t.sleep(0.05); p.step()
+    s = p.snapshot()
+    e = s["eta"]["mean_s"]
+    assert abs(s["global_fraction"] - s["elapsed_s"] / (s["elapsed_s"] + e)) < 1e-9
+    assert "temps" in s["bar_basis"]
+    for _ in range(3):
+        p.step()
+    p.finish()
+    assert p.snapshot()["global_fraction"] == 1.0

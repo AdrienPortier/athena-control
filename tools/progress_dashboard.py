@@ -33,7 +33,7 @@ const idle=(r.status==='running'&&r.idle_s>120)?`<div class=alert>Aucun progrès
 return `<div class="run ${cls}"><h2>${r.title}<span class='kind k-${r.kind||'athena'}'>${r.kind_label||'non précisé'}</span><span class=tag>${r.dead?'MORT ?':r.status}</span></h2>
 <div class=sub>${r.detail?r.detail+' · ':''}${r.run_id} · démarré ${r.started.slice(0,16).replace('T',' ')}</div>
 <div class=bar><div style="width:${pct}%"></div></div>
-<div class=k><b>Avancement</b><span>${pct} %</span>
+<div class=k><b>Avancement</b><span>${pct} % <small style='color:#888'>(${r.bar_basis||''})</small></span>
 <b>Étape</b><span>${r.stage||'-'} (${r.stage_done}/${r.stage_total} ${r.unit})</span>
 <b>Temps</b><span>écoulé ${f(r.elapsed_s)} · restant ≈ ${f(e.mean_s)} (${f(e.low_s)} à ${f(e.high_s)}) · fin vers ${clock}</span>
 <b>Base de l'estimation</b><span>${e.basis||''}</span>${g}

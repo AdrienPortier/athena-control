@@ -22,7 +22,7 @@ def render(recs: list[dict]) -> str:
         lines.append(f"{r['run_id']}  ·  {r['title']}  ·  {st}")
         lines.append(f"  type  : {r.get('kind_label', 'non précisé')}" + (f" — {r['detail']}" if r.get("detail") else ""))
         lines.append(f"  étape : {r['stage'] or '-'}  ({r['stage_done']}/{r['stage_total']} {r['unit']})")
-        lines.append(f"  global: {bar(r['global_fraction'])}")
+        lines.append(f"  global: {bar(r['global_fraction'])}  ({r.get('bar_basis', '')})")
         e = r["eta"]
         if e.get("mean_s") is not None:
             lines.append(f"  temps : écoulé {fmt_dur(r['elapsed_s'])} · restant ≈ {fmt_dur(e['mean_s'])}"

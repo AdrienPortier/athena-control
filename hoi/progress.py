@@ -214,13 +214,22 @@ class Progress:
         total_items = (sum(s["items"] for s in self.done_stages) + self.stage_total
                        + sum(n for _, n in self.future))
         gfrac = self.game["fraction"] if self.game else None
-        glob_frac = gfrac if gfrac is not None else (done_items / total_items if total_items else 0.0)
+        item_frac = gfrac if gfrac is not None else (done_items / total_items if total_items else 0.0)
+        elapsed = now - self.t0
+        # Barre fondée sur le temps : écoulé / (écoulé + restant estimé). Sans estimation, repli sur les éléments faits.
+        if self.status != "running":
+            glob_frac = 1.0 if self.status == "done" else item_frac
+        elif eta.get("mean_s") is not None and elapsed + eta["mean_s"] > 0:
+            glob_frac = elapsed / (elapsed + eta["mean_s"])
+        else:
+            glob_frac = item_frac
         eta_t = None if eta.get("mean_s") is None else _iso(now + eta["mean_s"])
         return {
             "run_id": self.run_id, "title": self.title, "status": self.status,
             "kind": self.kind, "kind_label": KINDS[self.kind], "detail": self.detail,
             "stage": self.stage_name, "stage_done": self.stage_done, "stage_total": self.stage_total,
-            "unit": self.unit, "global_fraction": glob_frac, "note": self.note,
+            "unit": self.unit, "global_fraction": glob_frac, "item_fraction": item_frac,
+            "bar_basis": "temps écoulé / (écoulé + restant estimé)" if (self.status == "running" and eta.get("mean_s") is not None) else "éléments faits (pas encore d'estimation de durée)", "note": self.note,
             "started": _iso(self.t0), "elapsed_s": now - self.t0, "eta": eta, "eta_clock": eta_t,
             "game": self.game, "results": self.results, "resources": self.resources,
             "done_stages": self.done_stages, "future_stages": self.future,
