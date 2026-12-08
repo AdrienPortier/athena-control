@@ -211,7 +211,8 @@ def daily(w, theatre, fighting):
             continue
         state = country.doctrine
         war = tag in fighting
-        country.xp["army"] = min(500.0, country.xp["army"] + 0.4 * min(1.0, len(country.divisions) / 20) * (2 if war else 1))
+        xp_rate = 0.8 if war else 0.02
+        country.xp["army"] = min(500.0, country.xp["army"] + xp_rate * min(1.0, len(country.divisions) / 20))
         # mastery of the tracks that have a subdoctrine
         for track, sub in state["subs"].items():
             categories, units, multiplier = d.members.get(track, (set(), set(), 1.0))

@@ -225,6 +225,8 @@ class Engine:
         s = modifiers.stability(self.w, country)
         gain *= 1 + (industry.static("stability_good_modifier").get("political_power_factor", 0) * max(0, s - 0.5) * 2
                      + industry.static("stability_bad_modifier").get("political_power_factor", 0) * max(0, 0.5 - s) * 2)
+        if country.focus is not None:
+            gain -= float(self.w.c.defines.get("NFocus", {}).get("FOCUS_POINT_COST", 1.0))
         gain = max(0.0, gain)
         country.political_power = min(2000.0, country.political_power + gain)
 

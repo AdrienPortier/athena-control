@@ -935,7 +935,8 @@ class AirWar:
                    + ground[tag] * d.get("AIR_WING_XP_GROUND_MISSION_COMPLETED_GAIN", 0.28)) / stock * field * mission
             self.xp[tag] = max(0.0, min(top, xp))
             wings = idle * stock / d.get("AIR_WING_AVERAGE_SIZE", 100)
-            country.xp["air"] += (wings * train * d.get("AIR_WING_COUNTRY_XP_FROM_TRAINING_FACTOR", 0.003)
+            peacetime_train_share = 0.12 if not w.enemies(tag) else 0.35
+            country.xp["air"] += (wings * peacetime_train_share * train * d.get("AIR_WING_COUNTRY_XP_FROM_TRAINING_FACTOR", 0.003)
                                   * (1 + m["experience_gain_air_factor"]))
         air_doctrine.daily(w, {x["tag"] for x in groups if x["n"] > 0})
         for key in list(self.disrupt):

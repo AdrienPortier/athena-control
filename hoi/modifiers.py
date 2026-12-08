@@ -70,8 +70,13 @@ def total(w, country, *names):
 
 
 def stability(w, country):
-    # ASSUMED: base value plus the stability_factor of ideas and modifiers, between 0 and 1
-    return max(0.0, min(1.0, country.stability + total(w, country, "stability_factor")["stability_factor"]))
+    # Base stability + ruling-party popularity bonus (+0.15 * popularity) + idea/modifier stability_factor
+    d = w.c.defines.get("NCountry", {})
+    pop = country.popularity.get(country.government, 0.0)
+    if pop > 1.0:
+        pop /= 100.0
+    pop_bonus = d.get("POLITICAL_POPULARITY_STABILITY_FACTOR", 0.15) * pop
+    return max(0.0, min(1.0, country.stability + pop_bonus + total(w, country, "stability_factor")["stability_factor"]))
 
 
 def war_support(w, country):

@@ -25,7 +25,7 @@ import numpy as np
 SIM_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, SIM_DIR)
 
-from hoi import calibration, forces, fuel
+from hoi import calibration, forces, fuel, modifiers
 from hoi.engine import Engine
 from hoi.setup import new_world
 from hoi.world import Settings
@@ -170,8 +170,8 @@ def collect_athena_trajectory(dates_by_tag, seed=0, historical=True, psi=None):
                 "free_civ": float(c.eco.get("free", 0)),
                 "mp": round(forces.manpower_free(w, c) / 1000.0, 2),
                 "pp": round(float(c.political_power), 2),
-                "stab": round(float(c.stability), 4),
-                "ws": round(float(c.war_support), 4),
+                "stab": round(float(modifiers.stability(w, c)), 4),
+                "ws": round(float(modifiers.war_support(w, c)), 4),
                 "cp": round(float(c.command_power), 2),
                 "divs": float(len(c.divisions)),
                 "ships": round(float(sum(c.fleet.values())), 1),
