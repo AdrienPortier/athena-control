@@ -133,3 +133,41 @@ Toute optimisation qui change l'ordre des opérations flottantes reçoit une nou
 - **Optimalité globale non démontrable** : on promet cinq preuves chiffrées de convergence, pas un certificat.
 - **Identifiabilité des formules** : des parties complètes mélangent tout ; micro-expériences à un facteur.
 - **Fragilité du déplacement de dossiers** : un seul fichier hors projet est modifié (enregistrement du mod).
+
+## 12. Garde-fous contre le surapprentissage et les optima locaux (ajout du 8 décembre)
+
+Ils sont planifiés, pas implémentés. Ils se rangent dans le lot V3-2 (boucle) et le lot V3-P1 (protocole d'évaluation).
+
+### 12.1 Surapprentissage (choisir du bruit, ou un défaut du simulateur)
+
+| # | Mécanisme | Ce qu'il empêche |
+|---|---|---|
+| O1 | Trois jeux de seeds disjoints : `S_search`, `S_sel`, `S_test`. `S_test` n'est jamais vu par la recherche. | malédiction du gagnant |
+| O2 | Renouvellement : une fraction des seeds de `S_search` est tirée à neuf à chaque génération. | politique taillée pour des seeds fixes |
+| O3 | Promotion par bornes de confiance (LCB du candidat > UCB de l'incumbent), seeds appariées. | promotion sur un écart de bruit |
+| O4 | Correction des tests multiples (α-spending) sur le nombre de candidats et d'ajouts testés. | « découvertes » fausses par accumulation de tests |
+| O5 | Budget de `S_test` compté : chaque consultation est journalisée, au-delà de N consultations on le renouvelle. | fuite lente vers l'ensemble de test |
+| O6 | Robustesse au simulateur : randomisation du domaine sur ψ (déjà en place), plus un score de robustesse (pire ψ voisin). | exploitation d'un défaut d'Athena |
+| O7 | Confirmation en jeu de tout élément retenu (journal de fidélité, corrélation de rang Spearman). Un écart Athena/jeu significatif met la politique en quarantaine. | exploit qui n'existe que dans le moteur |
+| O8 | Parcimonie : pénalité de complexité (nombre de règles actives) et ablation systématique ; une règle dont le retrait ne coûte rien est retirée. | politiques à règles inutiles |
+| O9 | Indicateur d'écart : J(S_sel) − J(S_test) suivi par génération ; un écart croissant stoppe la promotion. | surapprentissage non détecté |
+
+### 12.2 Optima locaux (piégé dans un bassin)
+
+| # | Mécanisme | Ce qu'il apporte |
+|---|---|---|
+| L1 | Redémarrages indépendants (au moins 4, seeds de recherche distinctes) ; si les ensembles quasi-optimaux se recoupent, on a une preuve de convergence. | détecte les bassins |
+| L2 | Diversité imposée : élite sélectionnée par niches (distance de comportement entre politiques), pas seulement par score. | évite l'effondrement des lignées |
+| L3 | Archive qualité-diversité (de type MAP-Elites) indexée par des descripteurs de stratégie (date d'attaque URSS, ratio militaire, etc.). | garde des stratégies innovantes même moins bonnes à court terme |
+| L4 | Bruit d'exploration adaptatif : la variance de q_t remonte quand le gain stagne (réchauffement). | sort des plateaux |
+| L5 | Inclusion d'un pourcentage de tirages aléatoires purs à chaque génération. | garantit une couverture minimale |
+| L6 | Croisements et sauts de dimension : mutation d'un seul choix à la fois, puis de blocs corrélés. | traverse les vallées |
+| L7 | Optima plantés : des cibles connues dans un banc de test, que la boucle doit retrouver. | valide la méthode elle-même |
+| L8 | Détecteur de stagnation : plateau sur K générations → déclenche L4, L6, puis l'ajout d'un choix (§ élargissement). | passage automatique à l'élargissement |
+| L9 | Reprise depuis l'archive : une politique archivée est réinjectée quand l'espace s'agrandit. | un nouveau choix peut rouvrir une ancienne piste |
+
+### 12.3 Scénario d'ajout de choix (exemple illustratif)
+Exemple : `spain_volunteers` (choix hypothétique, chiffres inventés). Déclaration dans le registre avec défaut no-op ; effet inconnu → évaluation « pilot-only » en jeu ou apprentissage de l'effet ; recherche à partir de l'élite avec le nouveau paramètre ; verdict sur `S_sel` (différence appariée avec IC), confirmation sur `S_test`, puis vérification en jeu ; trace et interrupteur d'ablation dans le journal. Les mécanismes O3, O4, O7 s'appliquent à chaque ajout.
+
+### 12.4 Critères mesurés (figures)
+Écart J(S_sel) − J(S_test) par génération ; taux de recoupement entre redémarrages ; couverture de l'archive de diversité ; courbe de stagnation et déclencheurs L4/L6/L8 ; taux de rejet en confirmation en jeu.
