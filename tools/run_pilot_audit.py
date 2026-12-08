@@ -31,6 +31,7 @@ def main():
     ap.add_argument("--tolerance", type=int, default=7)
     ap.add_argument("--out", default=os.path.join(SIM_DIR, "output", "pilot_audit"))
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--user-approved-after-crash", action="store_true", help="test lancé à la demande explicite de l'utilisateur malgré un plantage récent")
     ap.add_argument("--confirm-launch", action="store_true", help="autorise explicitement le lancement de hoi4.exe")
     a = ap.parse_args()
 
@@ -56,7 +57,7 @@ def main():
     from tools.run_hoi4_telemetry import install_mod, latest_logged_date
     from tools import game_guard
     doc_dir = os.path.expanduser(r"~\Documents\Paradox Interactive\Hearts of Iron IV")
-    game_guard.check_can_launch(doc_dir)
+    game_guard.check_can_launch(doc_dir, quiet_after_crash_s=0 if a.user_approved_after_crash else 3600)
     game_guard.backup_dlc(doc_dir)
     mod_dir = os.path.join(doc_dir, "mod")
     install_mod(doc_dir)
