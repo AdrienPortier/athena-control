@@ -57,3 +57,4 @@ Détail, durées et portes : `docs/PLAN_V7.md`.
 Détail, durées et portes : `docs/PLAN_V8.md`. Papier : quatre parties, théorème de convergence (Thm. 9.2), partie IV réduite aux leçons.
 
 **Mise à jour 2026-12-08 (V8)** : A1 terminé (objectif Z_GER générique, 11 tests passés, `rollout_tree` branché). Prochains lots : T1, A2, B1, C1, P1. Aucune exécution en cours.
+**Mise à jour 2026-12-08 (V8)** : T1 terminé (`hoi/stats_tools.py`, 20 tests ; 31 tests au total avec A1). Prochains lots : A2, B1, C1, P1, S1. Aucune exécution en cours.

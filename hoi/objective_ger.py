@@ -29,12 +29,10 @@ def _unit(v: float) -> float:
 
 
 def mean_cvar(scores, eta: float = 0.30, alpha: float = 0.25) -> float:
-    """J = (1−η)·moyenne + η·CVaR_α, CVaR_α = moyenne des ⌈α·n⌉ plus mauvais scores (Rockafellar–Uryasev)."""
-    xs = sorted(float(s) for s in scores)
-    if not xs:
-        raise ValueError("aucun score")
-    k = max(1, int(math.ceil(alpha * len(xs) - 1e-12)))
-    return (1 - eta) * sum(xs) / len(xs) + eta * sum(xs[:k]) / k
+    """J = (1−η)·moyenne + η·CVaR_α (CVaR de Rockafellar–Uryasev : hoi/stats_tools.cvar)."""
+    from .stats_tools import cvar
+    xs = [float(s) for s in scores]
+    return (1 - eta) * sum(xs) / len(xs) + eta * cvar(xs, alpha)
 
 
 @dataclass(frozen=True)
