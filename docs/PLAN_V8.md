@@ -51,12 +51,16 @@ Règles gardées : aucune exécution numérique ni lancement du jeu sans l'avoir
 - **S4 Générateurs de candidats** (LHS, CEM, MAP-Elites) comme sources de candidats de l'entonnoir. 4 h.
 - **D3 Croissance adaptative** : stagnation TOST, Morris sur J_A, dégel du meilleur groupe admissible, registre de α (porte GE). 5 h.
 
+### Calcul (nouveau)
+- **P1 Profil et accélération.** Mesurer où va le temps d'une année simulée (profileur Python, une exécution de quelques minutes, annoncée avant), puis agir dans cet ordre : (1) économies statistiques (graines communes et différences appariées, arbre à préfixe partagé, entonnoir) qui divisent le nombre de parties ; (2) numba sur les noyaux qui pèsent plus de 30 % du total, en passant les dictionnaires à des tableaux (numba est déjà utilisé dans `combat.py` ; Cython n'est pas retenu : il gagne peu sur des dictionnaires et exige un compilateur C sous Windows) ; (3) parallélisme local (12 cœurs, déjà utilisé). Test : même empreinte avant et après (porte GB). Travail 4 h, calcul ≈ 10 min.
+- **P2 Machine distante (décidée plus tard).** Seulement pour la recherche sans jeu, après P1 et seulement si le budget de H2/S3/E en a besoin : machine louée à beaucoup de cœurs, plutôt que Google Colab (voir la réponse du 8 décembre). Le jeu et les audits restent sur ton PC.
+
 ### Avec le jeu (V6)
 - **E** : Z2 (σ_H, 3 parties identiques ≈ 3,5 h de jeu), C1 compilation du pilote, C2 audit A0, N1 paix à politique égale, N3 combat isolé, N4 calibration ψ avec le registre, N5 paires métamorphiques, N6 σ̂_ψ et CVaR, N7 enveloppe P10–P90, puis les itérations A_k pilotées par G1. Jeu ≈ 20–40 h, travail ≈ 30 h.
 - **F1** rejeu complet avec le moteur reproductible (plusieurs heures de calcul). **F2** papier : remplacer la partie IV par les résultats mesurés, lever les six « à vérifier » (4 h).
 
 ## 4. Ordre et dépendances
-`A1 → A2` ; `A1 ∥ B1 ∥ C1 ∥ T1` ; `B1 → B2 → B3 → B4 → B5` ; `C1 → C2 → C3 → C4` ; `A1, C2, S1 → G1` ; `T1, H1, G1 → H2` ; `H1 → H3` ; `A1, C2 → S1` ; `S1 → S3` ; `B5, C4, S1 → D3` ; `B2 (GB) → E (N4)` ; `H2 (GF), D3 → E (A_k)` ; `E → F`.
+`A1 → A2` ; `A1 → P1` (avant S3, H2) ; `A1 ∥ B1 ∥ C1 ∥ T1` ; `B1 → B2 → B3 → B4 → B5` ; `C1 → C2 → C3 → C4` ; `A1, C2, S1 → G1` ; `T1, H1, G1 → H2` ; `H1 → H3` ; `A1, C2 → S1` ; `S1 → S3` ; `B5, C4, S1 → D3` ; `B2 (GB) → E (N4)` ; `H2 (GF), D3 → E (A_k)` ; `E → F`.
 
 Estimation : travail sans jeu ≈ 82 h (A 4, B 21, C 18, G1 8, T1 3, H 13, S 10, D3 5) ; lots avec le jeu E ≈ 30 h et F ≈ 4 h de travail : total ≈ 116 h en séquentiel, ≈ 90 h avec le parallélisme A/B/C/T1 et S/H. Calcul sans jeu ≈ 8 h ; jeu ≈ 20–40 h. Les durées sont des estimations (± 50 %), à corriger dans l'état au fil des mesures.
 
