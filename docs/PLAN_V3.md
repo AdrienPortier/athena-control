@@ -171,3 +171,40 @@ Exemple : `spain_volunteers` (choix hypothétique, chiffres inventés). Déclara
 
 ### 12.4 Critères mesurés (figures)
 Écart J(S_sel) − J(S_test) par génération ; taux de recoupement entre redémarrages ; couverture de l'archive de diversité ; courbe de stagnation et déclencheurs L4/L6/L8 ; taux de rejet en confirmation en jeu.
+
+## 13. Contenu mathématique du papier (ajout du 8 décembre)
+
+Le papier doit être formel là où il fait des affirmations, et honnête sur ce qui est prouvé, ce qui est une hypothèse, et ce qui est empirique. Chaque énoncé ci-dessous est lié à un module de code ou à une figure.
+
+| § papier | Objet formel | Énoncé visé | Statut | Lien code / figure |
+|---|---|---|---|---|
+| 1. Cadre | Processus de décision partiellement observé (POMDP) : état du jeu s_t, observation `view.snapshot`, politique π de Π_k, objectif ω, vecteur de résultats y | Définitions seulement | définition | `view`, registre |
+| 2. Objectif | J(π;ω) = P_{ξ∼Ξ}[y(π,ξ) ∈ G(ω)], où ξ regroupe aléatoire et réglages d'IA | J bien défini, bornes, extension lexicographique | définition + propriété | outcome vector |
+| 3. Estimation | Estimateur p̂ sur n graines communes ; intervalle de Wilson ; différence appariée | Couverture ≥ 1−δ ; réduction de variance par graines communes (Var(Δ̂) = Var A + Var B − 2Cov) | **preuve** (classique) | module évaluation |
+| 4. Sélection | Identification d'un bras ε-bon par élimination successive | Avec probabilité ≥ 1−δ, le bras retenu est ε-bon ; complexité en échantillons O((K/ε²) log(1/δ)) | **preuve ou citation** (Mason et al. 2020) | V3-8 |
+| 5. Biais de sélection | Malédiction du gagnant : E[max p̂_i] ≥ max E[p̂_i] | Quantification du biais ; correction par S_sel/S_test | **preuve** (inégalité de Jensen) | figure écart S_sel/S_test |
+| 6. Boucle d'élargissement | Espaces emboîtés Π_0 ⊂ Π_1 ⊂ … ; V_k = sup_{Π_k} J | V_k croissante ; test d'ajout à erreur de type I contrôlée (Bonferroni / α-spending) | **preuve** | registre, ledger |
+| 7. Écart simulateur / jeu | δ_t = sup_{π visité} |J_HOI − J_Athena| | Lemme de simulation : J_HOI(π_t) ≥ max J_HOI − 2δ_t | **preuve** (standard) | audits en jeu |
+| 8. Calibration | Estimation de ψ sur D_t ; domaine de validité | Consistance de l'estimateur sous hypothèses (à énoncer) ; hors domaine, aucune garantie | **hypothèse explicite** | `calibrate_sim.py` |
+| 9. Ensemble quasi-optimal | S*(ω) = {π : J(π;ω) ≥ J* − ε} ; estimé par bornes de confiance | Inclusion S*_vrai ⊂ Ŝ avec probabilité ≥ 1−δ sur les bras évalués | **preuve** | Rashomon, figure |
+| 10. Exploration | Recherche à population, redémarrages indépendants | Probabilité qu'au moins un redémarrage entre dans le bassin B : 1 − (1 − p_B)^r ; **pas** de garantie globale | **borne simple + limite assumée** | L1, L7 |
+| 11. Dépendance au joueur | Familles ω ↦ S*(ω) | Une base de runs sert tous les ω (réutilisation) ; sensibilité de S* à ω | propriété + expérience | E4 |
+| 12. Limites | Non-convexité, espace mixte, HOI4 non déterministe côté jeu | Énoncé de ce que la méthode ne garantit pas | texte | §12 de ce plan |
+
+Règles de rédaction : chaque théorème est précédé de ses hypothèses numérotées ; chaque hypothèse dit comment elle est testée (ou pourquoi elle ne l'est pas) ; aucune affirmation de convergence globale ; les preuves classiques sont citées avec la référence à vérifier, les autres sont données en annexe. Nouvelles figures liées : intervalle de couverture simulé (vérification numérique de l'énoncé 3), écart S_sel/S_test, taux de recoupement entre redémarrages, optima plantés retrouvés.
+
+## 14. Ce qui peut être implémenté dans les prochaines heures (proposition, rien n'est lancé)
+
+Critères : pas de calcul long, pas de lancement de HOI4, tests en quelques secondes ou minutes, chaque lot indépendant des autres, tout réversible.
+
+| Ordre | Lot | Ce qui sera fait | Preuve que ça marche | Estimation |
+|---|---|---|---|---|
+| 1 | **V3-0** | Réparer le rejeu de l'arbre v1 (empreinte stratégie + graine + version de moteur) ; test d'identité sur un chemin court | le chemin rejoué redonne la même trajectoire | 1 h 30 |
+| 2 | **Module d'évaluation (V3-P1 protocole)** | Trois jeux de graines disjoints, graines communes, intervalle de Wilson, différence appariée, promotion par bornes (O1, O3) ; **sur données déjà calculées** | tests unitaires ; figure de couverture simulée (énoncé 3 du §13) | 1 h 30 |
+| 3 | **V3-8 (noyau)** | Élimination successive + identification ε-bon + ensemble Ŝ ; **banc d'optima plantés** de petite taille (fonction simulée, pas Athena) ; relances indépendantes (L1) | l'optimum planté est retrouvé, courbes à tout instant tracées en moins de 5 min | 2 h |
+| 4 | **V3-1 (début)** | Schéma SQLite et journal des changements ; import des runs existants (`output/`) | import sans perte, requête « meilleur run par ω » | 1 h 30 |
+| 5 | **Papier** | Squelette LaTeX de la section « Cadre formel » (§13, énoncés 1 à 5) avec hypothèses numérotées ; pas de réécriture complète | compile sans erreur | 1 h |
+
+Total ≈ **7 à 8 h** de travail si tout s'enchaîne ; les lots 1 à 3 tiennent en ≈ **5 h**. Non retenu pour ces heures : registre des choix (V3-2), politiques à règles (V3-3), `athena_pilot` (V3-4), toute exécution en jeu, toute longue expérience.
+
+Remarque : le lot 1 est la condition préalable de tout le reste, car sans rejeu identique les comparaisons de graines ne sont pas fiables.
