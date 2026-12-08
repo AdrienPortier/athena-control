@@ -76,6 +76,7 @@ KINDS = {
     "bench": "Banc mathématique (sans moteur)",
     "analyse": "Analyse / figures / papier",
     "mixte": "Moteur Athena + jeu HOI4",
+    "tests": "Tests automatiques (pytest : vérifie que le code fait ce qu'on croit)",
 }
 
 

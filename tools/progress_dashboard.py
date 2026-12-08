@@ -17,7 +17,7 @@ h2{margin:0 0 4px;font-size:17px}.sub{color:#666;font-size:13px;margin-bottom:8p
 .bar{height:14px;background:#e8e8e8;border-radius:7px;overflow:hidden}.bar>div{height:100%;background:#2a78c8}
 .done .bar>div{background:#2e8b57}.failed .bar>div,.dead .bar>div{background:#c0392b}
 .k{display:grid;grid-template-columns:150px 1fr;gap:2px 10px;font-size:14px;margin-top:8px}.k b{color:#555;font-weight:600}
-.alert{color:#c0392b;font-size:13px}.kind{font-size:12px;padding:2px 9px;border-radius:9px;margin-left:8px;font-weight:600;color:#fff}.k-athena{background:#2a78c8}.k-hoi4{background:#c0580f}.k-bench{background:#6b6b6b}.k-analyse{background:#7a4fa3}.k-mixte{background:#1b8a6b}
+.alert{color:#c0392b;font-size:13px}.kind{font-size:12px;padding:2px 9px;border-radius:9px;margin-left:8px;font-weight:600;color:#fff}.k-athena{background:#2a78c8}.k-hoi4{background:#c0580f}.k-bench{background:#6b6b6b}.k-analyse{background:#7a4fa3}.k-mixte{background:#1b8a6b}.k-tests{background:#b8860b}
 .tag{font-size:12px;padding:1px 8px;border-radius:9px;background:#eef;margin-left:8px}
 </style><body><h1 style="font-size:20px">Suivi des exécutions</h1><div id="r">Chargement…</div>
 <script>
