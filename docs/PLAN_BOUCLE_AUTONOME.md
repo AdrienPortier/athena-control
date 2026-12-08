@@ -13,6 +13,15 @@
 - Pour jouer ses stratégies dans HOI4, Athena génère ses propres paquets de test, **`athena_pilot`** (§3.C), sur le modèle de
   `athena_telemetry` déjà dans `sim/tools/`. Ils sont temporaires, activés seuls le temps d'une partie automatique, et sans lien avec ton mod.
 
+## Deux étapes, et des portes laissées ouvertes (consignes du 2026-12-08)
+- **Étape 1 : implémentation.** Code, tests unitaires rapides, aucune expérimentation longue.
+- **Étape 2 : expérimentation longue**, lancée séparément après validation de l'étape 1 (campagnes nocturnes, audits en jeu).
+- **Périmètre fonctionnel : la stratégie allemande, IA historique.** Le code est toutefois écrit pour ne pas fermer trois extensions,
+  **sans les implémenter** :
+  1. **Mode non historique** : l'adversaire est un paramètre (`ω_IA`) ; la politique reçoit des observations bruitées et peut estimer les trajectoires ennemies.
+  2. **Adversaires humains** : l'adversaire est une interface `Adversary` (IA native aujourd'hui) ; un adversaire humain en sera une autre implémentation, traitée à part (théorie des jeux, bien plus complexe).
+  3. **Autre pays que l'Allemagne** : le pays (`tag`) et ses buts font partie de ω ; le registre des choix, la légalité et les politiques sont indexés par pays. Aucun code ne suppose « GER » en dur.
+
 ## 0. En bref
 
 **Ce qu'on veut démontrer :** pour tout objectif ω choisi par le joueur, la boucle converge vers l'ensemble S*(ω) des politiques

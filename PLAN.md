@@ -122,6 +122,12 @@ exploits compris), rester ouvert à une mise à jour d'HOI4 (notes du développe
 découvrir par ML les formules absentes du moteur. **Rien à implémenter tant que le plan n'est pas validé.** Précisions du même jour : le mod HOI4 de l'utilisateur, à l'optimisation volontairement simple, est conservé tel quel ; c'est un **projet séparé d'Athena, à ne pas mélanger**. Athena doit **démontrer la convergence vers l'ensemble des solutions optimales selon l'objectif choisi par le joueur**. Plan :
 `docs/PLAN_BOUCLE_AUTONOME.md` (remplace `docs/PROCEDURE_ARBRE_ROBUSTE.md`).
 
+**16. Réorganisation et étapes (8 décembre 2026)** : séparer dans le dossier de travail le moteur Athena, les papiers de tests sans
+rapport et le mod de test, et renommer le dossier « Mod HOI4 » ; expliquer avant d'implémenter ; **l'expérimentation longue vient
+dans une étape distincte**. Garder ouvertes, sans les implémenter : le mode non historique, les adversaires humains (traités à part),
+un autre pays que l'Allemagne avec d'autres objectifs. Seule la stratégie allemande est visée pour l'instant. Voir
+`docs/PLAN_BOUCLE_AUTONOME.md` (section « Deux étapes »).
+
 ## 1. Réponses retenues
 
 | Question | Réponse |
