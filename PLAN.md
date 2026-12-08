@@ -115,6 +115,13 @@ Cette consigne fixe la cible de la recherche ; son calcul complet et sa validati
 La passe courante raccorde l'objectif, les calendriers et le chargement d'une candidate calculée ; elle ne
 prétend pas achever tous les inputs ni exécuter l'IA native. Détail : `POLITIQUE_ALLEMANDE.md`.
 
+**15. Refonte du framework (8 décembre 2026)** : le cadre actuel dépend trop de ton interprétation, et tu dois tracer des
+graphiques pour donner la direction. Le cadre visé est une boucle d'amélioration lancée à haute fréquence, qui alterne
+simulations et vérifications en jeu. Il doit offrir des choix libres et extensibles (stratégies de vrai joueur, innovantes,
+exploits compris), rester ouvert à une mise à jour d'HOI4 (notes du développeur injectées, puis re-vérification en jeu) et
+découvrir par ML les formules absentes du moteur. **Rien à implémenter tant que le plan n'est pas validé.** Plan :
+`docs/PLAN_BOUCLE_AUTONOME.md` (remplace `docs/PROCEDURE_ARBRE_ROBUSTE.md`).
+
 ## 1. Réponses retenues
 
 | Question | Réponse |
