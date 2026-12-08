@@ -33,8 +33,13 @@ def restart_agreement(evaluate: Callable, incumbents: Sequence, seeds: Sequence[
         r = E.paired_diff(scores[i], scores[j], alpha=alpha / m)
         diffs.append({"pair": (i, j), "diff": r.mean_diff, "low": r.low, "high": r.high,
                       "distinguishable": (r.low > min_effect) or (r.high < -min_effect)})
-    return {"J": [float(s.mean()) for s in scores], "pairs": diffs,
-            "indistinguishable": not any(d["distinguishable"] for d in diffs)}
+    for d in diffs:
+        # équivalence (TOST) : tout l'intervalle de confiance doit tenir dans [-marge, +marge] ; sinon on n'a RIEN prouvé
+        d["equivalent"] = bool(min_effect > 0 and d["low"] > -min_effect and d["high"] < min_effect)
+    return {"J": [float(s.mean()) for s in scores], "pairs": diffs, "n_restarts": len(incumbents), "n_seeds": len(seeds),
+            "indistinguishable": not any(d["distinguishable"] for d in diffs),
+            "equivalent": bool(diffs) and all(d["equivalent"] for d in diffs),
+            "underpowered": [d["pair"] for d in diffs if not d["distinguishable"] and not d["equivalent"]]}
 
 
 def niche_overlap(descriptors_per_run: Sequence[set]) -> float:
@@ -49,8 +54,22 @@ def niche_overlap(descriptors_per_run: Sequence[set]) -> float:
     return float(np.mean(vals))
 
 
-def converged(logs, agreement: dict, overlap: float, k: int = 5, min_overlap: float = 0.5) -> dict:
+def converged(logs, agreement: dict, overlap: float, k: int = 5, min_overlap: float = 0.5, min_restarts: int = 3) -> dict:
+    """Convergence démontrée, pas seulement non réfutée : « indistinguable » avec peu de graines ne prouve rien
+    (intervalle large). On exige donc l'ÉQUIVALENCE (intervalles dans la marge `min_effect` de restart_agreement,
+    qui doit être > 0), au moins `min_restarts` relances, un plateau et un recouvrement de niches."""
     ok2 = plateau(logs, k)
-    ok3 = agreement["indistinguishable"] and overlap >= min_overlap
-    return {"plateau": ok2, "agreement": agreement["indistinguishable"], "niche_overlap": overlap,
-            "converged": bool(ok2 and ok3)}
+    enough = agreement.get("n_restarts", 0) >= min_restarts
+    ok3 = bool(agreement.get("equivalent", False)) and overlap >= min_overlap and enough
+    return {"plateau": ok2, "agreement": agreement["indistinguishable"], "equivalent": bool(agreement.get("equivalent", False)),
+            "underpowered_pairs": agreement.get("underpowered", []), "enough_restarts": enough,
+            "niche_overlap": overlap, "converged": bool(ok2 and ok3)}
+
+
+def seeds_needed(sd_diff: float, margin: float, n_pairs: int, alpha: float = 0.05, power_slack: float = 0.5) -> int:
+    """Graines fraîches nécessaires pour PROUVER l'équivalence à ±margin (demi-largeur de l'IC ≤ margin·(1−slack)),
+    avec correction de Bonferroni sur `n_pairs` paires. À budgéter avant de promettre une convergence."""
+    from statistics import NormalDist
+    z = NormalDist().inv_cdf(1 - alpha / (2 * max(n_pairs, 1)))
+    half = margin * (1 - power_slack)
+    return int(np.ceil((z * sd_diff / half) ** 2))

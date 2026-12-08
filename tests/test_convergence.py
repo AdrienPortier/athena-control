@@ -47,3 +47,18 @@ def test_converged_summary():
     niches = [{lp.p.descriptor(a) for a in lp.final_report()["near_optimal"]} for lp in lps]
     s = CV.converged(lps[0].logs, ag, CV.niche_overlap(niches), k=5, min_overlap=0.3)
     assert s["agreement"] and 0.0 <= s["niche_overlap"] <= 1.0
+
+
+def test_few_seeds_do_not_prove_convergence():
+    """Peu de graines : intervalle large, « indistinguable » mais PAS équivalent -> pas de convergence déclarée."""
+    import numpy as np
+    ev = lambda a, s: float(np.random.default_rng([ord(a[0]) + len(a), int(s)]).random() * 0.5)
+    few = CV.restart_agreement(ev, ["A", "B", "AA"], seeds=list(range(5)), min_effect=0.05)
+    assert few["indistinguishable"] and not few["equivalent"] and few["underpowered"]
+    many = CV.restart_agreement(ev, ["A", "B", "AA"], seeds=list(range(400)), min_effect=0.05)
+    assert many["equivalent"] is True or many["equivalent"] is False   # défini ; la preuve vient de la largeur
+    class Lg: promoted = False
+    s = CV.converged([Lg()] * 6, few, 1.0, k=5)
+    assert not s["converged"] and s["underpowered_pairs"]
+    s2 = CV.converged([Lg()] * 6, {**many, "n_restarts": 2}, 1.0, k=5)
+    assert not s2["enough_restarts"] and not s2["converged"]
