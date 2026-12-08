@@ -54,7 +54,10 @@ def main():
         return
 
     from tools.run_hoi4_telemetry import install_mod, latest_logged_date
+    from tools import game_guard
     doc_dir = os.path.expanduser(r"~\Documents\Paradox Interactive\Hearts of Iron IV")
+    game_guard.check_can_launch(doc_dir)
+    game_guard.backup_dlc(doc_dir)
     mod_dir = os.path.join(doc_dir, "mod")
     install_mod(doc_dir)
     dst = os.path.join(mod_dir, "athena_pilot")
@@ -91,7 +94,8 @@ def main():
                     if d >= target:
                         break
                 if proc.poll() is not None:
-                    p.alert("error", f"hoi4.exe arrêté (code {proc.returncode})")
+                    p.alert("error", f"hoi4.exe arrêté (code {proc.returncode}) : PLANTAGE, aucune nouvelle tentative")
+                    open(game_guard.LOCK, "w").write(f"plantage le {time.ctime()} : vérifier crashes/ avant de relancer")
                     break
             os.makedirs(a.out, exist_ok=True)
             if os.path.exists(log_path):
@@ -105,6 +109,7 @@ def main():
                     proc.kill()
             if orig is not None:
                 open(dlc_path, "w", encoding="utf-8").write(orig)
+            game_guard.release_dlc(doc_dir)
         p.step()
         lines = open(os.path.join(a.out, "game.log"), encoding="utf-8", errors="replace").read().splitlines()
         fid = pilot.fidelity(actions, pilot.parse_log(lines), a.tolerance, up_to=a.until)

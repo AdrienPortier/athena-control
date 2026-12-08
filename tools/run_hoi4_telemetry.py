@@ -74,6 +74,8 @@ def main():
     hoi_root = g.path()
     exe = os.path.join(hoi_root, "hoi4.exe")
     doc_dir = os.path.expanduser(r"~\Documents\Paradox Interactive\Hearts of Iron IV")
+    from tools import game_guard
+    game_guard.check_can_launch(doc_dir)      # verrou, pas de seconde instance, pas de relance après plantage
     dlc_path = os.path.join(doc_dir, "dlc_load.json")
     log_path = os.path.join(doc_dir, "logs", "game.log")
 
