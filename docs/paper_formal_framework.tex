@@ -3,6 +3,7 @@
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
 \theoremstyle{plain}
 \newtheorem{proposition}{Proposition}
 \theoremstyle{definition}
@@ -108,5 +109,41 @@ dimension~4 we measured a single-run success rate of $0.33$ and $0.83$ with 8 re
 the method fails even with 6 restarts. \textbf{No global-optimality guarantee is claimed}; diversity mechanisms (niches, archive) address
 this limit and are reported separately.
 \end{remark}
+
+
+\section{The player parameter $\omega$ and the loop}
+\begin{definition}[Player parameter]
+$\omega=(\text{country},(G_1,\dots,G_m),\text{deadline},\text{ordered},\text{survival},\text{tie-breaks})$, where each goal $G_i$ is a set of countries
+that must capitulate with credit to the player or its allies. A run reaches $\omega$ if every $G_i$ is completed before the deadline (in the
+given order if \emph{ordered}) and, if required, the player survives. $\J(\pi;\omega)$ is the probability of reaching $\omega$.
+Ties are broken lexicographically (survival, earlier completion, fewer casualties, lower industrial cost).
+\end{definition}
+\begin{remark}One database of runs serves every $\omega$: changing the objective re-scores stored outcomes and does not replay games
+(\texttt{hoi/objective.py}; test: the same three runs give $\hat J=1/3$ for the full objective and $1$ for ``France only'').\end{remark}
+
+\paragraph{One cycle of the loop.} (i) \emph{Propose} a fixed mixture of candidates: 40\% around the incumbent, 30\% by recombination with an
+archive elite, 20\% in the least-visited behavioural niche, 10\% uniform. (ii) \emph{Evaluate} by successive halving on common seeds, renewing
+a fraction of the search seeds each cycle. (iii) \emph{Promote} the best survivor only if the lower bound of its paired difference with the
+incumbent on $S_{\rm sel}$ is positive at level $\alpha$ (Prop.~\ref{p:add}). (iv) \emph{Archive} the best estimate per behavioural cell.
+(v) On stagnation, raise the search noise, then restart from the best archive elite.
+
+\section{Evidence on planted-optimum benchmarks}
+We test the method where the optimum is known by construction: a landscape on $[0,1]^4$ with one planted peak (value $0.85$, width $0.25$) and four wider
+decoys (values $0.45$--$0.65$); an evaluation is a Bernoulli draw with common random numbers across candidates.
+\begin{center}
+\includegraphics[width=0.95\linewidth]{figures/loop_convergence.png}
+\end{center}
+Over 6 landscapes $\times$ 4 independent restarts and 25 cycles, $79\%$ of restarts reach the planted peak (per landscape:
+$1, .5, .25, 1, 1, 1$). A single cross-entropy run succeeds in $33\%$ of the cases with about $3{,}800$ evaluations; eight restarts reach $83\%$
+with about $30{,}000$; one loop run reaches $83\%$ with about $5{,}800$ evaluations (6 landscapes, no tuning).
+The agreement criterion (restarts statistically indistinguishable on fresh seeds) passes on landscape~0 and fails on landscape~2, where only one
+restart out of four finds the peak. \textbf{Limits:} dimension~4 only; with a narrow peak in dimension~6 the cross-entropy baseline fails even with
+6 restarts, and the loop has not been tested there. These benchmarks validate the machinery, not the performance on the game.
+
+\section{Auditing the simulator in the game}
+Every policy retained is compiled to a script package (\texttt{athena\_pilot}) and played by HOI4 in hands-off mode; the executed decisions are read back
+from the game log and compared with the plan (\emph{execution fidelity}: share of planned actions executed within $\pm N$ days). Effects and triggers
+used by the compiler are checked against the documentation shipped with the game. The audited set provides the estimate of $\delta$ in Prop.~\ref{p:sim},
+with out-of-sample audits held apart from those used to fit $\boldsymbol\psi$. At the time of writing no audit has been run in the game.
 
 \end{document}
