@@ -80,5 +80,38 @@ Estimation : travail sans jeu ≈ 82 h (A 4, B 21, C 18, G1 8, T1 3, H 13, S 10,
 4. Échéances : T_ω = 1948-01-01 pour le résultat final, 1943-06 pour les essais de méthode.
 5. Accord avant les deux premières exécutions numériques : S3 (arbre vs plat) et H2 (jeu planté).
 
-## 7. Hors périmètre
-Pas d'extension multi-pays ni multi-joueur avant validation de ω_GER ; pas de réseau résiduel pour absorber un écart nommable ; pas de machine distante (étape 2 plus tard).
+## 7. Extensions : non historique, autres objectifs, multijoueur
+Ces trois extensions ne sont **pas** réalisées avant que ω_GER soit validé (porte GF, puis lots E). Mais le code des lots actuels doit leur laisser la porte ouverte ; c'est le coût réel à payer maintenant (contraintes C-x ci-dessous), le reste vient après.
+
+### 7.1 Contraintes à respecter dès maintenant (peu coûteuses)
+- **C-1 Objectif générique** : A1 écrit `objective_ger.py` derrière une interface `Objective(omega) -> score ∈ [0,1], deadline` ; ω_GER n'en est qu'une instance. Aucun module ne code « GER » en dur hors de l'objectif et de l'extraction des créneaux.
+- **C-2 Pays en paramètre** : C1 (créneaux) et B1 (registre) prennent le pays en argument ; le registre ψ est celui du moteur, indépendant de ω et du pays.
+- **C-3 Mode de jeu en paramètre** : chaque résultat enregistre `historical` (vrai ou faux) avec l'empreinte du moteur ; les audits et le seuil δ_k sont rangés par mode.
+- **C-4 Politiques par pays** : le moteur accepte déjà un dictionnaire {pays : politique} (`Engine(w, ai, {"GER": policy})`) ; G1 et les modules de recherche gardent cette interface (une politique évaluée = celle du joueur ; les autres sont « l'environnement »).
+- **C-5 Environnement dans J** : J(θ ; ω, environnement) où l'environnement = modèle des autres pays (IA historique, IA non historique, autre optimiseur). Il figure dans l'identifiant de chaque résultat.
+
+### 7.2 Mode non historique (lots NH, après GF)
+Problèmes : (a) les événements et l'IA des autres pays changent, donc ψ calibré en mode historique n'est pas garanti ; (b) la cible territoriale de l'arbre de focus (C_tree) peut devenir inatteignable ; (c) l'environnement n'est plus unique : la stratégie doit tenir sur les deux modes d'IA (robustesse, déjà dans le papier par la valeur robuste).
+- **NH1 État de la bascule** : vérifier que chaque module d'Athena respecte le drapeau `historical` (il apparaît dans plusieurs modules de `hoi/`) et lister ce qui ne le respecte pas. Travail 3 h, sans calcul.
+- **NH2 Audit non historique** : jeu de scénarios A_nh dans le jeu en mode non historique, niveaux 0 à 3 refaits. Jeu ≈ 4–6 h, travail 4 h. Critère : δ_k mesuré séparément.
+- **NH3 Objectif adapté** : définition de C_tree pour le mode non historique (cibles par proximité plutôt que par histoire) comme variante de ω ; à décider avec toi. Travail 2 h.
+- **NH4 Recherche robuste sur deux environnements** (valeur sur les deux modes, pire cas ou moyenne pondérée, à choisir). Travail 3 h, calcul ≈ 2× celui d'un mode.
+
+### 7.3 Autres objectifs et autres pays (lots X)
+Le papier traite chaque ω fixé ; le théorème de convergence vaut pour chaque ω avec ses constantes. Le moteur calibré ψ̂ est réutilisable d'un objectif à l'autre (seul ν peut changer) ; le schéma des créneaux dépend du pays ; ν, L_H et δ_k dépendent de ω.
+- **X1 Registre d'objectifs** : `objectives/` avec ω_GER et deux autres (exemple : capitulation de la France avant une date ; survie d'un autre pays majeur). Travail 3 h (inclus dans A1 pour l'interface).
+- **X2 Test sur un second objectif** (sans jeu d'abord, via le jeu planté H2 pour ω₂) : la procédure et ses portes passent sans changer le code hors objectif. Travail 4 h, calcul ≈ 2 h. Accord avant exécution.
+- **X3 Autre pays** : extraction des créneaux (C1) et des audits pour un autre pays ; les niveaux de validation de V6 existent pour 7 puissances au niveau 0, mais les audits de la boucle externe sont à refaire pour ce pays. Travail ≈ 6 h par pays, jeu ≈ 10–20 h par pays.
+
+### 7.4 Multijoueur (lots MP, tout à la fin, seulement dans le simulateur au début)
+Formalisation : jeu à n joueurs, chacun avec ω_i et θ_i ; valeur J_i(θ_i, θ_{−i}) ; solution = équilibre de Nash approché ; mesure = exploitabilité de θ_i (gain maximal d'une réponse unilatérale). Les garanties du papier (valeur, écart δ_k) s'appliquent à un joueur contre un environnement fixé ; pour deux optimiseurs qui s'adaptent, **aucune garantie de convergence n'est connue** (la dynamique de meilleures réponses peut osciller) ; le papier le dira avant de l'utiliser. Le jeu réel ne se laisse pas piloter automatiquement avec plusieurs pays humains (seul le pays par défaut avec `-hands_off`), donc les audits multi-joueurs en jeu sont hors de portée : on n'audite qu'un joueur contre l'IA.
+- **MP1 Formalisation** : section du papier (définitions, exploitabilité, limites). Travail 6 h.
+- **MP2 Moteur à plusieurs politiques contrôlées** : deux pays pilotés par deux optimiseurs, tests d'égalité avec le cas à un joueur quand l'autre politique est l'IA. Travail 8 h.
+- **MP3 Boucle de meilleures réponses** (alternance, exploitabilité, arrêt) : Travail 8 h, calcul : ≈ K fois celui d'un joueur (K tours), à décider selon P1/P2.
+- **MP4 Information asymétrique et limites humaines** (question de recherche de départ : probabilité de gain d'un joueur humain) : modèle d'un joueur à actions bruitées (`HumanPolicy` existe) comme environnement ; sans garantie théorique nouvelle. Travail 6 h.
+
+### 7.5 Estimation et ordre
+Contraintes C-1 à C-5 : ≈ 4 h réparties dans A1, B1, C1, G1 (déjà comptées pour moitié). Lots NH ≈ 12 h de travail + 4–6 h de jeu ; X ≈ 7 h + 10–20 h de jeu par pays ; MP ≈ 28 h de travail + calcul lourd. Ordre : GF → lots E pour ω_GER historique → NH → X → MP. Chaque extension passe les mêmes portes que ω_GER (GB, GF, V6) avant d'être utilisée.
+
+### 7.6 Toujours hors périmètre
+Réseau résiduel pour absorber un écart nommable ; machine distante avant P1 ; réécriture complète du moteur avant mesure (voir P1/P2).
