@@ -51,7 +51,7 @@ Let $f_{\mathrm H}$ be a stochastic game, closed-source and slow to evaluate (\e
 
 % ======================================================================================
 \section{Introduction}\label{sec:intro}
-The game $f_{\mathrm H}$ is a program whose source is unavailable; one evaluation of a complete campaign takes about $60$~min, and the only programmatic interface is a log of state variables written by a script hook. We therefore cannot optimize over policies directly in $f_{\mathrm H}$. We build a simulator $f_{\mathrm A}$ from the game's script files, optimize in it, and bring the result back to the game. The question is then what can be \emph{guaranteed} about the transferred policy. Section~\ref{sec:setting} fixes the objects, Section~\ref{sec:stat} proves the statistical statements used, Section~\ref{sec:align} states the transfer guarantee, Sections~\ref{sec:search} and~\ref{sec:loops} define the search and the two-loop procedure, Section~\ref{sec:valid} the acceptance tests, Section~\ref{sec:exist} the existence of an optimum, and Section~\ref{sec:status} the status of the numerical results obtained so far.
+The game $f_{\mathrm H}$ is a program whose source is unavailable; one evaluation of a complete campaign takes about $60$~min, and the only programmatic interface is a log of state variables written by a script hook. We therefore cannot optimize over policies directly in $f_{\mathrm H}$. We build a simulator $f_{\mathrm A}$ from the game's script files, optimize in it, and bring the result back to the game. The question is then what can be \emph{guaranteed} about the transferred policy. Section~\ref{sec:setting} fixes the objects, Section~\ref{sec:obj} the objective for Germany, Section~\ref{sec:param} the parameters of the engine and of the strategy and how both are extended, Section~\ref{sec:stat} proves the statistical statements used, Section~\ref{sec:align} states the transfer guarantee, Sections~\ref{sec:search} and~\ref{sec:loops} define the search and the two-loop procedure, Section~\ref{sec:valid} the acceptance tests, Section~\ref{sec:exist} the existence of an optimum, and Section~\ref{sec:status} the status of the numerical results obtained so far.
 
 Related work on build-order search in a commercial strategy game is \citet{churchill2011}; the present problem differs by the horizon (a whole campaign), by the presence of a second, authoritative evaluator ($f_{\mathrm H}$), and by an objective that depends on the player.
 
@@ -71,11 +71,11 @@ denoted $\JH$ when $f=f_{\mathrm H}$ and $\JA(\cdot;\psi)$ when $f=f_{\mathrm A}
 \end{definition}
 
 \begin{definition}[Calibration parameter]\label{def:psi}
-$\psi\in\Psi\subset\mathbb{R}^6$ collects six multiplicative scales of Athena (land casualties, pocket losses, air losses, submarine raids, supply attrition, industrial speed). The neutral value is $\psi_0=\mathbf{1}_6$, and by construction $f_{\mathrm A}(\cdot;\psi_0)$ is the simulator with no scale applied.
+$\psi=(\psi_j)_{j\in J}\in\Psi_J\subset\mathbb{R}^{|J|}_{>0}$ collects the \emph{active} calibration scales, a subset $J$ of the registry of Definition~\ref{def:registry}; every inactive parameter is fixed at its neutral value $1$. The neutral point is $\psi_0=\mathbf 1$, and $f_{\mathrm A}(\cdot;\psi_0)$ is the simulator with no scale applied. The set $J$ is not fixed once for all: Section~\ref{sec:param} defines how it grows. In the present implementation $|J|=6$ (scales of land casualties, pocket losses, air losses, submarine raids, supply attrition and industrial speed).
 \end{definition}
 
 \begin{remark}[$\psi$ is not the model]\label{rem:psi}
-The six components of $\psi$ are only the residual scales left free for calibration after the mechanics have been reproduced from the game's script files. Athena itself implements the mechanics of the game from these data (industry and trade, construction, laws, focus trees, research, production lines and equipment, divisions and templates, land combat, supply, air and naval war, intelligence, peace conferences, diplomacy and subjects, and the rules of the other countries), and these mechanics are \emph{not} parameters. The policy $\theta$ is a different object, of much larger dimension (42 components in the largest space used, plus the discrete choices of focuses and laws). Only $\psi$ is fitted to the game (Definition~\ref{def:resid}); every structural discrepancy is repaired in the code instead.
+Athena implements the mechanics of the game from its script files (industry and trade, construction, laws, focus trees, research, production and equipment, divisions and templates, land combat, supply, air and naval war, intelligence, peace conferences, diplomacy and subjects, the rules of the other countries). These mechanics are not parameters of the calibration. The vector $\psi$ contains only the constants that the data files do not determine, or that the game computes in a way not reproduced exactly; $|J|=6$ is the starting point, not a limit of the approach, and the policy $\theta$ is a separate object of much larger dimension (Section~\ref{sec:param}).
 \end{remark}
 
 \begin{definition}[$\varepsilon$-good set]\label{def:good}
@@ -112,6 +112,98 @@ with the following terms. $C_{\mathrm{tree}}\in[0,1]$ is the fraction of the ter
 (i) By the outer $\min$ and non-negativity of every term. (ii) The terms $0.10\,C_{\mathrm{tree}}+0.45\,C_{\mathrm{maj}}+0.15\,Q\le0.70$ since each factor is at most $1$; the peace term is added only when $\mathbf 1_{\mathrm{peace}}=1$. (iii) $\varsigma$ is non-increasing in $\tau_{\mathrm{peace}}$.
 \end{proof}
 \noindent In particular, defeating one major alone gives about $0.22$, a one-front victory about $0.48$--$0.55$, a two-front victory about $0.68$--$0.70$, and a rapid total peace $0.85$--$1.00$, as measured on archived games. This score was chosen by the author; it is the objective, not a surrogate for another one.
+
+
+% ======================================================================================
+\section{Parameter spaces: calibration of the engine and strategy of the player}\label{sec:param}
+The method has two sets of parameters of different nature that must both be generalizable: the parameters $\psi$ that calibrate the engine, and the parameters $\theta$ that describe the strategy under test. Both are \emph{generated from the game data} and extended by a stated rule, so that the engine can be refined and the strategy can innovate without rewriting the method.
+
+\subsection{Parameters of the engine}
+\begin{definition}[Registry of engine parameters]\label{def:registry}
+A \emph{registry} $\mathcal R$ is a finite set of entries $j=(m_j,v_j^0,[l_j,u_j],\pi_j)$: a mechanic module $m_j$ (for example land combat, supply, construction), a nominal value $v_j^0>0$ read from the game files (a game constant, the magnitude of a modifier, a threshold) or declared as an explicit assumption of Athena, bounds, and a prior $\pi_j$. The corresponding \emph{scale} is $\psi_j=v_j/v_j^0$, so the nominal engine is $\psi_0=\mathbf 1$ whatever the entry. For $J\subset\mathcal R$ the active set, $\Psi_J=\prod_{j\in J}[l_j/v_j^0,u_j/v_j^0]$.
+\end{definition}
+\noindent Any numeric constant of the game files is a candidate entry; the registry is enlarged by adding entries, never by changing the meaning of existing ones.
+
+\begin{definition}[Sensitivity and information matrix]\label{def:sens}
+Let $r(\psi)\in\mathbb R^N$ stack the residuals of Definition~\ref{def:resid} over scenarios, dates and variables, $W\succ0$ a weight matrix, and $L(\psi)=\|r(\psi)\|_W^2$. The sensitivity is $S(\psi)=\partial r/\partial\psi\in\mathbb R^{N\times|J|}$ and the Gauss--Newton matrix is $H(\psi)=S^{\top}WS$.
+\end{definition}
+
+\begin{proposition}[Identifiability]\label{prop:ident}
+Assume $r(\psi)=r_0+S\psi$ is affine in $\psi$ with constant $S$. If $\operatorname{rank}H=|J|$ the minimizer of $L$ over $\mathbb R^{|J|}$ is unique. If $\operatorname{rank}H<|J|$, there is $v\ne0$ with $L(\psi+tv)=L(\psi)$ for all $t$, so the minimizer is not unique.
+\end{proposition}
+\begin{proof}
+$L$ is a quadratic with Hessian $2H$. If $H\succ0$ it is strictly convex and has one minimizer. If $Hv=0$ for some $v\ne0$, then $Sv=0$ because $v^\top Hv=\|W^{1/2}Sv\|^2=0$, hence $r(\psi+tv)=r(\psi)$.
+\end{proof}
+\noindent In a nonlinear model the same statement holds locally, with $S$ evaluated at $\hat\psi$ (first-order identifiability).
+
+\begin{definition}[Penalized calibration]\label{def:pen}
+For $\lambda>0$, $\hat\psi_\lambda=\arg\min_{\psi\in\Psi_J}\|r(\psi)\|_W^2+\lambda\|\psi-\mathbf 1\|^2$, which pulls the scales toward their nominal value.
+\end{definition}
+
+\begin{proposition}[Penalization restores uniqueness]\label{prop:pen}
+Under the affine hypothesis of Proposition~\ref{prop:ident}, the penalized problem has Hessian $2(H+\lambda I)\succ0$ and therefore a unique minimizer, even when $H$ is singular.
+\end{proposition}
+\begin{proof}
+$H\succeq0$ and $\lambda I\succ0$, so $H+\lambda I\succ0$.
+\end{proof}
+
+\begin{proposition}[Nested calibration is monotone]\label{prop:nest}
+If $J\subset J'$, then $\min_{\Psi_{J'}}L\le\min_{\Psi_J}L$.
+\end{proposition}
+\begin{proof}
+Every $\psi\in\Psi_J$ is a point of $\Psi_{J'}$ with the added coordinates equal to $1$ (inside the bounds by construction), so the minimum over the larger set cannot be larger.
+\end{proof}
+\noindent Consequently the training loss never discourages adding parameters, and adding parameters can hide a missing mechanic. The rule below therefore judges an expansion on audited data not used to fit.
+
+\begin{procedure}[Model expansion]\label{proc:expand}
+Given active set $J$, calibrated $\hat\psi$, and a structural residual that persists (Definition~\ref{def:resid}):
+\begin{enumerate}
+\item Repair first: if the residual can be traced to a mechanic that the code does not reproduce, the code is corrected; no parameter is added.
+\item Otherwise rank the entries of $\mathcal R\setminus J$ by the elementary-effects statistic $\mu^\star_j$ of the loss \citep{morris1991} and take the best $q$ as candidates $J'\supset J$.
+\item Calibrate $J'$ with Definition~\ref{def:pen} on the fitting scenarios.
+\item Accept $J'$ only if the loss on audited scenarios \emph{not used to fit} decreases by more than the noise $\sigma_{\mathrm H}$ (Definition~\ref{def:noise}); otherwise reject and return to 1.
+\end{enumerate}
+\end{procedure}
+
+\begin{proposition}[Uncertainty of the calibration]\label{prop:laplace}
+For nonlinear least squares with independent residuals of variance $s^2$, the covariance of $\hat\psi$ is approximately $s^2H(\hat\psi)^{-1}$ \citep{seber1989}. The randomizing distribution $P_\psi$ of Definition~\ref{def:rob} is taken Gaussian with this covariance (truncated to $\Psi_J$) when $H(\hat\psi)$ is invertible, and with $s^2(H+\lambda I)^{-1}$ otherwise.
+\end{proposition}
+\noindent The statement is the standard asymptotic result cited; it is not re-proved here.
+
+\subsection{Parameters of the strategy}
+\begin{definition}[Decision schema]\label{def:schema}
+A \emph{decision schema} $\mathcal S$ is a set of typed slots extracted from the game data. A slot $s$ has a type: a finite set $D_s$ (which focus, which law, which doctrine), an interval (a weight, a threshold), a simplex (a production or naval mix), or a date window; and an availability condition read from the rules (prerequisites, mutually exclusive focuses, law slots, research slots). The slots cover national focuses, decisions, laws, production lines, division templates, research, doctrines and diplomatic actions. A policy $\theta$ assigns a value to every slot that is available given the values already assigned; $\Pi(\mathcal S)$ is the set of such assignments, a dependent product of the slot domains.
+\end{definition}
+\noindent A rule of reaction (a law that changes when a measured stress crosses a threshold) is a slot whose value is a threshold with a date-dependent availability, so closed-loop policies belong to $\Pi(\mathcal S)$.
+
+\begin{definition}[Historical policy and novelty]\label{def:novelty}
+The historical policy $\theta_{\mathrm{hist}}$ is the assignment recorded in the game's own history files. For a distance $d_s$ on each slot domain (discrete $0/1$, interval absolute difference rescaled to $[0,1]$), the \emph{novelty} of $\theta$ is $\nu(\theta)=\sum_{s}d_s(\theta_s,\theta_{\mathrm{hist},s})$. A policy is an \emph{innovation} if $\nu(\theta)>0$.
+\end{definition}
+
+\begin{definition}[Nested strategy spaces]\label{def:unfreeze}
+A chain $\mathcal S_0\subset\mathcal S_1\subset\cdots$ of sets of \emph{free} slots, all others fixed at their historical value, defines $\Pi_k=\{\theta:\theta_s=\theta_{\mathrm{hist},s}\ \forall s\notin\mathcal S_k\}$. Then $\Pi_0=\{\theta_{\mathrm{hist}}\}$ when $\mathcal S_0=\emptyset$, and $\Pi_k\subset\Pi_{k+1}$.
+\end{definition}
+
+\begin{proposition}[Unfreezing slots]\label{prop:unfreeze}
+(i) $\sup_{\Pi_k}J\le\sup_{\Pi_{k+1}}J$. (ii) Scoring $K$ candidates of $\Pi_{k+1}$ instead of $K'<K$ candidates of $\Pi_k$ to the same accuracy $t$ and confidence $1-\delta$ requires $\ln(2K/\delta)/(2t^2)$ games each instead of $\ln(2K'/\delta)/(2t^2)$, an increase of $\ln(K/K')/(2t^2)$ games per candidate.
+\end{proposition}
+\begin{proof}
+(i) is inclusion of the feasible sets. (ii) is Proposition~\ref{prop:union}.
+\end{proof}
+\noindent Enlarging the space is therefore cheap in evaluation (logarithmic in the number of candidates) and costly only in the search for good candidates, which is the role of the funnel and the tree of Section~\ref{sec:search}.
+
+\subsection{How the two sets interact}
+\begin{definition}[Bi-level procedure]\label{def:bilevel}
+At iteration $k$, with audited set $\mathcal A_k\subset\Pi_{j(k)}$: the engine is calibrated, $\hat\psi_k=\arg\min_{\psi\in\Psi_{J_k}}L(\psi;\mathcal A_k)$ (Definition~\ref{def:pen}); the strategy is optimized, $\hat\theta_k\in\arg\max_{\theta\in\Pi_{j(k)}}J_{\mathrm A}(\theta;\hat\psi_k)$; and the audit set is extended by $\hat\theta_k$ and explorers (Procedure~\ref{proc:loops}).
+\end{definition}
+
+\begin{proposition}[Guarantee of the bi-level procedure]\label{prop:bilevel}
+If $\delta(\mathcal A_k\cup\{\hat\theta_k\};\hat\psi_k)\le\delta_k$ is measured on audited policies and Assumption~\ref{ass:delta} holds with $\delta=\delta_k$ on the finite candidate set $\mathcal C_k\ni\hat\theta_k$, then $\JH(\hat\theta_k)\ge\max_{\theta\in\mathcal C_k}\JH(\theta)-2\delta_k$ for the mean part of $J$ (Remark~\ref{rem:scope}).
+\end{proposition}
+\begin{proof}
+Theorem~\ref{thm:sim} on $\mathcal C_k$ with $\psi=\hat\psi_k$.
+\end{proof}
+\noindent The calibration set $\mathcal A_k$ depends on the policies found, so $\hat\psi_k$ depends on the strategy space explored. This is intended: calibration is concentrated where the optimizer looks (on-policy audit), at the price that $\delta_k$ is certified only for the audited neighbourhood, as stated in Assumption~\ref{ass:delta}.
 
 % ======================================================================================
 \section{Statistical tools}\label{sec:stat}
@@ -638,6 +730,12 @@ Wilson, E.~B. (1927). Probable inference, the law of succession, and statistical
 
 \bibitem[Hoeffding(1963)]{hoeffding1963}
 Hoeffding, W. (1963). Probability inequalities for sums of bounded random variables. \emph{Journal of the American Statistical Association}, 58(301), 13--30.
+
+\bibitem[Morris(1991)]{morris1991}
+Morris, M.~D. (1991). Factorial sampling plans for preliminary computational experiments. \emph{Technometrics}, 33(2), 161--174.
+
+\bibitem[Seber and Wild(1989)]{seber1989}
+Seber, G.~A.~F., \& Wild, C.~J. (1989). \emph{Nonlinear Regression}. Wiley, New York.
 
 \end{thebibliography}
 
