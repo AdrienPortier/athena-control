@@ -26,6 +26,10 @@ Methodology, Comparative Analysis, and Existence of Optimal Policies}
 We study finite-horizon stochastic optimal control for a complex proprietary grand-strategy game, \emph{Hearts of Iron IV} ($f_{\mathrm{HOI}}$, a closed-source C++ black-box executable with no programmatic control API and $\sim 35\text{--}45$~min runtime per campaign). To make systematic policy optimization tractable, we reconstruct a deterministic, seed-reproducible, data-driven white-box simulator (\textbf{Athena}, $f_{\mathrm{Athena}}(\cdot; \boldsymbol{\psi})$, repository \texttt{athena-control}) directly from the game's Clausewitz script files. Because exact white-box simulation remains computationally expensive on CPU, standard model-free reinforcement learning and hand-crafted intermediate rewards both fail---the former by sample complexity, the latter by specification gaming. We introduce a two-level multi-fidelity framework: (i) \emph{internal multi-fidelity} inside Athena combining a four-pass checkpointed funnel, a hybrid \texttt{MLP + GBDT} surrogate, \texttt{CEM / MAP-Elites}, and held-out multi-seed mean--CVaR validation; and (ii) \emph{external Sim-to-Real multi-fidelity} coupling Athena to the native \emph{Hearts of Iron IV} oracle via differential/metamorphic auditing, inverse parameter calibration $\hat{\boldsymbol{\psi}}$, Multi-Fidelity UCB (\texttt{MF-UCB}) probe portfolios, and domain-randomized CVaR.
 \end{abstract}
 
+\setcounter{tocdepth}{1}
+{\small\tableofcontents}
+\vspace{0.6em}
+
 \section{Introduction and Problem Formulation}
 \label{sec:intro}
 
@@ -197,9 +201,14 @@ To search $\Theta$ systematically under CPU constraints, we deploy a four-pass c
 \draw[arr, dashed] (p1.south) |- (sg.west);
 \draw[arr, dashed] (sg.north -| p2.south) -- (p2.south);
 \draw[arr, dashed] (sg.north -| p3.south) -- (p3.south);
+\begin{pgfonlayer}{background}
+\node[draw=blue!45!black, dashed, rounded corners=5pt, inner sep=9pt, fill=blue!2,
+      fit=(p1)(p2)(p3)(p4)(sg),
+      label={[font=\scriptsize\bfseries, text=blue!55!black]above:Internal Multi-Fidelity Loop — Executed Entirely Inside Athena White-Box Simulator ($f_{\mathrm{Athena}}$)}] {};
+\end{pgfonlayer}
 \end{tikzpicture}%
 }
-\caption{Four-pass checkpointed multi-fidelity optimization funnel with hybrid \texttt{MLP + GBDT} surrogate guidance and \texttt{CEM / MAP-Elites} archive.}
+\caption{Internal multi-fidelity four-pass checkpointed optimization funnel executed entirely inside the Athena white-box simulator $f_{\mathrm{Athena}}$, combining truncated horizons, hybrid \texttt{MLP + GBDT} surrogate guidance, and a \texttt{CEM / MAP-Elites} archive (no calls to \texttt{hoi4.exe}).}
 \label{fig:funnel}
 \end{figure}
 
