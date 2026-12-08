@@ -28,3 +28,4 @@ Règles actives : une instance de jeu, ≥ 10 min entre lancements, fenêtre nor
 
 
 **Mise à jour 2026-12-08** : N0 terminé (flotte initiale corrigée ; 6 écarts de compteurs ≥1 % restants : ENG/FRA/JAP/USA, voir PLAN_V3 §17) → N2 à traiter. Z3 en cours.
+Z3 terminé (σ_A mesuré, voir PLAN_V3 §17). Prochain : N2.
