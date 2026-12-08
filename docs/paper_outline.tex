@@ -564,6 +564,10 @@ The seeds of the last pass are independent of the selection of $C_P$, so, condit
 \end{proof}
 \noindent Consequently, early passes affect only \emph{which} candidates reach the last pass, never the validity of the final estimate; they can lose the optimum but cannot bias the final values.
 
+\begin{remark}[Place of the tree in the method]\label{rem:treeplace}
+The checkpointed tree defined next is a \emph{search engine for loop B3 and nothing else}. It is interchangeable with the funnel of Definition~\ref{def:funnel}: both only produce candidate policies, and what is reported about a candidate is always its value estimated on seeds that were not used to select it (Proposition~\ref{prop:funnel}, Proposition~\ref{prop:rtree}(iv)). Calibration (loop B1), audit (loop B2), the growth rule and the guarantees of Sections~\ref{sec:align}, \ref{sec:loops} and~\ref{sec:param} do not depend on which of the two is used. Two tree variants appear: the earlier beam of Definition~\ref{def:tree}, ranked on an intermediate indicator, and the rollout-scored tree of Definition~\ref{def:rtree}, which replaces it; only the second is proposed for use, and it is compared with a flat search of equal budget before being retained.
+\end{remark}
+
 \begin{definition}[Continuous relaxation and checkpointed beam tree]\label{def:tree}
 Every binary lever (for example airborne operations, armoured concentration, agency creation) is replaced by an intensity or a threshold in $[0,1]$, and the naval mix by a point of the simplex $\Delta^2$. The horizon is cut at checkpoints $t_1<t_2<\dots<t_m$; at each checkpoint the exact serialized states of a diversified beam of width $B$ are kept, and the policy is re-tuned by a perturbation $\theta^{(k)}=\theta^{(k-1)}+\Delta\theta^{(k)}$ inside a trust region. The best complete paths are replayed from $t_0$ on held-out seeds.
 \end{definition}
@@ -636,7 +640,7 @@ Checkpoint equality requires that every source of randomness belongs to the save
 \begin{procedure}[Two loops]\label{proc:loops}
 Let $\omega$ be fixed. Iterations $k=0,1,\dots$ perform:
 \begin{enumerate}
-\item \emph{Optimization} (loop B3). In Athena with parameter $\hat\psi_k$ and space $\Pi_{j(k)}$, produce a set $\mathcal C_k$ of candidates by a funnel (Definition~\ref{def:funnel}) and the estimate $\hat\theta_k$.
+\item \emph{Optimization} (loop B3). In Athena with parameter $\hat\psi_k$ and space $\Pi_{j(k)}$, produce a set $\mathcal C_k$ of candidates by a funnel (Definition~\ref{def:funnel}) or by a checkpointed tree (Remark~\ref{rem:treeplace}), which are interchangeable here, and the estimate $\hat\theta_k$.
 \item \emph{Audit} (loop B2). Choose a portfolio $\mathcal U_k$ containing $\hat\theta_k$ and candidates maximizing $\hat J_{\mathrm A}(\theta)+\hat\zeta(\theta)$ with $\hat\zeta(\theta)=\zeta_{\mathrm{scale}}\min_{\theta'\in\mathcal A_k}\|v(\theta)-v(\theta')\|_2$, where $v$ encodes a policy as a vector and $\mathcal A_k$ is the set already audited; play each element in the game and compute residuals (Definition~\ref{def:resid}).
 \item \emph{Repair} (loop B1). Fix in the code of Athena every structural residual larger than the noise $\sigma_{\mathrm H},\sigma_{\mathrm A}$ (Definition~\ref{def:noise}); only then re-estimate $\hat\psi_{k+1}$ and $P_\psi$ (Definition~\ref{def:resid}, \ref{def:rob}).
 \end{enumerate}
