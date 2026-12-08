@@ -83,7 +83,7 @@ def main():
     orig_dlc = open(dlc_path, "r", encoding="utf-8").read() if os.path.exists(dlc_path) else None
     proc = None
     try:
-        dlc_data = json.loads(orig_dlc) if orig_dlc else {"enabled_mods": [], "disabled_dlcs": []}
+        dlc_data = json.loads(orig_dlc.lstrip("﻿")) if orig_dlc else {"enabled_mods": [], "disabled_dlcs": []}
         dlc_data["enabled_mods"] = ["mod/athena_telemetry.mod"]
         with open(dlc_path, "w", encoding="utf-8") as f:
             json.dump(dlc_data, f, indent=2)

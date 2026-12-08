@@ -72,7 +72,7 @@ def main():
     with Progress("pilot_audit", "Audit en jeu", kind="hoi4", detail=f"1936→{a.until}, moteur {engine_version()}") as p:
         p.stage("partie", 1, unit="partie")
         try:
-            data = json.loads(orig) if orig else {"enabled_mods": [], "disabled_dlcs": []}
+            data = json.loads(orig.lstrip("﻿")) if orig else {"enabled_mods": [], "disabled_dlcs": []}
             data["enabled_mods"] = ["mod/athena_telemetry.mod", "mod/athena_pilot.mod"]
             json.dump(data, open(dlc_path, "w", encoding="utf-8"), indent=2)
             if os.path.exists(log_path):

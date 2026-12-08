@@ -702,7 +702,8 @@ class Theatre:
             if not demand:
                 continue
             mrev = getattr(self, "_map_rev", 0)
-            sig = (mrev, frozenset(usable), tuple(sorted(demand.items())))
+            truck_band = int(sum(w.countries[m].equipment["motorized_equipment"] for m in group) // 50)   # trucks stretch supply
+            sig = (mrev, frozenset(usable), tuple(sorted(demand.items())), truck_band)
             scache = getattr(self, "_supply_cache", None)
             if scache is None:
                 scache = self._supply_cache = {}
