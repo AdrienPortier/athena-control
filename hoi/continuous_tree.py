@@ -14,6 +14,14 @@ At each checkpoint t_k, a diversified Beam of B=4 world states is retained (incl
 early-rush conquest, total industry, air/military readiness, and overall score), followed
 by end-to-end held-out multi-seed domain-randomized CVaR validation of the top tree paths.
 """
+
+import warnings as _warnings
+
+_warnings.warn(
+    "hoi.continuous_tree est déprécié (PLAN_V3 V3-9) : l'arbre de checkpoints à score à six piliers est remplacé par "
+    "hoi.loop (boucle emboîtée) + hoi.objective (objectif ω). Conservé car les checkpoints existants et les anciens "
+    "outils en dépendent ; rien n'y est supprimé.", DeprecationWarning, stacklevel=2)
+
 import copy
 import datetime as dt
 import json
