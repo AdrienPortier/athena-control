@@ -41,3 +41,17 @@ Z3 terminé (σ_A mesuré, voir PLAN_V3 §17). Prochain : N2.
 | E | lots de jeu de V6 (Z2, C1, C2, N1, N3–N7, A_k) | à faire | après B2, C2 |
 | F | rejeu, papier | à faire | — |
 Détail, durées et portes : `docs/PLAN_V7.md`.
+
+
+## Plan V8 (remplace V7) — 2026-12-08
+| Lot | Contenu | Statut | Prochaine action |
+|---|---|---|---|
+| A1–A2 | objectif Z_GER, séparation des graines | à faire | écrire `hoi/objective_ger.py` |
+| T1 | outils statistiques testés | à faire | `hoi/stats_tools.py` |
+| B1–B5 | registre ψ | à faire | décision utilisateur n°1 |
+| C1–C4 | schéma de stratégie | à faire | décision utilisateur n°2 |
+| G1 | pilote des deux boucles | à faire | après A1, C2, S1 |
+| H1–H3 | quantités du théorème de convergence, jeu planté, règle d'audit | à faire | H2 : accord avant exécution |
+| S1–S4 | une méthode de recherche par module | S3 écrit, non évalué | accord avant exécution |
+| D3, E, F | croissance, lots de jeu V6, rejeu et papier | à faire | — |
+Détail, durées et portes : `docs/PLAN_V8.md`. Papier : quatre parties, théorème de convergence (Thm. 9.2), partie IV réduite aux leçons.
