@@ -1,0 +1,124 @@
+[
+  {
+    "iter": 0,
+    "timestamp": "2026-12-08T02:30:19",
+    "commit": "abfa389",
+    "label": "iter_00_baseline_3m_1936q1",
+    "log_file": "hoi4_telemetry_3m_v2.log",
+    "all_pass": 69,
+    "all_total": 182,
+    "all_median_err": 0.1413,
+    "all_mean_err_clipped": 0.5065,
+    "ger_pass": 15,
+    "ger_total": 26,
+    "ger_median_err": 0.0573,
+    "ger_mean_err_clipped": 0.4363,
+    "delta_vs_prev": null,
+    "ger_fields": {
+      "civ": {
+        "err": 0.0199,
+        "status": "PASS"
+      },
+      "mil": {
+        "err": 0.0,
+        "status": "PASS"
+      },
+      "dock": {
+        "err": 0.0,
+        "status": "PASS"
+      },
+      "free_civ": {
+        "err": 0.0507,
+        "status": "PASS"
+      },
+      "mp": {
+        "err": 0.0597,
+        "status": "PASS"
+      },
+      "pp": {
+        "err": 6.2682,
+        "status": "FAIL"
+      },
+      "stab": {
+        "err": 0.11,
+        "status": "FAIL"
+      },
+      "ws": {
+        "err": 0.0549,
+        "status": "WARN"
+      },
+      "cp": {
+        "err": 0.3354,
+        "status": "WARN"
+      },
+      "divs": {
+        "err": 0.0,
+        "status": "PASS"
+      },
+      "ships": {
+        "err": 0.0363,
+        "status": "PASS"
+      },
+      "casualties": {
+        "err": 0.0,
+        "status": "PASS"
+      },
+      "war": {
+        "err": 0.0,
+        "status": "PASS"
+      },
+      "steel": {
+        "err": 0.2364,
+        "status": "FAIL"
+      },
+      "alu": {
+        "err": 0.0791,
+        "status": "PASS"
+      },
+      "rubber": {
+        "err": 1.0429,
+        "status": "FAIL"
+      },
+      "oil": {
+        "err": 0.6425,
+        "status": "FAIL"
+      },
+      "tungsten": {
+        "err": 0.0,
+        "status": "PASS"
+      },
+      "chromium": {
+        "err": 2.775,
+        "status": "FAIL"
+      },
+      "fuel": {
+        "err": 0.0606,
+        "status": "PASS"
+      },
+      "fuel_ratio": {
+        "err": 0.0462,
+        "status": "PASS"
+      },
+      "xp_army": {
+        "err": 10.1942,
+        "status": "FAIL"
+      },
+      "xp_air": {
+        "err": 4.4061,
+        "status": "FAIL"
+      },
+      "xp_navy": {
+        "err": 0.5683,
+        "status": "FAIL"
+      },
+      "states": {
+        "err": 0.0,
+        "status": "PASS"
+      },
+      "surrender": {
+        "err": 0.0,
+        "status": "PASS"
+      }
+    }
+  }
+]

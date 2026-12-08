@@ -273,12 +273,82 @@ def plot_validation(athena_traj, hoi4_traj, out_png, tag="GER"):
     print("Saved validation plot:", out_png)
 
 
+def record_iteration(report, label, log_file="", history_path=None):
+    """Append a validation snapshot to docs/engine_evolution/calibration_history.json with delta vs previous."""
+    import subprocess
+    if history_path is None:
+        history_path = os.path.join(SIM_DIR, "docs", "engine_evolution", "calibration_history.json")
+    os.makedirs(os.path.dirname(history_path), exist_ok=True)
+    history = []
+    if os.path.exists(history_path):
+        with open(history_path, "r", encoding="utf-8") as f:
+            history = json.load(f)
+
+    try:
+        commit = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=SIM_DIR, text=True).strip()
+    except Exception:
+        commit = "unknown"
+
+    all_errs, all_pass, all_tot = [], 0, 0
+    ger_errs, ger_pass, ger_tot = [], 0, 0
+    ger_fields = {}
+    for tag, fields in report.items():
+        for fld, info in fields.items():
+            e = float(info["mean_rel_err"])
+            st = info["status"]
+            all_errs.append(min(2.0, e))
+            all_tot += 1
+            if st == "PASS":
+                all_pass += 1
+            if tag == "GER":
+                ger_errs.append(min(2.0, e))
+                ger_tot += 1
+                if st == "PASS":
+                    ger_pass += 1
+                ger_fields[fld] = {"err": round(e, 4), "status": st}
+
+    med_all = round(float(np.median(all_errs)) if all_errs else 0.0, 4)
+    mean_all = round(float(np.mean(all_errs)) if all_errs else 0.0, 4)
+    med_ger = round(float(np.median(ger_errs)) if ger_errs else 0.0, 4)
+    mean_ger = round(float(np.mean(ger_errs)) if ger_errs else 0.0, 4)
+
+    prev = history[-1] if history else None
+    entry = {
+        "iter": len(history),
+        "timestamp": dt.datetime.now().isoformat(timespec="seconds"),
+        "commit": commit,
+        "label": label,
+        "log_file": os.path.basename(log_file) if log_file else "",
+        "all_pass": all_pass,
+        "all_total": all_tot,
+        "all_median_err": med_all,
+        "all_mean_err_clipped": mean_all,
+        "ger_pass": ger_pass,
+        "ger_total": ger_tot,
+        "ger_median_err": med_ger,
+        "ger_mean_err_clipped": mean_ger,
+        "delta_vs_prev": {
+            "all_pass": all_pass - prev["all_pass"],
+            "all_mean_err_clipped": round(mean_all - prev["all_mean_err_clipped"], 4),
+            "ger_pass": ger_pass - prev["ger_pass"],
+            "ger_mean_err_clipped": round(mean_ger - prev["ger_mean_err_clipped"], 4),
+        } if prev else None,
+        "ger_fields": ger_fields,
+    }
+    history.append(entry)
+    with open(history_path, "w", encoding="utf-8") as f:
+        json.dump(history, f, indent=2)
+    print(f"Archived calibration iter {entry['iter']} ({label}): GER {ger_pass}/{ger_tot} PASS (mean_clipped={mean_ger}), ALL {all_pass}/{all_tot} PASS (mean_clipped={mean_all})")
+    return entry
+
+
 def main():
     ap = argparse.ArgumentParser(description="Validate Athena against native HOI4 logs or text saves.")
     ap.add_argument("--log", help="Path to HOI4 logs/game.log with ATHENA|... telemetry")
     ap.add_argument("--save", help="Path to plain-text .hoi4 savegame (save_as_binary=no)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--psi", help="Optional calibrated_psi.json path")
+    ap.add_argument("--record-iter", help="Archive this validation run under the given iteration label")
     ap.add_argument("--out", default=os.path.join(SIM_DIR, "output", "validation_report.json"))
     args = ap.parse_args()
 
@@ -294,7 +364,10 @@ def main():
     report = compare_trajectories(athena_traj, hoi4_traj)
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)
-    print(json.dumps(report, indent=2))
+    if args.record_iter:
+        record_iteration(report, args.record_iter, log_file=args.log or args.save or "")
+    else:
+        print(json.dumps(report, indent=2))
     plot_validation(athena_traj, hoi4_traj, os.path.join(SIM_DIR, "output", "validation_athena_vs_hoi4.png"))
 
 
