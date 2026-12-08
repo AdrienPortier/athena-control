@@ -74,12 +74,13 @@ Faits : **A1** `hoi/objective_ger.py` (11 tests). **T1** `hoi/stats_tools.py` (2
 **S1** : `hoi/funnel.py` + `tests/test_funnel.py` (5 tests) : entonnoir à interface commune (`evaluate(u, graine, niveau)`), graines fraîches à chaque passe (rôle select), graines communes entre candidats, estimation finale sur graines test avec intervalle de Hoeffding, arrêts budget/unique/stagnation. Branchement au moteur réel : avec S3 (porte GD, accord requis).
 **B2** : `hoi/psi.py` + `tests/test_psi.py` (5 tests) : 20 constantes branchées (11 defines, RETREAT_ORG dans `combat.constants` c[12], 2 littéraux d'industrie, 6 multiplicateurs historiques). **Porte GB passée** : ψ = 1 (absent ou explicite) donne la même empreinte que le moteur d'avant (0f32f1ecff1d01ac sur 1936→1938) ; ψ ≠ 1 la change. `tools/build_registry.py` retrouve les littéraux par clé.
 **C3, C4** : `hoi/slot_space.py` + `tests/test_slot_space.py` (6 tests) : échantillonneur valide par construction, distance de nouveauté à la stratégie de base (par famille), espaces emboîtés par familles (identité sur les valeurs, projection idempotente, même stratégie donc même partie), admissibilité.
+**H1** `hoi/conv_quantities.py` (5 tests) : t_k, écart audité, ν̂ (minorant), h_k (sur sondes), L_H et L_A (minorants empiriques), δ_k et borne de perte 2δ_k+ε_k ; rapport étiqueté `certified = False`. **H3** `hoi/audit_rule.py` (6 tests) : maximin + terme ζ̂. **Constat H3** : dans l'espace complet (58 créneaux, surtout catégoriels) les distances se concentrent autour de 0,5, donc maximin et hasard réduisent h_k de façon à peine sensible avec ≤ 48 audits ; maximin gagne nettement sur un sous-espace réel de dimension 4. La Remarque « Convergence (c) » du papier est donc confirmée : le sup de (i) n'est pas certifiable sur tout l'espace. **S4** `hoi/candidates.py` (4 tests) : hypercube latin, entropie croisée, MAP-Elites (interface ask/tell). **D3, porte GE passée** `hoi/growth.py` (5 tests) : stagnation TOST, stagnation du moteur, classement de Morris, registre α/m, acceptation par borne inférieure unilatérale appariée ; sur cas planté le bon groupe est trouvé et le taux de fausse acceptation reste ≤ α. **G1** `hoi/loop_driver.py` (3 tests) : pilote B3→B2→B1 avec tests C1–C5, règle maximin, journal, rôles de graines séparés ; tourne de bout en bout sur un jeu planté jouet (ν = 0), perte ≤ 2δ_k ; C4 faux tant que le contrôle planté n'est pas fourni. Le branchement au moteur réel et au jeu reste à faire (H2, S3, E).
 ## Les 5 prochains lots
-1. **G1** Pilote des deux boucles (8 h de travail ; calcul < 1 min sur données factices).
-2. **H1** Quantités du théorème : δ_k, h_k, L_H, L_A, ν (5 h ; < 1 min sur données factices).
-3. **H3** Règle d'audit maximin (3 h ; < 1 min).
-4. **S4** Générateurs de candidats LHS, CEM, MAP-Elites (4 h ; < 1 min).
-5. **D3** Croissance adaptative (5 h ; < 1 min). Ensuite B3–B5 (calibration de ψ ; calcul réel) et les exécutions S3/H2 qui exigent ton accord.
+1. **H2** Jeu planté avec Athena comme jeu caché (calcul réel ≈ 2–4 h ; **exige ton accord**).
+2. **S3** Arbre à rollouts contre entonnoir à budget égal (calcul 1–2 h ; **exige ton accord**).
+3. **B3** Branchement du module de recherche (S1/S3) au pilote G1 avec le moteur réel (travail ≈ 3 h ; calcul de test ≈ 10 min).
+4. **B4** Calibration de ψ̂ sur les audits (pénalité, ensemble actif) (travail ≈ 4 h ; calcul < 5 min sur données planté).
+5. **B5** Expansion du registre ψ par Morris (travail ≈ 3 h ; calcul ≈ 10 min).
 
 ## 6. Décisions de l'utilisateur (2026-12-08) et ce qui reste
 Tranchées :
