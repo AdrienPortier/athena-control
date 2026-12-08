@@ -68,3 +68,44 @@ def test_baseline_defaults_outside_the_decoder_menus_are_known(slots):
     outside = {s.name for s in slots if s.default_outside_menu}
     assert outside == {"coastal_garrison_share", "neutral_threat_floor"}
     assert all(s.contains(s.default) for s in slots)
+
+
+# --- Lot C2 : porte GC (traduction exacte) et appartenance à Π₀ -------------------------------------------------------------
+def test_gc_roundtrip_is_exact_on_decoded_base_and_archetype_strategies():
+    rng = np.random.default_rng(1)
+    strategies = [a.unit_point_to_strategy(u, tag="GER") for u in rng.uniform(size=(300, S.N_COORDS))]
+    strategies.append(a._make_strat("GER"))
+    strategies += [st for _, st in a.build_archetypes("GER")]
+    for st in strategies:
+        assert S.strategy_from_slots(S.slot_values(st)) == st
+
+
+def test_baseline_strategy_is_provably_outside_pi0(slots):
+    values = S.slot_values(a._make_strat("GER"))
+    assert set(S.outside_menus(values, slots)) == {"coastal_garrison_share", "neutral_threat_floor"}
+    assert S.in_pi0(values, slots=slots) == (False, None)
+
+
+def test_members_of_pi0_are_recovered_and_verified(slots):
+    rng = np.random.default_rng(2)
+    for _ in range(12):
+        values = S._decode(rng.uniform(size=S.N_COORDS))
+        ok, u = S.in_pi0(values, slots=slots)
+        assert ok is True
+        assert S._decode(u) == values                      # preuve : le décodage de u redonne exactement la politique
+
+
+def test_incoherent_combination_is_not_found(slots):
+    """Anti-aérien nul exige u[7] <= 0,5 ; anti-char positif exige u[7] > 0,65 : combinaison hors Π₀ (jamais déclarée « trouvée »)."""
+    values = S._decode(np.full(S.N_COORDS, 0.3))
+    values["pw.anti_air_equipment"] = 0.0
+    values["pw.anti_tank_equipment"] = 0.5
+    ok, u = S.in_pi0(values, slots=slots)
+    assert ok is not True and u is None
+
+
+def test_decoder_never_selects_the_heavy_tank_upgrade(slots):
+    """Constat : upgrade_panzer_to_heavy exige 4,5·(u[11]−0,72) ≥ 1,5, donc u[11] ≥ 1,05 : branche jamais atteinte par le décodeur."""
+    rng = np.random.default_rng(3)
+    assert not any(S._decode(u)["upgrade_panzer_to_heavy"] for u in rng.uniform(size=(3000, S.N_COORDS)))
+    assert dict((s.name, s.coords) for s in slots)["upgrade_panzer_to_heavy"] == ()

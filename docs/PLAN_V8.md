@@ -69,11 +69,12 @@ Estimation : travail sans jeu ≈ 82 h (A 4, B 21, C 18, G1 8, T1 3, H 13, S 10,
 ## 5. Les 5 prochains lots (dans l'ordre)
 Faits : **A1** `hoi/objective_ger.py` (11 tests). **T1** `hoi/stats_tools.py` (20). **A2** `hoi/seed_roles.py` (8 ; à brancher aux lots S1, S3, G1). **B1** `tools/build_registry.py` (6) : registre de 20 entrées (6 actives + 14 candidates), **liste validée par l'utilisateur le 2026-12-08** ; notes pour B2 : `RETREAT_ORG` compilée par numba à passer en argument, deux nombres écrits en dur dans `industry.py` (lignes 465 et 489) à nommer. **C1** (2026-12-08) `hoi/schema.py` + `tests/test_schema.py` (7 tests) : 58 créneaux (41 champs de la stratégie + 17 poids de production), avec type, domaine, défaut, modules touchés et coordonnées du décodeur qui les écrivent (calculées en perturbant le décodeur ; `output/schema.json`).
 **Constat de C1, à connaître** : les « 42 paramètres » sont les 42 coordonnées d'un point u ∈ [0,1]^42 décodé en un dictionnaire de ~45 champs, avec des couplages (15 coordonnées pilotent plusieurs créneaux : u[7] fait à la fois l'anti-aérien et l'anti-char, u[5] l'artillerie et les roquettes, u[14] les bombardiers navals et les avions de transport). Π₀ est donc l'image du décodeur, un sous-ensemble strict de l'espace des 58 créneaux ; deux manières d'étendre en gardant l'emboîtement : ajouter des créneaux (défaut = comportement actuel) ou découpler une coordonnée. La stratégie de base `_make_strat()` n'est pas dans l'image du décodeur pour deux créneaux (garnison côtière 0,10 ; plancher de menace neutre 0,25), le domaine les contient.
-1. **C2** Correspondance (porte GC) : traducteur dictionnaire ↔ créneaux (identité, les créneaux sont les champs du dictionnaire) et test d'appartenance à Π₀ ; préciser que la recherche se fait sur les 42 coordonnées.
-2. **P1** Accélération : économies statistiques, cache des scripts (une mesure avant/après, annoncée).
-3. **S1** Entonnoir sur Z_GER, graines tirées du carnet.
-4. **B2** Branchement de ψ dans le moteur (porte GB), sur la liste validée.
-5. **C3** Échantillonneur de créneaux et distance de nouveauté à la politique historique.
+**C2** (2026-12-08, porte GC passée) : `schema.strategy_from_slots` (inverse exact de `slot_values` : le dictionnaire reconstruit est égal à l'original sur 300 stratégies décodées, la base et les 30 archétypes ; deux dictionnaires égaux donnent la même partie, donc GC est l'égalité), `schema.outside_menus` (preuve qu'une politique est hors Π₀ : valeur hors des menus du décodeur), `schema.in_pi0` (renvoie trouvé avec les coordonnées vérifiées par décodage exact, hors Π₀ prouvé, ou inconnu ; sur 30 membres tirés au hasard, 30 retrouvés en 1 s en moyenne). 13 tests au total dans `tests/test_schema.py`. **Constats** : la branche `upgrade_panzer_to_heavy` n'est jamais atteinte par le décodeur (il faudrait u[11] ≥ 1,05) ; la stratégie de base est prouvée hors Π₀ (garnison côtière 0,10, menace neutre 0,25). La recherche reste sur les 42 coordonnées ; les créneaux servent à décrire, comparer et étendre.
+1. **P1** Accélération : économies statistiques, cache des scripts (une mesure avant/après, annoncée).
+2. **S1** Entonnoir sur Z_GER, graines tirées du carnet.
+3. **B2** Branchement de ψ dans le moteur (porte GB), sur la liste validée.
+4. **C3** Échantillonneur de créneaux et distance de nouveauté à la politique historique.
+5. **C4** Espaces emboîtés et admissibilité des créneaux (test d'emboîtement exact).
 
 ## 6. Décisions de l'utilisateur (2026-12-08) et ce qui reste
 Tranchées :

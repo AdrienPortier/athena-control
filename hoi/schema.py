@@ -116,18 +116,24 @@ def _decode(u):
     return slot_values(a.unit_point_to_strategy(np.asarray(u, float), tag="GER"))
 
 
-def coordinate_map(grid: int = 41) -> dict[str, tuple]:
-    """Pour chaque créneau, les coordonnées u[i] qui le font varier (autres coordonnées fixées à 0,5) : couplage calculé, pas écrit."""
-    base = np.full(N_COORDS, 0.5)
-    ref = _decode(base)
-    out: dict[str, set] = {k: set() for k in ref}
-    for i in range(N_COORDS):
-        for x in np.linspace(0.0, 1.0, grid):
-            u = base.copy()
-            u[i] = x
-            for k, v in _decode(u).items():
-                if v != ref[k]:
-                    out[k].add(i)
+def coordinate_map(grid: int = 41, n_bases: int = 12, seed: int = 0) -> dict[str, tuple]:
+    """Pour chaque créneau, les coordonnées u[i] qui le font varier, en perturbant chaque coordonnée autour de plusieurs points de
+    base (0,5 et des points aléatoires : certaines dépendances sont conditionnelles, par exemple « chars lourds » exige u[11] et u[17]).
+    Couplage calculé, pas écrit à la main."""
+    rng = np.random.default_rng(seed)
+    bases = [np.full(N_COORDS, 0.5)] + [rng.uniform(size=N_COORDS) for _ in range(n_bases)]
+    out: dict[str, set] = {}
+    for base in bases:
+        ref = _decode(base)
+        for k in ref:
+            out.setdefault(k, set())
+        for i in range(N_COORDS):
+            for x in np.linspace(0.0, 1.0, grid):
+                u = base.copy()
+                u[i] = x
+                for k, v in _decode(u).items():
+                    if v != ref[k]:
+                        out[k].add(i)
     return {k: tuple(sorted(v)) for k, v in out.items()}
 
 
@@ -180,3 +186,165 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Lot C2 : traduction dictionnaire de stratégie <-> créneaux, et appartenance à Π₀ (image du décodeur des 42 coordonnées)
+# ----------------------------------------------------------------------------------------------------------------------
+def strategy_from_slots(values: dict, tag: str = "GER") -> dict:
+    """Dictionnaire de stratégie construit à partir des valeurs de créneaux (inverse exact de `slot_values`). Les créneaux SONT les
+    champs du dictionnaire : la porte GC (« la politique en créneaux reproduit la stratégie actuelle ») est l'égalité de ce
+    dictionnaire avec l'original ; deux dictionnaires égaux donnent la même partie."""
+    from . import athena_v2 as a
+    kw = {k: v for k, v in values.items() if not k.startswith("pw.")}
+    pw = {k[3:]: v for k, v in values.items() if k.startswith("pw.")}
+    if pw:
+        kw["production_weights"] = pw
+    return a._make_strat(tag, **kw)
+
+
+def outside_menus(values: dict, slots: list[Slot] | None = None) -> list[str]:
+    """Créneaux dont la valeur n'est pas atteignable par le décodeur (valeur hors menu) : preuve que la politique n'est pas dans Π₀."""
+    slots = slots or build_slots(with_coords=False)
+    out = []
+    for s in slots:
+        v = values[s.name]
+        if s.kind == "choice":
+            menu = s.domain[:-1] if s.default_outside_menu else s.domain
+            if not any(v == m for m in menu):
+                out.append(s.name)
+        elif not s.contains(v):
+            out.append(s.name)
+    return out
+
+
+def _mismatch(target: dict, got: dict, ranges: dict) -> float:
+    d = 0.0
+    for k, t in target.items():
+        g = got[k]
+        if g == t:
+            continue
+        if k in ranges and g is not None and t is not None:
+            d += min(1.0, abs(float(g) - float(t)) / ranges[k]) + 1e-3
+        else:
+            d += 1.0
+    return d
+
+
+def _components(slots: list[Slot]) -> list[list[int]]:
+    """Groupes de coordonnées reliés par un créneau piloté par plusieurs coordonnées (union-find) ; les autres sont seules."""
+    par = list(range(N_COORDS))
+
+    def f(x):
+        while par[x] != x:
+            par[x] = par[par[x]]
+            x = par[x]
+        return x
+    for s in slots:
+        for i in s.coords[1:]:
+            par[f(i)] = f(s.coords[0])
+    groups: dict[int, list[int]] = {}
+    for i in range(N_COORDS):
+        groups.setdefault(f(i), []).append(i)
+    return list(groups.values())
+
+
+def _fine_candidates(i: int, fine: list[Slot], values: dict, ranges: dict, n_cand: int) -> list[float]:
+    """Valeurs de u[i] qui reproduisent exactement les créneaux réels/poids que i est seul à piloter (arrondis à 2 décimales compris)."""
+    base = np.full(N_COORDS, 0.5)
+
+    def sc(x):
+        u = base.copy()
+        u[i] = x
+        got = _decode(u)
+        return _mismatch({s.name: values[s.name] for s in fine}, got, ranges)
+
+    grid = np.linspace(0.0, 1.0, 401)
+    scores = np.array([sc(x) for x in grid])
+    zeros = np.flatnonzero(scores == 0.0)
+    found: list[float] = []
+    if len(zeros):                                            # plages de zéros (le créneau est plat) : on garde tout, sauf les bords
+        runs = np.split(zeros, np.flatnonzero(np.diff(zeros) > 1) + 1)
+        for r in runs:
+            inner = r[1:-1] if len(r) > 2 else r
+            found += [float(grid[j]) for j in inner]
+    else:                                                     # solution plus étroite que la grille (arrondi à 2 décimales) : zoom
+        step = grid[1] - grid[0]
+        taken: list[int] = []
+        for j in np.argsort(scores):
+            if any(abs(int(j) - t) <= 2 for t in taken):
+                continue
+            taken.append(int(j))
+            lo, hi = max(0.0, grid[j] - step), min(1.0, grid[j] + step)
+            for _ in range(3):
+                xs = np.linspace(lo, hi, 41)
+                ss = [sc(x) for x in xs]
+                k = int(np.argmin(ss))
+                lo, hi = max(0.0, xs[k] - (hi - lo) / 20), min(1.0, xs[k] + (hi - lo) / 20)
+            z = [float(x) for x, v in zip(xs, ss) if v == 0.0]
+            if z:
+                found += [z[len(z) // 2]]                     # milieu de la plage de zéros, loin des frontières d'arrondi
+                break
+            if len(taken) >= 3:
+                break
+    found = sorted(set(found))
+    if len(found) > n_cand:                                   # au plus n_cand candidats, répartis sur l'étendue trouvée
+        found = [found[int(k)] for k in np.linspace(0, len(found) - 1, n_cand)]
+    return found
+
+
+def find_coordinates(values: dict, n_cand: int = 40, n_cells: int = 24, slots: list[Slot] | None = None):
+    """Cherche u ∈ [0,1]^42 avec décodage(u) == values. Renvoie u si trouvé (preuve d'appartenance à Π₀, vérifiée par égalité exacte
+    de tous les créneaux), sinon None (échec de la recherche : ce n'est pas une preuve d'exclusion).
+
+    Méthode : chaque groupe de coordonnées reliées par un créneau multi-coordonnées est résolu à part. Les coordonnées qui pilotent seules
+    un créneau réel (ou un poids) sont inversées sur ce créneau ; les autres parcourent les centres de cellules ; on garde la combinaison
+    du groupe qui reproduit exactement ses créneaux."""
+    import itertools
+    slots = slots or build_slots(with_coords=True)
+    ranges = {s.name: (s.domain[1] - s.domain[0]) for s in slots if s.kind in ("real", "weight")}
+    u = np.full(N_COORDS, 0.5)
+    for comp in _components(slots):
+        cset = set(comp)
+        mine = [s for s in slots if s.coords and set(s.coords) <= cset]
+        cands = {}
+        for i in comp:
+            fine = [s for s in mine if s.kind in ("real", "weight") and s.coords == (i,)]
+            if fine:
+                cands[i] = _fine_candidates(i, fine, values, ranges, n_cand)
+                if not cands[i]:
+                    return None
+            else:
+                cands[i] = list((np.arange(n_cells) + 0.5) / n_cells)
+        target = {s.name: values[s.name] for s in mine}
+        found = None
+        free = [i for i in comp if not any(s.kind in ("real", "weight") and s.coords == (i,) for s in mine)]
+        for pass_cells in ((n_cells, 120) if len(free) <= 2 else (n_cells,)):
+            if pass_cells != n_cells:                         # deuxième passe : cellules plus fines pour les coordonnées sans créneau réel propre
+                for i in free:
+                    cands[i] = list((np.arange(pass_cells) + 0.5) / pass_cells)
+            for combo in itertools.product(*(cands[i] for i in comp)):
+                v = u.copy()
+                for i, x in zip(comp, combo):
+                    v[i] = x
+                got = _decode(v)
+                if all(got[k] == t for k, t in target.items()):
+                    found = combo
+                    break
+            if found is not None:
+                break
+        if found is None:
+            return None
+        for i, x in zip(comp, found):
+            u[i] = x
+    got = _decode(u)
+    return u if all(got[k] == t for k, t in values.items()) else None
+
+
+def in_pi0(values: dict, **kw):
+    """(True, u) si trouvée dans l'image du décodeur ; (False, None) si prouvée hors Π₀ (valeur hors menu) ; (None, None) si la recherche
+    n'a pas abouti (inconnu)."""
+    if outside_menus(values):
+        return False, None
+    u = find_coordinates(values, **kw)
+    return (True, u) if u is not None else (None, None)
