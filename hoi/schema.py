@@ -1,0 +1,182 @@
+"""Schéma de décision de la stratégie (lot C1 de PLAN_V8) : les créneaux (slots) de la politique de l'Allemagne.
+
+Papier : « Parameters of the strategy » : une politique est un point du produit des domaines des créneaux ; l'espace Π₀ est celui des
+42 paramètres actuels (décision du 2026-12-08 : « on garde les 42 d'abord »), étendu ensuite par de nouveaux créneaux.
+
+Fait établi en lisant `athena_v2.unit_point_to_strategy` : les « 42 paramètres » sont les 42 coordonnées d'un point u ∈ [0,1]^42, décodé en
+un dictionnaire de stratégie de ~45 champs, avec des COUPLAGES (par exemple u[7] pilote à la fois l'anti-aérien et l'anti-char ; u[5]
+l'artillerie et les roquettes ; u[14] les bombardiers navals, les avions de transport et le choix des forces spéciales). Les créneaux
+ci-dessous sont les champs du dictionnaire ; Π₀ est l'IMAGE du décodeur, un sous-ensemble strict de l'espace des créneaux. Deux manières
+d'étendre Π₀ en gardant l'emboîtement : ajouter des créneaux (défaut = comportement actuel), ou découpler une coordonnée (la nouvelle
+coordonnée vaut par défaut celle de l'ancien couplage).
+
+Ce module ne simule rien. Il décrit : type, domaine, défaut (valeur du dictionnaire de base `_make_strat`), modules d'Athena touchés,
+coordonnées du décodeur qui l'écrivent (calculées en perturbant le décodeur, non écrites à la main).
+"""
+from __future__ import annotations
+
+import json
+import os
+from dataclasses import dataclass, field
+
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+N_COORDS = 42
+
+
+@dataclass(frozen=True)
+class Slot:
+    name: str                       # champ du dictionnaire de stratégie, ou « pw.<équipement> » pour production_weights
+    kind: str                       # bool | choice | real | weight
+    domain: tuple                   # choice/bool : valeurs possibles ; real/weight : (min, max)
+    default: object                 # valeur du dictionnaire de base `_make_strat()`
+    group: str                      # famille de décisions (sert aux espaces emboîtés)
+    modules: tuple = ()             # modules d'Athena touchés (pour l'admissibilité, Déf. « Admissible slot »)
+    coords: tuple = ()              # coordonnées u[i] du décodeur qui font varier ce créneau
+    availability: str = "runtime"   # la légalité est vérifiée par le moteur au moment d'appliquer le choix (pas codée à la main)
+    nullable: bool = False          # un créneau réel peut valoir None = fonction désactivée (c'est alors son défaut)
+    default_outside_menu: bool = False   # le défaut de `_make_strat` n'est pas dans le menu du décodeur (ajouté au domaine)
+
+    def contains(self, value) -> bool:
+        if self.kind in ("real", "weight"):
+            if value is None:
+                return self.nullable
+            return self.domain[0] - 1e-9 <= float(value) <= self.domain[1] + 1e-9
+        return any(value == v for v in self.domain)
+
+
+def _choices():
+    from . import athena_v2 as a
+    prof = a.COUNTRY_PROFILES["GER"]
+    return dict(
+        economy=prof["economies"], civ_until=a.CIV_SWITCH_DATES, refineries=tuple(sorted({0, 4, 8, 12, 16, 20})),
+        refineries_from=a.REF_FROM_DATES, dockyards_build=(0, 6, 12, 18, 24), nav_bomber_cap=(None, 0, 250, 500),
+        occupation_law=a.OCC_LAWS, coastal_garrison_share=(0.0, 0.06, 0.12, 0.18, 0.24), neutral_threat_floor=(0.0, 0.20, 0.35, 0.45),
+        inf_support=a.SUPPORT_PRESETS, inf_line_extra=a.LINE_EXTRA_CHOICES, special_forces_focus=a.SF_CHOICES,
+        ussr_date=prof["ussr_dates"], research_priorities=a.RESEARCH_PRESETS, law_priorities=a.LAW_PRESETS,
+        trade_law_peace=a.TRADE_PEACE_CHOICES, trade_law_war=a.TRADE_WAR_CHOICES, trade_import_civ_ratio=(None, 0.15, 0.25, 0.35, 0.50),
+        economy_law_target=a.ECO_LAW_CHOICES, tot_mob_min_manpower_k=(None, 300.0, 600.0, 1000.0), conscription_law_cap=a.CONSCRIPTION_CAP_CHOICES,
+        conscription_trigger_k=(None, 200.0, 400.0, 700.0, 1000.0), advisor_focus=a.ADVISOR_FOCUS_CHOICES, silos=(None, 0, 2, 4, 8),
+        land_doctrine=a.LAND_DOCTRINE_CHOICES, air_doctrine=a.AIR_DOCTRINE_CHOICES, naval_doctrine=a.NAVAL_DOCTRINE_CHOICES,
+        naval_mix=a.NAVAL_MIX_CHOICES, tactical_doctrine=a.TACTICAL_DOCTRINE_CHOICES)
+
+
+# (nom, genre, groupe, modules) ; les domaines viennent de _choices() ou de RANGES
+SPEC = [
+    ("economy", "choice", "economy", ("industry",)), ("civ_until", "choice", "economy", ("industry",)),
+    ("refineries", "choice", "economy", ("industry",)), ("refineries_from", "choice", "economy", ("industry",)),
+    ("dockyards_build", "choice", "economy", ("industry", "navy")), ("silos", "choice", "economy", ("industry", "fuel")),
+    ("trade_law_peace", "choice", "economy", ("industry",)), ("trade_law_war", "choice", "economy", ("industry",)),
+    ("trade_import_civ_ratio", "choice", "economy", ("industry",)), ("economy_law_target", "choice", "economy", ("industry", "effects_economy")),
+    ("adaptive_production_gain", "real", "production", ("industry",)),
+    ("nav_bomber_cap", "choice", "production", ("air", "arsenal")),
+    ("upgrade_panzer_to_medium", "bool", "production", ("arsenal",)), ("upgrade_panzer_to_heavy", "bool", "production", ("arsenal",)),
+    ("upgrade_mot_to_mech", "bool", "production", ("arsenal",)),
+    ("inf_support", "choice", "army", ("forces",)), ("inf_line_extra", "choice", "army", ("forces",)),
+    ("special_forces_focus", "choice", "army", ("forces",)), ("use_paradrops", "bool", "army", ("war", "air")),
+    ("training_cap_factor", "real", "army", ("forces",)), ("armor_training_weight", "real", "army", ("forces",)),
+    ("conscription_law_cap", "choice", "army", ("effects_economy",)), ("conscription_trigger_k", "choice", "army", ("effects_economy",)),
+    ("tot_mob_min_manpower_k", "choice", "army", ("effects_economy",)),
+    ("coastal_garrison_share", "choice", "operations", ("war",)), ("neutral_threat_floor", "choice", "operations", ("war",)),
+    ("attack_exchange_ratio", "real", "operations", ("war",)), ("armor_spearhead", "bool", "operations", ("war",)),
+    ("min_attack_ready", "real", "operations", ("war",)), ("ussr_date", "choice", "operations", ("war", "peace")),
+    ("tactical_doctrine", "choice", "operations", ("war",)),
+    ("land_doctrine", "choice", "doctrine", ("doctrine",)), ("air_doctrine", "choice", "doctrine", ("air_doctrine",)),
+    ("naval_doctrine", "choice", "doctrine", ("doctrine", "navy")), ("naval_mix", "choice", "doctrine", ("navy",)),
+    ("research_priorities", "choice", "research", ("effects_economy",)), ("law_priorities", "choice", "research", ("effects_economy",)),
+    ("advisor_focus", "choice", "research", ("effects_economy",)),
+    ("create_agency", "bool", "intel", ("intel",)), ("collab_heavy", "bool", "intel", ("intel",)),
+    ("occupation_law", "choice", "intel", ("effects_economy",)),
+]
+RANGES = {"adaptive_production_gain": (0.0, 2.0), "training_cap_factor": (0.5, 2.0), "armor_training_weight": (0.5, 3.0),
+          "attack_exchange_ratio": (1.0, 3.2), "min_attack_ready": (0.5, 0.85)}
+WEIGHT_RANGES = {"infantry_equipment": (0.5, 6.0), "artillery_equipment": (0.2, 3.2), "support_equipment": (0.1, 1.3),
+                 "anti_air_equipment": (0.0, 1.0), "anti_tank_equipment": (0.0, 0.63), "rocket_artillery_equipment": (0.0, 0.66),
+                 "motorized_equipment": (0.1, 2.6), "mechanized_equipment": (0.0, 1.35), "light_tank_chassis": (0.0, 1.4),
+                 "medium_tank_chassis": (0.2, 5.7), "heavy_tank_chassis": (0.0, 1.26), "small_plane_airframe": (0.2, 7.7),
+                 "small_plane_cas_airframe": (0.1, 5.6), "small_plane_naval_bomber_airframe": (0.0, 1.65),
+                 "medium_plane_airframe": (0.0, 0.8), "large_plane_airframe": (0.0, 0.4), "transport_plane_equipment": (0.0, 0.6)}
+WEIGHT_MODULES = {"small_plane": ("air", "arsenal"), "medium_plane": ("air", "arsenal"), "large_plane": ("air", "arsenal"),
+                  "transport": ("air", "arsenal")}
+
+
+def slot_values(strat: dict) -> dict:
+    """Valeur de chaque créneau lue dans un dictionnaire de stratégie (les poids de production sont aplatis en « pw.<nom> »)."""
+    out = {k: v for k, v in strat.items() if k not in ("production_weights", "intel_priorities")}
+    for k, v in (strat.get("production_weights") or {}).items():
+        out["pw." + k] = v
+    intel = strat.get("intel_priorities")
+    out["collab_heavy"] = bool(intel and intel.get("operations") == 5.0)      # collab_heavy n'est pas stocké : il fixe intel_priorities
+    return out
+
+
+def _decode(u):
+    from . import athena_v2 as a
+    return slot_values(a.unit_point_to_strategy(np.asarray(u, float), tag="GER"))
+
+
+def coordinate_map(grid: int = 41) -> dict[str, tuple]:
+    """Pour chaque créneau, les coordonnées u[i] qui le font varier (autres coordonnées fixées à 0,5) : couplage calculé, pas écrit."""
+    base = np.full(N_COORDS, 0.5)
+    ref = _decode(base)
+    out: dict[str, set] = {k: set() for k in ref}
+    for i in range(N_COORDS):
+        for x in np.linspace(0.0, 1.0, grid):
+            u = base.copy()
+            u[i] = x
+            for k, v in _decode(u).items():
+                if v != ref[k]:
+                    out[k].add(i)
+    return {k: tuple(sorted(v)) for k, v in out.items()}
+
+
+def build_slots(with_coords: bool = True) -> list[Slot]:
+    from . import athena_v2 as a
+    ch = _choices()
+    default = slot_values(a._make_strat("GER"))
+    coords = coordinate_map() if with_coords else {}
+    slots: list[Slot] = []
+    for name, kind, group, mods in SPEC:
+        if kind == "bool":
+            dom = (False, True)
+        elif kind == "real":
+            dom = RANGES[name]
+        else:
+            dom = tuple(ch[name])
+        outside = kind == "choice" and not any(default[name] == v for v in dom)
+        if outside:
+            dom = dom + (default[name],)
+        slots.append(Slot(name, kind, dom, default[name], group, mods, coords.get(name, ()), nullable=default[name] is None and kind == "real",
+                          default_outside_menu=outside))
+    for k in a.EQUIP_KEYS:
+        mods = ("arsenal",)
+        for pre, m in WEIGHT_MODULES.items():
+            if k.startswith(pre):
+                mods = m
+        slots.append(Slot("pw." + k, "weight", WEIGHT_RANGES[k], default["pw." + k], "production", mods, coords.get("pw." + k, ())))
+    return slots
+
+
+def to_json(slots: list[Slot]) -> dict:
+    return dict(version=1, n_coordinates=N_COORDS, slots=[dict(name=s.name, kind=s.kind, domain=[repr(v) if isinstance(v, (list, dict)) else v for v in s.domain],
+                                                             default=s.default if not isinstance(s.default, (list, dict)) else repr(s.default), group=s.group,
+                                                             modules=list(s.modules), coords=list(s.coords), availability=s.availability, nullable=s.nullable, default_outside_menu=s.default_outside_menu) for s in slots])
+
+
+def main():
+    slots = build_slots()
+    out = os.path.join(ROOT, "output", "schema.json")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    json.dump(to_json(slots), open(out, "w", encoding="utf-8"), indent=1, ensure_ascii=False, default=str)
+    print(f"{len(slots)} créneaux -> {out}")
+    multi = [s for s in slots if len(s.coords) > 1]
+    shared: dict[int, list] = {}
+    for s in slots:
+        for i in s.coords:
+            shared.setdefault(i, []).append(s.name)
+    print(f"créneaux pilotés par plusieurs coordonnées : {len(multi)} ; coordonnées qui pilotent plusieurs créneaux : {sum(1 for v in shared.values() if len(v) > 1)}")
+
+
+if __name__ == "__main__":
+    main()
