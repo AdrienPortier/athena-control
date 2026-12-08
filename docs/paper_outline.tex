@@ -54,7 +54,7 @@
 \maketitle
 
 \begin{abstract}
-Let $f_{\mathrm H}$ be a stochastic game, closed-source and slow to evaluate (\emph{Hearts of Iron IV}, about one hour per campaign), and let $f_{\mathrm A}(\cdot;\psi)$ be a fast, seed-reproducible reconstruction of it (\emph{Athena}). For a player objective $\omega$ we define the value $J(\theta;\omega)$ of a policy $\theta$ as the probability of reaching the goals of $\omega$ before a deadline. We prove elementary estimation and selection results (Hoeffding--union bound, equivalence testing, winner's curse, a simulation inequality), define a two-loop procedure that alternates repair of the simulator against the game and optimization inside the simulator, and state explicit stopping criteria. All claims are separated into proved, cited, and assumed. Earlier numerical campaigns are reported at the end with their status.
+Let $f_{\mathrm H}$ be a stochastic game, closed-source and slow to evaluate (\emph{Hearts of Iron IV}, about one hour per campaign), and let $f_{\mathrm A}(\cdot;\psi)$ be a fast, seed-reproducible reconstruction of it (\emph{Athena}). For a player objective $\omega$ we define the value $J(\theta;\omega)$ of a policy $\theta$ as the probability of reaching the goals of $\omega$ before a deadline. We prove elementary estimation and selection results (Hoeffding--union bound, equivalence testing, winner's curse, a simulation inequality, and a convergence theorem showing that the calibrated simulator reproduces the game in value and that the policy found in it is near-optimal for the fixed objective), define a two-loop procedure that alternates repair of the simulator against the game and optimization inside the simulator, and state explicit stopping criteria. All claims are separated into proved, cited, and assumed. Earlier numerical campaigns are reported at the end with their status.
 \end{abstract}
 
 \setcounter{tocdepth}{1}
@@ -63,7 +63,7 @@ Let $f_{\mathrm H}$ be a stochastic game, closed-source and slow to evaluate (\e
 
 % ======================================================================================
 \section{Introduction}\label{sec:intro}
-The game $f_{\mathrm H}$ is a program whose source is unavailable; one evaluation of a complete campaign takes about $60$~min, and the only programmatic interface is a log of state variables written by a script hook. We therefore cannot optimize over policies directly in $f_{\mathrm H}$. We build a simulator $f_{\mathrm A}$ from the game's script files, optimize in it, and bring the result back to the game. The question is then what can be \emph{guaranteed} about the transferred policy. Section~\ref{sec:setting} fixes the objects, Section~\ref{sec:obj} the objective for Germany, Section~\ref{sec:param} the parameters of the engine and of the strategy and how both are extended, Section~\ref{sec:stat} proves the statistical statements used, Section~\ref{sec:align} states the transfer guarantee, Sections~\ref{sec:search} and~\ref{sec:loops} define the search and the two-loop procedure, Section~\ref{sec:valid} the acceptance tests, Section~\ref{sec:exist} the existence of an optimum, and Section~\ref{sec:status} the status of the numerical results obtained so far.
+The game $f_{\mathrm H}$ is a program whose source is unavailable; one evaluation of a complete campaign takes about $60$~min, and the only programmatic interface is a log of state variables written by a script hook. We therefore cannot optimize over policies directly in $f_{\mathrm H}$. We build a simulator $f_{\mathrm A}$ from the game's script files, optimize in it, and bring the result back to the game. The question is then what can be \emph{guaranteed} about the transferred policy. The paper has four parts. Part~I establishes the framework: the objects (Section~\ref{sec:setting}), the objective for Germany (Section~\ref{sec:obj}), the parameters of the engine and of the strategy and how both are extended (Section~\ref{sec:param}), the two-loop procedure with its stopping criteria (Section~\ref{sec:loops}) and the validation levels (Section~\ref{sec:valid}). Part~II states and proves the mathematical properties: the statistical tools (Section~\ref{sec:stat}), the transfer guarantee (Section~\ref{sec:align}), convergence of the calibrated simulator and near-optimality (Section~\ref{sec:conv}), and existence and non-uniqueness of the optimum (Section~\ref{sec:exist}). Part~III describes, one by one, the search methods used to find the optimal policy inside the simulator (Section~\ref{sec:search}). Part~IV reports the status of the numerical results (Section~\ref{sec:status}).
 
 Related work on build-order search in a commercial strategy game is \citet{churchill2011}; the present problem differs by the horizon (a whole campaign), by the presence of a second, authoritative evaluator ($f_{\mathrm H}$), and by an objective that depends on the player.
 
@@ -89,6 +89,9 @@ Related work on build-order search in a commercial strategy game is \citet{churc
 
 
 % ======================================================================================
+\part{Framework}\label{part:frame}
+
+
 \section{Setting}\label{sec:setting}
 
 \begin{definition}[Player objective]\label{def:omega}
@@ -336,6 +339,146 @@ A Gaussian-process or neural residual added to the engine \citep{kennedy2001} wo
 \end{remark}
 
 % ======================================================================================
+\section{The two-loop procedure}\label{sec:loops}
+
+\begin{procedure}[Two loops]\label{proc:loops}
+Let $\omega$ be fixed. Iterations $k=0,1,\dots$ perform:
+\begin{enumerate}
+\item \emph{Optimization} (loop B3). In Athena with parameter $\hat\psi_k$ and space $\Pi_{j(k)}$, produce a set $\mathcal C_k$ of candidates by a funnel (Definition~\ref{def:funnel}) or by a checkpointed tree (Remark~\ref{rem:treeplace}), which are interchangeable here, and the estimate $\hat\theta_k$.
+\item \emph{Audit} (loop B2). Choose a portfolio $\mathcal U_k$ containing $\hat\theta_k$ and candidates maximizing $\hat J_{\mathrm A}(\theta)+\hat\zeta(\theta)$ with $\hat\zeta(\theta)=\zeta_{\mathrm{scale}}\min_{\theta'\in\mathcal A_k}\|v(\theta)-v(\theta')\|_2$, where $v$ encodes a policy as a vector and $\mathcal A_k$ is the set already audited; play each element in the game and compute residuals (Definition~\ref{def:resid}).
+\item \emph{Repair} (loop B1). Fix in the code of Athena every structural residual larger than the noise $\sigma_{\mathrm H},\sigma_{\mathrm A}$ (Definition~\ref{def:noise}); only then re-estimate $\hat\psi_{k+1}$ and $P_\psi$ (Definition~\ref{def:resid}, \ref{def:rob}).
+\end{enumerate}
+\end{procedure}
+\noindent The audit rule combines exploitation ($\hat\theta_k$ eliminates false positives, i.e.\ policies exploiting artifacts of Athena) with exploration (the bias-adjusted bound reduces false negatives), following multi-fidelity bandit optimization \citep{kandasamy2016} and space-filling designs \citep{sacks1989}.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[wb, minimum width=3.4cm] (A) at (-4.6,2.3) {Athena $f_{\mathrm A}(\cdot;\hat\psi_k)$};
+\node[bb, minimum width=3.4cm] (H) at (4.6,2.3) {game $f_{\mathrm H}$ (hidden window)};
+\node[ob, minimum width=4.6cm] (b3) at (-4.6,0) {\textbf{B3} optimization\ $\hat\theta_k\in\arg\max_{\Pi_{j(k)}}J_{\mathrm A}(\theta;\hat\psi_k)$};
+\node[au, minimum width=4.6cm] (b2) at (4.6,0) {\textbf{B2} audit\ play $\hat\theta_k$ and explorers $\mathcal U_k$};
+\node[wb, minimum width=4.6cm] (b1) at (0,-3.2) {\textbf{B1} repair of Athena\ code first, then $\hat\psi_{k+1}$ and $P_\psi$};
+\node[bx, draw=red!60!black, fill=red!5, minimum width=4.6cm] (st) at (0,-5.3) {stop when C1--C5 hold (Def.~\ref{def:stop})};
+\draw[da] (A)--(b3); \draw[da] (H)--(b2);
+\draw[ar] (b3)--node[lb,above]{$\hat\theta_k$, portfolio $\mathcal U_k$}(b2);
+\draw[ar] (b2.south) -- ++(0,-1.0) -- node[lb,pos=0.5,right,xshift=2pt]{residuals $r$, $\delta_k$}(4.6,-3.2) -- (b1.east);
+\draw[ar] (b1.west) -- (-4.6,-3.2) -- node[lb,pos=0.5,left,xshift=-2pt]{$\hat\psi_k$, $P_\psi$}(b3.south);
+\draw[da, red!60!black] (b1.south)--(st.north);
+\end{tikzpicture}
+\caption{Two-loop procedure (Procedure~\ref{proc:loops}). B3 proposes, B2 measures in the game, B1 repairs and recalibrates; the output of each loop is the input of the next. Growth of the parameter spaces (Figure~\ref{fig:growth}) is triggered from B1 and B3.}\label{fig:sim2real}
+\end{figure}
+
+
+
+\begin{definition}[Stopping criteria]\label{def:stop}
+Procedure~\ref{proc:loops} stops for the objective $\omega$ at iteration $k$ when the following hold.
+\begin{itemize}
+\item[C1] The $\varepsilon$-good set (Definition~\ref{def:good}) is estimated with the confidence of Proposition~\ref{prop:select}.
+\item[C2] The best estimated value has not improved by more than $\varepsilon_{\mathrm{eq}}$ over the last $r$ iterations (plateau).
+\item[C3] Independent restarts return policies declared equivalent (Definition~\ref{def:equiv}).
+\item[C4] On problems with a known planted optimum, the procedure recovers it.
+\item[C5] The audited discrepancy satisfies $\delta(\mathcal A_k;\hat\psi_k)\le\delta_{\max}$, or a written impasse states which mechanism of the game cannot be reproduced.
+\end{itemize}
+\end{definition}
+
+\begin{theorem}[Guarantee at stopping]\label{thm:stop}
+If C1 holds with accuracy $t$ and C5 holds with $\delta_{\max}$ on a set containing the candidates, then $\JH(\hat\theta)\ge\max_{\theta\in\mathcal C}\JH(\theta)-2\delta_{\max}-2t$ with probability at least $1-\delta$.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:both} with $\delta=\delta_{\max}$.
+\end{proof}
+\noindent The statement is relative to the searched candidates $\mathcal C$; no claim is made about policies outside the search.
+
+\begin{figure}[p]\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[bx, text width=15.0cm] (om) at (0,0) {\textbf{Fixed before any run:} objective $\omega=(c,Z_\omega,T_\omega)$ and value $J(\theta;\omega)=(1-\eta)\Ex[Z]+\eta\,\CVaR_{\alpha_{\mathrm c}}(Z)$; accuracy $t$, confidence $\delta$, equivalence margin $\varepsilon_{\mathrm{eq}}$, plateau length $r$, audit tolerance $\delta_{\max}$};
+\node[wb, text width=4.2cm] (psi) at (-5.3,-2.4) {\textbf{engine parameters} $\psi$\ registry $\mathcal R$\ $\Psi_{J_0}\subset\Psi_{J_1}\subset\cdots$};
+\node[bb, text width=3.2cm] (game) at (0,-2.4) {\textbf{game} $f_{\mathrm H}$\ hidden window,\ plain-text saves};
+\node[gr, text width=4.2cm] (th) at (5.3,-2.4) {\textbf{strategy} $\theta$\ slot schema\ $\Pi_0\subset\Pi_1\subset\cdots$};
+\draw[ar] (om.south -| psi)--(psi); \draw[ar] (om.south)--(game); \draw[ar] (om.south -| th)--(th);
+\begin{scope}[on background layer]
+\node[draw=black!50, dashed, rounded corners=6pt, fill=black!2, fit={(-7.0,-4.0) (7.0,-9.6)}] (frame) {};
+\end{scope}
+\node[font=\scriptsize\itshape, text=black!60, anchor=north west] at (-6.9,-4.05) {iteration $k=0,1,2,\dots$ (Procedure~\ref{proc:loops})};
+\node[font=\scriptsize\itshape, text=black!60, anchor=north east] at (6.9,-4.05) {only B1 changes $\psi$; B3 never reads the game};
+\node[ob, text width=5.9cm] (b3) at (-3.6,-5.8) {\textbf{B3 search in Athena}\ funnel (Def.~\ref{def:funnel}) or rollout tree (Def.~\ref{def:rtree}), interchangeable; value $J_{\mathrm A}(\theta;\hat\psi_k)$ on fresh seeds $\Rightarrow$ candidates $\mathcal C_k$, estimate $\hat\theta_k$};
+\node[au, text width=5.9cm] (b2) at (3.6,-5.8) {\textbf{B2 audit in the game}\ play $\hat\theta_k$ and explorers $\mathcal U_k$ $\Rightarrow$ residuals $r$ and discrepancy $\delta(\mathcal A_k;\hat\psi_k)$};
+\node[wb, text width=8.4cm] (b1) at (0,-8.4) {\textbf{B1 repair.} A structural residual above the noise $\sigma_{\mathrm H},\sigma_{\mathrm A}$ is fixed in the code of Athena first; only then $\hat\psi_{k+1}$ is re-estimated (penalized, nested, accepted on audits not used to fit)};
+\draw[ar] (b3)--node[lb,above]{$\hat\theta_k$, portfolio}(b2);
+\draw[ar] (b2.south)--node[lb,right]{residuals}(3.6,-7.5|-b1.north);
+\draw[ar] (-3.6,-7.5|-b1.north)--node[lb,left]{$\hat\psi_{k+1}$}(b3.south);
+\node[gr, text width=6.0cm] (g1) at (-3.6,-11.5) {\textbf{growth, engine.} If the engine stagnates: repair the code if a mechanic is missing, else add the $q$ registry entries of largest sensitivity (Morris); accept if $L_{\mathrm{val}}$ falls on fresh audits (Proc.~\ref{proc:growth})};
+\node[gr, text width=6.0cm] (g2) at (3.6,-11.5) {\textbf{growth, strategy.} If the search stagnates (TOST over $r$ iterations) and the engine does not: free the best admissible slot group; accept if the lower end of the level-$(1-\alpha/m)$ interval of $J(\theta')-J(\theta)$ is positive};
+\draw[ar] (-3.6,-9.6)--(g1.north); \draw[ar] (3.6,-9.6)--(g2.north);
+\draw[da] (g1.west)--(-7.7,-11.5)--(-7.7,-2.4)--(psi.west);
+\draw[da] (g2.east)--(7.7,-11.5)--(7.7,-2.4)--(th.east);
+\node[lb, rotate=90] at (-7.7,-7) {enlarges $\Psi$};
+\node[lb, rotate=90] at (7.7,-7) {enlarges $\Pi$};
+\node[bx, draw=red!60!black, fill=red!4, text width=14.6cm] (stoplab) at (0,-14.3) {\textbf{stopping test} at the end of iteration $k$ (Definition~\ref{def:stop}); all five must hold};
+\draw[ar] (g1.south)--++(0,-0.3)-|(-3.6,-14.3|-stoplab.north); \draw[ar] (g2.south)--++(0,-0.3)-|(3.6,-14.3|-stoplab.north);
+\foreach \i/\xx/\txt in {1/-6.0/{\textbf{C1} $\varepsilon$-good set at accuracy $t$: $n\ge\frac{\ln(2K/\delta)}{2t^2}$ games per candidate},2/-3.0/{\textbf{C2} plateau: no gain above $\varepsilon_{\mathrm{eq}}$ over $r$ iterations},3/0/{\textbf{C3} independent restarts return equivalent policies (TOST)},4/3.0/{\textbf{C4} planted optimum recovered on a control problem},5/6.0/{\textbf{C5} $\delta(\mathcal A_k;\hat\psi_k)\le\delta_{\max}$ or a written impasse}}
+  \node[bx, draw=red!60!black, text width=2.55cm, minimum height=2.2cm, font=\scriptsize] (c\i) at (\xx,-16.4) {\txt};
+\foreach \i in {1,...,5} \draw[ar] (stoplab.south -| c\i)--(c\i.north);
+\node[bx, text width=3.6cm] (dec) at (0,-18.7) {\textbf{all of C1--C5 hold?}};
+\foreach \i in {1,...,5} \draw[-,thick,draw=red!60!black] (c\i.south)--++(0,-0.3)-|(dec.north);
+\draw[ar] (dec.east)--(8.5,-18.7)--node[lb,pos=0.5,right,rotate=90]{no: $k\leftarrow k+1$, larger budget}(8.5,-4.5)--(7.0,-4.5);
+\node[ob, text width=6.2cm] (out) at (-3.7,-21.6) {\textbf{Yes: what is certified.} $\hat\theta$ with $\JH(\hat\theta)\ge\max_{\theta\in\mathcal C}\JH(\theta)-2\delta_{\max}-2t$ with probability $\ge1-\delta$ (Theorem~\ref{thm:stop}); the $\varepsilon$-good set $\hat S$ (the optimum is a set, not a point); the calibrated $\hat\psi$; the ledger of spent $\alpha$};
+\node[bx, text width=6.2cm, fill=black!4] (nc) at (3.7,-21.6) {\textbf{What is not claimed.} Optimality is relative to $\omega$, to the searched set $\mathcal C$ and to the spaces $\Psi,\Pi$ reached, nothing outside them. If a criterion fails for lack of budget, the run reports the gap, not an optimum};
+\draw[ar] (dec.south)--node[lb,right]{yes}(0,-19.9)-|(out.north);
+\end{tikzpicture}}
+\caption{Global view of the method for a fixed objective $\omega$. Top: what is fixed and the two parameter families. Middle: one iteration (search in Athena, audit in the game, repair and calibration), then the growth rule that enlarges $\Psi$ or $\Pi$ only when a test on fresh data accepts it. Bottom: the stopping test C1--C5; if it fails the loop restarts with a larger budget, if it holds the output is the certified policy set with its guarantee and its limits.}\label{fig:global}
+\end{figure}
+
+\begin{definition}[Cumulative gate]\label{def:gates}
+A gate $G_i$ is a condition on the previous stage (for instance level $i$ of Table~\ref{tab:levels}); a stage is started only when the gate before it is satisfied, or when the failure is recorded as an impasse in writing.
+\end{definition}
+
+% ======================================================================================
+\section{Validation levels}\label{sec:valid}
+\begin{table}[h]\centering\small
+\begin{tabular}{@{}p{0.8cm}p{3.6cm}p{5.4cm}p{4.4cm}@{}}
+\toprule
+Level & Scope & Test & Acceptance\\\midrule
+0 & State at $1936$-01-01 & Seven major powers, discrete counters & relative gap $<1\%$ on each counter\\
+1 & Deterministic peace, $1936$--$1939$ & Equal policies, factories and stocks & relative gap $<5\%$; research dates $\pm3$~d\\
+2 & Isolated combat and logistics & Poland $1939$, Channel air, U-boats, occupation & duration $\pm20\%$; losses $\pm25$--$30\%$\\
+3 & Full historical game, $1936$--$1943$ & Several real runs against many Athena seeds & real runs inside the $[P_{10},P_{90}]$ envelope of Athena\\
+4 & Strategic transfer & Contrasting policies replayed to $1939$--$1940$ & Spearman $\rho\ge0.80$\\\bottomrule
+\end{tabular}
+\caption{Validation levels of Athena against the game, with native plain-text saves and a monthly telemetry hook.}\label{tab:levels}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \i/\t/\a in {0/{Level 0: initial state, 7 powers}/{gap $<1\%$ on discrete counters},
+                      1/{Level 1: peace 1936--1939, equal policy}/{gap $<5\%$ factories, stocks},
+                      2/{Level 2: isolated combat and logistics}/{duration $\pm20\%$, losses $\pm25$--$30\%$},
+                      3/{Level 3: full game, many seeds}/{real runs in $[P_{10},P_{90}]$ of Athena},
+                      4/{Level 4: strategic transfer}/{Spearman $\rho\ge0.80$}}{
+  \node[wb, minimum width=6.4cm, anchor=west] (L\i) at (0,\i*1.35) {\t};
+  \node[lb, anchor=west, text width=4.2cm] at (6.7,\i*1.35) {\a};
+}
+\foreach \i/\j in {0/1,1/2,2/3,3/4}{\draw[ar, green!40!black] (L\i.north)--node[lb,right]{gate}(L\j.south);}
+\draw[da, red!60!black] (L3.west) -- ++(-0.9,0) |- node[lb,pos=0.2,left,text width=2.0cm,align=right]{fail: repair the code, return to the failing level}(L1.west);
+\node[lb, anchor=east, text width=2.6cm, align=right] at (-0.2,0) {noise reference: $\sigma_{\mathrm H}$, $\sigma_{\mathrm A}$};
+\end{tikzpicture}
+\caption{Validation levels (Table~\ref{tab:levels}) as gates. A level is passed only relative to the intrinsic noise (Definition~\ref{def:level}); a failure sends the work back to a code repair, never to an absorbing multiplier.}\label{fig:levels}
+\end{figure}
+
+
+\begin{definition}[Level-$i$ check]\label{def:level}
+Level $i$ is \emph{passed} for a variable $v$ when its relative gap (Definition~\ref{def:delta}) is within the acceptance column of Table~\ref{tab:levels}, \emph{and} the gap exceeds $\sigma_{\mathrm H}(v,t)$ only if the discrepancy is attributed to a repaired mechanism (Procedure~\ref{proc:loops}, step 3). A gap smaller than $\sigma_{\mathrm H}$ is not a defect.
+\end{definition}
+
+\begin{example}[Level 0, measured 2026-12-08]\label{ex:level0}
+With $f_{\mathrm A}$ at seed $1$ against the game log at $1936$-01-01, $42$ counters of the seven powers were compared. After loading the initial fleets, ships agree exactly. Six counters exceed $1\%$: civil factories of ENG ($32$ vs.\ $30$), FRA ($35$ vs.\ $33$), JAP ($26$ vs.\ $24$) and USA ($129$ vs.\ $128$), military factories of ENG ($14$ vs.\ $15$) and JAP ($17$ vs.\ $16$), and naval dockyards of JAP ($15$ vs.\ $14$). Level~0 is therefore \emph{not} passed; the cause lies in the initial state and is to be repaired in the code.
+\end{example}
+
+% ======================================================================================
+\part{Mathematical properties}\label{part:math}
+
+
 \section{Statistical tools}\label{sec:stat}
 Throughout, $X_1,\dots,X_n\in[0,1]$ are the scores of $n$ independent games of one policy (indicators in $\{0,1\}$ when the objective is a success event), and $\hat J=\frac1n\sum_iX_i$ estimates the mean part $\Ex[Z]$ of $J$ (Remark~\ref{rem:scope}). The Wilson interval below is for the indicator case.
 
@@ -525,6 +668,87 @@ The mean of the worst $\alpha_{\mathrm c}$-fraction lies between the minimum of 
 \end{proof}
 
 % ======================================================================================
+% ======================================================================================
+\section{Convergence of the calibrated simulator and near-optimality}\label{sec:conv}
+This section answers one question: can the simulator be made to behave like the game, and the policy found in it be optimal in the game for a fixed objective $\omega$? Theorem~\ref{thm:conv} says yes, in value, under four explicit assumptions, and it says by how much the answer degrades when they fail. Throughout, $J_{\mathrm H}(\theta)=J(\theta;\omega)$ in the game and $J_{\mathrm A}(\theta;\psi)$ in Athena, as in Section~\ref{sec:setting}, with $\omega$ fixed.
+
+\begin{assumption}[Conditions for convergence]\label{ass:conv}
+Let $(\Theta,d)$ be a compact metric space of policies and $\Psi$ the parameter space reached by the growth rule.
+\begin{itemize}
+\item[(R)] \emph{Realizability up to $\nu$.} There is $\psi^\star\in\Psi$ with $\sup_{\theta\in\Theta}|J_{\mathrm H}(\theta)-J_{\mathrm A}(\theta;\psi^\star)|\le\nu$, with $\nu\ge0$.
+\item[(L)] \emph{Regularity in the policy.} $J_{\mathrm H}$ is $L_{\mathrm H}$-Lipschitz on $(\Theta,d)$ and $J_{\mathrm A}(\cdot;\psi)$ is $L_{\mathrm A}$-Lipschitz for every $\psi\in\Psi$.
+\item[(A)] \emph{Audit coverage.} At iteration $k$ the audited set $\mathcal A_k\subset\Theta$ has $N_k$ elements and fill distance $h_k=\sup_{\theta\in\Theta}\min_{a\in\mathcal A_k}d(\theta,a)$.
+\item[(E)] \emph{Audit accuracy.} Each $a\in\mathcal A_k$ is played $n_k\ge\ln(2N_k/\delta)/(2t_k^2)$ times in the game, giving an estimate $\hat J_{\mathrm H}(a)$ of the mean; $J_{\mathrm A}(\cdot;\psi)$ is treated as exactly known (its own Monte Carlo error is of the same form and is added to $t_k$ when it is not negligible).
+\end{itemize}
+\end{assumption}
+
+\begin{theorem}[Convergence of the calibrated simulator and near-optimality]\label{thm:conv}
+Under Assumption~\ref{ass:conv}, let
+\[
+\hat\psi_k\in\arg\min_{\psi\in\Psi}\ \max_{a\in\mathcal A_k}\bigl|\hat J_{\mathrm H}(a)-J_{\mathrm A}(a;\psi)\bigr|,
+\qquad
+J_{\mathrm A}(\hat\theta_k;\hat\psi_k)\ge\sup_{\Theta}J_{\mathrm A}(\cdot;\hat\psi_k)-\varepsilon_k .
+\]
+Then with probability at least $1-\delta$:
+\begin{enumerate}
+\item[(i)] $\displaystyle\sup_{\theta\in\Theta}\bigl|J_{\mathrm H}(\theta)-J_{\mathrm A}(\theta;\hat\psi_k)\bigr|\le\nu+2t_k+(L_{\mathrm H}+L_{\mathrm A})\,h_k=:\delta_k$;
+\item[(ii)] $\displaystyle J_{\mathrm H}(\hat\theta_k)\ge\sup_{\Theta}J_{\mathrm H}-2\delta_k-\varepsilon_k$.
+\end{enumerate}
+If $t_k\to0$, $h_k\to0$ and $\varepsilon_k\to0$, then $\limsup_k\bigl(\sup_\Theta J_{\mathrm H}-J_{\mathrm H}(\hat\theta_k)\bigr)\le2\nu$; if $\nu=0$ the policy found in the simulator is optimal in the game in the limit.
+\end{theorem}
+\begin{proof}
+By Proposition~\ref{prop:union} applied to the $N_k$ audited policies, with probability at least $1-\delta$ we have $|\hat J_{\mathrm H}(a)-J_{\mathrm H}(a)|<t_k$ for all $a\in\mathcal A_k$; we work on this event. By (R) and the definition of $\hat\psi_k$, for every $a\in\mathcal A_k$,
+\[
+|\hat J_{\mathrm H}(a)-J_{\mathrm A}(a;\hat\psi_k)|\le\max_{a'\in\mathcal A_k}|\hat J_{\mathrm H}(a')-J_{\mathrm A}(a';\psi^\star)|\le\nu+t_k ,
+\]
+hence $|J_{\mathrm H}(a)-J_{\mathrm A}(a;\hat\psi_k)|\le\nu+2t_k$ on $\mathcal A_k$. For any $\theta\in\Theta$ choose $a\in\mathcal A_k$ with $d(\theta,a)\le h_k$; then
+\[
+|J_{\mathrm H}(\theta)-J_{\mathrm A}(\theta;\hat\psi_k)|\le|J_{\mathrm H}(\theta)-J_{\mathrm H}(a)|+|J_{\mathrm H}(a)-J_{\mathrm A}(a;\hat\psi_k)|+|J_{\mathrm A}(a;\hat\psi_k)-J_{\mathrm A}(\theta;\hat\psi_k)|,
+\]
+which is at most $L_{\mathrm H}h_k+(\nu+2t_k)+L_{\mathrm A}h_k$ by (L). This is (i). For (ii), for every $\theta^\star\in\Theta$, $J_{\mathrm H}(\hat\theta_k)\ge J_{\mathrm A}(\hat\theta_k;\hat\psi_k)-\delta_k\ge J_{\mathrm A}(\theta^\star;\hat\psi_k)-\varepsilon_k-\delta_k\ge J_{\mathrm H}(\theta^\star)-2\delta_k-\varepsilon_k$, which is Theorem~\ref{thm:sim} with the optimization tolerance $\varepsilon_k$. The limit statement follows from $\delta_k\to\nu$.
+\end{proof}
+
+\begin{remark}[What the theorem does and does not say]\label{rem:convscope}
+(a) The convergence is of \emph{values} $J_{\mathrm A}(\cdot;\hat\psi_k)\to J_{\mathrm H}$ uniformly on $\Theta$ (up to $\nu$), not of the parameters: $\hat\psi_k$ need not converge to anything, and no identifiability of $\psi$ is used. (b) Realizability (R) is not known to hold. If a mechanism of the game is missing from the registry or from the code, $\nu>0$ and the bound $2\nu$ cannot be reduced by calibrating more data; it is reduced only by repairing the code (loop B1) or by adding registry entries (Procedure~\ref{proc:expand}). The audited discrepancy $\delta(\mathcal A_k;\hat\psi_k)$ is the observable proxy for $\delta_k$. (c) Assumption (L) is not known to hold either, and the fill distance $h_k$ decreases like $N_k^{-1/D}$ in dimension $D$, so with the few audits that a one-hour game permits the supremum in (i) cannot be certified over the whole space; this is why the audit rule of Procedure~\ref{proc:loops} adds an exploration term, and why Theorem~\ref{thm:stop} is stated on a set of audited candidates. (d) The result holds for each fixed $\omega$; the constants $\nu,L_{\mathrm H},L_{\mathrm A}$ depend on $\omega$.
+\end{remark}
+
+\begin{table}[htbp]\centering\small
+\begin{tabular}{@{}p{3.6cm}p{5.6cm}p{5.6cm}@{}}
+\hline
+Result & What it guarantees & What it assumes\\
+\hline
+Prop.~\ref{prop:union}, \ref{prop:select} & all estimates, and the $\varepsilon$-good set, accurate to $t$ & independent games\\
+Thm.~\ref{thm:sim} & loss at most $2\delta$ when transferring the optimum & uniform discrepancy $\delta$\\
+Thm.~\ref{thm:conv} & $\delta_k\to\nu$ and loss at most $2\nu$ in the limit & (R), (L), (A), (E)\\
+Thm.~\ref{thm:growth} & monotone value, termination, error at most $\alpha$ in growth & tests on fresh data\\
+Thm.~\ref{thm:stop} & loss at most $2\delta_{\max}+2t$ on the candidates at stopping & C1 and C5\\
+\hline
+\end{tabular}
+\caption{The guarantees of the paper, with what each assumes. Only Theorem~\ref{thm:conv} relates convergence of the calibration to optimality; the others are one-shot (fixed $\delta$) or concern the growth rule.}\label{tab:guar}
+\end{table}
+
+
+\section{Existence and non-uniqueness}\label{sec:exist}
+
+\begin{proposition}[Existence]\label{prop:exist}
+If $\Theta$ is finite, $\arg\max_\Theta J\ne\emptyset$. If $\Theta\subset\mathbb{R}^p\times\mathcal D$ with $\mathcal D$ finite is compact and $J(\cdot,d)$ is upper semicontinuous for each $d\in\mathcal D$, the maximum is attained.
+\end{proposition}
+\begin{proof}
+The finite case is immediate. In the compact case, for each $d$ an upper semicontinuous function on a compact set attains its supremum (Weierstrass); the maximum over the finite set $\mathcal D$ of these suprema is attained.
+\end{proof}
+
+\begin{proposition}[Non-uniqueness]\label{prop:nonunique}
+Uniqueness of a maximizer does not hold in general: if two policies $\theta\ne\theta'$ induce the same law of outcome, then $J(\theta)=J(\theta')$.
+\end{proposition}
+\begin{proof}
+$J$ depends on $\theta$ only through the law of the outcome. Choices of the player that are irrelevant to every outcome (for example the order of two commuting focuses) give such a pair.
+\end{proof}
+\noindent The goal is therefore the set $S^\star_\varepsilon$ of Definition~\ref{def:good}, not a single policy; the engine contains thresholds (for instance a tension gate at $0.25$ and an amphibious safety gate at $0.60$), so $J$ is neither concave nor continuous.
+
+% ======================================================================================
+\part{Search methods}\label{part:search}
+
+
 \section{Search inside the simulator}\label{sec:search}
 
 \begin{definition}[Nested policy spaces]\label{def:nested}
@@ -635,161 +859,9 @@ Checkpoint equality requires that every source of randomness belongs to the save
 \end{remark}
 
 % ======================================================================================
-\section{The two-loop procedure}\label{sec:loops}
-
-\begin{procedure}[Two loops]\label{proc:loops}
-Let $\omega$ be fixed. Iterations $k=0,1,\dots$ perform:
-\begin{enumerate}
-\item \emph{Optimization} (loop B3). In Athena with parameter $\hat\psi_k$ and space $\Pi_{j(k)}$, produce a set $\mathcal C_k$ of candidates by a funnel (Definition~\ref{def:funnel}) or by a checkpointed tree (Remark~\ref{rem:treeplace}), which are interchangeable here, and the estimate $\hat\theta_k$.
-\item \emph{Audit} (loop B2). Choose a portfolio $\mathcal U_k$ containing $\hat\theta_k$ and candidates maximizing $\hat J_{\mathrm A}(\theta)+\hat\zeta(\theta)$ with $\hat\zeta(\theta)=\zeta_{\mathrm{scale}}\min_{\theta'\in\mathcal A_k}\|v(\theta)-v(\theta')\|_2$, where $v$ encodes a policy as a vector and $\mathcal A_k$ is the set already audited; play each element in the game and compute residuals (Definition~\ref{def:resid}).
-\item \emph{Repair} (loop B1). Fix in the code of Athena every structural residual larger than the noise $\sigma_{\mathrm H},\sigma_{\mathrm A}$ (Definition~\ref{def:noise}); only then re-estimate $\hat\psi_{k+1}$ and $P_\psi$ (Definition~\ref{def:resid}, \ref{def:rob}).
-\end{enumerate}
-\end{procedure}
-\noindent The audit rule combines exploitation ($\hat\theta_k$ eliminates false positives, i.e.\ policies exploiting artifacts of Athena) with exploration (the bias-adjusted bound reduces false negatives), following multi-fidelity bandit optimization \citep{kandasamy2016} and space-filling designs \citep{sacks1989}.
-
-\begin{figure}[htbp]\centering
-\begin{tikzpicture}[x=1cm,y=1cm]
-\node[wb, minimum width=3.4cm] (A) at (-4.6,2.3) {Athena $f_{\mathrm A}(\cdot;\hat\psi_k)$};
-\node[bb, minimum width=3.4cm] (H) at (4.6,2.3) {game $f_{\mathrm H}$ (hidden window)};
-\node[ob, minimum width=4.6cm] (b3) at (-4.6,0) {\textbf{B3} optimization\ $\hat\theta_k\in\arg\max_{\Pi_{j(k)}}J_{\mathrm A}(\theta;\hat\psi_k)$};
-\node[au, minimum width=4.6cm] (b2) at (4.6,0) {\textbf{B2} audit\ play $\hat\theta_k$ and explorers $\mathcal U_k$};
-\node[wb, minimum width=4.6cm] (b1) at (0,-3.2) {\textbf{B1} repair of Athena\ code first, then $\hat\psi_{k+1}$ and $P_\psi$};
-\node[bx, draw=red!60!black, fill=red!5, minimum width=4.6cm] (st) at (0,-5.3) {stop when C1--C5 hold (Def.~\ref{def:stop})};
-\draw[da] (A)--(b3); \draw[da] (H)--(b2);
-\draw[ar] (b3)--node[lb,above]{$\hat\theta_k$, portfolio $\mathcal U_k$}(b2);
-\draw[ar] (b2.south) -- ++(0,-1.0) -- node[lb,pos=0.5,right,xshift=2pt]{residuals $r$, $\delta_k$}(4.6,-3.2) -- (b1.east);
-\draw[ar] (b1.west) -- (-4.6,-3.2) -- node[lb,pos=0.5,left,xshift=-2pt]{$\hat\psi_k$, $P_\psi$}(b3.south);
-\draw[da, red!60!black] (b1.south)--(st.north);
-\end{tikzpicture}
-\caption{Two-loop procedure (Procedure~\ref{proc:loops}). B3 proposes, B2 measures in the game, B1 repairs and recalibrates; the output of each loop is the input of the next. Growth of the parameter spaces (Figure~\ref{fig:growth}) is triggered from B1 and B3.}\label{fig:sim2real}
-\end{figure}
+\part{Status of the numerical results}\label{part:status}
 
 
-
-\begin{definition}[Stopping criteria]\label{def:stop}
-Procedure~\ref{proc:loops} stops for the objective $\omega$ at iteration $k$ when the following hold.
-\begin{itemize}
-\item[C1] The $\varepsilon$-good set (Definition~\ref{def:good}) is estimated with the confidence of Proposition~\ref{prop:select}.
-\item[C2] The best estimated value has not improved by more than $\varepsilon_{\mathrm{eq}}$ over the last $r$ iterations (plateau).
-\item[C3] Independent restarts return policies declared equivalent (Definition~\ref{def:equiv}).
-\item[C4] On problems with a known planted optimum, the procedure recovers it.
-\item[C5] The audited discrepancy satisfies $\delta(\mathcal A_k;\hat\psi_k)\le\delta_{\max}$, or a written impasse states which mechanism of the game cannot be reproduced.
-\end{itemize}
-\end{definition}
-
-\begin{theorem}[Guarantee at stopping]\label{thm:stop}
-If C1 holds with accuracy $t$ and C5 holds with $\delta_{\max}$ on a set containing the candidates, then $\JH(\hat\theta)\ge\max_{\theta\in\mathcal C}\JH(\theta)-2\delta_{\max}-2t$ with probability at least $1-\delta$.
-\end{theorem}
-\begin{proof}
-Theorem~\ref{thm:both} with $\delta=\delta_{\max}$.
-\end{proof}
-\noindent The statement is relative to the searched candidates $\mathcal C$; no claim is made about policies outside the search.
-
-\begin{figure}[p]\centering
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[x=1cm,y=1cm]
-\node[bx, text width=15.0cm] (om) at (0,0) {\textbf{Fixed before any run:} objective $\omega=(c,Z_\omega,T_\omega)$ and value $J(\theta;\omega)=(1-\eta)\Ex[Z]+\eta\,\CVaR_{\alpha_{\mathrm c}}(Z)$; accuracy $t$, confidence $\delta$, equivalence margin $\varepsilon_{\mathrm{eq}}$, plateau length $r$, audit tolerance $\delta_{\max}$};
-\node[wb, text width=4.2cm] (psi) at (-5.3,-2.4) {\textbf{engine parameters} $\psi$\ registry $\mathcal R$\ $\Psi_{J_0}\subset\Psi_{J_1}\subset\cdots$};
-\node[bb, text width=3.2cm] (game) at (0,-2.4) {\textbf{game} $f_{\mathrm H}$\ hidden window,\ plain-text saves};
-\node[gr, text width=4.2cm] (th) at (5.3,-2.4) {\textbf{strategy} $\theta$\ slot schema\ $\Pi_0\subset\Pi_1\subset\cdots$};
-\draw[ar] (om.south -| psi)--(psi); \draw[ar] (om.south)--(game); \draw[ar] (om.south -| th)--(th);
-\begin{scope}[on background layer]
-\node[draw=black!50, dashed, rounded corners=6pt, fill=black!2, fit={(-7.0,-4.0) (7.0,-9.6)}] (frame) {};
-\end{scope}
-\node[font=\scriptsize\itshape, text=black!60, anchor=north west] at (-6.9,-4.05) {iteration $k=0,1,2,\dots$ (Procedure~\ref{proc:loops})};
-\node[font=\scriptsize\itshape, text=black!60, anchor=north east] at (6.9,-4.05) {only B1 changes $\psi$; B3 never reads the game};
-\node[ob, text width=5.9cm] (b3) at (-3.6,-5.8) {\textbf{B3 search in Athena}\ funnel (Def.~\ref{def:funnel}) or rollout tree (Def.~\ref{def:rtree}), interchangeable; value $J_{\mathrm A}(\theta;\hat\psi_k)$ on fresh seeds $\Rightarrow$ candidates $\mathcal C_k$, estimate $\hat\theta_k$};
-\node[au, text width=5.9cm] (b2) at (3.6,-5.8) {\textbf{B2 audit in the game}\ play $\hat\theta_k$ and explorers $\mathcal U_k$ $\Rightarrow$ residuals $r$ and discrepancy $\delta(\mathcal A_k;\hat\psi_k)$};
-\node[wb, text width=8.4cm] (b1) at (0,-8.4) {\textbf{B1 repair.} A structural residual above the noise $\sigma_{\mathrm H},\sigma_{\mathrm A}$ is fixed in the code of Athena first; only then $\hat\psi_{k+1}$ is re-estimated (penalized, nested, accepted on audits not used to fit)};
-\draw[ar] (b3)--node[lb,above]{$\hat\theta_k$, portfolio}(b2);
-\draw[ar] (b2.south)--node[lb,right]{residuals}(3.6,-7.5|-b1.north);
-\draw[ar] (-3.6,-7.5|-b1.north)--node[lb,left]{$\hat\psi_{k+1}$}(b3.south);
-\node[gr, text width=6.0cm] (g1) at (-3.6,-11.5) {\textbf{growth, engine.} If the engine stagnates: repair the code if a mechanic is missing, else add the $q$ registry entries of largest sensitivity (Morris); accept if $L_{\mathrm{val}}$ falls on fresh audits (Proc.~\ref{proc:growth})};
-\node[gr, text width=6.0cm] (g2) at (3.6,-11.5) {\textbf{growth, strategy.} If the search stagnates (TOST over $r$ iterations) and the engine does not: free the best admissible slot group; accept if the lower end of the level-$(1-\alpha/m)$ interval of $J(\theta')-J(\theta)$ is positive};
-\draw[ar] (-3.6,-9.6)--(g1.north); \draw[ar] (3.6,-9.6)--(g2.north);
-\draw[da] (g1.west)--(-7.7,-11.5)--(-7.7,-2.4)--(psi.west);
-\draw[da] (g2.east)--(7.7,-11.5)--(7.7,-2.4)--(th.east);
-\node[lb, rotate=90] at (-7.7,-7) {enlarges $\Psi$};
-\node[lb, rotate=90] at (7.7,-7) {enlarges $\Pi$};
-\node[bx, draw=red!60!black, fill=red!4, text width=14.6cm] (stoplab) at (0,-14.3) {\textbf{stopping test} at the end of iteration $k$ (Definition~\ref{def:stop}); all five must hold};
-\draw[ar] (g1.south)--++(0,-0.3)-|(-3.6,-14.3|-stoplab.north); \draw[ar] (g2.south)--++(0,-0.3)-|(3.6,-14.3|-stoplab.north);
-\foreach \i/\xx/\txt in {1/-6.0/{\textbf{C1} $\varepsilon$-good set at accuracy $t$: $n\ge\frac{\ln(2K/\delta)}{2t^2}$ games per candidate},2/-3.0/{\textbf{C2} plateau: no gain above $\varepsilon_{\mathrm{eq}}$ over $r$ iterations},3/0/{\textbf{C3} independent restarts return equivalent policies (TOST)},4/3.0/{\textbf{C4} planted optimum recovered on a control problem},5/6.0/{\textbf{C5} $\delta(\mathcal A_k;\hat\psi_k)\le\delta_{\max}$ or a written impasse}}
-  \node[bx, draw=red!60!black, text width=2.55cm, minimum height=2.2cm, font=\scriptsize] (c\i) at (\xx,-16.4) {\txt};
-\foreach \i in {1,...,5} \draw[ar] (stoplab.south -| c\i)--(c\i.north);
-\node[bx, text width=3.6cm] (dec) at (0,-18.7) {\textbf{all of C1--C5 hold?}};
-\foreach \i in {1,...,5} \draw[-,thick,draw=red!60!black] (c\i.south)--++(0,-0.3)-|(dec.north);
-\draw[ar] (dec.east)--(8.5,-18.7)--node[lb,pos=0.5,right,rotate=90]{no: $k\leftarrow k+1$, larger budget}(8.5,-4.5)--(7.0,-4.5);
-\node[ob, text width=6.2cm] (out) at (-3.7,-21.6) {\textbf{Yes: what is certified.} $\hat\theta$ with $\JH(\hat\theta)\ge\max_{\theta\in\mathcal C}\JH(\theta)-2\delta_{\max}-2t$ with probability $\ge1-\delta$ (Theorem~\ref{thm:stop}); the $\varepsilon$-good set $\hat S$ (the optimum is a set, not a point); the calibrated $\hat\psi$; the ledger of spent $\alpha$};
-\node[bx, text width=6.2cm, fill=black!4] (nc) at (3.7,-21.6) {\textbf{What is not claimed.} Optimality is relative to $\omega$, to the searched set $\mathcal C$ and to the spaces $\Psi,\Pi$ reached, nothing outside them. If a criterion fails for lack of budget, the run reports the gap, not an optimum};
-\draw[ar] (dec.south)--node[lb,right]{yes}(0,-19.9)-|(out.north);
-\end{tikzpicture}}
-\caption{Global view of the method for a fixed objective $\omega$. Top: what is fixed and the two parameter families. Middle: one iteration (search in Athena, audit in the game, repair and calibration), then the growth rule that enlarges $\Psi$ or $\Pi$ only when a test on fresh data accepts it. Bottom: the stopping test C1--C5; if it fails the loop restarts with a larger budget, if it holds the output is the certified policy set with its guarantee and its limits.}\label{fig:global}
-\end{figure}
-
-\begin{definition}[Cumulative gate]\label{def:gates}
-A gate $G_i$ is a condition on the previous stage (for instance level $i$ of Table~\ref{tab:levels}); a stage is started only when the gate before it is satisfied, or when the failure is recorded as an impasse in writing.
-\end{definition}
-
-% ======================================================================================
-\section{Validation levels}\label{sec:valid}
-\begin{table}[h]\centering\small
-\begin{tabular}{@{}p{0.8cm}p{3.6cm}p{5.4cm}p{4.4cm}@{}}
-\toprule
-Level & Scope & Test & Acceptance\\\midrule
-0 & State at $1936$-01-01 & Seven major powers, discrete counters & relative gap $<1\%$ on each counter\\
-1 & Deterministic peace, $1936$--$1939$ & Equal policies, factories and stocks & relative gap $<5\%$; research dates $\pm3$~d\\
-2 & Isolated combat and logistics & Poland $1939$, Channel air, U-boats, occupation & duration $\pm20\%$; losses $\pm25$--$30\%$\\
-3 & Full historical game, $1936$--$1943$ & Several real runs against many Athena seeds & real runs inside the $[P_{10},P_{90}]$ envelope of Athena\\
-4 & Strategic transfer & Contrasting policies replayed to $1939$--$1940$ & Spearman $\rho\ge0.80$\\\bottomrule
-\end{tabular}
-\caption{Validation levels of Athena against the game, with native plain-text saves and a monthly telemetry hook.}\label{tab:levels}
-\end{table}
-
-\begin{figure}[htbp]\centering
-\begin{tikzpicture}[x=1cm,y=1cm]
-\foreach \i/\t/\a in {0/{Level 0: initial state, 7 powers}/{gap $<1\%$ on discrete counters},
-                      1/{Level 1: peace 1936--1939, equal policy}/{gap $<5\%$ factories, stocks},
-                      2/{Level 2: isolated combat and logistics}/{duration $\pm20\%$, losses $\pm25$--$30\%$},
-                      3/{Level 3: full game, many seeds}/{real runs in $[P_{10},P_{90}]$ of Athena},
-                      4/{Level 4: strategic transfer}/{Spearman $\rho\ge0.80$}}{
-  \node[wb, minimum width=6.4cm, anchor=west] (L\i) at (0,\i*1.35) {\t};
-  \node[lb, anchor=west, text width=4.2cm] at (6.7,\i*1.35) {\a};
-}
-\foreach \i/\j in {0/1,1/2,2/3,3/4}{\draw[ar, green!40!black] (L\i.north)--node[lb,right]{gate}(L\j.south);}
-\draw[da, red!60!black] (L3.west) -- ++(-0.9,0) |- node[lb,pos=0.2,left,text width=2.0cm,align=right]{fail: repair the code, return to the failing level}(L1.west);
-\node[lb, anchor=east, text width=2.6cm, align=right] at (-0.2,0) {noise reference: $\sigma_{\mathrm H}$, $\sigma_{\mathrm A}$};
-\end{tikzpicture}
-\caption{Validation levels (Table~\ref{tab:levels}) as gates. A level is passed only relative to the intrinsic noise (Definition~\ref{def:level}); a failure sends the work back to a code repair, never to an absorbing multiplier.}\label{fig:levels}
-\end{figure}
-
-
-\begin{definition}[Level-$i$ check]\label{def:level}
-Level $i$ is \emph{passed} for a variable $v$ when its relative gap (Definition~\ref{def:delta}) is within the acceptance column of Table~\ref{tab:levels}, \emph{and} the gap exceeds $\sigma_{\mathrm H}(v,t)$ only if the discrepancy is attributed to a repaired mechanism (Procedure~\ref{proc:loops}, step 3). A gap smaller than $\sigma_{\mathrm H}$ is not a defect.
-\end{definition}
-
-\begin{example}[Level 0, measured 2026-12-08]\label{ex:level0}
-With $f_{\mathrm A}$ at seed $1$ against the game log at $1936$-01-01, $42$ counters of the seven powers were compared. After loading the initial fleets, ships agree exactly. Six counters exceed $1\%$: civil factories of ENG ($32$ vs.\ $30$), FRA ($35$ vs.\ $33$), JAP ($26$ vs.\ $24$) and USA ($129$ vs.\ $128$), military factories of ENG ($14$ vs.\ $15$) and JAP ($17$ vs.\ $16$), and naval dockyards of JAP ($15$ vs.\ $14$). Level~0 is therefore \emph{not} passed; the cause lies in the initial state and is to be repaired in the code.
-\end{example}
-
-% ======================================================================================
-\section{Existence and non-uniqueness}\label{sec:exist}
-
-\begin{proposition}[Existence]\label{prop:exist}
-If $\Theta$ is finite, $\arg\max_\Theta J\ne\emptyset$. If $\Theta\subset\mathbb{R}^p\times\mathcal D$ with $\mathcal D$ finite is compact and $J(\cdot,d)$ is upper semicontinuous for each $d\in\mathcal D$, the maximum is attained.
-\end{proposition}
-\begin{proof}
-The finite case is immediate. In the compact case, for each $d$ an upper semicontinuous function on a compact set attains its supremum (Weierstrass); the maximum over the finite set $\mathcal D$ of these suprema is attained.
-\end{proof}
-
-\begin{proposition}[Non-uniqueness]\label{prop:nonunique}
-Uniqueness of a maximizer does not hold in general: if two policies $\theta\ne\theta'$ induce the same law of outcome, then $J(\theta)=J(\theta')$.
-\end{proposition}
-\begin{proof}
-$J$ depends on $\theta$ only through the law of the outcome. Choices of the player that are irrelevant to every outcome (for example the order of two commuting focuses) give such a pair.
-\end{proof}
-\noindent The goal is therefore the set $S^\star_\varepsilon$ of Definition~\ref{def:good}, not a single policy; the engine contains thresholds (for instance a tension gate at $0.25$ and an amphibious safety gate at $0.60$), so $J$ is neither concave nor continuous.
-
-% ======================================================================================
 \section{Status of the numerical results}\label{sec:status}
 \begin{remark}[Reading rule]\label{rem:status}
 Three facts qualify every number of this section. (i) Wartime results before 2026-12-08 were computed with a combat generator that was not saved in checkpoints (Remark~\ref{rem:repro}): they are \emph{not reproducible} and are exploratory. (ii) Campaigns V2-B and V2-C used the Germany objective of Section~\ref{sec:obj} with $\eta=0.30$, $\alpha_{\mathrm c}=0.25$; campaign V1 used an earlier weighted score of conquest, military and industrial ratios. (iii) The game noise quoted rests on $n=2$ campaigns and has no confidence interval. None of them is a claim in the sense of Theorem~\ref{thm:stop}.
