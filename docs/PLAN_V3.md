@@ -208,3 +208,45 @@ Critères : pas de calcul long, pas de lancement de HOI4, tests en quelques seco
 Total ≈ **7 à 8 h** de travail si tout s'enchaîne ; les lots 1 à 3 tiennent en ≈ **5 h**. Non retenu pour ces heures : registre des choix (V3-2), politiques à règles (V3-3), `athena_pilot` (V3-4), toute exécution en jeu, toute longue expérience.
 
 Remarque : le lot 1 est la condition préalable de tout le reste, car sans rejeu identique les comparaisons de graines ne sont pas fiables.
+
+## 15. Protocole d'audit en jeu : calibration du moteur (ajout du 8 décembre)
+
+Pourquoi : tout le §13 (lemme de simulation, énoncé 7) suppose qu'on mesure δ_t = écart entre Athena et le jeu. Sans audits en jeu réguliers, δ_t est inconnu et les résultats d'Athena ne valent rien pour le joueur. Les audits ne sont donc pas une option de l'étape 2 : ils font partie de la boucle (boucle externe). Cela lève de fait la décision 1 du §10 (parties HOI4 lancées automatiquement, par nuit), sous réserve des modalités ci-dessous.
+
+### 15.1 Ce qu'on compare
+Pas seulement le résultat final : à chaque point de contrôle annuel (1937, 1938, …) on compare l'état Athena et l'état jeu pour la même politique compilée par `athena_pilot` : usines civiles / militaires / raffineries, production et stocks d'équipement, divisions et expérience, main-d'œuvre, dates de conquêtes et de capitulations, ravitaillement. Source : le mod de télémétrie existant (`tools/athena_telemetry_mod`, `tools/run_hoi4_telemetry.py`). Les écarts par variable et par année fondent la recalibration de ψ (et les formules à apprendre, V3-6). L'écart de résultat final sert à δ_t.
+
+### 15.2 Trois niveaux d'audit (multi-fidélité)
+| Niveau | Contenu | Coût | Déclencheur |
+|---|---|---|---|
+| A0 fumée | 1936 → 1937, 5 choix, journal de fidélité | ≤ 10 min | tout changement de moteur, d'interrupteur ou du registre ; avant tout A1/A2 |
+| A1 sonde | 1 à 3 ans de jeu, une mécanique isolée (par exemple formule de production, ravitaillement) | 10 à 30 min | résidu A2 anormal ; nouveau choix « pilot-only » ; patch HOI4 |
+| A2 campagne | 1936 → 1948 complète, politique compilée | ≈ 1 h 45 (9 min par année de jeu) | cadence ci-dessous |
+
+### 15.3 Fréquence (règle adaptative, pas un chiffre fixe)
+1. **Par événement :** A0 à chaque version de moteur ; A1 sur une mécanique modifiée ou ajoutée ; batterie complète A0+A1 sur patch HOI4.
+2. **Périodique :** A2 sur l'incumbent à chaque changement d'incumbent, et au moins toutes les 5 générations de la boucle.
+3. **Par incertitude :** parmi les K meilleures politiques d'Ŝ, on audite celles où (a) les ψ voisins (ensemble de ψ tirés dans l'incertitude) divergent le plus, ou (b) le gain prédit est le plus grand (une promotion n'est définitive qu'après A2).
+4. **Adaptation :** on suit les résidus par un détecteur de dérive (CUSUM). Résidu stable sur M audits consécutifs → on espace (cadence ÷ 2) ; dépassement de seuil → on resserre (cadence × 2) et on déclenche la recalibration.
+5. **Budget :** 20 à 30 % du temps machine total, dont au moins un A2 hors-échantillon par cycle. Une nuit de 7 h = ≈ 4 campagnes A2 (une seule instance du jeu à la fois, à confirmer sur ton poste).
+
+### 15.4 Combien d'audits (statistique)
+- Bruit du jeu : à mesurer d'abord (A2 répétée 3× sur la même politique et la même graine) ; sans σ_HOI4 on ne sait pas lire un écart.
+- Avec une variable d'écart de taille d et un bruit σ, il faut n ≈ (z_{1−α/2} σ / d)² campagnes pour détecter un biais d ; la valeur de σ viendra de la mesure ci-dessus (on ne la suppose pas).
+- Pour la corrélation de rang Athena/jeu : au moins 8 politiques distinctes auditées avant de lire un coefficient ; seuil d'alerte par défaut ρ_Spearman < 0,6 → quarantaine de la politique et de la région correspondante.
+- Les politiques utilisées pour **ajuster** ψ ne servent pas à mesurer δ_t : on réserve un jeu d'audits hors-échantillon (même logique que S_sel / S_test).
+
+### 15.5 Décisions déclenchées par un audit
+| Résultat | Action |
+|---|---|
+| Écart dans la tolérance, ρ élevé | la politique est confirmée ; cadence ralentie |
+| Écart sur une variable d'état (par exemple production) | recalibration de ψ sur tout D_t ; sonde A1 sur la mécanique |
+| Écart persistant malgré ψ | la formule manque ou est fausse → micro-expérience (V3-6) |
+| Politique excellente dans Athena et mauvaise en jeu | quarantaine (exploit du moteur) ; ajout à la liste des défauts connus |
+| Exécution infidèle (le pilote n'a pas réalisé le choix) | correction du compilateur, pas de ψ |
+
+### 15.6 Premier jalon d'étape 2, avant la boucle complète
+Campagne de calibration initiale : 3 répétitions A2 de `lhd_021` (σ_HOI4) + 6 à 9 autres politiques variées (ρ) ≈ 10 à 12 campagnes ≈ 18 à 21 h de jeu, soit 3 à 4 nuits. Elle fixe δ_0, les tolérances, et la cadence de départ.
+
+### 15.7 Points à confirmer avec toi
+Nombre d'instances HOI4 possibles en parallèle sur ton poste, plages horaires autorisées (nuits ?), et accord explicite pour lancer le jeu automatiquement (le jeu ne tourne pas sur la machine en ligne).
