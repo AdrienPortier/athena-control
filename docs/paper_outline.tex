@@ -205,6 +205,44 @@ Theorem~\ref{thm:sim} on $\mathcal C_k$ with $\psi=\hat\psi_k$.
 \end{proof}
 \noindent The calibration set $\mathcal A_k$ depends on the policies found, so $\hat\psi_k$ depends on the strategy space explored. This is intended: calibration is concentrated where the optimizer looks (on-policy audit), at the price that $\delta_k$ is certified only for the audited neighbourhood, as stated in Assumption~\ref{ass:delta}.
 
+\subsection{Adaptive growth of both spaces}\label{sec:growth}
+Fixing $J$ and $\mathcal S_k$ in advance would either limit the engine to what was foreseen or let the optimizer exploit what the engine does not model. The framework below lets both spaces grow \emph{when and only when} a stated test shows that the current space is the limit. It combines three known ideas, each with a source: a sequence of nested finite-dimensional models that grows with the amount of evidence, as in the method of sieves \citep{chen2007}; progressive widening of the set of actions explored by a tree search \citep{chaslot2008}; and allocation of a simulation budget across candidate spaces of different sizes by successive elimination \citep{li2018,jamieson2016}.
+
+\begin{definition}[Stagnation]\label{def:stagn}
+Let $b_i$ be the estimated value of the best policy at iteration $i$, each re-estimated on seeds fresh for that iteration. The \emph{search stagnates over $r$ iterations} if $b_i$ and $b_{i-r}$ are declared equivalent (Definition~\ref{def:equiv}) and independent restarts return equivalent policies. The \emph{engine stagnates} if the loss $L_{\mathrm{val}}$ on fresh audited scenarios has not decreased by more than $\sigma_{\mathrm H}$ over the last $r$ iterations while the residual exceeds $\sigma_{\mathrm H}$ (Definition~\ref{def:noise}).
+\end{definition}
+\noindent Stagnation is thus a statement with an error probability (Proposition~\ref{prop:tost}), not an impression of the plot.
+
+\begin{definition}[Admissible slot]\label{def:admissible}
+Each slot $s\in\mathcal S$ is tied to the mechanic modules $M(s)$ that its values act on. $s$ is \emph{admissible} when every module of $M(s)$ has passed the validation level of Table~\ref{tab:levels} required for it (Definition~\ref{def:level}).
+\end{definition}
+\noindent The condition is what prevents innovation from becoming exploitation of a bug: a strategic lever whose mechanic is not validated is not offered to the optimizer.
+
+\begin{procedure}[Adaptive growth]\label{proc:growth}
+At each iteration of Procedure~\ref{proc:loops}, with $m$ the planned maximum number of accepted expansions and $\alpha$ the global error level:
+\begin{enumerate}
+\item \emph{Engine branch.} If the engine stagnates, apply Procedure~\ref{proc:expand}: repair the code, then add parameters of $\mathcal R\setminus J$.
+\item \emph{Strategy branch.} If the search stagnates and the engine does not, rank the frozen admissible groups of slots by the elementary-effects statistic of $J_{\mathrm A}$ \citep{morris1991}, free the best group $g$ to obtain $\mathcal S'=\mathcal S\cup g$, and search in $\Pi'$ with the funnel or the tree. Let $\theta'$ be the best policy found in $\Pi'$ and $\theta$ the incumbent. Evaluate both on fresh common seeds and \emph{accept} $\Pi'$ only if the lower end of the one-sided interval of level $1-\alpha/m$ for $J(\theta')-J(\theta)$ is positive (paired differences, Proposition~\ref{prop:paired}). Otherwise record $g$ as tested without detectable gain and keep $\Pi$.
+\item \emph{Otherwise} increase the budget of the current search.
+\end{enumerate}
+\end{procedure}
+
+\begin{theorem}[Properties of adaptive growth]\label{thm:growth}
+Let the registry $\mathcal R$ and the slot set $\mathcal S$ be finite, with each slot of finite domain or discretized to finitely many values. (i) \emph{Termination}: Procedure~\ref{proc:growth} accepts at most $|\mathcal S|$ strategy expansions and, if each accepted engine expansion lowers $L_{\mathrm{val}}$ by at least $\mu>0$, at most $L_{\mathrm{val}}^{(0)}/\mu$ engine expansions. (ii) \emph{Monotone value}: the incumbent value of the mean part of $J$ is non-decreasing across accepted strategy expansions, and the probability that any accepted strategy expansion is not a true improvement is at most $\alpha$. (iii) The final space is contained in $\Pi(\mathcal S)$ of Definition~\ref{def:schema}.
+\end{theorem}
+\begin{proof}
+(i) Each accepted strategy expansion frees at least one slot among finitely many; each accepted engine expansion lowers a non-negative loss by at least $\mu$. (ii) An expansion is accepted only if the lower confidence end of the difference exceeds $0$. If the true difference were $\le0$, acceptance requires the interval to miss the true value, which has probability at most $\alpha/m$ for one expansion; the union bound over at most $m$ expansions (Proposition~\ref{prop:bonf}) gives $\alpha$. (iii) Slots are only taken from $\mathcal S$.
+\end{proof}
+\noindent The test of the strategy branch uses seeds not used for selection, to avoid the winner's curse of Proposition~\ref{prop:curse}; the engine branch likewise needs audited scenarios not used to fit, so each accepted expansion consumes audit budget in the game, which is the scarce resource.
+
+\begin{remark}[Order of priority]\label{rem:order}
+The branches are ordered by cost of error: repair of code before engine parameters (Procedure~\ref{proc:expand}), engine before strategy (Definition~\ref{def:admissible}), and innovation last. A policy found in a larger space is trusted only through the audit of Proposition~\ref{prop:bilevel}.
+\end{remark}
+
+\begin{remark}[Alternatives considered]\label{rem:alt}
+A Gaussian-process or neural residual added to the engine \citep{kennedy2001} would absorb discrepancy without naming its mechanic and cannot be ``repaired''; it is kept only for subsystems of the game that cannot be reproduced. A single large fixed strategy space, searched once, has the cost of Proposition~\ref{prop:unfreeze}(ii) but offers no test that a slot matters. The framework above names the mechanic behind each parameter and each slot and tests every addition.
+\end{remark}
+
 % ======================================================================================
 \section{Statistical tools}\label{sec:stat}
 Throughout, $X_1,\dots,X_n\in[0,1]$ are the scores of $n$ independent games of one policy (indicators in $\{0,1\}$ when the objective is a success event), and $\hat J=\frac1n\sum_iX_i$ estimates the mean part $\Ex[Z]$ of $J$ (Remark~\ref{rem:scope}). The Wilson interval below is for the indicator case.
@@ -736,6 +774,15 @@ Morris, M.~D. (1991). Factorial sampling plans for preliminary computational exp
 
 \bibitem[Seber and Wild(1989)]{seber1989}
 Seber, G.~A.~F., \& Wild, C.~J. (1989). \emph{Nonlinear Regression}. Wiley, New York.
+
+\bibitem[Chaslot et~al.(2008)]{chaslot2008}
+Chaslot, G., Winands, M., van den Herik, J., Uiterwijk, J., \& Bouzy, B. (2008). Progressive strategies for Monte-Carlo tree search. \emph{New Mathematics and Natural Computation}, 4(3), 343--357.
+
+\bibitem[Chen(2007)]{chen2007}
+Chen, X. (2007). Large sample sieve estimation of semi-nonparametric models. In J.~J. Heckman \& E.~E. Leamer (Eds.), \emph{Handbook of Econometrics}, Vol.~6B, Elsevier. \tbv{page range of the chapter}
+
+\bibitem[Li et~al.(2018)]{li2018}
+Li, L., Jamieson, K., DeSalvo, G., Rostamizadeh, A., \& Talwalkar, A. (2018). Hyperband: A novel bandit-based approach to hyperparameter optimization. \emph{Journal of Machine Learning Research}, 18(185), 1--52.
 
 \end{thebibliography}
 
