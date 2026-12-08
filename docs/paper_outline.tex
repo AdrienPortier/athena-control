@@ -7,7 +7,19 @@
 \usepackage[authoryear,round]{natbib}
 \usepackage{xcolor}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,shapes.geometric,calc}
+\usepackage{pgfplots}\pgfplotsset{compat=1.16}
+\tikzset{
+  bx/.style={rounded corners=3pt, draw=black!70, thick, align=center, font=\footnotesize, inner sep=4pt, fill=white},
+  wb/.style={bx, draw=blue!65!black, fill=blue!6},
+  bb/.style={bx, draw=black!85, fill=gray!15},
+  ob/.style={bx, draw=green!50!black, fill=green!8},
+  au/.style={bx, draw=orange!75!black, fill=orange!9},
+  gr/.style={bx, draw=violet!70!black, fill=violet!7},
+  ar/.style={-{Stealth[length=2.2mm]}, thick, draw=black!80},
+  da/.style={-{Stealth[length=2.2mm]}, thick, dashed, draw=black!65},
+  lb/.style={font=\scriptsize, inner sep=1.5pt, fill=white, text=black!80}
+}
 \usepackage{hyperref}
 \emergencystretch=1.5em
 \usepackage[margin=2.5cm]{geometry}
@@ -55,6 +67,27 @@ The game $f_{\mathrm H}$ is a program whose source is unavailable; one evaluatio
 
 Related work on build-order search in a commercial strategy game is \citet{churchill2011}; the present problem differs by the horizon (a whole campaign), by the presence of a second, authoritative evaluator ($f_{\mathrm H}$), and by an objective that depends on the player.
 
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[bx, minimum width=3.6cm] (om) at (0,3.2) {objective $\omega=(c,Z_\omega,T_\omega)$\\ $J(\theta;\omega)=(1-\eta)\Ex[Z]+\eta\CVaR_{\alpha_{\mathrm c}}(Z)$};
+\node[wb, minimum width=4.2cm] (psi) at (-5.3,0.6) {\textbf{engine parameters} $\psi$\\ registry $\mathcal R$, active set $J$\\ $\Psi_{J_0}\subset\Psi_{J_1}\subset\cdots$};
+\node[ob, minimum width=4.2cm] (th) at (5.3,0.6) {\textbf{strategy parameters} $\theta$\\ schema $\mathcal S$ (slots from the game data)\\ $\Pi_0\subset\Pi_1\subset\cdots$};
+\node[gr, minimum width=2.6cm] (gr) at (0,0.6) {\textbf{growth rule}\\ on stagnation\ tests only};
+\draw[ar] (gr)--(psi); \draw[ar] (gr)--(th);
+\node[wb, minimum width=3.2cm] (A) at (-5.3,-2.2) {Athena $f_{\mathrm A}(\theta,\xi;\psi)$};
+\node[bb, minimum width=3.2cm] (H) at (5.3,-2.2) {game $f_{\mathrm H}(\theta,\xi)$};
+\draw[ar] (psi)--(A); \draw[ar] (th)--(H);
+\draw[ar] (th.south west) -- (A.north east);
+\node[au, minimum width=4.0cm] (aud) at (0,-3.9) {audit: residuals, $\delta$, Spearman $\rho$\\ (levels 0--4, Table~\ref{tab:levels})};
+\draw[ar] (A)--(aud); \draw[ar] (H)--(aud);
+\draw[da] (aud.north) -- ++(0,0.9) -- (gr.south);
+\draw[da] (om.south)--(th.north west);
+\node[lb] at (0,-4.95) {guarantee (Thm.~\ref{thm:sim}, \ref{thm:growth}): $J_{\mathrm H}(\hat\theta)\ge\max J_{\mathrm H}-2\delta-2t$ on audited candidates};
+\end{tikzpicture}
+\caption{Objects and frameworks of the method. Two parameter families (engine, strategy), each a nested sequence of spaces extended by one growth rule; one audit against the game measures the discrepancy $\delta$ that enters the transfer guarantee.}\label{fig:overview}
+\end{figure}
+
+
 % ======================================================================================
 \section{Setting}\label{sec:setting}
 
@@ -100,16 +133,16 @@ The game is a controlled stochastic process in which the player observes a filte
 \begin{definition}[Composite score $Z_{\mathrm{GER}}$]\label{def:zger}
 Let $x_T$ be the state at the end of the game ($T=T_\omega$). If Germany has capitulated, $Z_{\mathrm{GER}}=0$. Otherwise
 \[
-Z_{\mathrm{GER}}=\min\Bigl(1,\ 0.10\,C_{\mathrm{tree}}(x_T)+0.45\,C_{\mathrm{maj}}(x_T)+\mathbf 1_{\mathrm{peace}}\bigl(0.20+0.10\,\varsigma\bigr)+0.15\,Q(x_T)\Bigr),
+Z_{\mathrm{GER}}=0.10\,C_{\mathrm{tree}}(x_T)+0.45\,C_{\mathrm{maj}}(x_T)+\chi_{\mathrm{peace}}\bigl(0.20+0.10\,\varsigma\bigr)+0.15\,Q(x_T),
 \]
-with the following terms. $C_{\mathrm{tree}}\in[0,1]$ is the fraction of the territorial targets of the historical focus tree that are controlled or defeated. $C_{\mathrm{maj}}\in[0,1]$ weighs the major enemies of the focus tree: $\tfrac5{45}$ Poland, $\tfrac{10}{45}$ France, $\tfrac{15}{45}$ Britain, $\tfrac{15}{45}$ the Soviet Union, each by the larger of its capitulation indicator and its victory-point progress. $\mathbf 1_{\mathrm{peace}}=1$ exactly when all required majors are defeated \emph{and} no enemy remains (including the United States if engaged), and $\varsigma\in[0,1]$ is the speed of that peace, $\varsigma=\min(1,\max(0,(T-\tau_{\mathrm{peace}})/(T-t_{\mathrm{war}})))$ with $\tau_{\mathrm{peace}}$ the date of total peace and $t_{\mathrm{war}}$ the start of the war. Without total peace the score is at most $0.70$. The quality term is $Q=0.40\,p_{\mathrm{ind}}+0.33\,p_{\mathrm{lives}}+0.15\,p_{\mathrm{core}}+0.12\,p_{\mathrm{health}}$: relative industry $p_{\mathrm{ind}}$, casualties relative to the national manpower and the exchange ratio $p_{\mathrm{lives}}$, territorial integrity $p_{\mathrm{core}}=\exp(-\text{core provinces lost}/10)$, and the logistical health $p_{\mathrm{health}}$ (equipment fill, supply, fuel).
+with the following terms. $C_{\mathrm{tree}}\in[0,1]$ is the fraction of the territorial targets of the historical focus tree that are controlled or defeated. $C_{\mathrm{maj}}\in[0,1]$ weighs the major enemies of the focus tree: $\tfrac5{45}$ Poland, $\tfrac{10}{45}$ France, $\tfrac{15}{45}$ Britain, $\tfrac{15}{45}$ the Soviet Union, each by the larger of its capitulation indicator and its victory-point progress. $\chi_{\mathrm{peace}}$ is the indicator of total peace ($\chi_E=1$ if the event $E$ holds and $0$ otherwise): $\chi_{\mathrm{peace}}=1$ exactly when all required majors are defeated \emph{and} no enemy remains (including the United States if engaged), and $\varsigma\in[0,1]$ is the speed of that peace, $\varsigma=\min(1,\max(0,(T-\tau_{\mathrm{peace}})/(T-t_{\mathrm{war}})))$ with $\tau_{\mathrm{peace}}$ the date of total peace and $t_{\mathrm{war}}$ the start of the war. Without total peace the score is at most $0.70$. The quality term is $Q=0.40\,p_{\mathrm{ind}}+0.33\,p_{\mathrm{lives}}+0.15\,p_{\mathrm{core}}+0.12\,p_{\mathrm{health}}$: relative industry $p_{\mathrm{ind}}$, casualties relative to the national manpower and the exchange ratio $p_{\mathrm{lives}}$, territorial integrity $p_{\mathrm{core}}=\exp(-\text{core provinces lost}/10)$, and the logistical health $p_{\mathrm{health}}$ (equipment fill, supply, fuel).
 \end{definition}
 
 \begin{proposition}[Properties of $Z_{\mathrm{GER}}$]\label{prop:zger}
 (i) $Z_{\mathrm{GER}}\in[0,1]$. (ii) A partial war cannot exceed a total peace: if no total peace is reached, $Z_{\mathrm{GER}}\le0.70$, while a total peace gives $Z_{\mathrm{GER}}\ge0.20+0.10\varsigma$ plus the conquest terms. (iii) Among games with total peace, an earlier peace has a larger score, all other terms being equal.
 \end{proposition}
 \begin{proof}
-(i) By the outer $\min$ and non-negativity of every term. (ii) The terms $0.10\,C_{\mathrm{tree}}+0.45\,C_{\mathrm{maj}}+0.15\,Q\le0.70$ since each factor is at most $1$; the peace term is added only when $\mathbf 1_{\mathrm{peace}}=1$. (iii) $\varsigma$ is non-increasing in $\tau_{\mathrm{peace}}$.
+(i) Every factor $C_{\mathrm{tree}},C_{\mathrm{maj}},\varsigma,Q$ lies in $[0,1]$, the weights are non-negative, and $0.10+0.45+(0.20+0.10)+0.15=1$, so $0\le Z_{\mathrm{GER}}\le1$ without any truncation. (ii) The terms $0.10\,C_{\mathrm{tree}}+0.45\,C_{\mathrm{maj}}+0.15\,Q\le0.70$ since each factor is at most $1$; the peace term is added only when $\chi_{\mathrm{peace}}=1$. (iii) $\varsigma$ is non-increasing in $\tau_{\mathrm{peace}}$.
 \end{proof}
 \noindent In particular, defeating one major alone gives about $0.22$, a one-front victory about $0.48$--$0.55$, a two-front victory about $0.68$--$0.70$, and a rapid total peace $0.85$--$1.00$, as measured on archived games. This score was chosen by the author; it is the objective, not a surrogate for another one.
 
@@ -235,6 +268,65 @@ Let the registry $\mathcal R$ and the slot set $\mathcal S$ be finite, with each
 \end{proof}
 \noindent The test of the strategy branch uses seeds not used for selection, to avoid the winner's curse of Proposition~\ref{prop:curse}; the engine branch likewise needs audited scenarios not used to fit, so each accepted expansion consumes audit budget in the game, which is the scarce resource.
 
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+% engine side: nested rounded rectangles
+\begin{scope}[shift={(-4.4,0)}]
+\draw[rounded corners=6pt, thick, blue!60!black, fill=blue!4] (-3.1,-2.3) rectangle (3.1,2.3);
+\draw[rounded corners=6pt, thick, blue!60!black, fill=blue!8] (-2.3,-1.6) rectangle (2.3,1.6);
+\draw[rounded corners=6pt, thick, blue!60!black, fill=blue!14] (-1.5,-0.9) rectangle (1.5,0.9);
+\node[font=\footnotesize] at (0,0.25) {$\Psi_{J_0}$};
+\node[font=\footnotesize] at (0,-0.25) {$|J_0|=6$};
+\node[font=\footnotesize] at (0,1.25) {$\Psi_{J_1}$ ($+q$ entries)};
+\node[font=\footnotesize] at (0,1.95) {$\Psi_{J_2}\subset\mathbb R^{|\mathcal R|}$};
+\node[lb, text width=5.6cm, align=center] at (0,-2.9) {\textbf{engine} --- accept an expansion if $L_{\mathrm{val}}$ on audits \emph{not used to fit} falls by $>\sigma_{\mathrm H}$ (Proc.~\ref{proc:expand}); repair the code first};
+\end{scope}
+% strategy side
+\begin{scope}[shift={(4.4,0)}]
+\draw[rounded corners=6pt, thick, green!45!black, fill=green!4] (-3.1,-2.3) rectangle (3.1,2.3);
+\draw[rounded corners=6pt, thick, green!45!black, fill=green!8] (-2.3,-1.6) rectangle (2.3,1.6);
+\draw[rounded corners=6pt, thick, green!45!black, fill=green!14] (-1.5,-0.9) rectangle (1.5,0.9);
+\node[font=\footnotesize] at (0,0.25) {$\Pi_0$};
+\node[font=\footnotesize] at (0,-0.25) {historical};
+\node[font=\footnotesize] at (0,1.25) {$\Pi_1$ (+ group of slots)};
+\node[font=\footnotesize] at (0,1.95) {$\Pi_2\subset\Pi(\mathcal S)$};
+\node[lb, text width=5.6cm, align=center] at (0,-2.9) {\textbf{strategy} --- accept $\Pi'$ if the lower end of the one-sided interval of level $1-\alpha/m$ for $J(\theta')-J(\theta)$ is $>0$ (Proc.~\ref{proc:growth})};
+\end{scope}
+\draw[ar, violet!70!black, very thick] (-1.2,0.2) -- node[lb, above, text width=1.9cm, align=center]{slot admissible only if its modules are validated}(1.2,0.2);
+\end{tikzpicture}
+\caption{Nested spaces for the two parameter families (Definitions~\ref{def:registry}, \ref{def:unfreeze}). Calibration is monotone in the nesting (Proposition~\ref{prop:nest}), which is why acceptance is judged on data not used to fit; the supremum of $J$ is monotone in $\Pi_k$ (Proposition~\ref{prop:unfreeze}).}\label{fig:nested}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm,
+  dec/.style={bx, draw=violet!70!black, fill=violet!6, text width=3.1cm}]
+\node[bx] (it) at (0,0.2) {iteration $k$ of the two loops};
+\node[dec] (E) at (-4.4,-1.7) {engine\ stagnates?};
+\node[dec] (S) at (4.4,-1.7) {search stagnates,\ engine does not?};
+\draw[ar] (it.south west) -- ++(0,-0.35) -| (E.north);
+\draw[ar] (E.east) -- node[lb,above]{no} (S.west);
+\node[bx] (bud) at (9.4,-1.7) {increase the\ search budget};
+\draw[ar] (S.east) -- node[lb,above]{no} (bud.west);
+\node[wb, text width=3.9cm] (rep) at (-4.4,-3.9) {1. repair the code if a mechanic is missing\ 2. else add $q$ entries of $\mathcal R$ (Morris), calibrate with penalty};
+\node[ob, text width=3.9cm] (grp) at (4.4,-3.9) {free the best admissible group $g$ of slots (Morris on $J_{\mathrm A}$); search in $\Pi'$};
+\draw[ar] (E.south) -- node[lb,left]{yes} (rep.north);
+\draw[ar] (S.south) -- node[lb,right]{yes} (grp.north);
+\node[dec] (A1) at (-4.4,-6.0) {$L_{\mathrm{val}}$ on fresh audits\ falls by $>\sigma_{\mathrm H}$?};
+\node[dec] (A2) at (4.4,-6.0) {lower CI end of\ $J(\theta')-J(\theta)>0$?};
+\draw[ar] (rep)--(A1); \draw[ar] (grp)--(A2);
+\node[au, text width=3.6cm] (y1) at (-4.4,-8.2) {accept $J'$};
+\node[au, text width=3.6cm] (y2) at (4.4,-8.2) {accept $\Pi'$; spend $\alpha/m$ from the ledger};
+\draw[ar] (A1.south) -- node[lb,left]{yes} (y1.north);
+\draw[ar] (A2.south) -- node[lb,right]{yes} (y2.north);
+\node[bx, text width=2.4cm] (no) at (0,-6.0) {reject; mark as tested, no detectable gain};
+\draw[ar] (A1.east) -- node[lb,above]{no} (no.west);
+\draw[ar] (A2.west) -- node[lb,above]{no} (no.east);
+\end{tikzpicture}}
+\caption{Adaptive growth (Procedure~\ref{proc:growth}). Priority: repair, engine parameters, strategy slots. Every acceptance is a test on fresh data; the level $\alpha/m$ is spent from a ledger (Theorem~\ref{thm:growth}).}\label{fig:growth}
+\end{figure}
+
 \begin{remark}[Order of priority]\label{rem:order}
 The branches are ordered by cost of error: repair of code before engine parameters (Procedure~\ref{proc:expand}), engine before strategy (Definition~\ref{def:admissible}), and innovation last. A policy found in a larger space is trusted only through the audit of Proposition~\ref{prop:bilevel}.
 \end{remark}
@@ -271,6 +363,20 @@ By Lemma~\ref{lem:hoeffding}, each estimate fails with probability at most $2e^{
 To distinguish policies at accuracy $t=0.05$ among $K=50$ candidates with confidence $1-\delta=0.95$, $n\ge\ln(2\cdot50/0.05)/(2\cdot0.05^2)=\ln(2000)/0.005\approx1520$ games per candidate suffice. Fewer games are admissible only through the paired design of Proposition~\ref{prop:paired} or the staged design of Definition~\ref{def:halving}.
 \end{corollary}
 
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=10.5cm, height=6.0cm, xlabel={accuracy $t$}, ylabel={games per candidate $n$}, xmin=0.03, xmax=0.2, ymin=0, ymax=3500,
+  xtick={0.04,0.08,0.12,0.16,0.2}, scaled x ticks=false, legend pos=north east, legend style={font=\scriptsize}, tick label style={font=\footnotesize}, label style={font=\footnotesize}, grid=major, grid style={black!10}]
+\addplot[thick, blue!70!black, domain=0.03:0.2, samples=60] {ln(2*10/0.05)/(2*x^2)};
+\addplot[thick, green!50!black, domain=0.03:0.2, samples=60] {ln(2*100/0.05)/(2*x^2)};
+\addplot[thick, red!60!black, domain=0.03:0.2, samples=60] {ln(2*1000/0.05)/(2*x^2)};
+\legend{$K=10$,$K=100$,$K=1000$}
+\end{axis}
+\end{tikzpicture}
+\caption{Seeds needed so that all $K$ estimates are within $t$ with confidence $0.95$: $n=\ln(2K/\delta)/(2t^2)$ (Proposition~\ref{prop:union}), $\delta=0.05$. The cost is quadratic in $1/t$ and only logarithmic in $K$ (Proposition~\ref{prop:unfreeze}).}\label{fig:budget}
+\end{figure}
+
+
 \begin{proposition}[Selection accuracy]\label{prop:select}
 Let $\hat\theta\in\arg\max_k\hat J(\theta_k)$ and suppose $|\hat J(\theta_k)-J(\theta_k)|<t$ for all $k$ (an event of probability at least $1-\delta$ under the hypothesis of Proposition~\ref{prop:union}). Put $J^\star=\max_kJ(\theta_k)$ and $\hat S=\{k:\hat J(\theta_k)\ge\max_j\hat J(\theta_j)-2t\}$. Then
 (i) $J(\hat\theta)\ge J^\star-2t$; (ii) $S^\star_0\subset\hat S\subset S^\star_{4t}$.
@@ -303,6 +409,23 @@ If $|\Delta|\ge\varepsilon_{\mathrm{eq}}$, the probability of declaring equivale
 \begin{proof}
 Suppose $\Delta\ge\varepsilon_{\mathrm{eq}}$ (the case $\Delta\le-\varepsilon_{\mathrm{eq}}$ is symmetric). Declaring equivalence requires $U<\varepsilon_{\mathrm{eq}}\le\Delta$, i.e.\ the interval misses $\Delta$ from above, which has probability at most $\alpha$ for an equal-tailed interval.
 \end{proof}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[-{Stealth}] (-6,0)--(6.2,0) node[right,font=\scriptsize]{$\Delta=J(\theta)-J(\theta')$};
+\fill[green!15] (-2,-0.4) rectangle (2,3.6);
+\draw[thick, dashed] (-2,-0.4)--(-2,3.6); \draw[thick, dashed] (2,-0.4)--(2,3.6);
+\node[font=\footnotesize] at (-2,-0.8) {$-\varepsilon_{\mathrm{eq}}$}; \node[font=\footnotesize] at (2,-0.8) {$+\varepsilon_{\mathrm{eq}}$}; \node[font=\footnotesize] at (0,-0.8) {$0$};
+\draw[very thick, blue!60!black] (-1.1,2.8)--(1.3,2.8); \fill[blue!60!black] (0.1,2.8) circle (2pt);
+\node[font=\scriptsize, anchor=west] at (2.4,2.8) {equivalent: interval inside $(-\varepsilon_{\mathrm{eq}},\varepsilon_{\mathrm{eq}})$};
+\draw[very thick, orange!70!black] (-3.2,1.7)--(3.4,1.7); \fill[orange!70!black] (0.1,1.7) circle (2pt);
+\node[font=\scriptsize, anchor=west] at (3.7,1.7) {inconclusive};
+\draw[very thick, red!60!black] (2.9,0.6)--(5.2,0.6); \fill[red!60!black] (4.05,0.6) circle (2pt);
+\node[font=\scriptsize, anchor=east] at (2.45,0.6) {different:};
+\end{tikzpicture}
+\caption{Equivalence is shown, not assumed (Definition~\ref{def:equiv}, Proposition~\ref{prop:tost}). A wide interval around $0$ is inconclusive, not evidence of equivalence.}\label{fig:tost}
+\end{figure}
+
 \noindent This is the two one-sided tests procedure of \citet{schuirmann1987}. A non-significant difference does not imply equivalence: the interval may simply be wide. The margin used below is $\varepsilon_{\mathrm{eq}}=0.10$ during search and $0.05$ for final claims (defaults, to be confirmed by the user).
 
 \begin{proposition}[Winner's curse]\label{prop:curse}
@@ -411,39 +534,26 @@ $\Pi_0$ is the set of historical policies (historical focuses and production, wi
 \begin{definition}[Internal multi-fidelity funnel]\label{def:funnel}
 A funnel is a finite sequence of passes $p=1,\dots,P$ with horizons $H_1<\dots<H_P$ and candidate sets $C_1\supset\dots\supset C_P$. Pass $p$ evaluates each candidate in $C_p$ on the common seeds $\Xi_p$ up to date $H_p$, from saved checkpoints when available, keeps the best fraction by the estimated value, and, between passes, adds new candidates generated by a surrogate (an ensemble of multilayer perceptrons and gradient-boosted trees) and by cross-entropy resampling and MAP-Elites (Definition~\ref{def:heur}). The first pass is a Latin hypercube \citep{mckay1979}. The last pass is evaluated on seeds disjoint from all others.
 \end{definition}
-\begin{figure}[htbp]
-\centering
-\resizebox{0.96\textwidth}{!}{%
-\begin{tikzpicture}[
-    font=\scriptsize,
-    node distance=0.45cm and 0.65cm,
-    stage/.style={rectangle, rounded corners=3pt, draw=blue!65!black, thick, fill=blue!5, align=center, minimum height=1.05cm, minimum width=2.85cm},
-    surr/.style={rectangle, rounded corners=3pt, draw=orange!70!black, thick, fill=orange!7, align=center, minimum height=0.85cm, minimum width=5.9cm},
-    outbox/.style={rectangle, rounded corners=3pt, draw=green!55!black, thick, fill=green!7, align=center, minimum height=1.05cm, minimum width=2.85cm},
-    arr/.style={-{Stealth[length=2.1mm]}, thick, draw=black!80}
-]
-\node[stage] (p1) {\textbf{Pass 1 (1941-01)}\\Archetypes + LHS\\Save checkpoints};
-\node[stage, right=of p1] (p2) {\textbf{Pass 2 (1943-06)}\\Top survivors +\\CEM / MAP-Elites};
-\node[stage, right=of p2] (p3) {\textbf{Pass 3 (1944-06)}\\Full horizon +\\Pareto front};
-\node[outbox, right=of p3] (p4) {\textbf{Pass 4 (CVaR)}\\4 held-out seeds\\$\hat{\boldsymbol{\theta}}^*$ + Decision Sheet};
-\node[surr, below=0.75cm of p2, xshift=1.75cm] (sg) {\textbf{Hybrid Surrogate (\texttt{MLP + GBDT})}\\UCB acquisition $(\hat{J} + \beta\hat{\sigma})$ + horizon predictor $\hat{\tau}_{\mathrm{peace}}$};
 
-\draw[arr] (p1) -- (p2);
-\draw[arr] (p2) -- (p3);
-\draw[arr] (p3) -- (p4);
-\draw[arr, dashed] (p1.south) |- (sg.west);
-\draw[arr, dashed] (sg.north -| p2.south) -- (p2.south);
-\draw[arr, dashed] (sg.north -| p3.south) -- (p3.south);
-\begin{pgfonlayer}{background}
-\node[draw=blue!45!black, dashed, rounded corners=5pt, inner sep=9pt, fill=blue!2,
-      fit=(p1)(p2)(p3)(p4)(sg),
-      label={[font=\scriptsize\bfseries, text=blue!55!black]above:Internal Multi-Fidelity Loop — Executed Entirely Inside Athena White-Box Simulator ($f_{\mathrm{Athena}}$)}] {};
-\end{pgfonlayer}
-\end{tikzpicture}%
-}
-\caption{Internal multi-fidelity four-pass checkpointed optimization funnel executed entirely inside the Athena white-box simulator $f_{\mathrm{Athena}}$, combining truncated horizons, hybrid \texttt{MLP + GBDT} surrogate guidance, and a \texttt{CEM / MAP-Elites} archive (no calls to \texttt{hoi4.exe}).}
-\label{fig:funnel}
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[wb, minimum width=11.0cm, minimum height=0.95cm] (p1) at (0,0) {Pass 1: $K_1$ candidates, horizon $H_1$ (short), seeds $\Xi_1$\\ Latin hypercube + archetypes, checkpoints saved};
+\node[wb, minimum width=8.6cm, minimum height=0.95cm]  (p2) at (0,-1.7) {Pass 2: $K_2<K_1$ candidates, horizon $H_2$, seeds $\Xi_2$\\ resume from checkpoints};
+\node[wb, minimum width=6.2cm, minimum height=0.95cm]  (p3) at (0,-3.4) {Pass $P{-}1$: $K_{P-1}$ candidates, horizon $H_{P-1}$};
+\node[ob, minimum width=4.4cm, minimum height=0.95cm]  (pP) at (0,-5.1) {Pass $P$: $K_P$ candidates, horizon $T$\\ \textbf{fresh seeds} $\Xi_P$};
+\draw[ar] (p1)--node[lb,right]{keep best fraction}(p2);
+\draw[ar] (p2)--(p3);
+\draw[ar] (p3)--(pP);
+\node[gr, minimum width=3.6cm] (gen) at (6.3,-2.55) {generators:\\ surrogate (MLP + GBDT),\\ cross-entropy, MAP-Elites};
+\draw[da] (gen.west) -- ++(-0.5,0) |- (p2.east);
+\draw[da] (gen.south west) -- ++(-0.3,-0.4) |- (p3.east);
+\node[au, minimum width=3.3cm] (out) at (-5.7,-5.1) {$\hat\theta$ and\\ $\hat V\pm t$ (Prop.~\ref{prop:select})};
+\draw[ar] (pP.west)--(out.east);
+\node[lb, anchor=west, text width=3.3cm, align=left] at (-8.0,-1.7) {$K_1>K_2>\dots>K_P$\\ $H_1<H_2<\dots<T$};
+\end{tikzpicture}
+\caption{Internal multi-fidelity funnel (Definition~\ref{def:funnel}). Early passes only decide which candidates survive; the last pass uses seeds that played no role in selection, so Proposition~\ref{prop:funnel} applies whatever the earlier passes did.}\label{fig:funnel}
 \end{figure}
+
 
 
 \begin{proposition}[Statistical meaning of a funnel]\label{prop:funnel}
@@ -457,43 +567,43 @@ The seeds of the last pass are independent of the selection of $C_P$, so, condit
 \begin{definition}[Continuous relaxation and checkpointed beam tree]\label{def:tree}
 Every binary lever (for example airborne operations, armoured concentration, agency creation) is replaced by an intensity or a threshold in $[0,1]$, and the naval mix by a point of the simplex $\Delta^2$. The horizon is cut at checkpoints $t_1<t_2<\dots<t_m$; at each checkpoint the exact serialized states of a diversified beam of width $B$ are kept, and the policy is re-tuned by a perturbation $\theta^{(k)}=\theta^{(k-1)}+\Delta\theta^{(k)}$ inside a trust region. The best complete paths are replayed from $t_0$ on held-out seeds.
 \end{definition}
-\begin{figure}[htbp]
-\centering
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[
-    node distance=0.55cm and 0.9cm,
-    phase/.style={rectangle, rounded corners=3pt, draw=blue!65!black, thick, fill=blue!6, align=center, minimum height=1.2cm, minimum width=2.95cm, font=\scriptsize},
-    beam/.style={circle, draw=orange!75!black, thick, fill=orange!14, inner sep=1.5pt, minimum size=0.55cm, font=\tiny\bfseries},
-    valbox/.style={rectangle, rounded corners=3pt, draw=green!55!black, thick, fill=green!8, align=center, minimum height=1.15cm, minimum width=2.85cm, font=\scriptsize},
-    arr/.style={->, >=stealth, thick, draw=black!70}
-]
-\node[phase] (p1) {\textbf{Phase 1} (\texttt{36--38})\\Full Day-1 $\boldsymbol{\theta}^{(1)}$: eco, prod,\\air, naval $\Delta^2$, \texttt{1936} rushes\\{\tiny 18 continuous branches}};
-\node[beam, right=0.5cm of p1] (b1) {$B\!=\!4$};
-\node[phase, right=0.5cm of b1] (p2) {\textbf{Phase 2} (\texttt{38--39.9})\\Trust-region $\boldsymbol{\theta}^{(1)}\!+\!\Delta\boldsymbol{\theta}^{(2)}$\\Re-tune prod, air, naval, paras\\{\tiny $4 \times 5$ branches}};
-\node[beam, right=0.5cm of p2] (b2) {$B\!=\!4$};
-\node[phase, right=0.5cm of b2] (p3) {\textbf{Phase 3} (\texttt{39.9--41.6})\\Trust-region $\boldsymbol{\theta}^{(2)}\!+\!\Delta\boldsymbol{\theta}^{(3)}$\\West, Sea Lion/paras, tactics\\{\tiny $4 \times 4$ branches}};
-\node[beam, right=0.5cm of p3] (b3) {$B\!=\!4$};
-\node[phase, right=0.5cm of b3] (p4) {\textbf{Phase 4} (\texttt{41.6--44.6})\\Trust-region $\boldsymbol{\theta}^{(3)}\!+\!\Delta\boldsymbol{\theta}^{(4)}$\\Barbarossa \& endgame\\{\tiny $4 \times 3$ branches}};
-\node[valbox, below=0.8cm of p3, xshift=1.4cm] (cv) {\textbf{End-to-End CVaR Validation}\\Replay Top 2 paths $(\boldsymbol{\theta}^{(1:4)})$\\+ baseline $\times 4$ seeds ($\boldsymbol{\psi} \sim \hat{P}_{\boldsymbol{\psi}}$)};
 
-\draw[arr] (p1) -- (b1);
-\draw[arr] (b1) -- (p2);
-\draw[arr] (p2) -- (b2);
-\draw[arr] (b2) -- (p3);
-\draw[arr] (p3) -- (b3);
-\draw[arr] (b3) -- (p4);
-\draw[arr, dashed] (p4.south) |- (cv.east);
-
-\begin{pgfonlayer}{background}
-\node[draw=blue!45!black, dashed, rounded corners=5pt, inner sep=9pt, fill=blue!2,
-      fit=(p1)(b1)(p2)(b2)(p3)(b3)(p4)(cv),
-      label={[font=\scriptsize\bfseries, text=blue!55!black]above:Full-Control Continuous Piecewise-Policy Checkpointed Tree — Inside Athena ($f_{\mathrm{Athena}}$)}] {};
-\end{pgfonlayer}
-\end{tikzpicture}%
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+% time axis
+\draw[-{Stealth}, thick] (-0.3,-3.9) -- (14.2,-3.9) node[right, font=\scriptsize] {time};
+\foreach \x/\l in {0/t_0, 4.2/t_1, 8.4/t_2, 12.6/T}{\draw (\x,-3.8)--(\x,-4.0) node[below, font=\footnotesize]{$\l$};}
+% root and children
+\node[circle, draw, thick, fill=gray!20, minimum size=0.55cm, inner sep=0] (r) at (0,0) {};
+\foreach \i/\y in {1/1.8,2/0.9,3/0,4/-0.9,5/-1.8}{
+  \node[circle, draw, thick, minimum size=0.5cm, inner sep=0] (a\i) at (4.2,\y) {};
+  \draw[ar] (r)--(a\i);
 }
-\caption{Full-control continuous piecewise-policy checkpointed beam tree executed inside Athena ($f_{\mathrm{Athena}}$): all continuous levers (industry, Day-1 military/air/naval production, continuous paradrops, and optional \texttt{1936} early-rush diplomacy on minors) are active from $t_0$ and re-tuned via trust-region perturbations at every 18--36~month checkpoint with diversified beams ($B=4$).}
-\label{fig:continuous_tree}
+% rollouts from level-1 nodes (dashed, to T)
+\foreach \i/\y in {1/1.8,2/0.9,3/0,4/-0.9,5/-1.8}{
+  \draw[dashed, black!45] (a\i) -- (12.6,\y+0.35);
+  \draw[dashed, black!45] (a\i) -- (12.6,\y-0.35);
+}
+\node[lb] at (10.4,2.95) {$R$ rollouts from $s_1$ to $T$: $\hat V(\nu)$};
+% beam selection
+\foreach \i in {1,3}{\node[circle, draw=green!50!black, fill=green!25, very thick, minimum size=0.5cm, inner sep=0] at (a\i) {};}
+\node[lb, text=green!40!black] at (4.2,2.95) {beam: top $B$ by $\hat V$};
+% level-2 children of retained nodes
+\foreach \n/\p/\y in {b1a/1/2.25, b1b/1/1.35, b3a/3/0.45, b3b/3/-0.45}{
+  \node[circle, draw, thick, minimum size=0.45cm, inner sep=0] (\n) at (8.4,\y) {};
+  \draw[ar] (a\p)--(\n);
+}
+\node[circle, draw=green!50!black, fill=green!25, very thick, minimum size=0.45cm, inner sep=0] at (b1a) {};
+\node[circle, draw=green!50!black, fill=green!25, very thick, minimum size=0.45cm, inner sep=0] at (b3a) {};
+% final replay
+\node[ob, text width=3.3cm] (rep) at (12.1,-2.3) {replay full path from $t_0$ on \textbf{fresh seeds}; report only this};
+\draw[ar, green!40!black] (b3a) -- (rep.west);
+\node[lb, anchor=north west] at (-0.4,-0.45) {shared prefix: simulated once};
+\node[lb, anchor=west] at (4.55,-2.75) {child: $\theta^{(k+1)}=\theta^{(k)}+\Delta$ (trust region)};
+\end{tikzpicture}
+\caption{Rollout-scored checkpoint tree (Definition~\ref{def:rtree}). A node is a policy prefix and a serialized state; it is scored by continuing to the deadline $T$ on reseeded rollouts, not by an intermediate indicator. Retained nodes (green) are expanded; the final path is replayed from $t_0$ on fresh seeds (Proposition~\ref{prop:rtree}(iv)).}\label{fig:continuous_tree}
 \end{figure}
+
 
 
 \begin{remark}[Limit of a short-horizon beam]\label{rem:myopia}
@@ -532,50 +642,24 @@ Let $\omega$ be fixed. Iterations $k=0,1,\dots$ perform:
 \end{enumerate}
 \end{procedure}
 \noindent The audit rule combines exploitation ($\hat\theta_k$ eliminates false positives, i.e.\ policies exploiting artifacts of Athena) with exploration (the bias-adjusted bound reduces false negatives), following multi-fidelity bandit optimization \citep{kandasamy2016} and space-filling designs \citep{sacks1989}.
-\begin{figure}[htbp]
-\centering
-\resizebox{0.96\textwidth}{!}{%
-\begin{tikzpicture}[
-    font=\small,
-    box/.style={rectangle, rounded corners=4pt, draw=black!75, thick, align=center, minimum height=1.05cm, fill=white},
-    whitebox/.style={box, fill=blue!6, draw=blue!65!black},
-    blackbox/.style={box, fill=gray!16, draw=black!85},
-    evalbox/.style={box, fill=orange!9, draw=orange!75!black},
-    optbox/.style={box, fill=green!8, draw=green!55!black},
-    arr/.style={-{Stealth[length=2.4mm]}, thick, draw=black!80}
-]
-% Top input scenario
-\node[box, minimum width=6.0cm] (inp) at (0, 0) {\textbf{Probe Portfolio} $\mathcal{U}^{(k)}$\\($k=0$: historical AI; \;$k\ge 1$: $\hat{\boldsymbol{\theta}}^*_{k-1}$ + \texttt{MF-UCB} elites)};
 
-% Left white-box, right black-box
-\node[whitebox, minimum width=4.1cm] (wb) at (-3.4, -2.0) {\textbf{White-Box Simulator}\\Athena $f_{\mathrm{Athena}}(\cdot;\,\hat{\boldsymbol{\psi}}_k)$};
-\node[blackbox, minimum width=4.1cm] (bb) at (3.4, -2.0) {\textbf{Black-Box Oracle}\\Native HOI4 $f_{\mathrm{HOI}}$ (\texttt{game.log})};
-
-% Middle audit
-\node[evalbox, minimum width=7.2cm] (res) at (0, -4.1) {\textbf{Differential \& Metamorphic Audit (26 state metrics)}\\$\mathbf{r}_t^{(k)} = \mathbf{x}_t^{\mathrm{Athena}} - \mathbf{x}_t^{\mathrm{HOI}},\qquad \Delta f_{\mathrm{Athena}} \approx \Delta f_{\mathrm{HOI}}$};
-
-% Bottom left calibration, bottom right robust optimization
-\node[whitebox, minimum width=4.3cm] (cal) at (-3.4, -6.2) {\textbf{1. Model Update (Inner Loop)}\\Code fixes ($\boldsymbol{\delta}$) + fit $\hat{\boldsymbol{\psi}}_{k+1}, \hat{P}_{\boldsymbol{\psi}}$};
-\node[optbox, minimum width=4.3cm] (rob) at (3.4, -6.2) {\textbf{2. Robust Control (Outer Loop)}\\$\hat{\boldsymbol{\theta}}^*_k = \arg\max_{\boldsymbol{\theta}} J_{\mathrm{rob}}(\boldsymbol{\theta};\,\hat{P}_{\boldsymbol{\psi}})$};
-
-% Arrows
-\draw[arr] (inp.south -| wb.north) -- (wb.north);
-\draw[arr] (inp.south -| bb.north) -- (bb.north);
-\draw[arr] (wb.south) -- node[left, font=\scriptsize, xshift=-2pt] {$\mathbf{x}_t^{\mathrm{Athena}}$} (res.north -| wb.south);
-\draw[arr] (bb.south) -- node[right, font=\scriptsize, xshift=2pt] {$\mathbf{x}_t^{\mathrm{HOI}}$} (res.north -| bb.south);
-\draw[arr] (res.south -| cal.north) -- (cal.north);
-\draw[arr] (res.south -| rob.north) -- node[right, font=\scriptsize, xshift=2pt] {calibrated $\hat{P}_{\boldsymbol{\psi}}$} (rob.north);
-
-% Inner feedback loop (left, blue dashed)
-\draw[arr, dashed, draw=blue!65!black, very thick] (cal.west) -- ++(-0.9, 0) |- node[left, pos=0.25, font=\scriptsize, align=center, text=blue!65!black] {\textbf{Inner loop}\\refine\\$f_{\mathrm{Athena}}, \hat{\boldsymbol{\psi}}$} (wb.west);
-
-% Outer active Sim-to-Real feedback loop (right, green dashed)
-\draw[arr, dashed, draw=green!50!black, very thick] (rob.east) -- ++(1.0, 0) |- node[right, pos=0.25, font=\scriptsize, align=center, text=green!45!black] {\textbf{Outer active loop}\\replay $\hat{\boldsymbol{\theta}}^*_k$ + \texttt{MF-UCB}\\(FP \& FN audit)} (inp.east);
-\end{tikzpicture}%
-}
-\caption{Two-loop Active Sim-to-Real architecture: the \emph{inner loop} (blue) minimizes structural and parametric discrepancy against native \emph{Hearts of Iron IV}, while the \emph{outer loop} (green) replays each candidate optimum $\hat{\boldsymbol{\theta}}^*_k$ in the real game so calibration concentrates directly around the optimal policy region.}
-\label{fig:sim2real}
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[wb, minimum width=3.4cm] (A) at (-4.6,2.3) {Athena $f_{\mathrm A}(\cdot;\hat\psi_k)$};
+\node[bb, minimum width=3.4cm] (H) at (4.6,2.3) {game $f_{\mathrm H}$ (hidden window)};
+\node[ob, minimum width=4.6cm] (b3) at (-4.6,0) {\textbf{B3} optimization\ $\hat\theta_k\in\arg\max_{\Pi_{j(k)}}J_{\mathrm A}(\theta;\hat\psi_k)$};
+\node[au, minimum width=4.6cm] (b2) at (4.6,0) {\textbf{B2} audit\ play $\hat\theta_k$ and explorers $\mathcal U_k$};
+\node[wb, minimum width=4.6cm] (b1) at (0,-3.2) {\textbf{B1} repair of Athena\ code first, then $\hat\psi_{k+1}$ and $P_\psi$};
+\node[bx, draw=red!60!black, fill=red!5, minimum width=4.6cm] (st) at (0,-5.3) {stop when C1--C5 hold (Def.~\ref{def:stop})};
+\draw[da] (A)--(b3); \draw[da] (H)--(b2);
+\draw[ar] (b3)--node[lb,above]{$\hat\theta_k$, portfolio $\mathcal U_k$}(b2);
+\draw[ar] (b2.south) -- ++(0,-1.0) -- node[lb,pos=0.5,right,xshift=2pt]{residuals $r$, $\delta_k$}(4.6,-3.2) -- (b1.east);
+\draw[ar] (b1.west) -- (-4.6,-3.2) -- node[lb,pos=0.5,left,xshift=-2pt]{$\hat\psi_k$, $P_\psi$}(b3.south);
+\draw[da, red!60!black] (b1.south)--(st.north);
+\end{tikzpicture}
+\caption{Two-loop procedure (Procedure~\ref{proc:loops}). B3 proposes, B2 measures in the game, B1 repairs and recalibrates; the output of each loop is the input of the next. Growth of the parameter spaces (Figure~\ref{fig:growth}) is triggered from B1 and B3.}\label{fig:sim2real}
 \end{figure}
+
 
 
 \begin{definition}[Stopping criteria]\label{def:stop}
@@ -615,6 +699,24 @@ Level & Scope & Test & Acceptance\\\midrule
 \end{tabular}
 \caption{Validation levels of Athena against the game, with native plain-text saves and a monthly telemetry hook.}\label{tab:levels}
 \end{table}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \i/\t/\a in {0/{Level 0: initial state, 7 powers}/{gap $<1\%$ on discrete counters},
+                      1/{Level 1: peace 1936--1939, equal policy}/{gap $<5\%$ factories, stocks},
+                      2/{Level 2: isolated combat and logistics}/{duration $\pm20\%$, losses $\pm25$--$30\%$},
+                      3/{Level 3: full game, many seeds}/{real runs in $[P_{10},P_{90}]$ of Athena},
+                      4/{Level 4: strategic transfer}/{Spearman $\rho\ge0.80$}}{
+  \node[wb, minimum width=6.4cm, anchor=west] (L\i) at (0,\i*1.35) {\t};
+  \node[lb, anchor=west, text width=4.2cm] at (6.7,\i*1.35) {\a};
+}
+\foreach \i/\j in {0/1,1/2,2/3,3/4}{\draw[ar, green!40!black] (L\i.north)--node[lb,right]{gate}(L\j.south);}
+\draw[da, red!60!black] (L3.west) -- ++(-0.9,0) |- node[lb,pos=0.2,left,text width=2.0cm,align=right]{fail: repair the code, return to the failing level}(L1.west);
+\node[lb, anchor=east, text width=2.6cm, align=right] at (-0.2,0) {noise reference: $\sigma_{\mathrm H}$, $\sigma_{\mathrm A}$};
+\end{tikzpicture}
+\caption{Validation levels (Table~\ref{tab:levels}) as gates. A level is passed only relative to the intrinsic noise (Definition~\ref{def:level}); a failure sends the work back to a code repair, never to an absorbing multiplier.}\label{fig:levels}
+\end{figure}
+
 
 \begin{definition}[Level-$i$ check]\label{def:level}
 Level $i$ is \emph{passed} for a variable $v$ when its relative gap (Definition~\ref{def:delta}) is within the acceptance column of Table~\ref{tab:levels}, \emph{and} the gap exceeds $\sigma_{\mathrm H}(v,t)$ only if the discrepancy is attributed to a repaired mechanism (Procedure~\ref{proc:loops}, step 3). A gap smaller than $\sigma_{\mathrm H}$ is not a defect.
