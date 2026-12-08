@@ -5,7 +5,18 @@
 
 ---
 
+## Périmètre (précisé le 2026-12-08)
+- **Ce plan concerne uniquement Athena (`sim/`, dépôt `athena-control`).** Ton mod HOI4 est un **projet séparé**, hors du périmètre :
+  Athena ne le lit pas, n'y écrit rien et ne s'en sert pas comme référence. On ne mélange pas les deux.
+- **Athena est un objet de recherche.** Il doit **démontrer** qu'on peut converger vers **l'ensemble des
+  solutions optimales**, en fonction de l'objectif visé par le joueur. Il ne s'agit pas de trouver une seule bonne partie.
+- Pour jouer ses stratégies dans HOI4, Athena génère ses propres paquets de test, **`athena_pilot`** (§3.C), sur le modèle de
+  `athena_telemetry` déjà dans `sim/tools/`. Ils sont temporaires, activés seuls le temps d'une partie automatique, et sans lien avec ton mod.
+
 ## 0. En bref
+
+**Ce qu'on veut démontrer :** pour tout objectif ω choisi par le joueur, la boucle converge vers l'ensemble S*(ω) des politiques
+ε-optimales, et cette convergence se mesure et se vérifie dans le vrai jeu (§4 et §4 bis).
 
 Aujourd'hui, la direction de la recherche vient de toi. Tu regardes des graphiques, tu interprètes, tu dis où aller. Les poids de
 l'objectif, les niches du beam et les dates de coupe sont aussi des choix humains. Le plan remplace cela par **une boucle qui décide
@@ -22,7 +33,7 @@ La boucle tourne à quatre cadences :
 | **Événement** | nouvelle version d'HOI4 : diff des fichiers, notes de patch, suite de sondes de non-régression | une nuit | à chaque patch |
 
 Sept composants, dont une bonne partie existe déjà dans le dépôt (§3). Le travail neuf le plus important et le plus risqué est le
-**compilateur de politique vers HOI4** : un mod généré qui fait exécuter *notre* stratégie par le vrai jeu (§3.C).
+**compilateur de politique vers HOI4** : un paquet `athena_pilot` généré qui fait exécuter *notre* stratégie par le vrai jeu (§3.C).
 
 ---
 
@@ -42,8 +53,8 @@ Sept composants, dont une bonne partie existe déjà dans le dépôt (§3). Le t
 
 ## 2. Principes
 
-1. **Une seule cible, écrite une fois.** L'objectif est celui que tu as fixé le 5 décembre : P(UK et URSS capitulent avant le 1er janvier 1948,
-   Allemagne en position défendable), pour un joueur confirmé en information asymétrique, IA historique et non historique. Aucun poids choisi à la main.
+1. **L'objectif est un paramètre du joueur, pas un choix du chercheur.** Le joueur fixe ω (§4). Le framework ne choisit aucun poids
+   à sa place : il rend l'ensemble optimal pour chaque ω, et le front de compromis quand ω n'est pas fixé.
 2. **Toute décision de la boucle suit une règle écrite.** « Quoi simuler », « quoi vérifier en jeu », « quoi corriger » et « quand s'arrêter »
    sont des fonctions explicites (§3.D). Si une règle se trompe, on change la règle, pas la direction au cas par cas.
 3. **Le vrai jeu tranche.** Athena propose et HOI4 dispose. Un gain qu'HOI4 ne reproduit pas est un défaut du simulateur. Un gain qu'HOI4
@@ -63,7 +74,7 @@ Sept composants, dont une bonne partie existe déjà dans le dépôt (§3). Le t
             │
       ┌─────┴──────────────┐
       ▼                    ▼
- Athena (simulateur)   C. Compilateur → mod HOI4 → vrai jeu (journal d'exécution)
+ Athena (simulateur)   C. Compilateur → athena_pilot → vrai jeu (journal)
       │                    │
       └────────┬───────────┘
                ▼
@@ -99,11 +110,11 @@ Sept composants, dont une bonne partie existe déjà dans le dépôt (§3). Le t
 ### C. Compilateur de politique vers HOI4 : le chaînon manquant
 **Objectif :** faire jouer à HOI4 *notre* Allemagne, sans toi et sans clic, puis mesurer ce qui s'est passé.
 
-**Approche proposée : « IA pilotée ».** On lance HOI4 en `-hands_off`, l'Allemagne reste aux mains de l'IA native, mais un mod généré
+**Approche proposée : « IA pilotée ».** On lance HOI4 en `-hands_off`, l'Allemagne reste aux mains de l'IA native, mais un paquet `athena_pilot` généré
 à partir de la politique **lui impose les décisions stratégiques** et la laisse exécuter la tactique (fronts, divisions), comme un joueur confirmé
 qui pose des plans de bataille :
 
-| Décision de la politique | Moyen dans le mod | Fidélité attendue |
+| Décision de la politique | Moyen dans `athena_pilot` | Fidélité attendue |
 |---|---|---|
 | Lois (économie, commerce, conscription) | effets de script dans des événements/`on_actions` conditionnés | exacte |
 | Focus nationaux (ordre) | poids `ai_will_do` remplacés par la politique, ou chaîne d'événements | élevée |
@@ -113,10 +124,10 @@ qui pose des plans de bataille :
 | Recherche (priorités) | `ai_strategy` (poids de recherche) | moyenne |
 | Conduite des fronts | IA native | non contrôlée, documentée |
 
-- **Journal d'exécution :** le mod écrit dans `game.log` chaque décision appliquée (date, action, succès). La boucle calcule une
+- **Journal d'exécution :** `athena_pilot` écrit dans `game.log` chaque décision appliquée (date, action, succès). La boucle calcule une
   **fidélité d'exécution** = part des actions de la politique effectivement exécutées à ±N jours. Une stratégie auditée avec une fidélité
   insuffisante n'est pas jugée : c'est le compilateur qu'il faut corriger.
-- **Automatisation :** reprend `tools/run_hoi4_telemetry.py`, qui installe le mod, active uniquement ce mod dans `dlc_load.json` (restauré
+- **Automatisation :** reprend `tools/run_hoi4_telemetry.py`, qui installe le paquet, active uniquement ce paquet dans `dlc_load.json` (restauré
   dans un `finally`), lance, surveille `game.log` puis ferme `hoi4.exe`. Graine du jeu : à vérifier (option de lancement ou réglage de
   partie) ; sinon, plusieurs parties par politique pour mesurer la dispersion.
 - **Alternative écartée :** piloter l'interface par captures d'écran et clics. Trop lent et trop fragile pour une boucle.
@@ -140,7 +151,8 @@ Chaque cycle moyen et lent suit des règles écrites :
 | Quoi corriger dans Athena ? | Le mécanisme dont l'écart Athena/HOI4, **pondéré par la sensibilité de l'objectif à ce mécanisme**, est le plus grand. On corrige ce qui change les décisions, pas ce qui fait de jolis graphiques |
 | Quelle fiche de choix ajouter ? | Les actions du jeu sans fiche, classées par valeur d'information (fréquence dans les stratégies de l'IA native, effets dans les fichiers) |
 | Quand une stratégie est-elle « validée » ? | Écart Athena/HOI4 sur l'issue inférieur au bruit propre d'HOI4 (σ_HOI4 mesuré) sur au moins 3 parties, et fidélité d'exécution suffisante |
-| Quand s'arrêter ? | Aucune amélioration significative du meilleur depuis K cycles **et** meilleure stratégie validée en jeu |
+| Quand s'arrêter (pour un ω) ? | Critères 1 et 2 du §4 bis satisfaits, et S*(ω) confirmé en jeu (critère 5) |
+| Sur quel ω travailler ? | Celui dont l'ensemble S*(ω) est le plus incertain (largeur de l'intervalle sur max J, ou nombre de candidats non tranchés) |
 
 ### E. Apprentissage du moteur : découvrir les formules qu'on ne connaît pas
 Pour les parties du moteur C++ qui ne sont pas dans les fichiers (combat fin, IA de front, usure, certains arrondis), on procède dans cet ordre,
@@ -152,7 +164,7 @@ du moins cher au plus cher :
    la forme est inconnue. On garde une formule lisible, qui se transporte d'un patch à l'autre et qu'un joueur peut comprendre.
 4. **Réseau de neurones résiduel** δ_φ seulement en dernier recours, avec un indicateur « hors du domaine des données » qui augmente l'incertitude ψ.
 
-**Données :** (a) la télémétrie des audits (gratuite, produite par la boucle lente) ; (b) des **micro-expériences en jeu** générées par mod
+**Données :** (a) la télémétrie des audits (gratuite, produite par la boucle lente) ; (b) des **micro-expériences en jeu** générées par un paquet `athena_pilot`
 (scénario isolé : deux corps d'armée sur un terrain donné, un convoi face à des sous-marins, une loi seule) avec un journal à haute fréquence,
 où on fait varier un facteur à la fois pour que la formule soit identifiable ; (c) les sauvegardes en texte clair.
 **Acceptation :** erreur hors échantillon inférieure à σ_HOI4 sur des expériences non utilisées pour l'ajustement ; chaque formule
@@ -183,12 +195,42 @@ On suppose aujourd'hui une version fixe (1.20.1.0). Le cadre doit néanmoins acc
 
 ---
 
-## 4. Objectif : écrit une fois, sans poids à la main
-- **Critère principal :** p̂ = P(UK et URSS capitulent avant 1948-01-01 et position défendable), estimé sur (graine, ψ, IA historique / non historique).
-- **Départage lexicographique, sans pondération :** (1) p̂ ; (2) date médiane de la seconde capitulation ; (3) pertes.
-- **Signal de progression quand p̂ = 0 partout** (début de recherche) : un classifieur appris sur les trajectoires de la base prédit
-  P(succès | état) ; il sert à guider, jamais à rapporter. Il remplace les scores intermédiaires écrits à la main (usines + 15 × capitulations, etc.).
-- L'ancien Z̄ « six piliers » n'est conservé que comme diagnostic.
+## 4. Objectif : paramétré par le joueur
+**Ce que la boucle enregistre :** pour chaque partie, un **vecteur d'issues** **y** : quels pays capitulent et quand, ce qui est sécurisé
+(allié, satellite ou conquis compte, décision du 5 décembre), survie de l'Allemagne, pertes, position défendable, capacité industrielle finale.
+Ce sont des faits mesurés, sans poids.
+
+**L'objectif du joueur** est un paramètre ω, qui transforme **y** en réussite :
+- **ω_buts** : l'ensemble ordonné des buts (par défaut, ta question de recherche : Europe continentale, puis Royaume-Uni, puis URSS, avant 1948) ;
+- **ω_délai** : la date limite ;
+- **ω_risque** : l'aversion au risque (α du CVaR, ou un seuil de probabilité) ;
+- **ω_style** : les contraintes de style, par exemple pas de rush 1936 ou des pertes maximales ;
+- **ω_IA** : l'adversaire, IA historique ou non historique.
+
+J(π; ω) = mesure de réussite de π pour ω (par défaut, la probabilité d'atteindre tous les buts de ω_buts avant ω_délai). Les
+**départages se font de façon lexicographique**, pas par une somme pondérée.
+
+**Conséquence pratique :** comme J(π; ω) se recalcule à partir des **y** enregistrés, **une même base de parties sert à tous les objectifs**.
+Changer ω ne demande pas de nouvelles simulations, seulement une nouvelle orientation de la recherche là où l'incertitude sur S*(ω) reste grande.
+
+**Signal de progression quand J = 0 partout** (début de recherche) : un classifieur appris sur la base prédit P(but atteint | état). Il guide
+la recherche, il ne sert jamais à rapporter un résultat. Il remplace les scores intermédiaires écrits à la main. L'ancien Z̄ « six piliers » n'est gardé que comme diagnostic.
+
+## 4 bis. Démontrer la convergence vers l'ensemble optimal
+**Cible :** S*_ε(ω) = { π : J(π; ω) ≥ max_π' J(π'; ω) − ε }. On ne promet pas l'unicité, qui est fausse en général (§6 du papier).
+
+Une optimalité globale n'est pas démontrable sur un simulateur de cette taille. Le framework apporte donc **cinq preuves complémentaires**, chacune avec un critère chiffré :
+
+| # | Preuve | Protocole | Critère |
+|---|---|---|---|
+| 1 | **Convergence statistique de l'évaluation** | identification de *tous* les bras ε-bons parmi les candidats évalués (Mason et al. 2020), sur graines et ψ en nombres aléatoires communs | avec probabilité ≥ 1 − δ, l'ensemble rendu ne contient que des politiques ε-optimales parmi les candidats, et toutes celles-ci |
+| 2 | **Courbes « à tout instant »** | meilleur J et hypervolume du front en fonction du budget, avec intervalles | plateau : aucun gain significatif sur les K derniers cycles |
+| 3 | **Accord entre relances indépendantes** | 3 à 5 boucles lancées avec des graines de recherche différentes, sans partage | les ensembles trouvés se recouvrent : mêmes niches comportementales, J non distinguables |
+| 4 | **Optima plantés** | sous-problèmes où l'optimum est connu : (a) sous-jeu économique 1936–1939 réduit, résolu exhaustivement ou par programmation dynamique ; (b) un sous-espace discret énumérable ; (c) une politique cachée qu'on rend optimale par construction | la boucle retrouve l'optimum connu dans un budget annoncé |
+| 5 | **Confirmation dans le vrai jeu** | S*(ω) et quelques politiques hors de S*(ω) rejouées dans HOI4 | classement conservé (Spearman), écart sous σ_HOI4 ; la boucle modèle converge aussi (écart Athena/HOI4 décroissant jusqu'au bruit propre du jeu) |
+
+S'y ajoute une **sensibilité à ω** : comment S*(ω) se déplace quand on change le délai, le risque ou l'adversaire. C'est le résultat
+lisible pour un joueur (« si tu vises X, fais ceci ; si tu acceptes plus de risque, cela »).
 
 ## 5. Exploits
 - Chaque gain attribué à un comportement rare est d'abord marqué **exploit candidat**.
@@ -212,21 +254,24 @@ Les vérifications en jeu sont rares et précieuses. D'où l'importance des règ
 | **V3-1** | Base d'expériences SQLite et rapport automatique minimal | `dossier.py`, `plots.py` | 1–2 | chaque run existant importable ; rapport généré sans intervention |
 | **V3-2** | Registre des choix : fiches déclaratives + légalité lue dans les fichiers ; migration des 42 paramètres V2-C | `optimizer.SearchSpace`, `triggers.py` | 2–3 | les 42 paramètres sont des fiches ; un choix illégal est refusé par test |
 | **V3-3** | Politiques à règles sur `view.snapshot` ; recherche paramètres puis structure | `reactive_rules`, `HumanPolicy`, `optimizer.py` | 3 | une politique à règles égale `lhd_021` sur 24 graines de test |
-| **V3-4** | **Compilateur → mod HOI4** + journal d'exécution, démonstration sur 5 choix | `run_hoi4_telemetry.py`, mod de télémétrie | 3–4 | fidélité mesurée sur une partie 1936→1939 |
+| **V3-4** | **Compilateur → `athena_pilot`** + journal d'exécution, démonstration sur 5 choix | `run_hoi4_telemetry.py`, `athena_telemetry` | 3–4 | fidélité mesurée sur une partie 1936→1939 |
 | **V3-5** | Boucle et ordonnanceur (4 cadences, règles du §D) | `SuccessiveHalvingEvaluator`, `select_audit_portfolio` | 2 | une nuit sans intervention produit un rapport et un audit en jeu |
 | **V3-6** | Micro-expériences en jeu + découverte de formules (ajustement, régression symbolique, résidu) | `calibrate_sim.py`, `validate_hoi4.py` | 3–4 | une mécanique non scriptée retrouvée sous σ_HOI4 hors échantillon |
 | **V3-7** | Mises à jour : instantané des fichiers, index clé → module, suite de sondes | `policy.game_inputs_fingerprint` | 2 | un faux patch (define modifié) est détecté et la sonde concernée relancée |
-| **V3-8** | Retrait de `continuous_tree.py` et de l'objectif à six piliers ; papier réécrit autour de la boucle | — | 2 | une seule pile ; le papier décrit ce qui tourne |
+| **V3-8** | **Démonstration de convergence** : optima plantés, relances indépendantes, identification des bras ε-bons, sensibilité à ω | V3-1 à V3-5 | 3 | les 5 critères du §4 bis atteints pour au moins 2 objectifs ω |
+| **V3-9** | Retrait de `continuous_tree.py` et de l'objectif à six piliers ; papier réécrit autour de la boucle | — | 2 | une seule pile ; le papier décrit ce qui tourne |
 
-Ordre conseillé : V3-0 → V3-1 → V3-4 (le risque principal, à lever tôt) → V3-2 → V3-3 → V3-5 → V3-6 → V3-7 → V3-8.
-Total ≈ 20–24 séances, à un facteur 2 près.
+Ordre conseillé : V3-0 → V3-1 → V3-4 (le risque principal, à lever tôt) → V3-2 → V3-3 → V3-5 → V3-8 (une première
+démonstration sur optima plantés peut commencer dès V3-3) → V3-6 → V3-7 → V3-9.
+Total ≈ 23–27 séances, à un facteur 2 près.
 
 ## 8. Décisions qui te reviennent (avec mon choix par défaut)
 1. **Lancement automatique d'HOI4 par la boucle** (sans toi, la nuit, `-hands_off`), ce qui contredit ta consigne du 5 décembre de ne pas lancer
    le jeu. Défaut : **oui**, puisque tu demandes des vérifications en jeu et que l'outillage existe déjà.
-2. **Objectif** : p̂ (UK et URSS avant 1948) remplace Z̄ six piliers. Défaut : **oui**.
+2. **Objectif paramétré ω** (buts ordonnés, délai, risque, style, adversaire), avec vecteur d'issues enregistré. Le défaut de ω_buts est ta question de recherche (Europe, puis UK, puis URSS, avant 1948). Les objectifs de démonstration sont celui-ci et une variante (délai 1944 ou aversion au risque). Défaut : **oui**.
 3. **« IA pilotée »** comme moyen d'exécuter nos politiques dans HOI4, la tactique de front restant à l'IA native. Défaut : **oui**, avec la fidélité mesurée.
 4. **Une seule pile** (on garde `optimizer.py` et le moteur ; on retire `continuous_tree.py` et l'objectif à six piliers). Défaut : **oui**.
+5. **Séparation stricte** entre Athena et ton mod HOI4 : deux projets distincts, sans référence croisée. Défaut : **oui** (consigne du 8 décembre).
 
 ## 9. Risques
 - **Fidélité du compilateur :** si l'IA native ne respecte pas la répartition de production imposée, la vérification de ces choix reste
@@ -236,11 +281,13 @@ Total ≈ 20–24 séances, à un facteur 2 près.
 - **Recherche de structure trop libre :** beaucoup de politiques absurdes. Parade : grammaire limitée aux fiches légales, et successive halving.
 
 ## 10. Effet sur le papier
-Le papier devient la description de cette boucle : un problème, un objectif, une méthode, une validation en jeu. L'historique V1→V2-C
+Le papier devient la démonstration de cette boucle. Sa thèse : *pour un objectif choisi par le joueur, on converge, de façon mesurable
+et vérifiée en jeu, vers l'ensemble des stratégies optimales*. Les cinq preuves du §4 bis en sont les résultats. L'historique V1→V2-C
 passe en annexe, et l'arbre v1 reste un résultat négatif motivant. Les extraits LaTeX de `CRITIQUE_ARBRE_ET_METHODE.md` §4 restent valables.
 
 ### Références à vérifier avant citation
 - Cranmer, M. (2023). Interpretable machine learning for science with PySR and SymbolicRegression.jl. *arXiv:2305.01582*.
 - Brunton, S. L., Proctor, J. L., & Kutz, J. N. (2016). Discovering governing equations from data by sparse identification of nonlinear dynamical systems. *PNAS*, 113(15), 3932–3937.
+- Mason, B., Jain, L., Tripathy, A., & Nowak, R. (2020). Finding all ε-good arms in stochastic bandits. *NeurIPS 33*.
 - Koza, J. R. (1992). *Genetic Programming*. MIT Press. (recherche de structure)
 - Mouret & Clune (2015), Kandasamy et al. (2016), Jamieson & Talwalkar (2016) : déjà cités ou proposés.

@@ -78,7 +78,7 @@ le tableau ci-dessus et `RECONCILIATION.md`, y compris quand une ancienne phrase
 Les dates des anciennes consignes sont conservées telles qu'elles figuraient dans le document. La réconciliation
 du 6 décembre relève le code actuellement présent ; elle ne redaterait pas les séances passées.
 
-**Objectif** : trouver la stratégie totale de l'Allemagne (focus, décisions, usines, armée, conquêtes) qui fait capituler le Royaume-Uni et l'URSS avant le 1er janvier 1948, en information asymétrique et avec les limites humaines (joueur confirmé, pause illimitée), en jeu historique et non historique, avec tous les embranchements et exploits. Le papier doit répliquer le mod : objectif dépendant du joueur, run optimale par adversaire.
+**Objectif** : trouver la stratégie totale de l'Allemagne (focus, décisions, usines, armée, conquêtes) qui fait capituler le Royaume-Uni et l'URSS avant le 1er janvier 1948, en information asymétrique et avec les limites humaines (joueur confirmé, pause illimitée), en jeu historique et non historique, avec tous les embranchements et exploits. Le papier doit répliquer le mod : objectif dépendant du joueur, run optimale par adversaire. *(Mis à jour le 8 décembre : Athena et le mod HOI4 sont deux projets séparés, à ne pas mélanger ; on garde l'objectif dépendant du joueur et l'optimum par adversaire, plus la référence au mod.)*
 
 **Méthode**
 1. **D'abord coder le simulateur en large** (toutes les mécaniques proches d'HOI4), **sans gros tests** ; ensuite déterminer la stratégie optimale ; si c'est encore bugué, corriger. L'optimisation des choix du joueur se fait **à la fin** (heuristique d'ici là ; `hoi/optimise.py`).
@@ -119,7 +119,7 @@ prétend pas achever tous les inputs ni exécuter l'IA native. Détail : `POLITI
 graphiques pour donner la direction. Le cadre visé est une boucle d'amélioration lancée à haute fréquence, qui alterne
 simulations et vérifications en jeu. Il doit offrir des choix libres et extensibles (stratégies de vrai joueur, innovantes,
 exploits compris), rester ouvert à une mise à jour d'HOI4 (notes du développeur injectées, puis re-vérification en jeu) et
-découvrir par ML les formules absentes du moteur. **Rien à implémenter tant que le plan n'est pas validé.** Plan :
+découvrir par ML les formules absentes du moteur. **Rien à implémenter tant que le plan n'est pas validé.** Précisions du même jour : le mod HOI4 de l'utilisateur, à l'optimisation volontairement simple, est conservé tel quel ; c'est un **projet séparé d'Athena, à ne pas mélanger**. Athena doit **démontrer la convergence vers l'ensemble des solutions optimales selon l'objectif choisi par le joueur**. Plan :
 `docs/PLAN_BOUCLE_AUTONOME.md` (remplace `docs/PROCEDURE_ARBRE_ROBUSTE.md`).
 
 ## 1. Réponses retenues
