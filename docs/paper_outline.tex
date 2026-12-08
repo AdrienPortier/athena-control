@@ -74,6 +74,10 @@ denoted $\JH$ when $f=f_{\mathrm H}$ and $\JA(\cdot;\psi)$ when $f=f_{\mathrm A}
 $\psi\in\Psi\subset\mathbb{R}^6$ collects six multiplicative scales of Athena (land casualties, pocket losses, air losses, submarine raids, supply attrition, industrial speed). The neutral value is $\psi_0=\mathbf{1}_6$, and by construction $f_{\mathrm A}(\cdot;\psi_0)$ is the simulator with no scale applied.
 \end{definition}
 
+\begin{remark}[$\psi$ is not the model]\label{rem:psi}
+The six components of $\psi$ are only the residual scales left free for calibration after the mechanics have been reproduced from the game's script files. Athena itself implements the mechanics of the game from these data (industry and trade, construction, laws, focus trees, research, production lines and equipment, divisions and templates, land combat, supply, air and naval war, intelligence, peace conferences, diplomacy and subjects, and the rules of the other countries), and these mechanics are \emph{not} parameters. The policy $\theta$ is a different object, of much larger dimension (42 components in the largest space used, plus the discrete choices of focuses and laws). Only $\psi$ is fitted to the game (Definition~\ref{def:resid}); every structural discrepancy is repaired in the code instead.
+\end{remark}
+
 \begin{definition}[$\varepsilon$-good set]\label{def:good}
 For $\varepsilon\ge0$ and $\Theta\subset\Pi$, $S^\star_\varepsilon(\Theta)=\{\theta\in\Theta:\ J(\theta)\ge\sup_{\Theta}J-\varepsilon\}$.
 \end{definition}
@@ -342,6 +346,22 @@ Every binary lever (for example airborne operations, armoured concentration, age
 \begin{remark}[Limit of a short-horizon beam]\label{rem:myopia}
 A node is scored at its checkpoint, not at the deadline. If the intermediate score is not an unbiased predictor of the final value, the beam can discard the optimum; this was observed (Section~\ref{sec:status}). A beam is therefore used only to \emph{generate} candidates that are afterwards evaluated at the deadline, as in Proposition~\ref{prop:funnel}.
 \end{remark}
+
+\begin{definition}[Rollout-scored checkpoint tree]\label{def:rtree}
+Fix phase dates $t_0<t_1<\dots<t_m<T$ and a seed $\xi_0$ for the prefix. A \emph{node} $\nu$ of depth $k$ is a pair $(\theta^{(1:k)},s_k)$: the policies of the first $k$ phases and the serialized state $s_k$ of the simulator at $t_k$ reached by applying them under $\xi_0$ (including the state of every random generator, Remark~\ref{rem:repro}). Its \emph{continuation value} is
+\[
+V(\nu)=\Pj_{\xi'}\bigl[\text{win}\mid s_k,\ \text{policy }\theta^{(k)}\text{ held until }T\bigr],
+\]
+where $\xi'$ re-draws all randomness after $t_k$. It is estimated by the mean $\hat V(\nu)$ of $R$ rollouts from $s_k$ on common seeds. A step of the tree (i) expands each retained node into children $\theta^{(k+1)}=\theta^{(k)}+\Delta$ with $\Delta$ drawn in a trust region, (ii) simulates each child from $s_k$ to $t_{k+1}$ \emph{once}, and (iii) retains the $B$ children of largest $\hat V$. At depth $m$ the retained path is replayed from $t_0$ on seeds disjoint from $\xi_0$ and from the rollout seeds, and only this replay is reported.
+\end{definition}
+
+\begin{proposition}[Properties of the rollout-scored tree]\label{prop:rtree}
+(i) $\hat V(\nu)$ is an unbiased estimator of $V(\nu)$. (ii) If $R\ge\ln(2K/\delta)/(2t^2)$ and $K$ nodes are scored at one step, then with probability at least $1-\delta$ the retained node satisfies $V\ge\max V-2t$ among the $K$ (for $B=1$). (iii) Simulating the shared prefix once, scoring $K_k$ nodes at depth $k$ costs $\sum_{k}K_k\bigl[(t_k-t_{k-1})+R\,(T-t_k)\bigr]$ years of game time, against $n\,(T-t_0)$ per candidate for a flat search on $n$ seeds. (iv) $V(\nu)$ is conditional on the prefix seed $\xi_0$; it is not $J(\theta^{(1:k)},\theta^{(k)},\dots)$, and it is a lower bound for the best continuation from $s_k$.
+\end{proposition}
+\begin{proof}
+(i) The rollouts are independent draws of the continuation given $s_k$, and each indicator has mean $V(\nu)$. (ii) Proposition~\ref{prop:union} applies to the $K$ estimates conditionally on the nodes, and Proposition~\ref{prop:select}(i) gives the bound. (iii) Count the years simulated: each child costs its segment once, then $R$ continuations of length $T-t_k$. (iv) The expectation is taken over $\xi'$ with $\xi_0$ fixed, and a policy held fixed is one admissible continuation among others.
+\end{proof}
+\noindent Item (iv) is why a replay from $t_0$ on fresh seeds is required: selecting on $\hat V$ alone would bias the reported value by Proposition~\ref{prop:curse}. The tree replaces the earlier beam that was ranked on an intermediate indicator (Remark~\ref{rem:myopia}); the comparison with a flat search of equal simulation budget is in Section~\ref{sec:status}.
 
 \begin{remark}[Reproducibility]\label{rem:repro}
 Checkpoint equality requires that every source of randomness belongs to the saved state. Until 2026-12-08 the random generator of combat was not saved, so two copies of a wartime state diverged from the first day of war. The generator is now part of the state, with an engine-version hash recorded in every result; a missing $\psi$ is equivalent to $\psi_0$.
