@@ -5,6 +5,7 @@
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage[authoryear,round]{natbib}
+\usepackage{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
 \usepackage{hyperref}
@@ -29,6 +30,74 @@ We study finite-horizon stochastic optimal control for a complex proprietary gra
 \setcounter{tocdepth}{1}
 {\small\tableofcontents}
 \vspace{0.6em}
+
+
+% ======================================================================================
+% TEMPORARY CORRECTION (2026-12-08): notation, definitions, properties and techniques are
+% stated here, BEFORE their first use, each with a reference. A reference marked \tbv{...}
+% exists but one detail (statement, pages) still has to be checked against the source text.
+% ======================================================================================
+\newcommand{\tbv}[1]{\textcolor{red}{[to verify: #1]}}
+\newcommand{\Pj}{\mathbb{P}}
+\newcommand{\Ex}{\mathbb{E}}
+
+\section*{Correction notice (temporary, 2026-12-08)}
+This draft predates three findings. (i)~Until 2026-12-08 the combat module drew its random numbers from a generator that was \emph{not} saved in simulator checkpoints; two identical copies of a wartime state diverged from the first day of war (about 20 men per country). Every wartime result computed before that date (horizons $\ge$ 1939, including the tree-search and \texttt{V2-*} campaigns below) is therefore \emph{not reproducible} and must be read as exploratory only. (ii)~The six-pillar objective used in the later sections is replaced by the player-parameterized success probability $J(\theta;\omega)$ of Section~\ref{sec:prelim}. (iii)~The intrinsic noise of the game quoted below rests on two campaigns ($n=2$) and carries no confidence interval. The sections after the Preliminaries are otherwise unchanged and will be rewritten after the stages of \texttt{PLAN\_V6}.
+
+\section{Preliminaries: Notation, Definitions and Techniques}\label{sec:prelim}
+Each item below is stated before it is used in the rest of the paper. ``Cited'' means a published source states the result (reference checked against its bibliographic record); ``proved'' means the argument is given here; ``assumed'' means it is an explicit hypothesis, with the way it is tested.
+
+\subsection{Notation}
+\begin{table}[h]\centering\small
+\begin{tabular}{@{}p{1.6cm}p{7.6cm}p{3.6cm}@{}}
+\toprule
+Symbol & Meaning (with domain) & Origin\\\midrule
+$\omega$ & Player objective: played country, goals (e.g.\ capitulation of FRA, ENG, SOV), deadline $T_\omega$ (1948-01-01), survival required & chosen\\
+$\theta\in\Pi_k$ & Policy: the set of choices of the player; $\Pi_0\subset\Pi_1\subset\cdots$ are nested spaces & chosen\\
+$\xi$ & Randomness of one game (integer seed, behaviour of other countries) & drawn\\
+$f_{\mathrm{A}}(\theta,\xi;\psi)$, $f_{\mathrm{H}}(\theta,\xi)$ & One game simulated by Athena (parameters $\psi$) / played by HOI4; both return an outcome vector $y$ & computed / measured\\
+$\psi\in\mathbb{R}^6$ & Calibration parameters of Athena (scales of land casualties, pocket losses, air losses, submarine raids, supply attrition, industrial speed); bounds fixed in the code & estimated\\
+$y$ & Outcome vector of a game: capitulation dates of the targets, survival, casualties & measured\\
+$J(\theta;\omega)$ & $\Pj_\xi[\,y(\theta,\xi)\in G(\omega)\,]\in[0,1]$: probability that a game reaches all goals before $T_\omega$ & unknown\\
+$\hat J,n,\alpha$ & Estimator of $J$ (fraction of successes over $n$ common seeds) and its confidence level $1-\alpha$ & computed\\
+$\varepsilon$-good set & $S^\star_\varepsilon(\omega)=\{\theta:J(\theta;\omega)\ge\max_{\theta'}J(\theta';\omega)-\varepsilon\}$ & to be estimated\\
+$\delta_k$ & Simulator--game discrepancy at iteration $k$: $\max$ over the audited policies of $|J_{\mathrm{H}}-J_{\mathrm{A}}|$ (for a state variable: relative gap at the same game date) & measured by audit\\
+$\sigma_{\mathrm{H}},\sigma_{\mathrm{A}}$ & Intrinsic noise of the game / of Athena: spread of a variable across identical repetitions & to be measured\\
+$\varepsilon_{\mathrm{eq}}$ & Equivalence margin: two policies are equivalent if the interval of their difference lies in $\pm\varepsilon_{\mathrm{eq}}$ & fixed before data\\
+$\rho$ & Spearman rank correlation between the Athena ranking and the game ranking & computed\\
+$k$ & Iteration index of the outer loop & counter\\\bottomrule
+\end{tabular}\caption{Notation used throughout. A random variable, its realization, its expectation and its estimator (hat) are always distinguished.}
+\end{table}
+
+\subsection{Estimation and statistical decisions}
+\paragraph{Success probability and its interval (Wilson).} For $n$ independent games with $s$ successes, $\hat J=s/n$. The Wilson interval at level $1-\alpha$ is
+$\dfrac{\hat J+z^2/(2n)}{1+z^2/n}\pm\dfrac{z}{1+z^2/n}\sqrt{\dfrac{\hat J(1-\hat J)}{n}+\dfrac{z^2}{4n^2}}$, with $z=z_{1-\alpha/2}$ the standard normal quantile. \emph{Cited}: \citet{wilson1927}. Example: $s=40$, $n=50$, $\alpha=0.05$ gives about $[0.67,0.89]$.
+\paragraph{Common seeds and paired differences.} Two policies are compared on the same seeds; the difference of their per-seed scores has variance $\mathrm{Var}A+\mathrm{Var}B-2\,\mathrm{Cov}(A,B)$, smaller than with independent seeds when the covariance is positive (identity \emph{proved}: expansion of the variance of a difference). The interval of the mean difference is built on the paired differences.
+\paragraph{Multiple comparisons (Bonferroni).} For $m$ simultaneous intervals, using level $\alpha/m$ for each keeps the probability of any false statement at most $\alpha$ (union bound, \emph{proved}; attributed to \citet{dunn1961}).
+\paragraph{Equivalence is shown, not assumed (TOST).} A non-significant difference does not show equivalence (the interval may be wide). Equivalence within $\pm\varepsilon_{\mathrm{eq}}$ is concluded when the whole interval of the difference lies inside $(-\varepsilon_{\mathrm{eq}},\varepsilon_{\mathrm{eq}})$, which is the two one-sided tests procedure of \citet{schuirmann1987}. The margin is fixed before looking at the data (\emph{design rule}).
+\paragraph{Winner's curse.} For random variables $X_1,\dots,X_K$, $\Ex[\max_iX_i]\ge\max_i\Ex[X_i]$ (the maximum is convex; \emph{proved}); the best of $K$ estimates is therefore optimistic, even when each is unbiased \citep{smith2006}. Consequence: the selected policy is re-evaluated on seeds not used to select it. \tbv{the authors published a correction to the numbers of their Figure~3; the qualitative conclusion is stated to hold}.
+\paragraph{Rank agreement.} Spearman's $\rho=1-\dfrac{6\sum_i d_i^2}{n(n^2-1)}$ for $n$ items without ties, $d_i$ the rank difference \citep{spearman1904}. Example: perfect agreement gives $\rho=1$.
+\paragraph{Change detection (CUSUM).} The cumulative sum $S_t=\max(0,S_{t-1}+r_t-c)$ of residuals $r_t$ minus a reference $c$ signals a drift when it exceeds a threshold \citep{page1954}.
+
+\subsection{Decision model and optimization techniques}
+\paragraph{Partially observable decision process.} The game is modelled as a controlled stochastic process in which the player observes a filtered snapshot $o_t$ of the state $s_t$ and chooses actions from $o_t$ (\emph{definition}; the standard framework is that of \citealp{kaelbling1998}).
+\paragraph{Risk-sensitive objective (CVaR).} For a reward $R$ and a tail level $\alpha_{\mathrm c}\in(0,1]$, $\mathrm{CVaR}_{\alpha_{\mathrm c}}(R)=\max_{t}\{t-\alpha_{\mathrm c}^{-1}\Ex[(t-R)^+]\}$, the mean of the worst $\alpha_{\mathrm c}$ fraction of outcomes; it is the minimization formulation of \citet{rockafellar2000} applied to the loss $-R$ \tbv{volume, issue and pages of the journal record differ between sources}; used for control in \citet{chow2015}.
+\paragraph{Identification of $\varepsilon$-good arms.} Among $K$ candidates with unknown means, an arm is $\varepsilon$-good if its mean is within $\varepsilon$ of the best. Elimination rules based on confidence intervals return, with probability at least $1-\delta_{\mathrm{stat}}$, an $\varepsilon$-optimal arm \citep{evendar2006}, or all $\varepsilon$-good arms \citep{mason2020}. The sample complexity is of order $(K/\varepsilon^2)\log(1/\delta_{\mathrm{stat}})$ up to the exact form given in the cited theorems \tbv{exact statement in \citealp{evendar2006}}.
+\paragraph{Successive halving.} Evaluate all candidates on a small budget, keep the better half, double the budget, repeat \citep{jamieson2016}. \tbv{the abstract does not name the algorithm; the correspondence is read in the full text}.
+\paragraph{Upper confidence bound (UCB).} Choose the arm maximizing $\bar x_i+\sqrt{2\ln N/n_i}$ ($N$ total pulls, $n_i$ pulls of arm $i$) \citep{auer2002}. The multi-fidelity variant used for audits is that of \citet{kandasamy2016}.
+\paragraph{Cross-entropy method, MAP-Elites, Latin hypercube.} Iterative resampling around elite candidates \citep{deboer2005}; an archive that keeps the best candidate in each behaviour cell \citep{mouret2015}; space-filling stratified sampling \citep{mckay1979}.
+
+\subsection{Simulator--game alignment}
+\paragraph{Simulation inequality (proved).} Assume $|J_{\mathrm H}(\theta)-J_{\mathrm A}(\theta)|\le\delta$ for all $\theta$ in the set $\Theta$ searched. If $\hat\theta\in\arg\max_{\Theta}J_{\mathrm A}$ then for every $\theta^\star\in\Theta$:
+$J_{\mathrm H}(\hat\theta)\ge J_{\mathrm A}(\hat\theta)-\delta\ge J_{\mathrm A}(\theta^\star)-\delta\ge J_{\mathrm H}(\theta^\star)-2\delta.$
+The assumption is \emph{not} known to hold; the paper estimates it on audited policies only, and gives no guarantee outside them. This is the elementary form of the simulation-lemma argument \citep[see][]{kearns2002}; \tbv{exact statement of the lemma in that paper}.
+\paragraph{Differential and metamorphic testing.} Running the same input on two implementations and comparing the outputs \citep{mckeeman1998}; checking that a controlled change of input produces the expected relation between outputs \citep{chen2018}.
+\paragraph{Calibration and structural discrepancy.} Estimating simulator parameters from observed data while accounting for a model discrepancy term \citep{kennedy2001}; derivative-free minimization by Powell's conjugate directions method \citep{powell1964}.
+\paragraph{Domain randomization and active simulation randomization.} Sampling simulator parameters from a distribution to obtain robust decisions \citep{tobin2017}, adapted using real-world rollouts \citep{chebotar2019}.
+\paragraph{Space-filling designs of computer experiments.} \citet{sacks1989}.
+
+\subsection*{What is established, what is not}
+\emph{Established} here: the definitions above, the elementary inequalities marked proved. \emph{Not established}: that $|J_{\mathrm H}-J_{\mathrm A}|\le\delta$ holds beyond audited policies; any global optimality claim; the values of $\sigma_{\mathrm H}$ and $\delta_k$ (to be measured by the plan stages). \emph{To do}: replace the later sections by results obtained with the reproducible engine.
 
 \section{Introduction: Optimal Strategy in \emph{Hearts of Iron IV} via a White-Box Proxy}
 \label{sec:intro}
@@ -595,6 +664,46 @@ Sacks, J., Welch, W.~J., Mitchell, T.~J., \& Wynn, H.~P. (1989). Design and anal
 
 \bibitem[Tobin et~al.(2017)]{tobin2017}
 Tobin, J., Fong, R., Ray, A., Schneider, J., Zaremba, W., \& Abbeel, P. (2017). Domain randomization for transferring deep neural networks from simulation to the real world. \emph{IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)}, 23--30.
+
+
+\bibitem[Dunn(1961)]{dunn1961}
+Dunn, O.~J. (1961). Multiple comparisons among means. \emph{Journal of the American Statistical Association}, 56(293), 52--64.
+
+\bibitem[Even-Dar et~al.(2006)]{evendar2006}
+Even-Dar, E., Mannor, S., \& Mansour, Y. (2006). Action elimination and stopping conditions for the multi-armed bandit and reinforcement learning problems. \emph{Journal of Machine Learning Research}, 7, 1079--1105.
+
+\bibitem[Jamieson and Talwalkar(2016)]{jamieson2016}
+Jamieson, K., \& Talwalkar, A. (2016). Non-stochastic best arm identification and hyperparameter optimization. \emph{Proceedings of the 19th International Conference on Artificial Intelligence and Statistics (AISTATS)}, PMLR 51, 240--248.
+
+\bibitem[Kaelbling et~al.(1998)]{kaelbling1998}
+Kaelbling, L.~P., Littman, M.~L., \& Cassandra, A.~R. (1998). Planning and acting in partially observable stochastic domains. \emph{Artificial Intelligence}, 101(1--2), 99--134.
+
+\bibitem[Kearns and Singh(2002)]{kearns2002}
+Kearns, M., \& Singh, S. (2002). Near-optimal reinforcement learning in polynomial time. \emph{Machine Learning}, 49(2--3), 209--232.
+
+\bibitem[Mason et~al.(2020)]{mason2020}
+Mason, B., Jain, L., Tripathy, A., \& Nowak, R. (2020). Finding all $\epsilon$-good arms in stochastic bandits. \emph{Advances in Neural Information Processing Systems}, 33.
+
+\bibitem[Page(1954)]{page1954}
+Page, E.~S. (1954). Continuous inspection schemes. \emph{Biometrika}, 41(1--2), 100--115.
+
+\bibitem[Powell(1964)]{powell1964}
+Powell, M.~J.~D. (1964). An efficient method for finding the minimum of a function of several variables without calculating derivatives. \emph{The Computer Journal}, 7(2), 155--162.
+
+\bibitem[Rockafellar and Uryasev(2000)]{rockafellar2000}
+Rockafellar, R.~T., \& Uryasev, S. (2000). Optimization of conditional value-at-risk. \emph{The Journal of Risk}, 2, 21--41. [volume/issue/pages to be checked against the journal record]
+
+\bibitem[Schuirmann(1987)]{schuirmann1987}
+Schuirmann, D.~J. (1987). A comparison of the two one-sided tests procedure and the power approach for assessing the equivalence of average bioavailability. \emph{Journal of Pharmacokinetics and Biopharmaceutics}, 15(6), 657--680.
+
+\bibitem[Smith and Winkler(2006)]{smith2006}
+Smith, J.~E., \& Winkler, R.~L. (2006). The optimizer's curse: Skepticism and postdecision surprise in decision analysis. \emph{Management Science}, 52(3), 311--322.
+
+\bibitem[Spearman(1904)]{spearman1904}
+Spearman, C. (1904). The proof and measurement of association between two things. \emph{The American Journal of Psychology}, 15(1), 72--101.
+
+\bibitem[Wilson(1927)]{wilson1927}
+Wilson, E.~B. (1927). Probable inference, the law of succession, and statistical inference. \emph{Journal of the American Statistical Association}, 22(158), 209--212.
 
 \end{thebibliography}
 
