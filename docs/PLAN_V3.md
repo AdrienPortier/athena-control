@@ -67,6 +67,8 @@ L'arbre de recherche à checkpoints disparaît ; il est remplacé par un **arbre
 Étape 1 ≈ **16–22 séances**, à un facteur 2 près. Fin de l'étape : revue ensemble avant de lancer quoi que ce soit de long.
 
 ### Étape 2 — Expérimentation longue (lancée séparément, après validation de l'étape 1)
+
+> **Note (décision utilisateur) :** les longues expériences tourneront sur une machine en ligne à nombreux cœurs, pas sur le poste local. Hors périmètre pour l'instant : l'étape 1 reste dimensionnée pour le poste local, et les estimations de durée de l'étape 2 ci-dessous sont indicatives (6 cœurs) et seront révisées au moment de choisir la machine.
 | Expérience | Contenu | Durée estimée (8 parties/h ; ~16/h après V3-P1/P2) |
 |---|---|---|
 | E1 Banc figé | IA de référence, `lhd_021`, arbre v1 rejoués sur 24 graines de test : premier tableau honnête | ≈ 72 runs, 9 h → 4,5 h |
