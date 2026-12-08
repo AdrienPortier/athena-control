@@ -1,3 +1,4 @@
+> **Remplacé par ** (le plan ci-dessous n'enchaînait pas les lots selon la boucle Athena↔jeu du papier).
 # Plan de la suite (étape 2) — à valider, rien n'est lancé
 
 Légende « Jeu » : **non** = moteur Athena seul, aucune fenêtre HOI4 ; **oui** = lance HOI4 (une instance, fenêtre normale, ≥ 10 min entre lancements, jamais de relance après plantage).
