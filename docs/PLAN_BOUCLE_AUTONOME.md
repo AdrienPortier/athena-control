@@ -1,5 +1,6 @@
 # Plan — refonte du framework : une boucle d'amélioration autonome
 
+> **Document de référence unique : `PLAN_V3.md` (étapes, lots, décisions). Ce fichier en détaille la boucle, le registre et les preuves.**
 > 2026-12-08. **Plan uniquement : rien n'est implémenté.** Remplace `docs/PROCEDURE_ARBRE_ROBUSTE.md` et prolonge
 > `docs/CRITIQUE_ARBRE_ET_METHODE.md`. Les durées « mesurées » viennent de ce PC (6 cœurs physiques) ; les autres sont des estimations.
 

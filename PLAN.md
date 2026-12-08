@@ -132,6 +132,9 @@ un autre pays que l'Allemagne avec d'autres objectifs. Seule la stratégie allem
 marché et des ajouts les plus utiles (journal des changements, attribution avant/après et ablation, voir `docs/PLAN_BOUCLE_AUTONOME.md` §3.G).
 Question posée : recoder des parties en Cython ou autre ? Réponse après profilage (voir ce document).
 
+**18. Plan consolidé (8 décembre 2026)** : `docs/PLAN_V3.md` rassemble les consignes 15 à 17 en trois étapes (implémentation, expérimentation
+longue, extensions et papier). Dossiers : `mod/`, `athena/`, `papiers-annexes/` sous `HOI4 Projets/`. Rien n'est implémenté avant sa validation.
+
 ## 1. Réponses retenues
 
 | Question | Réponse |
