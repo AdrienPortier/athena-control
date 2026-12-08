@@ -25,14 +25,22 @@ import numpy as np
 SIM_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, SIM_DIR)
 
-from hoi import calibration, forces
+from hoi import calibration, forces, fuel
 from hoi.engine import Engine
 from hoi.setup import new_world
 from hoi.world import Settings
 
 MAJORS = ("GER", "FRA", "ENG", "SOV", "ITA", "USA", "JAP")
-LINE_RE = re.compile(r"ATHENA\|([^|]+)\|([A-Z]{3})\|(.+)")
+LINE_RE = re.compile(r"ATHENA[12]?\|([^|]+)\|([A-Z]{3})\|(.+)")
 KV_RE = re.compile(r"([a-z_]+)=([-+]?\d+(?:\.\d+)?)")
+ALL_FIELDS = (
+    "civ", "mil", "dock", "free_civ",
+    "mp", "pp", "stab", "ws", "cp",
+    "divs", "ships", "casualties", "war",
+    "steel", "alu", "rubber", "oil", "tungsten", "chromium",
+    "fuel", "fuel_ratio", "xp_army", "xp_air", "xp_navy",
+    "states", "surrender",
+)
 
 
 def _parse_hoi4_date(raw):
@@ -50,8 +58,8 @@ def _parse_hoi4_date(raw):
 
 
 def parse_game_log(log_path):
-    """Parse ATHENA|... monthly telemetry lines from HOI4 logs/game.log."""
-    traj = collections.defaultdict(list)
+    """Parse ATHENA / ATHENA1 / ATHENA2 monthly telemetry lines from HOI4 logs/game.log."""
+    merged = collections.defaultdict(lambda: collections.defaultdict(dict))
     with open(log_path, "r", encoding="utf-8", errors="replace") as f:
         for line in f:
             m = LINE_RE.search(line)
@@ -61,13 +69,13 @@ def parse_game_log(log_path):
             tag = m[2]
             if day is None or tag not in MAJORS:
                 continue
-            vals = {k: float(v) for k, v in KV_RE.findall(m[3])}
-            vals["date"] = day.isoformat()
-            traj[tag].append(vals)
-    # Deduplicate by date per tag (keep latest line per date)
+            d_iso = day.isoformat()
+            row = merged[tag][d_iso]
+            row["date"] = d_iso
+            for k, v in KV_RE.findall(m[3]):
+                row[k] = float(v)
     out = {}
-    for tag, rows in traj.items():
-        by_date = {r["date"]: r for r in rows}
+    for tag, by_date in merged.items():
         out[tag] = [by_date[d] for d in sorted(by_date)]
     return out
 
@@ -147,18 +155,37 @@ def collect_athena_trajectory(dates_by_tag, seed=0, historical=True, psi=None):
             if tag not in w.countries:
                 continue
             c = w.countries[tag]
+            kept = c.eco.get("kept") or {}
+            f_stk = fuel.stock(w, c)
+            f_cap = max(1.0, fuel.capacity(w, c))
             out[tag].append({
                 "date": d_iso,
                 "civ": float(c.eco.get("civ", 0)),
                 "mil": float(c.eco.get("mil", 0)),
                 "dock": float(c.eco.get("dock", 0)),
+                "free_civ": float(c.eco.get("free", 0)),
                 "mp": round(forces.manpower_free(w, c) / 1000.0, 2),
                 "pp": round(float(c.political_power), 2),
                 "stab": round(float(c.stability), 4),
                 "ws": round(float(c.war_support), 4),
+                "cp": round(float(c.command_power), 2),
                 "divs": float(len(c.divisions)),
+                "ships": round(float(sum(c.fleet.values())), 1),
                 "casualties": round(float(c.casualties) / 1000.0, 2),
                 "war": 1.0 if w.enemies(tag) else 0.0,
+                "steel": float(kept.get("steel", 0)),
+                "alu": float(kept.get("aluminium", 0)),
+                "rubber": float(kept.get("rubber", 0)),
+                "oil": float(kept.get("oil", 0)),
+                "tungsten": float(kept.get("tungsten", 0)),
+                "chromium": float(kept.get("chromium", 0)),
+                "fuel": round(f_stk / 1000.0, 2),
+                "fuel_ratio": round(f_stk / f_cap, 4),
+                "xp_army": round(float(c.xp.get("army", 0.0)), 2),
+                "xp_air": round(float(c.xp.get("air", 0.0)), 2),
+                "xp_navy": round(float(c.xp.get("navy", 0.0)), 2),
+                "states": float(len(w.owned.get(tag, ()))),
+                "surrender": round(float(getattr(eng.theatre, "surrender", {}).get(tag, 0.0)), 4),
             })
 
     if w.date in want:
@@ -170,9 +197,12 @@ def collect_athena_trajectory(dates_by_tag, seed=0, historical=True, psi=None):
     return dict(out)
 
 
-def compare_trajectories(athena_traj, hoi4_traj, fields=("civ", "mil", "dock", "stab", "ws", "divs", "casualties")):
-    """Compute per-tag, per-field relative errors and PASS/WARN/FAIL status."""
+def compare_trajectories(athena_traj, hoi4_traj, fields=ALL_FIELDS):
+    """Compute per-tag, per-field relative errors and PASS/WARN/FAIL status across all 26 state metrics."""
     report = {}
+    unit_scale = {"stab", "ws", "fuel_ratio", "surrender", "war"}
+    loose_tol = {"casualties", "xp_army", "xp_air", "xp_navy", "pp", "cp"}
+    med_tol = {"divs", "mp", "ships", "fuel", "steel", "alu", "rubber", "oil", "tungsten", "chromium", "states", "free_civ"}
     for tag in MAJORS:
         if tag not in hoi4_traj or tag not in athena_traj:
             continue
@@ -189,12 +219,12 @@ def compare_trajectories(athena_traj, hoi4_traj, fields=("civ", "mil", "dock", "
                     continue
                 hv = float(h_map[d][fld])
                 av = float(a_map[d][fld])
-                denom = max(1.0, abs(hv)) if fld not in ("stab", "ws") else 1.0
+                denom = 1.0 if fld in unit_scale else max(1.0, abs(hv))
                 errs.append(abs(av - hv) / denom)
             if errs:
                 mean_rel = float(np.mean(errs))
                 max_rel = float(np.max(errs))
-                tol = 0.30 if fld == "casualties" else 0.10 if fld in ("divs", "mp") else 0.05
+                tol = 0.25 if fld in loose_tol else 0.10 if fld in med_tol else 0.05
                 status = "PASS" if mean_rel <= tol else ("WARN" if mean_rel <= 2.0 * tol else "FAIL")
                 tag_rep[fld] = {"mean_rel_err": round(mean_rel, 4), "max_rel_err": round(max_rel, 4), "status": status}
         report[tag] = tag_rep

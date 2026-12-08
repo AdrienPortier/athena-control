@@ -22,7 +22,11 @@ from hoi import calibration
 from tools.validate_hoi4 import MAJORS, collect_athena_trajectory, parse_game_log
 
 CALIB_KEYS = ("land_casualty_scale", "pocket_loss_scale", "air_loss_scale", "sub_raid_scale")
-FIELD_WEIGHTS = {"civ": 1.0, "mil": 1.5, "divs": 1.0, "casualties": 2.0}
+FIELD_WEIGHTS = {
+    "civ": 1.0, "mil": 1.5, "dock": 0.8, "free_civ": 1.0,
+    "mp": 1.0, "divs": 1.2, "ships": 1.0, "casualties": 2.0,
+    "steel": 0.6, "fuel_ratio": 1.0, "states": 1.5, "surrender": 1.5,
+}
 
 
 def trajectory_loss(psi_vec, hoi4_traj, seed=0):
