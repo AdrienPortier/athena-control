@@ -77,19 +77,7 @@ Let $f_{\mathrm H}$ be a stochastic game, closed-source and slow to evaluate (\e
 
 % ======================================================================================
 \section{Introduction}\label{sec:intro}
-The game $f_{\mathrm H}$ is a program whose source is unavailable; one evaluation of a complete campaign takes about $60$~min, and the only programmatic interface is a log of state variables written by a script hook. We therefore cannot optimize over policies directly in $f_{\mathrm H}$. We build a simulator $f_{\mathrm A}$ from the game's script files, optimize in it, and bring the result back to the game. The question is then what can be \emph{guaranteed} about the transferred policy. The paper has five parts. Part~I establishes the framework: the objects (Section~
-ef{sec:setting}) and the objective for Germany (Section~
-ef{sec:obj}). Part~II gives the mathematical tools: the statistical tools (Section~
-ef{sec:stat}), the transfer guarantee that relates the simulator to the game (Section~
-ef{sec:align}), the validation levels (Section~
-ef{sec:valid}) and the existence and non-uniqueness of the optimum (Section~
-ef{sec:exist}). Part~III describes the parameter spaces, for the engine and for the strategy (Section~
-ef{sec:param}), and, one by one, the search methods used to find the optimal policy inside the simulator (Section~
-ef{sec:search}). Part~IV gives the two-loop method with its stopping criteria (Section~
-ef{sec:loops}), the adaptive growth of both parameter sets, and the convergence theorem (Section~
-ef{sec:conv}). Part~V reports what earlier experiments showed (Section~
-ef{sec:status}) and the checks of the machinery on toy and planted problems (Section~
-ef{sec:checks}). Every notion is defined before it is used, apart from this roadmap and the few pointers worded ``below'' or ``Part~X'', which announce a later result without using it.
+The game $f_{\mathrm H}$ is a program whose source is unavailable; one evaluation of a complete campaign takes about $60$~min, and the only programmatic interface is a log of state variables written by a script hook. We therefore cannot optimize over policies directly in $f_{\mathrm H}$. We build a simulator $f_{\mathrm A}$ from the game's script files, optimize in it, and bring the result back to the game. The question is then what can be \emph{guaranteed} about the transferred policy. The paper has five parts. Part~I establishes the framework: the objects (Section~\ref{sec:setting}) and the objective for Germany (Section~\ref{sec:obj}). Part~II gives the mathematical tools: the statistical tools (Section~\ref{sec:stat}), the transfer guarantee that relates the simulator to the game (Section~\ref{sec:align}), the validation levels (Section~\ref{sec:valid}) and the existence and non-uniqueness of the optimum (Section~\ref{sec:exist}). Part~III describes the parameter spaces, for the engine and for the strategy (Section~\ref{sec:param}), and, one by one, the search methods used to find the optimal policy inside the simulator (Section~\ref{sec:search}). Part~IV gives the two-loop method with its stopping criteria (Section~\ref{sec:loops}), the adaptive growth of both parameter sets, and the convergence theorem (Section~\ref{sec:conv}). Part~V reports what earlier experiments showed (Section~\ref{sec:status}) and the checks of the machinery on toy and planted problems (Section~\ref{sec:checks}). Every notion is defined before it is used, apart from this roadmap and the few pointers worded ``below'' or ``Part~X'', which announce a later result without using it.
 
 Related work on build-order search in a commercial strategy game is \citet{churchill2011}; the present problem differs by the horizon (a whole campaign), by the presence of a second, authoritative evaluator ($f_{\mathrm H}$), and by an objective that depends on the player.
 
@@ -570,10 +558,7 @@ The seeds of the last pass are independent of the selection of $C_P$, so, condit
 \noindent Consequently, early passes affect only \emph{which} candidates reach the last pass, never the validity of the final estimate; they can lose the optimum but cannot bias the final values.
 
 \begin{remark}[Place of the tree in the method]\label{rem:treeplace}
-The checkpointed tree defined next is a \emph{search engine for the optimizer of the simulator and nothing else}. It is interchangeable with the funnel of Definition~\ref{def:funnel}: both only produce candidate policies, and what is reported about a candidate is always its value estimated on seeds that were not used to select it (Proposition~
-ef{prop:funnel}, and the replay property of the tree below). Calibration, audit, the growth rule and the guarantees of Section~
-ef{sec:align} do not depend on which of the two is used. Two tree variants appear: the earlier beam (Definition~
-ef{def:tree}), ranked on an intermediate indicator, and the rollout-scored tree defined further below, which replaces it; only the second is proposed for use, and it is compared with a flat search of equal budget before being retained.
+The checkpointed tree defined next is a \emph{search engine for the optimizer of the simulator and nothing else}. It is interchangeable with the funnel of Definition~\ref{def:funnel}: both only produce candidate policies, and what is reported about a candidate is always its value estimated on seeds that were not used to select it (Proposition~\ref{prop:funnel}, and the replay property of the tree below). Calibration, audit, the growth rule and the guarantees of Section~\ref{sec:align} do not depend on which of the two is used. Two tree variants appear: the earlier beam, ranked on an intermediate indicator, and the rollout-scored tree defined further below, which replaces it; only the second is proposed for use, and it is compared with a flat search of equal budget before being retained.
 \end{remark}
 
 \begin{definition}[Continuous relaxation and checkpointed beam tree]\label{def:tree}
@@ -748,9 +733,7 @@ A gate $G_i$ is a condition on the previous stage (for instance level $i$ of Tab
 % ======================================================================================
 
 \subsection{How $\psi$ is determined at the next iteration}\label{sec:psiupdate}
-This subsection fixes, in one place, what each quantity is and how $\hat\psi_{k+1}$ is computed from the data of iteration $k$. Nothing here is new: it makes explicit what Definitions~
-ef{def:registry}--
-ef{def:pen} and the convergence theorem of Part~IV use.
+This subsection fixes, in one place, what each quantity is and how $\hat\psi_{k+1}$ is computed from the data of iteration $k$. Nothing here is new: it makes explicit what Definitions~\ref{def:registry}--\ref{def:pen} and the convergence theorem of Part~IV use.
 
 \paragraph{The objects.}
 \begin{itemize}
