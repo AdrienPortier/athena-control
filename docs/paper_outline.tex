@@ -424,9 +424,9 @@ When the decisions of a campaign are sequential, a tree that saves the state of 
 \begin{definition}[Rollout-scored checkpoint tree]\label{def:rtree}
 Fix phase dates $t_0<t_1<\dots<t_m<T$ and a seed $\xi_0$ for the prefix. A \emph{node} $\nu$ of depth $k$ is a pair $(\theta^{(1:k)},s_k)$: the policies of the first $k$ phases and the serialized state $s_k$ of the simulator at $t_k$ reached by applying them under $\xi_0$ (including the state of every random generator, see the remark below). Its \emph{continuation value} is
 \[
-V(\nu)=\Ex_{\xi'}\bigl[Z\mid s_k,\ \text{policy }\theta^{(k)}\text{ held until }T\bigr],
+V(\nu)=\Ex_{\xi'}\bigl[Z\mid s_k,\ \text{continuation }c(\theta^{(1:k)})\text{ from }t_k\text{ to }T\bigr],
 \]
-where $\xi'$ re-draws all randomness after $t_k$. It is estimated by the mean $\hat V(\nu)$ of $R$ rollouts from $s_k$ on common seeds. A step of the tree (i) expands each retained node into children $\theta^{(k+1)}=\theta^{(k)}+\Delta$ with $\Delta$ drawn in a trust region, (ii) simulates each child from $s_k$ to $t_{k+1}$ \emph{once}, and (iii) retains the $B$ children of largest $\hat V$. At depth $m$ the retained path is replayed from $t_0$ on seeds disjoint from $\xi_0$ and from the rollout seeds, and only this replay is reported.
+where $\xi'$ re-draws all randomness after $t_k$ and $c$ is a fixed rule giving the policy played after $t_k$: the phase policy $\theta^{(k)}$ held until $T$, or a default end chosen before the search (for example the policy that turns everything to the final objective). It is estimated by the mean $\hat V(\nu)$ of $R$ rollouts from $s_k$ on common seeds. A step of the tree (i) expands each retained node into children $\theta^{(k+1)}=\theta^{(k)}+\Delta$ with $\Delta$ drawn in a trust region, (ii) simulates each child from $s_k$ to $t_{k+1}$ \emph{once}, and (iii) retains the $B$ children of largest $\hat V$. At depth $m$ the retained path is replayed from $t_0$ on seeds disjoint from $\xi_0$ and from the rollout seeds, and only this replay is reported.
 \end{definition}
 \begin{proposition}[Properties of the rollout-scored tree]\label{prop:rtree}
 \mbox{}
@@ -434,7 +434,7 @@ where $\xi'$ re-draws all randomness after $t_k$. It is estimated by the mean $\
 \item[(i)] $\hat V(\nu)$ is an unbiased estimator of $V(\nu)$.
 \item[(ii)] If $R\ge\ln(2K/\gamma)/(2t^2)$ and $K$ nodes are scored at one step, then with probability at least $1-\gamma$ the retained node satisfies $V\ge\max V-2t$ among the $K$ (for $B=1$).
 \item[(iii)] Simulating the shared prefix once, scoring $K_k$ nodes at depth $k$ costs $\sum_{k}K_k\bigl[(t_k-t_{k-1})+R\,(T-t_k)\bigr]$ years of game time, against $n\,(T-t_0)$ per candidate for a flat search on $n$ seeds.
-\item[(iv)] $V(\nu)$ is conditional on the prefix seed $\xi_0$; it is not $J(\theta^{(1:k)},\theta^{(k)},\dots)$, and it is a lower bound for the best continuation from $s_k$.
+\item[(iv)] $V(\nu)$ is conditional on the prefix seed $\xi_0$; it is not $J(\theta^{(1:k)},c,\dots)$ averaged over prefixes, and it is a lower bound for the best continuation from $s_k$.
 \end{itemize}
 \end{proposition}
 \begin{proof}
@@ -443,11 +443,11 @@ where $\xi'$ re-draws all randomness after $t_k$. It is estimated by the mean $\
 \item[(i)] The rollouts are independent draws of the continuation given $s_k$, and each score has mean $V(\nu)$.
 \item[(ii)] Proposition~\ref{prop:union} applies to the $K$ estimates conditionally on the nodes, and Proposition~\ref{prop:select}(i) gives the bound.
 \item[(iii)] Count the years simulated: each child costs its segment once, then $R$ continuations of length $T-t_k$.
-\item[(iv)] The expectation is taken over $\xi'$ with $\xi_0$ fixed, and a policy held fixed is one admissible continuation among others.
+\item[(iv)] The expectation is taken over $\xi'$ with $\xi_0$ fixed, and the continuation $c$ is one admissible continuation among others.
 \end{itemize}
 \end{proof}
 
-Item (iv) is why the retained path is replayed from $t_0$ on fresh seeds: selecting on $\hat V$ alone would bias the reported value (Proposition~\ref{prop:curse}).
+Item (iv) is why the retained path is replayed from $t_0$ on fresh seeds: selecting on $\hat V$ alone would bias the reported value (Proposition~\ref{prop:curse}). Item (iv) also says that the continuation matters for the ranking of nodes, not only for its level: holding the phase policy gives a node that invests (whose value comes later) a score near $0$, and the beam then drops it. Experiment~11 of Section~\ref{sec:mini} shows this failure with the held continuation (regret $0.26$--$0.29$ whatever the cut dates) and its repair by a default end (regret $0.03$--$0.10$); the default end is the rule used there.
 
 \paragraph{Random cut dates.} The date at which a policy changes is itself a parameter, and fixed checkpoints impose an arbitrary grid that may fall just before an event that matters (a declaration of war, the end of a research). Scoring by rollouts to the deadline makes it possible to cut each node at a random date, since nodes cut at different dates remain comparable.
 
