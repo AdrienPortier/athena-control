@@ -477,7 +477,7 @@ With $W=I$, the Gauss--Newton matrix of Definition~\ref{def:sens} is $H=S^{\top}
 \end{example}
 
 \begin{definition}[Penalized calibration]\label{def:pen}
-For $\lambda>0$, $\hat\psi_\lambda=\arg\min_{\psi\in\Psi_J}\|r(\psi)\|_W^2+\lambda\|\psi-\mathbf 1\|^2$, which pulls the scales toward their nominal value. It is the maximum a posteriori estimate under a Gaussian prior $\psi\sim\mathcal N(\mathbf 1,\sigma_\pi^2I)$ on the scales when $W=I/s^2$ with $s^2$ the residual variance, with $\lambda=s^2/\sigma_\pi^2$; this fixes $\lambda$ from the prior standard deviation $\sigma_\pi$ stored in each registry entry and the measured noise, instead of leaving it free. (Specified; the penalized estimate has not been exercised on the engine.)
+For $\lambda>0$, $\hat\psi_\lambda=\arg\min_{\psi\in\Psi_J}\|r(\psi)\|_W^2+\lambda\|\psi-\mathbf 1\|^2$, which pulls the scales toward their nominal value. This is Tikhonov regularization, called ridge regression in statistics (\citealp{hoerl1970}), centred on the nominal engine instead of on zero. It is the maximum a posteriori estimate under a Gaussian prior $\psi\sim\mathcal N(\mathbf 1,\sigma_\pi^2I)$ on the scales when $W=I/s^2$ with $s^2$ the residual variance, with $\lambda=s^2/\sigma_\pi^2$; this fixes $\lambda$ from the prior standard deviation $\sigma_\pi$ stored in each registry entry and the measured noise, instead of leaving it free. (Specified; the penalized estimate has not been exercised on the engine.)
 \end{definition}
 
 \begin{proposition}[Penalization restores uniqueness]\label{prop:pen}
@@ -1625,6 +1625,9 @@ Wendland, H. (2005). \emph{Scattered Data Approximation}. Cambridge University P
 
 \bibitem[Gonzalez(1985)]{gonzalez1985}
 Gonzalez, T.~F. (1985). Clustering to minimize the maximum intercluster distance. \emph{Theoretical Computer Science}, 38, 293--306.
+
+\bibitem[Hoerl and Kennard(1970)]{hoerl1970}
+Hoerl, A.~E., \& Kennard, R.~W. (1970). Ridge regression: biased estimation for nonorthogonal problems. \emph{Technometrics}, 12(1), 55--67.
 
 \end{thebibliography}
 
