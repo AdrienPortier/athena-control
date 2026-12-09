@@ -121,3 +121,34 @@ def tree_draw(t):
 
 
 save(fig, tree_draw, 16, "scene_tree.mp4")
+
+# ----------------------------- scène 3 : autres jeux -----------------------------
+fig, ax = plt.subplots(figsize=(12.8, 7.2), dpi=100)
+ROWS = [("Other grand-strategy games", "plain-text script files", "the game, played slowly"),
+        ("Civilization series", "rules as data and scripts", "the game"),
+        ("StarCraft II", "unit data; engine closed", "the game, official interface"),
+        ("Command: Modern Operations", "platform and weapon database", "the game"),
+        ("Board and tabletop wargames", "written rules", "human play"),
+        ("Professional campaign models", "fine and aggregated models", "the high-resolution model")]
+
+
+def games_draw(t):
+    ax.clear(); ax.set_xlim(0, 16); ax.set_ylim(0, 9); ax.axis("off")
+    ax.text(8, 8.5, "Which other war games have the structure?", ha="center", fontsize=25, fontweight="bold", color=INK)
+    a = fade(t, 0.4)
+    for x0, h in ((0.6, "Game"), (5.6, "Readable rules"), (10.4, "Authoritative evaluator")):
+        ax.text(x0, 7.6, h, fontsize=15, fontweight="bold", color=BLUE, alpha=a)
+    ax.plot([0.5, 15.5], [7.3, 7.3], color=BLUE, lw=2, alpha=a)
+    for i, (g, r, e) in enumerate(ROWS):
+        ai = fade(t, 1.2 + 1.3 * i, 0.6)
+        y = 6.65 - 0.82 * i
+        ax.text(0.6, y, g, fontsize=12.5, color=INK, alpha=ai, va="center"); ax.text(5.6, y, r, fontsize=12.5, color=INK, alpha=ai, va="center"); ax.text(10.4, y, e, fontsize=12.5, color=INK, alpha=ai, va="center")
+        ax.plot([0.5, 15.5], [y - 0.47, y - 0.47], color="#e5e7eb", lw=1, alpha=ai)
+    af = fade(t, 9.8, 0.8)
+    if af > 0:
+        ax.add_patch(FancyBboxPatch((0.6, 0.3), 14.8, 1.2, boxstyle="round,pad=0.02,rounding_size=0.12", fc="#f9fafb", ec=GREY, lw=2, alpha=af))
+        ax.text(8, 1.05, "Needed: readable rules, a slow authoritative evaluator, a score, a policy that can be written down.", ha="center", fontsize=12.5, color=INK, alpha=af)
+        ax.text(8, 0.6, "Table of candidates from public descriptions of the games; none was tested.", ha="center", fontsize=12, color=GREY, alpha=af)
+
+
+save(fig, games_draw, 12, "scene_games.mp4")
