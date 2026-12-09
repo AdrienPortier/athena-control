@@ -50,3 +50,46 @@ def affine_minimax(audits: Sequence[dict], jh: Sequence[float], psi: dict, ja_ma
         r /= 2.0
     info = dict(residual_before=before, residual_after=best_res, radius=r, n_sim=n_sim)
     return dict(zip(keys, map(float, best))), info
+
+
+def affine_ridge(audits: Sequence[dict], jh: Sequence[float], psi: dict, ja_many: Callable, keys: Sequence[str],
+                 bounds: tuple = (0.5, 2.0), h: float = 0.15, rho: float = 0.3, lam: float = 0.0, max_halvings: int = 4,
+                 weights: Sequence[float] | None = None) -> tuple[dict, dict]:
+    """Même procédure, critère des moindres carrés pénalisés (Déf. « Penalized calibration ») :
+    min_ψ  Σ_a w_a (Ĵ_H(a) − modèle_a(ψ))² + λ‖ψ − 1‖²  sous ‖ψ − x0‖∞ ≤ ρ et les bornes ; programme quadratique (lsq_linear, exact).
+    Vérification : la somme pondérée des carrés de la vraie re-simulation (pénalité comprise) doit baisser, sinon ρ est divisé par 2."""
+    from scipy.optimize import lsq_linear
+    x0 = np.array([psi[k] for k in keys], float)
+    m = len(keys)
+    jh = np.asarray(jh, float)
+    w = np.ones(len(jh)) if weights is None else np.asarray(weights, float)
+    sw = np.sqrt(w)
+    design = [x0] + [x0 + s * h * np.eye(m)[j] for j in range(m) for s in (1.0, -1.0)]
+    vals = np.array([ja_many(audits, dict(zip(keys, x))) for x in design]).T
+    A = np.c_[np.ones(len(design)), np.array(design) - x0]
+    coef = np.linalg.lstsq(A, vals.T, rcond=None)[0].T
+    n_sim = len(design) * len(audits)
+
+    def obj(x, ja):
+        return float(np.sum(w * (jh - ja) ** 2) + lam * np.sum((x - 1.0) ** 2))
+
+    before = obj(x0, vals[:, 0])
+    best, best_obj, r = x0, before, rho
+    for _ in range(max_halvings + 1):
+        lo = np.maximum(x0 - r, bounds[0]) - x0
+        hi = np.minimum(x0 + r, bounds[1]) - x0
+        # variable d ; résidus (jh − c0 − C d) et pénalité sqrt(λ)(x0 + d − 1)
+        M = np.r_[sw[:, None] * coef[:, 1:], np.sqrt(lam) * np.eye(m)]
+        y = np.r_[sw * (jh - coef[:, 0]), -np.sqrt(lam) * (x0 - 1.0)]
+        sol = lsq_linear(M, y, bounds=(lo, hi))
+        cand = x0 + sol.x
+        ja_c = np.asarray(ja_many(audits, dict(zip(keys, cand))), float)
+        n_sim += len(audits)
+        o = obj(cand, ja_c)
+        if o < best_obj:
+            best, best_obj = cand, o
+            break
+        r /= 2.0
+    info = dict(objective_before=before, objective_after=best_obj, radius=r, n_sim=n_sim,
+                residual_after=audited_residual(jh, ja_many(audits, dict(zip(keys, best)))))
+    return dict(zip(keys, map(float, best))), info

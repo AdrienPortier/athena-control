@@ -38,22 +38,23 @@
 \contentsline {paragraph}{The optimum is no longer an argmax over a fixed game.}{27}{section*.14}%
 \contentsline {paragraph}{Reactions are part of the policy.}{28}{section*.15}%
 \contentsline {paragraph}{What is calibrated.}{28}{section*.16}%
-\contentsline {part}{V\hspace {1em}Evidence: earlier experiments, checks and the planted game}{28}{part.5}%
-\contentsline {section}{\numberline {14}Lessons from earlier experiments}{28}{section.14}%
+\contentsline {part}{V\hspace {1em}Evidence: earlier experiments, checks and the planted game}{29}{part.5}%
+\contentsline {section}{\numberline {14}Lessons from earlier experiments}{29}{section.14}%
 \contentsline {section}{\numberline {15}Checks of the machinery on toy and planted problems}{29}{section.15}%
-\contentsline {subsection}{\numberline {15.1}The planted game: a fake game to test the method}{29}{subsection.15.1}%
-\contentsline {paragraph}{Why it is needed.}{29}{section*.17}%
-\contentsline {paragraph}{What the fake game is.}{29}{section*.18}%
-\contentsline {paragraph}{The procedure.}{29}{section*.19}%
+\contentsline {subsection}{\numberline {15.1}The planted game: a fake game to test the method}{30}{subsection.15.1}%
+\contentsline {paragraph}{Why it is needed.}{30}{section*.17}%
+\contentsline {paragraph}{What the fake game is.}{30}{section*.18}%
+\contentsline {paragraph}{The procedure.}{30}{section*.19}%
 \contentsline {paragraph}{Two cases.}{30}{section*.20}%
-\contentsline {paragraph}{Design choices of the planted game.}{30}{section*.21}%
+\contentsline {paragraph}{Design choices of the planted game.}{31}{section*.21}%
 \contentsline {paragraph}{What it proves and what it does not.}{31}{section*.22}%
 \contentsline {paragraph}{Result, case $\nu =0$.}{31}{section*.23}%
-\contentsline {subsection}{\numberline {15.2}A generic black box that runs in seconds}{31}{subsection.15.2}%
+\contentsline {subsection}{\numberline {15.2}A generic black box that runs in seconds}{32}{subsection.15.2}%
 \contentsline {paragraph}{The synthetic game.}{32}{section*.24}%
 \contentsline {paragraph}{Protocol.}{32}{section*.25}%
 \contentsline {paragraph}{Worst-case or penalized criterion (experiment R2a).}{32}{section*.26}%
-\contentsline {paragraph}{Rate and certificate (experiments R2b and R2c).}{32}{section*.27}%
-\contentsline {paragraph}{Why these design choices, and what they leave out.}{33}{section*.28}%
-\contentsline {paragraph}{Reading.}{34}{section*.29}%
-\contentsline {section}{\numberline {A}Figures}{35}{appendix.A}%
+\contentsline {paragraph}{Rate and certificate (experiments R2b and R2c).}{33}{section*.27}%
+\contentsline {paragraph}{A harder black box (experiment R-hard).}{33}{section*.28}%
+\contentsline {paragraph}{Why these design choices, and what they leave out.}{34}{section*.29}%
+\contentsline {paragraph}{Reading.}{34}{section*.30}%
+\contentsline {section}{\numberline {A}Figures}{36}{appendix.A}%

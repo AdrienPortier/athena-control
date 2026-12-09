@@ -81,3 +81,34 @@ class Synthetic:
 
     def true_optimum(self):
         return self.optimum(self.jh_u)[0]
+
+
+@dataclass
+class SyntheticHard(Synthetic):
+    """Banc difficile : le jeu a un second mode et une interaction que le simulateur n'a pas, une erreur de modèle non lisse,
+    un bruit qui dépend de la politique ; le simulateur dépend de ψ de façon non linéaire (ψ1², ψ2^1.5, tanh pour le décalage)."""
+    c2: np.ndarray = field(init=False)
+
+    def __post_init__(self):
+        super().__post_init__()
+        r = np.random.default_rng(20_000 + self.seed)
+        self.c2 = r.uniform(0.1, 0.9, self.D)
+
+    def j_family(self, u, psi):
+        u = np.asarray(u, float)
+        a = self.alpha * np.where(np.arange(self.D) < self.D // 2, psi[0] ** 2, psi[1] ** 1.5)
+        z = u - self.c - 1.2 * np.tanh(psi[2] - 1.0) * self.d
+        return 0.9 * np.exp(-np.sum(a * z * z, axis=-1) / self.D)
+
+    def jh_u(self, u):
+        u = np.asarray(u, float)
+        base = self.j_family(u, self.star)
+        mode2 = 0.5 * np.exp(-8.0 * np.sum((u - self.c2) ** 2, axis=-1) / self.D)
+        inter = 0.06 * np.sin(3.0 * u[..., 0] * u[..., 1])
+        saw = ((u @ self.w) * 3.0) % 1.0 - 0.5                      # dent de scie : non lisse
+        return np.clip(base + mode2 * (base < 0.6) + inter + self.nu * 2 * saw, 0.0, 1.0)
+
+    def play(self, p, seeds):
+        q = self.jh(p)
+        sd = self.sd * (0.5 + (1.0 - q))
+        return [float(np.clip(q + sd * np.random.default_rng(int(s)).normal(), 0.0, 1.0)) for s in seeds]

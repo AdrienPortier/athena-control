@@ -7,15 +7,15 @@ Comparaison à budget égal de parties dans le jeu :  « méthode », « sans ca
 import argparse, json, os, sys, time
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from hoi.synthetic_game import Synthetic, KEYS
+from hoi.synthetic_game import Synthetic, SyntheticHard, KEYS
 from hoi.psi_update import affine_minimax, affine_ridge
 from hoi.loop_driver import Config, Loop
 from hoi.objective_ger import ObjectiveGer
 from hoi.seed_roles import SeedBook
 
 
-def run_one(D, nu, rep, iters, games, portfolio=6, crit="minimax", sigma_prior=0.5, sd=0.15):
-    g = Synthetic(D=D, nu=nu, seed=rep)
+def run_one(D, nu, rep, iters, games, portfolio=6, crit="minimax", sigma_prior=0.5, sd=0.15, hard=False):
+    g = (SyntheticHard if hard else Synthetic)(D=D, nu=nu, seed=rep)
     star = dict(zip(KEYS, g.star))
     rng_test = np.random.default_rng(777 + rep)
     test = rng_test.uniform(size=(1500, D))
@@ -80,11 +80,11 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--reps", type=int, default=20); ap.add_argument("--iters", type=int, default=8)
     ap.add_argument("--games", type=int, default=50); ap.add_argument("--dims", type=int, nargs="+", default=[3, 6, 12])
-    ap.add_argument("--nus", type=float, nargs="+", default=[0.0, 0.05]); ap.add_argument("--out", default="output/generic/results.json"); ap.add_argument("--crit", default="minimax"); ap.add_argument("--procs", type=int, default=1)
+    ap.add_argument("--nus", type=float, nargs="+", default=[0.0, 0.05]); ap.add_argument("--out", default="output/generic/results.json"); ap.add_argument("--crit", default="minimax"); ap.add_argument("--procs", type=int, default=1); ap.add_argument("--hard", action="store_true")
     a = ap.parse_args()
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     res, t0 = [], time.time()
-    jobs = [(D, nu, rep, a.iters, a.games, 6, a.crit) for D in a.dims for nu in a.nus for rep in range(a.reps)]
+    jobs = [(D, nu, rep, a.iters, a.games, 6, a.crit, 0.5, 0.15, a.hard) for D in a.dims for nu in a.nus for rep in range(a.reps)]
     from multiprocessing import Pool
     with Pool(a.procs) as pool:
         for r in pool.starmap(run_one, jobs, chunksize=1) if False else pool.imap(_job, jobs):
