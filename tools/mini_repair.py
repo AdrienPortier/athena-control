@@ -10,8 +10,9 @@ from hoi.psi_update import affine_minimax
 STAR = np.array([1.8, 2.0, 1.8]); SD = 0.05; NG = 20; IT = 12; SH = SD / np.sqrt(NG); REPS = 20
 def game(u, kt): return float(_run(u, 0.6 * STAR[0], 0.2 * STAR[1], 2.0 * STAR[2], kappa=kt))
 def sim(u, p): return float(_run(np.asarray(u), 0.6 * p["p1"], 0.2 * p["p2"], 2.0 * p["p3"], kappa=0.2 * p.get("p4", 0.0), R=0.5 * p.get("p5", 1.0)))
+THR = None
 def run(args):
-    kt, mode, seed = args
+    kt, mode, seed = args[:3]; thr = args[3] if len(args) > 3 else None
     r = np.random.default_rng(seed); psi = dict(p1=1.0, p2=1.0, p3=1.0, p4=0.0, p5=1.0); keys = ["p1", "p2", "p3"]
     pool = r.uniform(size=(1500, 5)); gp = np.array([game(u, kt) for u in pool]); VB = gp.max(); test, gt = pool[:400], gp[:400]
     aud, jh, out, hits, freed = [], [], [], 0, None
@@ -22,7 +23,7 @@ def run(args):
         new, _ = affine_minimax(aud, np.array(jh), psi, many, keys, bounds=(0.0, 2.2)); psi = {**psi, **new}
         res = np.array(jh) - np.array([sim(u, psi) for u in aud]); N = len(aud); ratio = float(np.mean(res ** 2) / SH ** 2)
         if mode == "auto" and freed is None and k >= 3:
-            hits = hits + 1 if ratio > 1 + 2 * np.sqrt(2 / N) else 0
+            hits = hits + 1 if ratio > (thr[k] if thr is not None else 1 + 2 * np.sqrt(2 / N)) else 0
             if hits >= 2:
                 sc = {}
                 for key, h in (("p4", 0.1), ("p5", 0.1)):
@@ -33,7 +34,16 @@ def run(args):
         P = np.array([sim(u, psi) for u in test]); best = int(np.argmax([sim(u, psi) for u in pool]))
         out.append(dict(err=float(np.mean(np.abs(gt - P))), regret=float(VB - gp[best]), ratio=ratio))
     return dict(kt=kt, mode=mode, seed=seed, rows=out, freed=freed)
-if __name__ == "__main__":
+if __name__ == "__main__" and os.environ.get("CAL") == "1":
+    with Pool(4) as P: C = P.map(run, [(0.0, "none", 1000 + s) for s in range(40)])
+    thr = [float(np.quantile([x["rows"][k]["ratio"] for x in C], 0.95)) for k in range(IT)]
+    print("thresholds", [round(v, 2) for v in thr], "nominal", [round(1 + 2 * np.sqrt(2 / (6 * (k + 1))), 2) for k in range(IT)], flush=True)
+    with Pool(4) as P: R = P.map(run, [(kt, "auto", s, thr) for kt in (0.2, 0.0) for s in range(REPS)])
+    json.dump(dict(thr=thr, R=R), open("output/mini/repair_cal.json", "w"))
+    for kt in (0.2, 0.0):
+        A = [x for x in R if x["kt"] == kt]; fr = [x["freed"] for x in A]
+        print(f"kt={kt}: freed {sum(f is not None for f in fr)}/{len(fr)}; psi4 {sum(f is not None and f[0]=='p4' for f in fr)}; when {[f[1] for f in fr if f]}; err last {np.median([x['rows'][-1]['err'] for x in A]):.4f}; regret {np.median([x['rows'][-1]['regret'] for x in A]):.4f}")
+elif __name__ == "__main__":
     jobs = [(kt, m, s) for kt in (0.2, 0.0) for m in ("none", "auto") for s in range(REPS)]
     with Pool(4) as P: R = P.map(run, jobs)
     json.dump(R, open("output/mini/repair.json", "w"))
