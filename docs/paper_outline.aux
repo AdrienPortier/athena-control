@@ -29,9 +29,9 @@
 \newlabel{sec:setting}{{2}{3}{Setting}{section.2}{}}
 \newlabel{def:omega}{{2.1}{3}{Player objective}{definition.2.1}{}}
 \newlabel{def:value}{{2.2}{3}{Policy, randomness, value}{definition.2.2}{}}
-\newlabel{def:registry}{{2.3}{3}{Registry of engine parameters}{definition.2.3}{}}
 \citation{ng1999}
 \citation{kaelbling1998}
+\newlabel{def:registry}{{2.3}{4}{Registry of engine parameters}{definition.2.3}{}}
 \newlabel{def:psi}{{2.4}{4}{Calibration parameter}{definition.2.4}{}}
 \newlabel{rem:psi}{{2.5}{4}{$\psi $ is not the model}{remark.2.5}{}}
 \newlabel{def:good}{{2.6}{4}{$\varepsilon $-good set}{definition.2.6}{}}
@@ -42,31 +42,29 @@
 \newlabel{def:zger}{{3.1}{4}{Composite score $Z_{\mathrm {GER}}$}{definition.3.1}{}}
 \newlabel{prop:zger}{{3.2}{5}{Properties of $Z_{\mathrm {GER}}$}{proposition.3.2}{}}
 \newlabel{ex:zger}{{3.3}{5}{A worked score from an archived run of Athena}{example.3.3}{}}
-\citation{wilson1927}
-\citation{hoeffding1963}
 \@writefile{toc}{\contentsline {part}{II\hspace  {1em}Mathematical tools}{6}{part.2}\protected@file@percent }
 \newlabel{part:math}{{II}{6}{Mathematical tools}{part.2}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {4}Statistical tools}{6}{section.4}\protected@file@percent }
 \newlabel{sec:stat}{{4}{6}{Statistical tools}{section.4}{}}
 \newlabel{rem:scope}{{4.1}{6}{Scope of the proofs}{remark.4.1}{}}
 \newlabel{def:wilson}{{4.2}{6}{Wilson interval}{definition.4.2}{}}
-\newlabel{lem:hoeffding}{{4.3}{6}{Hoeffding bound}{lemma.4.3}{}}
+\citation{wilson1927}
+\citation{hoeffding1963}
+\newlabel{lem:hoeffding}{{4.3}{7}{Hoeffding bound}{lemma.4.3}{}}
 \newlabel{prop:union}{{4.4}{7}{Simultaneous accuracy of $K$ estimates}{proposition.4.4}{}}
 \newlabel{cor:budget}{{4.5}{7}{Seed budget}{corollary.4.5}{}}
 \newlabel{ex:budget}{{4.6}{7}{Games needed, and their cost on the engine}{example.4.6}{}}
-\newlabel{prop:select}{{4.7}{7}{Selection accuracy}{proposition.4.7}{}}
 \citation{dunn1961}
 \citation{schuirmann1987}
 \citation{smith2006}
 \citation{spearman1904}
-\citation{page1954}
+\newlabel{prop:select}{{4.7}{8}{Selection accuracy}{proposition.4.7}{}}
 \newlabel{prop:paired}{{4.8}{8}{Paired differences}{proposition.4.8}{}}
 \newlabel{prop:bonf}{{4.9}{8}{Bonferroni}{proposition.4.9}{}}
 \newlabel{def:equiv}{{4.10}{8}{Equivalence}{definition.4.10}{}}
 \newlabel{prop:tost}{{4.11}{8}{Error control of equivalence}{proposition.4.11}{}}
 \newlabel{prop:curse}{{4.12}{8}{Winner's curse}{proposition.4.12}{}}
-\newlabel{def:spearman}{{4.13}{8}{Rank agreement}{definition.4.13}{}}
-\newlabel{def:cusum}{{4.14}{8}{Change detection}{definition.4.14}{}}
+\citation{page1954}
 \citation{rockafellar2000}
 \citation{chow2015}
 \citation{evendar2006}
@@ -79,28 +77,30 @@
 \citation{deboer2005}
 \citation{mouret2015}
 \citation{sacks1989}
-\citation{kearns2002}
-\citation{asadi2018,luo2019}
+\newlabel{def:spearman}{{4.13}{9}{Rank agreement}{definition.4.13}{}}
+\newlabel{def:cusum}{{4.14}{9}{Change detection}{definition.4.14}{}}
 \newlabel{def:cvar}{{4.15}{9}{Conditional value at risk}{definition.4.15}{}}
 \newlabel{def:halving}{{4.16}{9}{Best-arm identification}{definition.4.16}{}}
 \newlabel{def:heur}{{4.17}{9}{Search heuristics}{definition.4.17}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {5}Alignment between the simulator and the game}{9}{section.5}\protected@file@percent }
 \newlabel{sec:align}{{5}{9}{Alignment between the simulator and the game}{section.5}{}}
 \newlabel{def:delta}{{5.1}{9}{Discrepancy}{definition.5.1}{}}
-\newlabel{def:noise}{{5.2}{9}{Intrinsic noise}{definition.5.2}{}}
-\newlabel{ass:delta}{{5.3}{9}{Uniform discrepancy}{assumption.5.3}{}}
+\citation{kearns2002}
+\citation{asadi2018,luo2019}
 \citation{powell1964}
 \citation{kennedy2001}
 \citation{chen2018}
-\citation{mckeeman1998}
-\citation{tobin2017}
-\citation{chebotar2019}
+\newlabel{def:noise}{{5.2}{10}{Intrinsic noise}{definition.5.2}{}}
+\newlabel{ass:delta}{{5.3}{10}{Uniform discrepancy}{assumption.5.3}{}}
 \newlabel{thm:sim}{{5.4}{10}{Simulation inequality; simulation lemma of \citealp {kearns2002}, in the form used with Lipschitz models by \citealp {asadi2018,luo2019}}{theorem.5.4}{}}
 \newlabel{thm:both}{{5.5}{10}{Selection from estimates}{theorem.5.5}{}}
 \newlabel{def:resid}{{5.6}{10}{Residual and calibration}{definition.5.6}{}}
 \newlabel{def:meta}{{5.7}{10}{Metamorphic agreement}{definition.5.7}{}}
-\newlabel{def:diff}{{5.8}{10}{Differential testing}{definition.5.8}{}}
-\newlabel{def:rob}{{5.9}{10}{Randomized robust value}{definition.5.9}{}}
+\citation{mckeeman1998}
+\citation{tobin2017}
+\citation{chebotar2019}
+\newlabel{def:diff}{{5.8}{11}{Differential testing}{definition.5.8}{}}
+\newlabel{def:rob}{{5.9}{11}{Randomized robust value}{definition.5.9}{}}
 \newlabel{prop:rob}{{5.10}{11}{Robust value bounds}{proposition.5.10}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {6}Validation levels}{11}{section.6}\protected@file@percent }
 \newlabel{sec:valid}{{6}{11}{Validation levels}{section.6}{}}
@@ -108,9 +108,9 @@
 \newlabel{tab:levels}{{1}{11}{Validation levels of Athena against the game, with native plain-text saves and a monthly telemetry hook. The thresholds are conventions fixed once, before any comparison, and never tuned afterwards: counters are discrete quantities read from the game's files, so $1\%$ is a tolerance of a few units; flows (factories, stocks) are compared to $5\%$ because their timing depends on rounding rules of the game; combat quantities to $\pm 20$--$30\%$ because they are random; the envelope $[P_{10},P_{90}]$ asks the real run to be a typical draw of Athena; $\rho \ge 0.80$ asks the ranking of contrasting policies to be preserved}{table.1}{}}
 \newlabel{def:level}{{6.1}{11}{Level-$i$ check}{definition.6.1}{}}
 \newlabel{ex:level0}{{6.2}{11}{Level 0, measured 2026-12-08}{example.6.2}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {7}Existence and non-uniqueness}{11}{section.7}\protected@file@percent }
-\newlabel{sec:exist}{{7}{11}{Existence and non-uniqueness}{section.7}{}}
-\newlabel{prop:exist}{{7.1}{11}{Existence}{proposition.7.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Existence and non-uniqueness}{12}{section.7}\protected@file@percent }
+\newlabel{sec:exist}{{7}{12}{Existence and non-uniqueness}{section.7}{}}
+\newlabel{prop:exist}{{7.1}{12}{Existence}{proposition.7.1}{}}
 \newlabel{prop:nonunique}{{7.2}{12}{Non-uniqueness}{proposition.7.2}{}}
 \@writefile{toc}{\contentsline {part}{III\hspace  {1em}Parameter spaces and search methods}{12}{part.3}\protected@file@percent }
 \newlabel{part:search}{{III}{12}{Parameter spaces and search methods}{part.3}{}}
@@ -119,9 +119,9 @@
 \@writefile{toc}{\contentsline {subsection}{\numberline {8.1}Parameters of the engine}{12}{subsection.8.1}\protected@file@percent }
 \newlabel{def:sens}{{8.1}{12}{Sensitivity and information matrix}{definition.8.1}{}}
 \newlabel{prop:ident}{{8.2}{12}{Identifiability}{proposition.8.2}{}}
-\newlabel{ex:sens}{{8.3}{12}{Sensitivity matrix of the synthetic control engine}{example.8.3}{}}
 \citation{hoerl1970}
 \citation{morris1991}
+\newlabel{ex:sens}{{8.3}{13}{Sensitivity matrix of the synthetic control engine}{example.8.3}{}}
 \newlabel{def:pen}{{8.4}{13}{Penalized calibration}{definition.8.4}{}}
 \newlabel{prop:pen}{{8.5}{13}{Penalization restores uniqueness}{proposition.8.5}{}}
 \newlabel{prop:nest}{{8.6}{13}{Nested calibration is monotone}{proposition.8.6}{}}
@@ -132,7 +132,7 @@
 \newlabel{def:schema}{{8.9}{14}{Decision schema}{definition.8.9}{}}
 \newlabel{def:novelty}{{8.10}{14}{Historical policy and novelty}{definition.8.10}{}}
 \newlabel{ex:schema}{{8.11}{14}{Slots, novelty and distance on archived policies}{example.8.11}{}}
-\newlabel{def:unfreeze}{{8.12}{14}{Nested strategy spaces}{definition.8.12}{}}
+\newlabel{def:unfreeze}{{8.12}{15}{Nested strategy spaces}{definition.8.12}{}}
 \newlabel{prop:unfreeze}{{8.13}{15}{Unfreezing slots}{proposition.8.13}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {8.3}How the two sets interact}{15}{subsection.8.3}\protected@file@percent }
 \newlabel{def:bilevel}{{8.14}{15}{Bi-level procedure}{definition.8.14}{}}
@@ -140,7 +140,7 @@
 \@writefile{toc}{\contentsline {section}{\numberline {9}Search inside the simulator}{15}{section.9}\protected@file@percent }
 \newlabel{sec:search}{{9}{15}{Search inside the simulator}{section.9}{}}
 \newlabel{def:nested}{{9.1}{15}{Nested policy spaces}{definition.9.1}{}}
-\newlabel{def:funnel}{{9.2}{15}{Internal multi-fidelity funnel}{definition.9.2}{}}
+\newlabel{def:funnel}{{9.2}{16}{Internal multi-fidelity funnel}{definition.9.2}{}}
 \newlabel{prop:funnel}{{9.3}{16}{Statistical meaning of a funnel}{proposition.9.3}{}}
 \newlabel{rem:treeplace}{{9.4}{16}{Place of the tree in the method}{remark.9.4}{}}
 \newlabel{def:tree}{{9.5}{16}{Continuous relaxation and checkpointed beam tree}{definition.9.5}{}}
@@ -152,28 +152,28 @@
 \newlabel{part:method}{{IV}{17}{The two-loop method and its guarantees}{part.4}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {10}The two-loop procedure}{17}{section.10}\protected@file@percent }
 \newlabel{sec:loops}{{10}{17}{The two-loop procedure}{section.10}{}}
-\newlabel{proc:loops}{{10.1}{17}{Two loops}{procedure.10.1}{}}
 \citation{kandasamy2016}
 \citation{sacks1989}
+\newlabel{proc:loops}{{10.1}{18}{Two loops}{procedure.10.1}{}}
 \newlabel{def:stop}{{10.2}{18}{Stopping criteria}{definition.10.2}{}}
 \newlabel{thm:stop}{{10.3}{18}{Guarantee at stopping}{theorem.10.3}{}}
-\newlabel{def:gates}{{10.4}{18}{Cumulative gate}{definition.10.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {10.1}How $\psi $ is determined at the next iteration}{18}{subsection.10.1}\protected@file@percent }
-\newlabel{sec:psiupdate}{{10.1}{18}{How $\psi $ is determined at the next iteration}{subsection.10.1}{}}
+\newlabel{def:gates}{{10.4}{19}{Cumulative gate}{definition.10.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.1}How $\psi $ is determined at the next iteration}{19}{subsection.10.1}\protected@file@percent }
+\newlabel{sec:psiupdate}{{10.1}{19}{How $\psi $ is determined at the next iteration}{subsection.10.1}{}}
 \@writefile{toc}{\contentsline {paragraph}{The objects.}{19}{section*.3}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{What $\hat  \psi _{k+1}$ must do.}{19}{section*.4}\protected@file@percent }
 \newlabel{proc:psiupdate}{{10.5}{19}{Computation of $\hat \psi _{k+1}$}{procedure.10.5}{}}
 \citation{chen2007}
 \citation{chaslot2008}
 \citation{li2018,jamieson2016}
-\citation{morris1991}
 \@writefile{toc}{\contentsline {paragraph}{From iteration $k$ to $k+1$.}{20}{section*.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Status of the implementation.}{20}{section*.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Implementation status.}{20}{section*.6}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {10.2}Adaptive growth of both spaces}{20}{subsection.10.2}\protected@file@percent }
 \newlabel{sec:growth}{{10.2}{20}{Adaptive growth of both spaces}{subsection.10.2}{}}
 \newlabel{def:stagn}{{10.6}{20}{Stagnation}{definition.10.6}{}}
-\newlabel{def:admissible}{{10.7}{20}{Admissible slot}{definition.10.7}{}}
-\newlabel{proc:growth}{{10.8}{20}{Adaptive growth}{procedure.10.8}{}}
+\citation{morris1991}
+\newlabel{def:admissible}{{10.7}{21}{Admissible slot}{definition.10.7}{}}
+\newlabel{proc:growth}{{10.8}{21}{Adaptive growth}{procedure.10.8}{}}
 \newlabel{thm:growth}{{10.9}{21}{Properties of adaptive growth}{theorem.10.9}{}}
 \newlabel{ex:growth}{{10.10}{21}{Engine expansion on a black box with a registry}{example.10.10}{}}
 \citation{kennedy2001}
@@ -185,7 +185,7 @@
 \newlabel{sec:conv}{{11}{22}{Convergence of the calibrated simulator and near-optimality}{section.11}{}}
 \newlabel{ass:conv}{{11.1}{22}{Conditions for convergence; (H2)--(H3) are the assumptions of Lipschitz bandits, \citealp {kleinberg2019}}{assumption.11.1}{}}
 \newlabel{thm:conv}{{11.2}{22}{Convergence of the calibrated simulator and near-optimality; Lipschitz covering argument as in \citealp {kleinberg2019}}{theorem.11.2}{}}
-\newlabel{rem:convscope}{{11.3}{23}{What the theorem does and does not say}{remark.11.3}{}}
+\newlabel{rem:convscope}{{11.3}{23}{Scope of the theorem}{remark.11.3}{}}
 \newlabel{rem:estimation}{{11.4}{23}{How the quantities of the theorem are estimated in practice}{remark.11.4}{}}
 \citation{stone1982}
 \citation{gonzalez1985}
@@ -193,8 +193,8 @@
 \newlabel{sec:blackbox}{{11.1}{24}{General properties of the black-box scheme: accuracy of each fit, rate, identifiability, certificate}{subsection.11.1}{}}
 \newlabel{prop:fit}{{11.5}{24}{Accuracy after each fit}{proposition.11.5}{}}
 \newlabel{prop:rate}{{11.6}{24}{Rate in the number of black-box evaluations; exponent of \citealp {stone1982}, design of \citealp {gonzalez1985}}{proposition.11.6}{}}
-\newlabel{rem:rate}{{11.7}{24}{The rate is slow and cannot be improved in general}{remark.11.7}{}}
 \citation{seber1989}
+\newlabel{rem:rate}{{11.7}{25}{The rate is slow and cannot be improved in general}{remark.11.7}{}}
 \newlabel{prop:paramconv}{{11.8}{25}{Convergence of the fitted parameter under identifiability; standard, \citealp {seber1989}}{proposition.11.8}{}}
 \newlabel{prop:cert}{{11.9}{25}{Certificate on the returned policy}{proposition.11.9}{}}
 \newlabel{cor:finite}{{11.10}{25}{Finite-$k$ bound, simultaneous in $k$}{corollary.11.10}{}}
@@ -208,7 +208,7 @@
 \@writefile{toc}{\contentsline {paragraph}{Randomness and reproducibility.}{27}{section*.10}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Cost and parallelism.}{27}{section*.11}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Readable progress.}{27}{section*.12}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{What the implementation does not yet do.}{27}{section*.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Missing parts.}{27}{section*.13}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {13}Non-historical play and opposing players}{27}{section.13}\protected@file@percent }
 \newlabel{sec:adv}{{13}{27}{Non-historical play and opposing players}{section.13}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {13.1}Variable adversary plans}{27}{subsection.13.1}\protected@file@percent }
@@ -226,14 +226,14 @@
 \newlabel{part:status}{{V}{29}{Evidence: earlier experiments, checks and the synthetic control game}{part.5}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {14}Lessons from earlier experiments}{29}{section.14}\protected@file@percent }
 \newlabel{sec:status}{{14}{29}{Lessons from earlier experiments}{section.14}{}}
-\newlabel{rem:worked}{{14.1}{29}{What worked}{remark.14.1}{}}
-\newlabel{rem:failed}{{14.2}{30}{What did not work}{remark.14.2}{}}
+\newlabel{rem:worked}{{14.1}{30}{Successes}{remark.14.1}{}}
+\newlabel{rem:failed}{{14.2}{30}{Failures}{remark.14.2}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {15}Checks of the machinery on synthetic control problems}{30}{section.15}\protected@file@percent }
 \newlabel{sec:checks}{{15}{30}{Checks of the machinery on synthetic control problems}{section.15}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {15.1}The synthetic control game: a game whose truth is known, to test the method}{30}{subsection.15.1}\protected@file@percent }
 \newlabel{sec:planted}{{15.1}{30}{The synthetic control game: a game whose truth is known, to test the method}{subsection.15.1}{}}
 \@writefile{toc}{\contentsline {paragraph}{Setup.}{31}{section*.17}\protected@file@percent }
-\newlabel{ex:plantedbound}{{15.1}{31}{Reading the guarantee on the first run, $\nu =0$}{example.15.1}{}}
+\newlabel{ex:plantedbound}{{15.1}{32}{Reading the guarantee on the first run, $\nu =0$}{example.15.1}{}}
 \@writefile{toc}{\contentsline {paragraph}{First run ($\nu =0$, $3$ games per audit, no penalty).}{32}{section*.18}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Synthetic control game, $\nu =0$, first run. The parameter error after four iterations is $0.01$ and $0.02$; the error of Athena on policies never audited falls by a factor $5.7$ (from $0.0265$ to $0.0047$, the order of the game noise). The policy found has value $0.638$ in the hidden engine, equal to the best of the $46$ reference policies.}}{32}{table.3}\protected@file@percent }
 \newlabel{tab:planted0}{{3}{32}{Synthetic control game, $\nu =0$, first run. The parameter error after four iterations is $0.01$ and $0.02$; the error of Athena on policies never audited falls by a factor $5.7$ (from $0.0265$ to $0.0047$, the order of the game noise). The policy found has value $0.638$ in the hidden engine, equal to the best of the $46$ reference policies}{table.3}{}}
@@ -243,11 +243,11 @@
 \@writefile{toc}{\contentsline {subsection}{\numberline {15.2}A generic black box that runs in seconds}{33}{subsection.15.2}\protected@file@percent }
 \newlabel{sec:generic}{{15.2}{33}{A generic black box that runs in seconds}{subsection.15.2}{}}
 \@writefile{toc}{\contentsline {paragraph}{The synthetic black box.}{33}{section*.20}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Protocol.}{33}{section*.21}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Protocol.}{34}{section*.21}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Generic black box, values after $8$ iterations ($2400$ games), medians over $20$ repetitions. ``sup discrepancy'' is the largest gap between the black box and Athena over $1500$ policies never audited; ``regret'' is the value lost with respect to the best policy of the black box.}}{34}{table.5}\protected@file@percent }
 \newlabel{tab:generic}{{5}{34}{Generic black box, values after $8$ iterations ($2400$ games), medians over $20$ repetitions. ``sup discrepancy'' is the largest gap between the black box and Athena over $1500$ policies never audited; ``regret'' is the value lost with respect to the best policy of the black box}{table.5}{}}
 \@writefile{toc}{\contentsline {paragraph}{Worst-case or penalized criterion (experiment R2a).}{34}{section*.22}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Rate and certificate (experiments R2b and R2c).}{34}{section*.23}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Rate and certificate (experiments R2b and R2c).}{35}{section*.23}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{A harder black box (experiment R-hard).}{35}{section*.24}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Checks of the implemented machinery (all on toy or synthetic control data, except the engine fingerprint and the profile).}}{36}{table.6}\protected@file@percent }
 \newlabel{tab:checks}{{6}{36}{Checks of the implemented machinery (all on toy or synthetic control data, except the engine fingerprint and the profile)}{table.6}{}}
