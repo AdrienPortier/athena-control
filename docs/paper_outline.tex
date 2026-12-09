@@ -20,7 +20,7 @@
   da/.style={-{Stealth[length=2.2mm]}, thick, dashed, draw=black!65},
   lb/.style={font=\scriptsize, inner sep=1.5pt, fill=white, text=black!80}
 }
-\usepackage{hyperref}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=green!35!black,urlcolor=blue!45!black]{hyperref}
 \emergencystretch=1.5em
 \usepackage[margin=2.5cm]{geometry}
 
@@ -71,7 +71,7 @@
 Let $f_{\mathrm H}$ be a stochastic game, closed-source and slow to evaluate (\emph{Hearts of Iron IV}, about one hour per campaign), and let $f_{\mathrm A}(\cdot;\psi)$ be a fast, seed-reproducible reconstruction of it (\emph{Athena}). For a player objective $\omega$ we define the value $J(\theta;\omega)$ of a policy $\theta$ as the probability of reaching the goals of $\omega$ before a deadline. We prove elementary estimation and selection results (Hoeffding--union bound, equivalence testing, winner's curse, a simulation inequality, and a convergence theorem showing that the calibrated simulator reproduces the game in value and that the policy found in it is near-optimal for the fixed objective), define a two-loop procedure that alternates repair of the simulator against the game and optimization inside the simulator, and state explicit stopping criteria. All claims are separated into proved, cited, and assumed. Earlier numerical campaigns are reported at the end with their status.
 \end{abstract}
 
-\setcounter{tocdepth}{1}
+\setcounter{tocdepth}{2}
 {\small\tableofcontents}
 \vspace{0.6em}
 
@@ -79,7 +79,16 @@ Let $f_{\mathrm H}$ be a stochastic game, closed-source and slow to evaluate (\e
 \section{Introduction}\label{sec:intro}
 This paper concerns the search for a good strategy in \emph{Hearts of Iron IV}, a grand-strategy game, for a given player and a given objective, for example the score of Germany at a given date. A \emph{policy} is a complete strategy: the order of the national focuses, the decisions, the production, the composition of the army, the conquests. The \emph{game}, denoted $f_{\mathrm H}$, is the commercial program. Its source is unavailable, one complete campaign takes about $60$~min, and the only programmatic interface is a log of state variables written by a script hook, so policies cannot be optimized directly in it. We therefore build from the game's script files a faster simulator, called \emph{Athena} and denoted $f_{\mathrm A}$, optimize in Athena, and bring the result back to the game. The question is what can be \emph{guaranteed} about the transferred policy, that is, how far its value in the game can be from the best attainable one.
 
-The method (Part~IV) alternates two loops. In the first, good policies are searched in Athena. In the second, a few of them are \emph{audited}, which means played in the game, and the gap between Athena and the game is used to correct the engine constants of Athena. The paper has five parts. Part~I sets the framework: the objects (Section~\ref{sec:setting}) and the objective for Germany (Section~\ref{sec:obj}). Part~II gives the mathematical tools: statistics for noisy scores (Section~\ref{sec:stat}), the guarantee that relates the simulator to the game (Section~\ref{sec:align}), the validation levels (Section~\ref{sec:valid}) and the existence of an optimum (Section~\ref{sec:exist}). Part~III describes the parameters of the engine and of the strategy (Section~\ref{sec:param}) and the search methods used inside Athena (Section~\ref{sec:search}). Part~IV gives the two-loop method with its stopping criteria (Section~\ref{sec:loops}), the adaptive growth of both parameter sets and the convergence theorem (Section~\ref{sec:conv}), the implementation (Section~\ref{sec:impl}) and the case of opponents that are not historical or are human (Section~\ref{sec:adv}). Part~V reports earlier experiments (Section~\ref{sec:status}) and the checks of the machinery on synthetic problems (Section~\ref{sec:checks}). Every notion is defined before it is used, apart from this roadmap.
+The method alternates two loops. In the first, good policies are searched in Athena. In the second, a few of them are \emph{audited}, which means played in the game, and the gap between Athena and the game is used to correct the engine constants of Athena. The paper follows this thread in six parts.
+\begin{enumerate}
+\item[\textbf{I.}] \emph{The problem} (Sections~\ref{sec:setting}--\ref{sec:obj}): what is optimized, for which player, in which game, and the test case used throughout.
+\item[\textbf{II.}] \emph{Mathematical tools} (Sections~\ref{sec:stat}--\ref{sec:exist}): statistics for noisy scores, the inequality that relates simulator and game, the validation levels, the existence of an optimum.
+\item[\textbf{III.}] \emph{What is adjusted} (Section~\ref{sec:param}): the engine constants $\psi$ that calibrate Athena and the parameters $\theta$ that describe a policy.
+\item[\textbf{IV.}] \emph{How policies are searched in Athena} (Sections~\ref{sec:search}--\ref{sec:choose}): the funnel, the beam tree and the rollout-scored tree, and how to choose among them.
+\item[\textbf{V.}] \emph{How Athena is corrected and what is guaranteed} (Sections~\ref{sec:bilevel}--\ref{sec:adv}): the two-loop procedure, the adaptive growth of both parameter sets, the convergence theorem, the implementation, and opponents that are not historical.
+\item[\textbf{VI.}] \emph{Experiments} (Sections~\ref{sec:planted}--\ref{sec:status}): the synthetic control game and a generic black box, which have a known truth, the checks of the code, and the earlier experiments with the real game.
+\end{enumerate}
+Every notion is defined before it is used, apart from this roadmap.
 
 \paragraph{Related work and what is new.} The method combines four established lines, none of which is claimed here. (1) \emph{Calibrating a simulator on real runs, then optimizing in it}: identification for control, in which a model is fitted on data from the previous controller and the controller is redesigned \citep{gevers2005}; its modern form in robotics adapts the distribution of simulator parameters so that simulated rollouts match real ones \citep{chebotar2019}, randomizes them \citep{tobin2017}, or corrects the simulator's actions \citep{hanna2017}; a calibrated model with an explicit discrepancy term is the framework of \citet{kennedy2001}. (2) \emph{Value error of a wrong model}: the simulation lemma \citep{kearns2002}, extended to Lipschitz models \citep{asadi2018,luo2019}, is the source of our central inequality (Theorem~\ref{thm:sim}); optimizing on a slightly wrong simulator inflates the apparent value, which \citet{muratore2022} call simulation optimization bias and use as a stopping rule. (3) \emph{Statistics of the finite-sample part}: Hoeffding's inequality \citep{hoeffding1963}, the winner's curse \citep{smith2006}, equivalence testing \citep{schuirmann1987} and screening of influential parameters \citep{morris1991}. (4) \emph{Rates and coverage}: a Lipschitz function observed at $N$ points of a $D$-dimensional space is known to within $N^{-1/D}$ times its constant \citep{wendland2005}, the minimax rate of Lipschitz regression is $N^{-1/(D+2)}$ \citep{stone1982}, farthest-point selection is the classical covering heuristic \citep{gonzalez1985}, and optimization of a Lipschitz function from noisy evaluations is the subject of Lipschitz bandits \citep{kleinberg2019}. In games, the closest published work on a commercial strategy game is build-order search \citep{churchill2011}; the present problem differs by the horizon (a whole campaign), by the presence of a second, authoritative evaluator ($f_{\mathrm H}$), and by an objective that depends on the player.
 
@@ -95,7 +104,9 @@ What we believe is specific, after a literature search that is not exhaustive:
 
 
 % ======================================================================================
-\part{Framework}\label{part:frame}
+\part{The problem and its objects}\label{part:frame}
+This part fixes what the paper optimizes. Section~\ref{sec:setting} defines the objects (objective, policy, value, simulator, calibration parameters) and introduces the test case with a known answer that the later parts use as an example. Section~\ref{sec:obj} defines the score used for Germany.
+
 
 \section{Setting}\label{sec:setting}
 
@@ -137,6 +148,10 @@ An intermediate reward added to a final objective changes the optimum in general
 \begin{definition}[Observation model]\label{def:pomdp}
 The game is a controlled stochastic process in which the player observes a filtered snapshot $o_t$ of the state $s_t$ and chooses $u_t=\pi_\theta(o_t)$. This is the standard partially observable decision process of \citet{kaelbling1998}; a policy $\theta$ fixes the map $\pi_\theta$.
 \end{definition}
+
+\subsection{A running test case: the synthetic control game}\label{sec:runningcase}
+Several examples below, and the experiments of Part~\ref{part:status}, use the same test case. The \emph{synthetic control game} is a second copy of Athena, called the \emph{hidden engine}, in which a few engine constants are secretly set to values different from their nominal ones. The method is run against it as if it were the real game: it sees only the scores of the games it chooses to play. Since we know the secret values, we can check afterwards whether the method found them and whether the policy it returns is good. This is the only setting in which the guarantees of Part~\ref{part:method} can be compared with the truth. Its construction and results are in Section~\ref{sec:planted}.
+
 
 
 % ======================================================================================
@@ -202,6 +217,8 @@ Here the four scores of the searched policy are tightly grouped ($0.332$--$0.343
 % ======================================================================================
 
 \part{Mathematical tools}\label{part:math}
+Every guarantee of the paper rests on a few statistical facts about noisy scores (Section~\ref{sec:stat}) and on one inequality relating the value of a policy in Athena to its value in the game (Section~\ref{sec:align}). Section~\ref{sec:valid} defines the levels at which Athena is compared with the game, and Section~\ref{sec:exist} says what kind of optimum can be expected.
+
 
 \section{Statistical tools}\label{sec:stat}
 Throughout, $X_1,\dots,X_n\in[0,1]$ are the scores of $n$ independent games of one policy (indicators in $\{0,1\}$ when the objective is a success event), and $\hat J=\frac1n\sum_iX_i$ estimates the mean part $\Ex[Z]$ of $J$, which is what the results below concern (see the remark below). The Wilson interval below is for the indicator case.
@@ -369,7 +386,7 @@ $r^{(k)}_t(\psi)\triangleq x^{\mathrm A}_t(u^{(k)}_{0:t};\psi)-x^{\mathrm H}_t(u
 \[
 \hat\psi=\arg\min_{\psi\in\Psi}\sum_{k=1}^{K}\sum_{t\in\mathcal T}\bigl\|r^{(k)}_t(\psi)\bigr\|_W^2 ,
 \]
-with $W\triangleq\mathrm{diag}\bigl((\sigma_{\mathrm H}^2+\sigma_{\mathrm A}^2)^{-1}\bigr)$ over the residual variables, which weights each residual by the inverse of the noise it contains (a residual below its noise carries no information). The criterion can be minimized without derivatives by Powell's method \citep{powell1964}; the implementation uses instead the local affine model of the calibration procedure of Part~IV, which needs far fewer simulations. A residual that vanishes under $\hat\psi$ is \emph{parametric}; a residual that persists is a \emph{structural discrepancy} $\varsigma(x,u)\triangleq f_{\mathrm H}(x,u)-f_{\mathrm A}(x,u;\hat\psi)$, in the sense of \citet{kennedy2001}.
+with $W\triangleq\mathrm{diag}\bigl((\sigma_{\mathrm H}^2+\sigma_{\mathrm A}^2)^{-1}\bigr)$ over the residual variables, which weights each residual by the inverse of the noise it contains (a residual below its noise carries no information). The criterion can be minimized without derivatives by Powell's method \citep{powell1964}; the implementation uses instead the local affine model of the calibration procedure of Part~\ref{part:method}, which needs far fewer simulations. A residual that vanishes under $\hat\psi$ is \emph{parametric}; a residual that persists is a \emph{structural discrepancy} $\varsigma(x,u)\triangleq f_{\mathrm H}(x,u)-f_{\mathrm A}(x,u;\hat\psi)$, in the sense of \citet{kennedy2001}.
 \end{definition}
 
 \begin{definition}[Metamorphic agreement]\label{def:meta}
@@ -412,7 +429,7 @@ Level & Scope & Test & Acceptance\\\midrule
 
 
 \begin{definition}[Level-$i$ check]\label{def:level}
-Level $i$ is \emph{passed} for a variable $v$ when its relative gap (Definition~\ref{def:delta}) is within the acceptance column of Table~\ref{tab:levels}, \emph{and} the gap exceeds $\sigma_{\mathrm H}(v,t)$ only if the discrepancy is attributed to a repaired mechanism (step 3 of the two-loop procedure of Part~IV). A gap smaller than $\sigma_{\mathrm H}$ is not a defect.
+Level $i$ is \emph{passed} for a variable $v$ when its relative gap (Definition~\ref{def:delta}) is within the acceptance column of Table~\ref{tab:levels}, \emph{and} the gap exceeds $\sigma_{\mathrm H}(v,t)$ only if the discrepancy is attributed to a repaired mechanism (step 3 of the two-loop procedure of Part~\ref{part:method}). A gap smaller than $\sigma_{\mathrm H}$ is not a defect.
 \end{definition}
 
 \begin{example}[Level 0, measured 2026-12-08]\label{ex:level0}
@@ -440,7 +457,9 @@ $J$ depends on $\theta$ only through the law of the outcome. Choices of the play
 
 % ======================================================================================
 
-\part{Parameter spaces and search methods}\label{part:search}
+\part{What is adjusted: parameters of the engine and of the strategy}\label{part:param}
+The method adjusts two families of parameters. The engine constants $\psi$ correct Athena where its data files leave a constant undetermined; the strategy parameters $\theta$ describe the policy of the player. This part says how each family is built from the game data and how it is allowed to grow.
+
 
 \section{Parameter spaces: calibration of the engine and strategy of the player}\label{sec:param}
 The method has two sets of parameters of different nature that must both be generalizable: the parameters $\psi$ that calibrate the engine, and the parameters $\theta$ that describe the strategy under test. Both are \emph{generated from the game data} and extended by a stated rule, so that the engine can be refined and the strategy can innovate without rewriting the method.
@@ -543,24 +562,24 @@ A chain $\mathcal S_0\subset\mathcal S_1\subset\cdots$ of sets of \emph{free} sl
 \end{proof}
 \noindent Enlarging the space is therefore cheap in evaluation (logarithmic in the number of candidates) and costly only in the search for good candidates, which is the role of the funnel and the tree of the next section.
 
-\subsection{How the two sets interact}
-\begin{definition}[Bi-level procedure]\label{def:bilevel}
-At iteration $k$, with audited set $\mathcal A_k\subset\Pi_{j(k)}$: the engine is calibrated, $\hat\psi_k=\arg\min_{\psi\in\Psi_{J_k}}L(\psi;\mathcal A_k)$ (Definition~\ref{def:pen}); the strategy is optimized, $\hat\theta_k\in\arg\max_{\theta\in\Pi_{j(k)}}J_{\mathrm A}(\theta;\hat\psi_k)$; and the audit set is extended by $\hat\theta_k$ and explorers (by the two-loop procedure of Part~IV).
-\end{definition}
+\part{How policies are searched in Athena}\label{part:searchm}
+Given a simulator, how do we find good policies in it? This part presents three search methods of increasing sophistication and then says which to use. They share one principle, stated first.
 
-\begin{proposition}[Guarantee of the bi-level procedure]\label{prop:bilevel}
-If $\delta(\mathcal A_k\cup\{\hat\theta_k\};\hat\psi_k)\le\delta_k$ is measured on audited policies and Assumption~\ref{ass:delta} holds with $\delta=\delta_k$ on the finite candidate set $\mathcal C_k\ni\hat\theta_k$, then $\JH(\hat\theta_k)\ge\max_{\theta\in\mathcal C_k}\JH(\theta)-2\delta_k$ for the mean part of $J$ (Remark~\ref{rem:scope}).
-\end{proposition}
-\begin{proof}
-Theorem~\ref{thm:sim} on $\mathcal C_k$ with $\psi=\hat\psi_k$.
-\end{proof}
-\noindent The calibration set $\mathcal A_k$ depends on the policies found, so $\hat\psi_k$ depends on the strategy space explored. This is intended: calibration is concentrated where the optimizer looks (on-policy audit), at the price that $\delta_k$ is certified only for the audited neighbourhood, as stated in Assumption~\ref{ass:delta}.
+\section{The principle: propose, then evaluate on fresh seeds}\label{sec:search}
+Every search method below has the same job: to produce candidate policies from Athena at a limited simulation cost. None of them is trusted for the value it reports. The value of a returned policy is always re-estimated on seeds that played no role in the selection (Proposition~\ref{prop:funnel}), and the guarantees of Part~\ref{part:method} concern that re-estimated value. A search can therefore lose the optimum, but it cannot bias the reported value. The policies are searched in nested spaces:
 
-\section{Search inside the simulator}\label{sec:search}
 
 \begin{definition}[Nested policy spaces]\label{def:nested}
 $\Pi_0$ is the set of historical policies (historical focuses and production, with no deviation). $\Pi_1\supset\Pi_0$ adds choices of focus order, laws, construction timing and production weights; $\Pi_2\supset\Pi_1$ adds division templates, doctrines and non-historical diplomacy. Since $\Pi_k\subset\Pi_{k+1}$, $\sup_{\Pi_k}J\le\sup_{\Pi_{k+1}}J$ for every $J$.
 \end{definition}
+
+
+\begin{remark}[Place of the tree in the method]\label{rem:treeplace}
+The checkpointed tree defined next is a \emph{search engine for the optimizer of the simulator and nothing else}. It is interchangeable with the funnel of Definition~\ref{def:funnel}: both only produce candidate policies, and what is reported about a candidate is always its value estimated on seeds that were not used to select it (Proposition~\ref{prop:funnel}, and the replay property of the tree below). Calibration, audit, the growth rule and the guarantees of Section~\ref{sec:align} do not depend on which of the two is used. Two tree variants appear: the earlier beam, ranked on an intermediate indicator, and the rollout-scored tree defined further below, which replaces it; only the second is proposed for use, and it is compared with a flat search of equal budget before being retained.
+\end{remark}
+
+\section{The multi-fidelity funnel}\label{sec:funnel}
+The simplest method evaluates many candidates cheaply and few candidates carefully: a sequence of passes with a longer horizon and fewer candidates at each pass.
 
 \begin{definition}[Internal multi-fidelity funnel]\label{def:funnel}
 A funnel is a finite sequence of passes $p=1,\dots,P$ with horizons $H_1<\dots<H_P$ and candidate sets $C_1\supset\dots\supset C_P$. Pass $p$ evaluates each candidate in $C_p$ on the common seeds $\Xi_p$ up to date $H_p$, from saved checkpoints when available, keeps the best fraction by the estimated value, and, between passes, adds new candidates generated by cross-entropy resampling and MAP-Elites (Definition~\ref{def:heur}); a surrogate model (multilayer perceptrons and gradient-boosted trees) is a possible further generator that is \emph{not} implemented. The first pass is a Latin hypercube. In the synthetic-control-game runs the funnel is small for cost reasons: $12$ Latin-hypercube candidates, a first pass of $1$ seed keeping $4$, a second of $2$ seeds keeping $2$, then $2$ test seeds; the search it performs is correspondingly weak, and what is reported rests on the evaluation of the last pass. The last pass is evaluated on seeds disjoint from all others.
@@ -577,9 +596,8 @@ The seeds of the last pass are independent of the selection of $C_P$, so, condit
 \end{proof}
 \noindent Consequently, early passes affect only \emph{which} candidates reach the last pass, never the validity of the final estimate; they can lose the optimum but cannot bias the final values.
 
-\begin{remark}[Place of the tree in the method]\label{rem:treeplace}
-The checkpointed tree defined next is a \emph{search engine for the optimizer of the simulator and nothing else}. It is interchangeable with the funnel of Definition~\ref{def:funnel}: both only produce candidate policies, and what is reported about a candidate is always its value estimated on seeds that were not used to select it (Proposition~\ref{prop:funnel}, and the replay property of the tree below). Calibration, audit, the growth rule and the guarantees of Section~\ref{sec:align} do not depend on which of the two is used. Two tree variants appear: the earlier beam, ranked on an intermediate indicator, and the rollout-scored tree defined further below, which replaces it; only the second is proposed for use, and it is compared with a flat search of equal budget before being retained.
-\end{remark}
+\section{The checkpointed beam tree}\label{sec:beam}
+The funnel treats a policy as a whole. When the decisions of a campaign are sequential, a tree that saves the state of the simulator at checkpoints and branches from it avoids replaying the common prefix.
 
 \begin{definition}[Continuous relaxation and checkpointed beam tree]\label{def:tree}
 Every binary lever (for example airborne operations, armoured concentration, agency creation) is replaced by an intensity or a threshold in $[0,1]$, and the naval mix by a point of the simplex $\Delta^2$. The horizon is cut at checkpoints $t_1<t_2<\dots<t_m$; at each checkpoint the exact serialized states of a diversified beam of width $B$ are kept, and the policy is re-tuned by a perturbation $\theta^{(k)}=\theta^{(k-1)}+\Delta\theta^{(k)}$ inside a trust region. The best complete paths are replayed from $t_0$ on held-out seeds.
@@ -591,6 +609,9 @@ Every binary lever (for example airborne operations, armoured concentration, age
 \begin{remark}[Limit of a short-horizon beam]\label{rem:myopia}
 A node is scored at its checkpoint, not at the deadline. If the intermediate score is not an unbiased predictor of the final value, the beam can discard the optimum; this was observed in earlier experiments. A beam is therefore used only to \emph{generate} candidates that are afterwards evaluated at the deadline, as in Proposition~\ref{prop:funnel}.
 \end{remark}
+
+\section{The rollout-scored tree}\label{sec:rtree}
+A beam ranked at its checkpoint can discard the optimum (Remark~\ref{rem:myopia}). The remedy is to score each node by what it leads to at the deadline.
 
 \begin{definition}[Rollout-scored checkpoint tree]\label{def:rtree}
 Fix phase dates $t_0<t_1<\dots<t_m<T$ and a seed $\xi_0$ for the prefix. A \emph{node} $\nu$ of depth $k$ is a pair $(\theta^{(1:k)},s_k)$: the policies of the first $k$ phases and the serialized state $s_k$ of the simulator at $t_k$ reached by applying them under $\xi_0$ (including the state of every random generator, see the remark below). Its \emph{continuation value} is
@@ -629,11 +650,39 @@ For the checkpointed tree (Proposition~\ref{prop:rtree}(iii)), take phases at mo
 Checkpoint equality requires that every source of randomness belongs to the saved state. Until 2026-12-08 the random generator of combat was not saved, so two copies of a wartime state diverged from the first day of war. The generator is now part of the state, with an engine-version hash recorded in every result; a missing $\psi$ is equivalent to $\psi_0$.
 \end{remark}
 
+\section{Choosing a search method}\label{sec:choose}
+The three methods differ by what they assume about the problem and by their cost.
+\begin{itemize}
+\item The \emph{funnel} needs nothing but the ability to simulate a whole policy. It is the default: it is simple, its statistical meaning is exact (Proposition~\ref{prop:funnel}), and it accepts any generator of candidates (Latin hypercube, cross-entropy, MAP-Elites; Definition~\ref{def:heur}).
+\item The \emph{beam tree} is cheaper per candidate because it shares prefixes, but it ranks nodes on an intermediate indicator and can discard the optimum (Remark~\ref{rem:myopia}). It is used only to propose candidates for a funnel.
+\item The \emph{rollout-scored tree} removes that bias by scoring each node on continuations to the deadline, at the price of $R$ rollouts per node. It is preferable when the decisions are sequential and the early phases matter (Example~\ref{ex:treecost} gives the cost on the engine).
+\end{itemize}
+The three are interchangeable inside the two-loop procedure: it only needs candidates. Which one is more efficient on the real engine has not been measured; the comparison of the tree with a flat search of equal budget is one of the experiments still to be run (Section~\ref{sec:status}).
+
+
+
 % ======================================================================================
 
-\part{The two-loop method and its guarantees}\label{part:method}
+\part{How Athena is corrected and what is guaranteed}\label{part:method}
+Athena is only an approximation of the game. This part gives the procedure that corrects it with audits in the game and the guarantee that results: the two loops (search in Athena, audit in the game, recalibration), the rule by which both parameter sets grow, and the convergence theorem. It then explains how the procedure is implemented and what changes when the opponents are not historical.
+
+\section{The bi-level view}\label{sec:bilevel}
+The two families of parameters are adjusted together. This section states the iteration that alternates them and the guarantee it gives at each step; the procedure that realizes it is in Section~\ref{sec:loops}.
+\begin{definition}[Bi-level procedure]\label{def:bilevel}
+At iteration $k$, with audited set $\mathcal A_k\subset\Pi_{j(k)}$: the engine is calibrated, $\hat\psi_k=\arg\min_{\psi\in\Psi_{J_k}}L(\psi;\mathcal A_k)$ (Definition~\ref{def:pen}); the strategy is optimized, $\hat\theta_k\in\arg\max_{\theta\in\Pi_{j(k)}}J_{\mathrm A}(\theta;\hat\psi_k)$; and the audit set is extended by $\hat\theta_k$ and explorers (Section~\ref{sec:loops}).
+\end{definition}
+
+\begin{proposition}[Guarantee of the bi-level procedure]\label{prop:bilevel}
+If $\delta(\mathcal A_k\cup\{\hat\theta_k\};\hat\psi_k)\le\delta_k$ is measured on audited policies and Assumption~\ref{ass:delta} holds with $\delta=\delta_k$ on the finite candidate set $\mathcal C_k\ni\hat\theta_k$, then $\JH(\hat\theta_k)\ge\max_{\theta\in\mathcal C_k}\JH(\theta)-2\delta_k$ for the mean part of $J$ (Remark~\ref{rem:scope}).
+\end{proposition}
+\begin{proof}
+Theorem~\ref{thm:sim} on $\mathcal C_k$ with $\psi=\hat\psi_k$.
+\end{proof}
+\noindent The calibration set $\mathcal A_k$ depends on the policies found, so $\hat\psi_k$ depends on the strategy space explored. This is intended: calibration is concentrated where the optimizer looks (on-policy audit), at the price that $\delta_k$ is certified only for the audited neighbourhood, as stated in Assumption~\ref{ass:delta}.
 
 \section{The two-loop procedure}\label{sec:loops}
+
+The bi-level view above says what is alternated; this section says how, with the budgets, the audit rule and the stopping tests.
 
 \begin{procedure}[Two loops]\label{proc:loops}
 Let $\omega$ be fixed. Iterations $k=0,1,\dots$ perform:
@@ -675,7 +724,7 @@ A gate $G_i$ is a condition on the previous stage (for instance level $i$ of Tab
 % ======================================================================================
 
 \subsection{How $\psi$ is determined at the next iteration}\label{sec:psiupdate}
-This subsection fixes, in one place, what each quantity is and how $\hat\psi_{k+1}$ is computed from the data of iteration $k$. Nothing here is new: it makes explicit what Definitions~\ref{def:registry}--\ref{def:pen} and the convergence theorem of Part~IV use.
+This subsection fixes, in one place, what each quantity is and how $\hat\psi_{k+1}$ is computed from the data of iteration $k$. Nothing here is new: it makes explicit what Definitions~\ref{def:registry}--\ref{def:pen} and the convergence theorem of Part~\ref{part:method} use.
 
 \paragraph{The objects.}
 \begin{itemize}
@@ -851,7 +900,7 @@ and with $N=\lceil B^{D/(D+2)}\rceil$ both terms are of order $B^{-1/(D+2)}$ up 
 With $n=B/N$ games per audit, $2t_k=2\sqrt{\ln(2N/\delta)/(2n)}=\sqrt{2N\ln(2N/\delta)/B}$. Farthest-point selection is within a factor $2$ of the optimal $N$-center radius, and $\mathcal N(h)\le(c_0/h)^D$ gives an $N$-center covering of radius $c_0N^{-1/D}$; hence $h_k\le2c_0N^{-1/D}$. Insert both in $\delta_k$.
 \end{proof}
 \begin{remark}[The rate is slow and cannot be improved in general]\label{rem:rate}
-The exponent $1/(D+2)$ is the one of nonparametric regression of an $L$-Lipschitz function from noisy values in dimension $D$; no method that uses only the audited values can do better over the whole Lipschitz class. It is the quantitative form of the observation, made in the checks of Section~\ref{sec:checks}, that $h_k$ barely decreases in the $58$-slot space: with $D=58$ and $B=10^4$ games, $B^{-1/60}\approx0.86$. Two ways out are available and are the ones used:
+The exponent $1/(D+2)$ is the one of nonparametric regression of an $L$-Lipschitz function from noisy values in dimension $D$; no method that uses only the audited values can do better over the whole Lipschitz class. It is the quantitative form of the observation, made in Figure~\ref{fig:fill}, that $h_k$ barely decreases in the $58$-slot space: with $D=58$ and $B=10^4$ games, $B^{-1/60}\approx0.86$. Two ways out are available and are the ones used:
 \begin{itemize}
 \item[(a)] $D$ is the \emph{effective} dimension of the discrepancy, that is the number of directions of $\Theta$ along which $\Delta_\psi$ varies; the audit rule and the Morris ranking of the growth rule act on it;
 \item[(b)] the bound is needed only near the maximizers of $J_{\mathrm A}$ and $J_{\mathrm H}$, so audits concentrated there (the audit rule) lower the fill distance where it matters. Neither changes the worst-case rate; both change the constants.
@@ -992,35 +1041,11 @@ The switch ``historical'' of Athena is read in two places only: the filter on th
 \paragraph{What is calibrated.} The engine constants $\psi$ describe the mechanics, which do not depend on who plays; they are calibrated once, on games against scripted behaviours. The behaviour of the human is not a constant of the code and cannot be fitted by $\psi$: it enters through $\mathcal B$ and through the audits of pairs $(a,\beta)$. Estimating a law $\mu$ of the human players from logs of their games is a separate statistical problem that we do not address here.
 
 
-\part{Evidence: earlier experiments, checks and the synthetic control game}\label{part:status}
+\part{Experiments}\label{part:status}
 
-\section{Lessons from earlier experiments}\label{sec:status}
-The numerical campaigns run before this formalization are exploratory: wartime results before 2026-12-08 were computed with a combat generator that was not saved in checkpoints (Remark~\ref{rem:repro}), so they cannot be reproduced, and none of them is a claim in the sense of Theorem~\ref{thm:stop}. They are kept only for what they taught. The final model is the one defined in Parts~I to~III; its results will replace this section once it has been run (Section~\ref{sec:valid}).
+This part tests the method. The first two sections use problems whose truth is known by construction, a hidden copy of the engine and a closed-form black box, so that what the method finds can be compared with the answer. Section~\ref{sec:checks} lists the checks of the code, and Section~\ref{sec:status} records the earlier experiments with the real game. The results concern the method and its implementation; they say nothing about whether Athena resembles the real game, and they do not establish that Assumption~\ref{ass:conv} holds for it.
 
-\begin{remark}[Successes]\label{rem:worked}
-\mbox{}
-\begin{itemize}
-\item[(i)] Searching in the simulator and replaying in the game: a policy found against the baseline AI improved the earlier score by about $58\%$ on held-out seeds.
-\item[(ii)] A multi-pass funnel with a final pass on seeds not used in selection (Definition~\ref{def:funnel}) found a policy whose tail value was about $0.56$ against $0.23$ for the baseline on its final pass, while the best single-seed candidate was not retained, as Proposition~\ref{prop:funnel} predicts.
-\item[(iii)] Repairing the code of Athena before touching any scale parameter: four structural repairs of peace-time rules and three of war-time rules removed most of the visible gap to the game, whereas the identity scale vector $\hat\psi_0=\mathbf1_6$ already minimized the loss on a sweep of values.
-\end{itemize}
-\end{remark}
-
-\begin{remark}[Failures]\label{rem:failed}
-\mbox{}
-\begin{itemize}
-\item[(i)] Selecting on a single seed: the best single-seed policy was dominated on held-out seeds, an instance of the winner's curse (Proposition~\ref{prop:curse}).
-\item[(ii)] A short-horizon beam ranked on an intermediate indicator kept early-rush branches that led at the checkpoints and collapsed at the deadline, which is why the rollout-scored tree replaces it (Remark~\ref{rem:myopia}, Definition~\ref{def:rtree}).
-\item[(iii)] The game noise was measured on two campaigns only, so $\sigma_{\mathrm H}$ is not usable as an acceptance threshold; it is re-measured in level~0 (Table~\ref{tab:levels}).
-\item[(iv)] Six scale parameters were too few to absorb the remaining gaps and some had no visible effect, which motivates the registry of Section~\ref{sec:param}.
-\end{itemize}
-\end{remark}
-
-
-\section{Checks of the machinery on synthetic control problems}\label{sec:checks}
-The components of Parts~I--III were implemented and tested before any campaign on the real game. This section reports what was measured on two problems whose truth is known by construction: a hidden copy of the engine (Section~\ref{sec:planted}) and a closed-form black box (Section~\ref{sec:generic}). Table~\ref{tab:checks} at the end lists the smaller checks of the code. The results concern the method and its implementation; they say nothing about whether Athena resembles the real game, and they do not establish that Assumption~\ref{ass:conv} holds for it.
-
-\subsection{The synthetic control game: a game whose truth is known, to test the method}\label{sec:planted}
+\section{The synthetic control game}\label{sec:planted}
 Theorem~\ref{thm:conv} claims that calibrating Athena on audits in the game and then optimizing in Athena ends with a policy that is nearly optimal in the game. This cannot be checked on the real game: its best policy is unknown and one game takes about an hour. We therefore build a game whose rules are known completely, run the whole method against it as if it were the real game, and compare the outcome with the truth.
 
 The \emph{synthetic control game} is a second copy of Athena, called the \emph{hidden engine} $f_{\mathrm H}$, in which a few engine constants are secretly changed: the registry parameters take values $\psi^\star\neq\mathbf1$ (for example a faster factory construction). The method does not know $\psi^\star$. It sees only what it would see in the real game, the scores of the games it chooses to play (hypothesis H4). The simulator $f_{\mathrm A}(\cdot;\psi)$ is the ordinary Athena with the registry set to $\psi$, starting from $\psi=\mathbf1$. One run is Procedure~\ref{proc:loops} with the hidden engine in place of the game:
@@ -1060,7 +1085,7 @@ $3$ & $(1.24,\,1.13)$ & $0.014$ & $1.04$ & $0.51$ & $0.15$ & $2.15$\tabularnewli
 The secret values are $(1.25,1.15)$, so the parameter error falls from $(0.26,0.12)$ at $k=0$ to $(0.01,0.02)$ at $k=3$, and the audited discrepancy stays near $0.01$. Yet the bound $\hat\delta_k$ \emph{grows} from $1.90$ to $2.15$, and the loss bound $2\hat\delta_k\approx4$ exceeds $1$, the range of $Z$: it says nothing. The term $2t_k$ dominates, since $t_k=\sqrt{\ln(2N_k/\delta)/(2n_k)}\approx1$ for $n_k=3$ games, while the measured discrepancy ($0.01$) and the Lipschitz term $(\hat L_{\mathrm H}+\hat L_{\mathrm A})\hat h_k\approx0.06$ are negligible beside it. Two conclusions follow. First, the convergence of $\hat\psi$ is observable on the unaudited policies (error $0.0265\to0.0047$) even though the certificate is vacuous: the certificate is conservative where the experiment is informative. Second, a useful certificate needs $t_k\le0.12$ with $N=16$ audits, hence $n_k\ge\ln(2\cdot16/0.05)/(2\cdot0.12^2)\approx224$ games per audit, that is $\approx3\,600$ games; at the measured $15$~s of wall time per game on $12$ cores ($482$ games took $7\,330$~s) this is about $15$~hours, against the $2$ hours spent. This is the price of a certified statement, and it is why stopping test C1 does not hold in this run.
 \end{example}
 
-\paragraph{First run ($\nu=0$, $3$ games per audit, no penalty).} The hidden constants are $\psi^\star=(1.25,1.15)$, the window $1936$-$01$ to $1937$-$07$, and the run has $4$ iterations, $16$ audits and $482$ games in the loop ($2.5$\,h with the final comparison).
+\subsection{First run: no penalty} The hidden constants are $\psi^\star=(1.25,1.15)$, the window $1936$-$01$ to $1937$-$07$, and the run has $4$ iterations, $16$ audits and $482$ games in the loop ($2.5$\,h with the final comparison).
 \begin{table}[htbp]\centering\small
 \begin{tabular}{@{}lccc@{}}
 \hline
@@ -1076,7 +1101,7 @@ iteration 3 estimate $\hat\psi$ & 1.24 & 1.13 & 0.0047\\
 \end{table}
 With $16$ audited policies the loop recovered the hidden constants to within $2\%$ and removed $83\%$ of the error of the simulator on unaudited policies, as Theorem~\ref{thm:conv} predicts when $\nu=0$ (Figure~\ref{fig:planted0}). The stopping tests cannot be satisfied at this budget: with $3$ games per audit $t_k\approx1$, so $\delta_k\approx2$ and C1 stays false at every iteration although the observed discrepancy is $0.014$. The bound is vacuous but the estimate is not, which is the gap between the worst case and the observed behaviour described in Section~\ref{sec:blackbox}.
 
-\paragraph{Later runs with the penalized criterion (experiment R5).} The generic benchmark below recommends the penalized criterion of Definition~\ref{def:pen}, with weight $\lambda=s^2/\sigma_\pi^2$ where $s$ is the standard deviation of an audit mean. The first run was repeated with it, with $10$ games per audit and the same window, objective and number of iterations. Table~\ref{tab:r5runs} and Figure~\ref{fig:r5} give the results.
+\subsection{Penalized runs and the scale of the penalty (experiment R5)} The generic benchmark below recommends the penalized criterion of Definition~\ref{def:pen}, with weight $\lambda=s^2/\sigma_\pi^2$ where $s$ is the standard deviation of an audit mean. The first run was repeated with it, with $10$ games per audit and the same window, objective and number of iterations. Table~\ref{tab:r5runs} and Figure~\ref{fig:r5} give the results.
 \begin{table}[htbp]\centering\small
 \begin{tabular}{@{}clccccc@{}}
 \hline
@@ -1098,7 +1123,7 @@ Every run predicts unaudited policies three to six times better than the uncalib
 \end{enumerate}
 The third explanation is the likeliest but is not established until that run is done. Its practical lesson is that the noise $s$ must be measured on the engine before $\lambda$ is fixed.
 
-\subsection{A generic black box that runs in seconds}\label{sec:generic}
+\section{A generic black box that runs in seconds}\label{sec:generic}
 The synthetic control game uses the full engine: a run takes hours, only two constants are secret, and the result depends on a large program, so it cannot be repeated often enough to give statistics. We therefore test the method, exactly as implemented (Section~\ref{sec:impl}), on a cheap, closed-form and fully specified \emph{synthetic black box}.
 
 \paragraph{The synthetic black box.} The policy is a vector $u\in[0,1]^D$. The simulator is $J_{\mathrm A}(u;\psi)=0.9\exp\bigl(-\tfrac1D\sum_i a_i(\psi)\,(u_i-c_i-(\psi_3-1)d_i)^2\bigr)$, with $a_i=\alpha_i\psi_1$ on the first half of the coordinates and $a_i=\alpha_i\psi_2$ on the second half; $\alpha,c,d$ are drawn once per repetition. The parameters play different roles: $\psi_1,\psi_2$ change how sharply the value falls away from the optimum, and $\psi_3$ moves the optimum itself, so that a wrong $\psi$ costs value ($\psi=\mathbf 1$ loses about $0.13$). The game is $J_{\mathrm H}(u)=J_{\mathrm A}(u;\psi^\star)+\nu\,b(u)$ with a hidden $\psi^\star=(1.5,0.6,1.8)$ inside the calibration bounds $[0.4,2.2]$, and a bump $b$, $|b|\le1$, outside the family of the simulator (a smooth oscillation of a random linear projection of the policy). One \emph{game} returns $\min(1,\max(0,J_{\mathrm H}(u)+0.15\,\varepsilon))$ with $\varepsilon$ standard normal; the value $0.15$ is a guess of the order of magnitude, not a measurement of the real game. Because $J_{\mathrm H}$ is known in closed form, the regret of the returned policy and the supremum discrepancy over $1500$ random policies are computed \emph{exactly}. The case $\nu=0$ satisfies realizability (H1); $\nu=0.05$ violates it by a known amount.
@@ -1130,13 +1155,13 @@ $D$ & $\nu$ & $\|\hat\psi-\psi^\star\|_\infty$ & sup discrepancy & regret & regr
 \caption{Generic black box, values after $8$ iterations ($2400$ games), medians over $20$ repetitions. ``sup discrepancy'' is the largest gap between the black box and Athena over $1500$ policies never audited; ``regret'' is the value lost with respect to the best policy of the black box.}\label{tab:generic}
 \end{table}
 
-\paragraph{Worst-case or penalized criterion (experiment R2a).} Procedure~\ref{proc:psiupdate} can minimize the worst audited residual (a linear program) or the penalized least squares of Definition~\ref{def:pen} (a quadratic program, with $\lambda=s^2/\sigma_\pi^2$, $s^2=0.15^2/50$ the variance of an audit mean and $\sigma_\pi=0.5$). On this black box with $D=6$, $12$ iterations ($72$ audits of $50$ games, $3\,600$ games) and $10$ repetitions per case (Figure~\ref{fig:r2a}), the penalized criterion is better at every budget. For $\nu=0$ the final median parameter error is $0.07$ against $0.22$, the supremum discrepancy on $1\,500$ unaudited policies $0.018$ against $0.040$, and the regret $1.5\times10^{-4}$ against $1.0\times10^{-3}$. For $\nu=0.05$ the errors are $0.18$ against $0.31$ and $0.081$ against $0.092$, and the regrets are about equal ($0.028$ and $0.033$). The worst-case criterion follows the noise of the single worst audit, so its parameter error stops decreasing and even grows with the number of audits; the penalized criterion averages the noise. The two criteria answer different questions (the worst-case one controls the $\delta_k$ of the theorem, the penalized one the estimate of $\psi$), so the recommended use is to estimate $\hat\psi$ with the penalized criterion and to \emph{report} $\delta_k$ from the measured discrepancy of the result. This is a result on the easy case; whether the ordering holds on the engine is the object of experiment R5 above.
+\subsection{Worst-case or penalized calibration (experiment R2a)} Procedure~\ref{proc:psiupdate} can minimize the worst audited residual (a linear program) or the penalized least squares of Definition~\ref{def:pen} (a quadratic program, with $\lambda=s^2/\sigma_\pi^2$, $s^2=0.15^2/50$ the variance of an audit mean and $\sigma_\pi=0.5$). On this black box with $D=6$, $12$ iterations ($72$ audits of $50$ games, $3\,600$ games) and $10$ repetitions per case (Figure~\ref{fig:r2a}), the penalized criterion is better at every budget. For $\nu=0$ the final median parameter error is $0.07$ against $0.22$, the supremum discrepancy on $1\,500$ unaudited policies $0.018$ against $0.040$, and the regret $1.5\times10^{-4}$ against $1.0\times10^{-3}$. For $\nu=0.05$ the errors are $0.18$ against $0.31$ and $0.081$ against $0.092$, and the regrets are about equal ($0.028$ and $0.033$). The worst-case criterion follows the noise of the single worst audit, so its parameter error stops decreasing and even grows with the number of audits; the penalized criterion averages the noise. The two criteria answer different questions (the worst-case one controls the $\delta_k$ of the theorem, the penalized one the estimate of $\psi$), so the recommended use is to estimate $\hat\psi$ with the penalized criterion and to \emph{report} $\delta_k$ from the measured discrepancy of the result. This is a result on the easy case; whether the ordering holds on the engine is the object of experiment R5 above.
 
-\paragraph{Rate and certificate (experiments R2b and R2c).} With the penalized criterion and $\nu=0.05$, $40$ iterations ($12\,000$ games) and $6$ repetitions per dimension $D\in\{3,6,12\}$ (Figure~\ref{fig:r2b}), the supremum discrepancy on unaudited policies falls quickly in the first $1\,500$ games (from about $0.2$ to $0.03$ above $\nu$) and then \emph{stops decreasing}: it stays at $0.077$--$0.091$, that is $1.5$ to $1.8$ times $\nu$, up to $12\,000$ games for the three dimensions, and the regret reaches a floor of $0.016$ ($D=3$) and $0.03$ ($D=6,12$). The rate $B^{-1/(D+2)}$ of Proposition~\ref{prop:rate} is therefore not observable: it concerns the excess over $\nu$, which here is dominated by a floor. The floor is the bias of the least-squares estimate of $\psi$ in the presence of the model error, which is not zero-mean over the audited policies; the proposition bounds the discrepancy of the \emph{best} $\psi$, not of the estimate.
+\subsection{Rate and certificate (experiments R2b and R2c)} With the penalized criterion and $\nu=0.05$, $40$ iterations ($12\,000$ games) and $6$ repetitions per dimension $D\in\{3,6,12\}$ (Figure~\ref{fig:r2b}), the supremum discrepancy on unaudited policies falls quickly in the first $1\,500$ games (from about $0.2$ to $0.03$ above $\nu$) and then \emph{stops decreasing}: it stays at $0.077$--$0.091$, that is $1.5$ to $1.8$ times $\nu$, up to $12\,000$ games for the three dimensions, and the regret reaches a floor of $0.016$ ($D=3$) and $0.03$ ($D=6,12$). The rate $B^{-1/(D+2)}$ of Proposition~\ref{prop:rate} is therefore not observable: it concerns the excess over $\nu$, which here is dominated by a floor. The floor is the bias of the least-squares estimate of $\psi$ in the presence of the model error, which is not zero-mean over the audited policies; the proposition bounds the discrepancy of the \emph{best} $\psi$, not of the estimate.
 
 For the certificate, $400$ games per audit give $t_k=0.095$; with $8$ repetitions and $6$ iterations of $6$ audits, the reported $2\hat\delta_k$ at the last iteration has a median of $1.5$ to $1.7$, above the range $[0,1]$ of $Z$, for $D=3$ and $D=6$ and for $\nu=0$ and $\nu=0.05$ (Figure~\ref{fig:cert}). It covers the observed regret in all $32$ runs but is below $1$ in only two of them. Of the median $\hat\delta_k\approx0.8$, only $2t_k=0.19$ and a measured discrepancy of about $0.1$ are accounted for; the remaining $0.5$ is the Lipschitz term, estimated from noisy pairs of audits, which overestimates the slope. A useful certificate in more than three dimensions therefore needs a better handle on the Lipschitz constant (a known value or a parametric form of $J_{\mathrm H}$), or the certificate of Proposition~\ref{prop:cert}, which uses the measured residual of the chosen policy instead of $2\hat\delta_k$.
 
-\paragraph{A harder black box (experiment R-hard).} The game of this experiment has a second mode and an interaction between coordinates that the simulator lacks, a non-smooth model error (a sawtooth of amplitude $2\nu$, $\nu=0.05$), noise that grows when the score is low, and a simulator that depends nonlinearly on $\psi$ ($\psi_1^2$, $\psi_2^{1.5}$, a $\tanh$ for the shift). With $D=6,12$, $12$ iterations, $50$ games per audit and $8$ repetitions, the medians at $3\,600$ games are:
+\subsection{A harder black box (experiment R-hard)}\label{sec:hard} The game of this experiment has a second mode and an interaction between coordinates that the simulator lacks, a non-smooth model error (a sawtooth of amplitude $2\nu$, $\nu=0.05$), noise that grows when the score is low, and a simulator that depends nonlinearly on $\psi$ ($\psi_1^2$, $\psi_2^{1.5}$, a $\tanh$ for the shift). With $D=6,12$, $12$ iterations, $50$ games per audit and $8$ repetitions, the medians at $3\,600$ games are:
 \begin{center}\small
 \begin{tabular}{llcccc}
 \toprule
@@ -1150,6 +1175,9 @@ $12$ & penalized & $0.50$ & $0.30$ & $-0.007$ & $0.170$ / $0.030$\tabularnewline
 \end{tabular}
 \end{center}
 The simulator cannot be calibrated to this game: the parameter estimates reach the bounds and the discrepancy stays near $0.3$ however many audits are added, since the structural error is not a function of $\psi$. Yet the loop returns a policy better than the calibration-free baseline and, for $D=6$ with the penalized criterion, three times better than direct search at equal budget ($0.020$ against $0.066$): the audits correct the \emph{ranking} of policies where it matters, not the values. For $D=12$ the regret is negative because the reference optimum is a multi-start local maximum of a function with several modes and underestimates the true one; these regrets are not comparable with those of the smooth case. The method therefore degrades gracefully when realizability fails, but the certified quantities ($\delta_k$) are vacuous in that regime (discrepancy $0.3$), and conclusions about the quality of the returned policy then rest on direct audits of the policy, not on the theorem.
+
+\section{Checks of the code}\label{sec:checks}
+Besides the two experiments above, smaller checks verify that the implementation does what the text states (Table~\ref{tab:checks}).
 
 \begin{table}[htbp]\centering\small
 \begin{tabular}{@{}p{3.3cm}p{5.2cm}p{6.2cm}@{}}
@@ -1168,6 +1196,28 @@ Speed (profile) & 1936--1938 campaign, 102\,s & two local rewrites of hot functi
 
 Two things are not established by any of this: that Assumption~\ref{ass:delta} or Assumption~\ref{ass:conv} holds for the game, and the values of $\sigma_{\mathrm H}$ and $\delta_k$ on it.
 
+
+\section{Earlier experiments with the real game}\label{sec:status}
+The numerical campaigns run before this formalization are exploratory: wartime results before 2026-12-08 were computed with a combat generator that was not saved in checkpoints (Remark~\ref{rem:repro}), so they cannot be reproduced, and none of them is a claim in the sense of Theorem~\ref{thm:stop}. They are kept only for what they taught. The final model is the one defined in the earlier parts; its results will replace this section once it has been run (Section~\ref{sec:valid}).
+
+\begin{remark}[Successes]\label{rem:worked}
+\mbox{}
+\begin{itemize}
+\item[(i)] Searching in the simulator and replaying in the game: a policy found against the baseline AI improved the earlier score by about $58\%$ on held-out seeds.
+\item[(ii)] A multi-pass funnel with a final pass on seeds not used in selection (Definition~\ref{def:funnel}) found a policy whose tail value was about $0.56$ against $0.23$ for the baseline on its final pass, while the best single-seed candidate was not retained, as Proposition~\ref{prop:funnel} predicts.
+\item[(iii)] Repairing the code of Athena before touching any scale parameter: four structural repairs of peace-time rules and three of war-time rules removed most of the visible gap to the game, whereas the identity scale vector $\hat\psi_0=\mathbf1_6$ already minimized the loss on a sweep of values.
+\end{itemize}
+\end{remark}
+
+\begin{remark}[Failures]\label{rem:failed}
+\mbox{}
+\begin{itemize}
+\item[(i)] Selecting on a single seed: the best single-seed policy was dominated on held-out seeds, an instance of the winner's curse (Proposition~\ref{prop:curse}).
+\item[(ii)] A short-horizon beam ranked on an intermediate indicator kept early-rush branches that led at the checkpoints and collapsed at the deadline, which is why the rollout-scored tree replaces it (Remark~\ref{rem:myopia}, Definition~\ref{def:rtree}).
+\item[(iii)] The game noise was measured on two campaigns only, so $\sigma_{\mathrm H}$ is not usable as an acceptance threshold; it is re-measured in level~0 (Table~\ref{tab:levels}).
+\item[(iv)] Six scale parameters were too few to absorb the remaining gaps and some had no visible effect, which motivates the registry of Section~\ref{sec:param}.
+\end{itemize}
+\end{remark}
 
 \clearpage
 \appendix
