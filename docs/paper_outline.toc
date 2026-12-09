@@ -6,10 +6,10 @@
 \contentsline {paragraph}{Running test case.}{5}{section*.6}%
 \contentsline {section}{\numberline {3}From the simulator to the game}{5}{section.3}%
 \contentsline {section}{\numberline {4}Adjusting the simulator}{8}{section.4}%
-\contentsline {section}{\numberline {5}Searching policies in Athena}{12}{section.5}%
+\contentsline {section}{\numberline {5}Searching policies in Athena}{13}{section.5}%
 \contentsline {paragraph}{Random cut dates.}{14}{section*.16}%
 \contentsline {section}{\numberline {6}The two loops and their guarantee}{15}{section.6}%
-\contentsline {section}{\numberline {7}Opposing players}{20}{section.7}%
+\contentsline {section}{\numberline {7}Opposing players}{21}{section.7}%
 \contentsline {section}{\numberline {8}Experiments}{22}{section.8}%
 \contentsline {subsection}{\numberline {8.1}Synthetic control game}{22}{subsection.8.1}%
 \contentsline {subsection}{\numberline {8.2}Generic black box}{23}{subsection.8.2}%
