@@ -1,47 +1,112 @@
-# PLAN V9 — Reproductible d'abord, puis l'application (9 décembre 2026)
+# PLAN V9 — plan unique et complet (9 décembre 2026)
 
-Rôle : complète PLAN_V8. Il corrige trois défauts relevés : (1) la preuve numérique reposait sur un seul run de 2,5 h avec un moteur à moitié calibré, non répétable ; (2) la méthode de calibration du code et celle du papier n'étaient pas identiques ; (3) le papier ne traitait ni l'implémentation, ni le jeu non historique, ni les joueurs humains.
+Remplace PLAN_V8 (qui reste comme archive détaillée). Ce document contient **tous** les éléments de V8 et de ses extensions, avec leur état, plus les ajouts du 9 décembre. Légende : ✅ fait · 🔄 en cours · ⏳ à faire · 🔒 demande ton accord avant exécution · 💤 en réserve.
 
-## Principes
-1. **Un test générique d'abord** : toute propriété du papier est vérifiée sur la boîte noire synthétique (`hoi/synthetic_game.py`, `tools/generic_bench.py`, quelques minutes, 20 répétitions, perte exacte car J_H connu). Le moteur Athena (planté ou réel) n'est lancé qu'ensuite, comme application, jamais comme preuve unique.
-2. **Un seul code de calibration** : `hoi/psi_update.py` = Procédure « Computation of ψ̂_{k+1} » du papier (programme linéaire du pire cas, région de confiance, vérification par re-simulation, rayon divisé par 2 si l'écart n'baisse pas). H2 et le banc générique l'utilisent.
-3. **Le papier décrit ce que le code fait**, y compris ses écarts (le run H2 ν=0 utilisait une grille 71×71 sans réduction de rayon).
+## 0. Ce que V9 corrige
+1. La preuve numérique reposait sur un seul run de 2,5 h avec un moteur à moitié calibré, non répétable → **le banc générique d'abord** (boîte noire synthétique, minutes, 20 répétitions, perte exacte) ; Athena n'est qu'une application.
+2. La calibration du code différait de celle du papier → **un seul module** `hoi/psi_update.py` (Procédure « Computation of ψ̂_{k+1} »).
+3. Le papier ne traitait ni l'implémentation, ni le jeu non historique, ni les humains → sections `sec:impl` et `sec:adv` ajoutées.
 
-## Lots (ordre d'exécution, estimation de calcul)
-| Lot | Contenu | Calcul |
+Règles permanentes : aucun lancement du jeu HOI4 ; rien d'exécuté qui demande un accord sans l'avoir ; une instance de jeu, ≥ 10 min d'écart ; journal lisible à chaque itération et ETA pour tout run long ; chaque résultat est consigné dans le papier (figure si pertinent) ; push GitHub sans ligne d'attribution ; après chaque lot, rappel des 5 suivants avec estimation de calcul.
+
+## 1. Correspondance papier → code (5 parties)
+| Partie du papier | Code | Lots |
 |---|---|---|
-| **R1** (fait) | banc générique + figure + tableau dans le papier (`sec:generic`), test `tests/test_psi_update.py` | 3 min |
-| **R2** | banc générique : (a) critère pénalisé contre minimax sous bruit (le minimax ajuste le bruit : ψ̂ à 0,15–0,23 de ψ*), (b) vitesse mesurée vs B^{-1/(D+2)} en variant B et D, (c) test du certificat gap_k (Prop. cert) : fréquence où perte ≤ gap_k | 10–15 min |
-| **R3** | banc générique : expansion de J par Morris (B5) et croissance de l'espace des politiques (G1 complet, α/m), avec fausses alarmes mesurées | 15 min |
-| **R4** | banc générique avec adversaires variables (Déf. `def:opp`) : B de dimension D_B, critères J^μ et J^rob, vérification de Prop. `opp` et `human` (couverture ε_B) ; adversaire qui réagit (meilleure réponse dans B) | 20 min |
-| **R5** | H2 refait avec `psi_update.py` (3 parties → 10 par audit), ν=0 puis ν>0, comparé au banc générique ; `nupos` en cours reste comme illustration (ancien code) | ≈ 2,5 h chacun, accord déjà donné |
-| **S3** | arbre contre recherche à plat (accord requis avant lancement) | ≈ 1 h 30 |
-| **B3, B4** | branchement de la recherche et calibration pénalisée sur Athena | 30 + 40 min de code |
-| **A** | modèle d'adversaires pour Athena : modes d'IA, agressivité, choix de cibles ; plans variables (non historique) | à chiffrer |
-| **J** | joueurs humains : bibliothèque de comportements types ; estimation de ε_B quand des parties humaines enregistrées seront disponibles | dépend des données |
+| I Cadre : objets, objectif Allemagne | `hoi/objective_ger.py`, `hoi/seed_roles.py` | A1, A2 |
+| II Outils mathématiques : statistique, transfert, validation, existence, propriétés de la boîte noire | `hoi/stats_tools.py`, `hoi/conv_quantities.py` | T1, H1, R2 |
+| III Espaces de paramètres et recherche | `tools/build_registry.py`, `hoi/psi.py`, `hoi/schema.py`, `hoi/slot_space.py`, `hoi/funnel.py`, `hoi/candidates.py`, `hoi/rollout_tree.py` | B, C, S |
+| IV Méthode à deux boucles, croissance, convergence, implémentation, adversaires et humains | `hoi/loop_driver.py`, `hoi/psi_update.py`, `hoi/growth.py`, `hoi/audit_rule.py` | G1, D3, H3, R3, R4, A |
+| V Preuves : leçons passées, banc générique, jeu planté, contrôles | `hoi/synthetic_game.py`, `tools/generic_bench.py`, `tools/h2_run.py` | H2, R1–R5, F2 |
 
-## Règles
-Rien ne devient « résultat » dans le papier sans le banc générique correspondant ; chaque lot ajoute sa figure ou son tableau ; journal lisible à chaque itération pour tout run > quelques minutes ; pas de lancement du jeu HOI4.
+## 2. Portes
+| Porte | Condition | État |
+|---|---|---|
+| GA | bornes de Z_GER (partiel ≤ 0,70 ; paix plus tôt ⇒ score plus grand) | ✅ |
+| GB | ψ = 1 donne la même empreinte que le moteur d'avant branchement | ✅ |
+| GC | politique en créneaux ⇄ stratégie : aller-retour exact | ✅ |
+| GD | arbre contre plat à budget égal, graines hors recherche | ⏳ 🔒 (S3) |
+| GE | la croissance adaptative termine ; fausses acceptations < α | ✅ (jouet) |
+| GF | δ_k → ν et perte ≤ 2δ_k + ε_k avec la fréquence annoncée | 🔄 mesurée sur le banc générique (R1 partiel : perte sous la borne) ; fréquence complète = R2 |
+| V6 G0–G6 | niveaux de validation avec le jeu | ⏳ (lot E) |
 
-## Reprise intégrale de PLAN_V8 (rien d'oublié)
-V9 ne remplace pas V8 : il s'insère devant. Statut de chaque élément de V8 après V9 :
+## 3. Lots — Partie I Cadre
+| Lot | Contenu | État |
+|---|---|---|
+| A1 | objectif Z_GER, valeur 0,7·E + 0,3·CVaR_0,25, interface `Objective` | ✅ 11 tests |
+| A2 | séparation des graines recherche/sélection/test | ✅ 8 tests |
+| B1 | registre ψ : 20 entrées (6 actives + 14 candidates), liste validée | ✅ 6 tests |
+| B2 | branchement de 20 constantes avec ψ = 1 (porte GB) | ✅ 5 tests |
+| B3 | branchement du module de recherche (S1/S3) au pilote avec le moteur réel | ⏳ ≈ 30 min de code + 10 min de calcul |
+| B4 | calibration pénalisée avec covariance (Déf. `def:pen`) : d'abord sur le banc générique (R2), puis moteur | ⏳ ≈ 40 min |
+| B5 | expansion du registre par Morris, acceptée sur audits frais | ⏳ ≈ 1 h (banc générique R3 d'abord) |
+| C1 | schéma : 58 créneaux ; les 42 paramètres sont des coordonnées couplées | ✅ 7 tests |
+| C2 | aller-retour exact ; appartenance à Π₀ (30/30) | ✅ (13 tests de schéma) |
+| C3, C4 | échantillonneur valide, distance de nouveauté, espaces emboîtés, admissibilité | ✅ 6 tests |
+| G1 | pilote des deux boucles, tests d'arrêt C1–C5, journal | ✅ (jouet, banc générique) |
 
-| Élément V8 | Statut |
-|---|---|
-| A1, A2, T1, B1, B2 (GB), C1–C4 (GC), P1, S1, H1, H3, G1, D3 (GE) | faits (voir ETAT_PLAN) |
-| H2 jeu planté sur Athena | ν=0 fait ; `nupos` en cours ; refaire avec `psi_update.py` = R5 |
-| S2, S4 (générateurs de candidats, faisceau en comparaison) | faits dans `hoi/candidates.py` ; comparaison à faire avec S3 |
-| S3 arbre contre plat (porte GD) | en attente de ton accord |
-| B3, B4, B5 | inchangés (B4 est testé d'abord sur le banc générique = R2, B5 = R3) |
-| H3 → règle d'audit sur Θ×ℬ | étendu par R4 |
-| **E** (Z2 σ_H, C1, C2 audit A0, N1, N3–N7, niveaux de validation V6 avec le jeu) | inchangé, **toujours à faire** : seule étape qui mesure ν et σ_H sur le vrai jeu ; ≈ 30 h de travail, jeu caché ; aucun lancement sans accord |
-| **F1** rejeu complet, **F2** papier final (lever les six « à vérifier », remplacer la partie « leçons ») | inchangés |
-| Porte **GF** (δ_k → ν, perte ≤ 2δ_k+ε_k avec la fréquence annoncée) | sera mesurée sur le banc générique (R2) puis H2 |
-| **NH1–NH4** (mode non historique : drapeau `historical`, audit A_nh, objectif adapté, recherche robuste sur deux environnements) | repris et précisés par **A** et R4 (adversaires variables, critères J^μ et J^rob) ; NH1 (état du drapeau dans chaque module) reste à faire avant A |
-| **X1–X3** (autres objectifs, autres pays) | inchangés, après GF |
-| Multijoueur | en réserve ; le cas « humain qui réagit » est traité en garantie défensive (Prop. `human`), pas par un équilibre |
-| Contraintes C-1 à C-5 (objectif générique, pays/mode/politiques par pays/environnement en paramètre) | gardées ; C-5 devient la définition de ℬ (Déf. `def:opp`) |
-| Décisions du 2026-12-08 (registre ψ petit puis étendu ; 42 créneaux d'abord ; ε_eq 0,10 / 0,05 ; échéances 1946 final, 1944 essais) | inchangées |
-| Z_GER pré-1939 insensible à ψ ; valeur aberrante Z_GER 0,19 | à examiner (ouvert) |
-| Machine distante pour l'étape 2 | plus tard, après R5 |
-| Règles : une instance de jeu, pas de lancement de HOI4, progression lisible, ETA, push sans attribution | inchangées |
+## 4. Lots — Partie II Mathématiques
+| Lot | Contenu | État |
+|---|---|---|
+| T1 | outils statistiques (Wilson, Hoeffding, TOST, apparié, Bonferroni, CVaR) | ✅ 20 tests |
+| H1 | t_k, écart audité, ν̂, h_k, L_H, L_A, δ_k, borne de perte | ✅ 5 tests (+ distances vectorisées, 9 déc.) |
+| H3 | règle d'audit maximin + exploration ζ̂ | ✅ 6 tests ; constat : h_k insensible aux audits dans l'espace complet (concentration des distances) |
+| H2 | jeu planté sur Athena (ψ* caché) | ν=0 ✅ (608 parties, 2,5 h : ψ̂ à 0,01 et 0,02 de ψ*, erreur hors audit 0,0265→0,0047, perte 0 ; C1 jamais vrai à 3 parties/audit) ; ν>0 🔄 `nupos` en cours (ancien code de calibration) |
+| R1 | banc générique + calibration `psi_update.py` + tableau/figure dans le papier | ✅ |
+| R1b | banc générique, runs longs (48 itérations, D=3,6,12,24, ν=0 et 0,05, 10 répétitions, échelle log) | 🔄 en cours ; figure à ajouter au papier |
+| R2 | critère pénalisé contre minimax sous bruit (le minimax suit le bruit : ψ̂ à 0,15–0,23, et se dégrade avec N), vitesse mesurée contre B^{−1/(D+2)}, fréquence du certificat gap_k | ⏳ 15 min |
+| R3 | expansion de J par Morris, croissance des politiques, fausses alarmes mesurées | ⏳ 15 min |
+
+## 5. Lots — Partie III Recherche
+| Lot | Contenu | État |
+|---|---|---|
+| S1 | entonnoir à graines fraîches, intervalle de Hoeffding | ✅ 5 tests |
+| S2 | faisceau continu, conservé pour la comparaison | ✅ (existe) |
+| S3 | arbre à rollouts contre entonnoir, budget égal (porte GD) | ⏳ 🔒 ≈ 1 h 30 de calcul |
+| S4 | générateurs de candidats (LHS, CEM, MAP-Elites) | ✅ |
+| D3 | croissance adaptative (stagnation TOST, Morris, dégel, registre α) | ✅ 5 tests |
+
+## 6. Lots — Calcul
+| Lot | Contenu | État |
+|---|---|---|
+| P1 | profil et accélération du moteur | ✅ mesure faite : ≈ 58 % de l'interpréteur de scripts, aucun noyau dominant ; micro-optimisations sans gain ; `PYTHONHASHSEED=0` requis ; campagne 1936→1948 ≈ 35 min par cœur ; décision : pas de réécriture avant E |
+| P1b | diagnostics du pilote vectorisés (le profil du banc générique montrait 54 % du temps dans les distances en Python) | ✅ 9 déc., équivalence testée |
+| P2 | machine distante à beaucoup de cœurs, seulement pour la recherche sans jeu | 💤 après R5 |
+
+## 7. Lots — Avec le jeu (V6)
+| Lot | Contenu | État |
+|---|---|---|
+| E | Z2 (σ_H, 3 parties identiques ≈ 3,5 h de jeu), C1 compilation du pilote, C2 audit A0, N1 paix à politique égale, N3 combat isolé, N4 calibration ψ avec le registre, N5 paires métamorphiques, N6 σ̂_ψ et CVaR, N7 enveloppe P10–P90, itérations A_k pilotées par G1 ; **seule étape qui mesure ν et σ_H sur le vrai jeu** | ⏳ 🔒 ≈ 30 h de travail, jeu 20–40 h |
+| F1 | rejeu complet avec le moteur reproductible | ⏳ |
+| F2 | papier final : remplacer « leçons » par les résultats mesurés, lever les six `\tbv` | ⏳ 4 h |
+
+## 8. Extensions
+| Lot | Contenu | État |
+|---|---|---|
+| R4 | banc générique avec adversaires variables : ℬ, critères J^μ et J^rob, Prop. `opp` et `human`, couverture ε_ℬ, adversaire qui réagit | ⏳ 20 min |
+| NH1 | état du drapeau `historical` dans chaque module d'Athena | ⏳ 3 h, sans calcul |
+| NH2 | audit non historique A_nh, niveaux 0–3, δ_k séparé par mode | ⏳ 🔒 jeu 4–6 h |
+| NH3 | objectif adapté au non historique (cibles par proximité) | ⏳ à décider avec toi |
+| NH4 | recherche robuste sur deux environnements (pire cas ou moyenne) | ⏳ = lot A ci-dessous |
+| A | modèle d'adversaires d'Athena : modes d'IA, agressivité, choix de cibles, plans variables | ⏳ à chiffrer, après NH1 |
+| J | joueurs humains : bibliothèque de comportements types ; estimation de ε_ℬ sur parties enregistrées | 💤 dépend de données |
+| X1–X3 | autres objectifs (capitulation de la France…), autre pays (≈ 6 h + jeu 10–20 h par pays) | ⏳ après GF |
+| Multijoueur | équilibre de Nash approché ; le cas « humain qui réagit » est traité par la garantie défensive du papier | 💤 en réserve |
+| R5 | H2 refait avec `psi_update.py` (10 parties par audit), ν=0 puis ν>0, comparé au banc générique | ⏳ ≈ 2,5 h chacun (accord déjà donné pour H2) |
+
+Contraintes gardées (C-1 à C-5) : objectif générique ; pays, mode (`historical`) et politiques par pays en paramètre ; l'environnement figure dans l'identifiant de chaque résultat (C-5 = ℬ, Déf. `def:opp`). Hors périmètre : réseau résiduel qui absorbe un écart sans nom, réécriture complète du moteur avant mesure.
+
+## 9. Décisions de l'utilisateur (8 décembre) — inchangées
+Registre ψ : petit puis étendu (règle de croissance). 42 créneaux d'abord, extension quand la recherche stagne. ε_eq 0,10 en recherche, 0,05 en final. Échéances : 1946-01-01 pour le final, 1944-01-01 pour les essais de méthode. Accord avant S3 et avant tout H2 nouveau type de calcul numérique.
+
+## 10. Points ouverts
+Z_GER pré-1939 insensible à ψ ; valeur aberrante Z_GER 0,19 ; six `\tbv` rouges du papier ; registre automatique de tous les defines (proposé, non décidé) ; remplacer la grille de H2 par le programme linéaire (fait dans `psi_update.py`, pas encore relancé sur le moteur).
+
+## 11. Les 5 prochains lots
+1. **R1b** figure des runs longs (échelle log) → papier : en cours, ≈ 10 min.
+2. **R2** critère pénalisé, vitesse, fréquence du certificat : 15 min de calcul.
+3. **R3** Morris et croissance sur banc générique : 15 min.
+4. **R4** adversaires variables et humains : 20 min.
+5. **R5** H2 avec `psi_update.py` : ≈ 2,5 h ; **S3** (≈ 1 h 30) après ton accord.
+
+## 12. Estimations
+Travail restant sans jeu : R2–R4 ≈ 4 h, B3–B5 ≈ 3 h, NH1 3 h, A ≈ 6 h, F2 4 h. Avec le jeu : E ≈ 30 h de travail et 20–40 h de jeu, NH2 4–6 h, F1 plusieurs heures. Calcul sans jeu < 1 h pour R1–R4, ≈ 5 h pour R5 + S3.

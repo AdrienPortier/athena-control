@@ -74,3 +74,6 @@ Détail, durées et portes : `docs/PLAN_V8.md`. Papier : quatre parties, théor�
 
 ## 2026-12-09 : PLAN_V9
 - Banc générique (tools/generic_bench.py), hoi/psi_update.py (même procédure que le papier), sections Implémentation et Adversaires/humains dans le papier ; voir docs/PLAN_V9.md.
+
+## Plan V9 (remplace V8) — 2026-12-09
+Plan unique avec état par lot : docs/PLAN_V9.md (✅ fait, 🔄 en cours, ⏳ à faire, 🔒 accord requis, 💤 réserve). En cours : H2 nupos, runs longs du banc générique (R1b).
