@@ -18,47 +18,48 @@
 \contentsline {paragraph}{Extending the domain of the parameters.}{26}{section*.26}%
 \contentsline {paragraph}{Experiment 1: convergence from neutral parameters.}{27}{section*.27}%
 \contentsline {paragraph}{Experiment 2: the three calibration criteria.}{27}{section*.28}%
-\contentsline {paragraph}{Experiment 3: the measured error against the bound.}{27}{section*.29}%
+\contentsline {paragraph}{Experiment 3: the measured error against the bound.}{29}{section*.29}%
 \contentsline {paragraph}{Experiment 4: more games per audit.}{29}{section*.30}%
 \contentsline {paragraph}{Experiment 5: a missing mechanism.}{30}{section*.31}%
 \contentsline {paragraph}{Experiment 6: the loop against searching the game directly.}{31}{section*.32}%
-\contentsline {paragraph}{Experiment 7: audits cut at a shorter date.}{31}{section*.33}%
+\contentsline {paragraph}{Experiment 7: audits cut at a shorter date.}{32}{section*.33}%
 \contentsline {paragraph}{Experiment 8: paired comparisons.}{32}{section*.34}%
-\contentsline {paragraph}{Experiment 9: paired audits inside the loop.}{34}{section*.35}%
+\contentsline {paragraph}{Experiment 9: paired audits inside the loop.}{33}{section*.35}%
 \contentsline {paragraph}{Experiment 10: step 4 triggered by the loop itself.}{34}{section*.36}%
-\contentsline {paragraph}{Experiment 11: random cut dates of the tree.}{35}{section*.37}%
-\contentsline {paragraph}{Experiment 12: how to split the games of an iteration.}{36}{section*.38}%
+\contentsline {paragraph}{Experiment 11: random cut dates of the tree.}{36}{section*.37}%
+\contentsline {paragraph}{Experiment 12: how to split the games of an iteration.}{37}{section*.38}%
 \contentsline {paragraph}{Experiment 13: an opponent of uncertain behaviour.}{37}{section*.39}%
 \contentsline {paragraph}{Experiment 14: the rate in the number of games.}{38}{section*.40}%
-\contentsline {subsection}{\numberline {7.2}Synthetic control game}{39}{subsection.7.2}%
+\contentsline {paragraph}{Experiment 15: calibration by duels.}{39}{section*.41}%
+\contentsline {subsection}{\numberline {7.2}Synthetic control game}{40}{subsection.7.2}%
 \contentsline {subsection}{\numberline {7.3}Generic black box}{41}{subsection.7.3}%
-\contentsline {subsection}{\numberline {7.4}Checks of the code}{45}{subsection.7.4}%
+\contentsline {subsection}{\numberline {7.4}Checks of the code}{46}{subsection.7.4}%
 \contentsline {section}{\numberline {8}Discussion}{46}{section.8}%
-\contentsline {paragraph}{What is established and what is not.}{46}{section*.41}%
+\contentsline {paragraph}{What is established and what is not.}{46}{section*.42}%
 \contentsline {subsection}{\numberline {8.1}Other war games}{48}{subsection.8.1}%
-\contentsline {paragraph}{The class of problems.}{48}{section*.42}%
-\contentsline {paragraph}{Candidates.}{48}{section*.43}%
-\contentsline {paragraph}{What is game-independent and what is not.}{48}{section*.44}%
-\contentsline {paragraph}{Real conflicts are not a case of the method.}{48}{section*.45}%
+\contentsline {paragraph}{The class of problems.}{48}{section*.43}%
+\contentsline {paragraph}{Candidates.}{48}{section*.44}%
+\contentsline {paragraph}{What is game-independent and what is not.}{48}{section*.45}%
+\contentsline {paragraph}{Real conflicts are not a case of the method.}{48}{section*.46}%
 \contentsline {subsection}{\numberline {8.2}Directions}{49}{subsection.8.2}%
-\contentsline {paragraph}{1. Spend the audits on the ranking.}{49}{section*.46}%
-\contentsline {paragraph}{2. Audit what the simulator underestimates.}{49}{section*.47}%
-\contentsline {paragraph}{3. Human limits as a constraint on the policy.}{49}{section*.48}%
-\contentsline {paragraph}{4. Adaptive opponents and exploitability.}{49}{section*.49}%
-\contentsline {paragraph}{5. Value of information and reliance on the scripted AI.}{50}{section*.50}%
+\contentsline {paragraph}{1. Spend the audits on the ranking.}{49}{section*.47}%
+\contentsline {paragraph}{2. Audit what the simulator underestimates.}{49}{section*.48}%
+\contentsline {paragraph}{3. Human limits as a constraint on the policy.}{49}{section*.49}%
+\contentsline {paragraph}{4. Adaptive opponents and exploitability.}{49}{section*.50}%
+\contentsline {paragraph}{5. Value of information and reliance on the scripted AI.}{50}{section*.51}%
 \contentsline {section}{\numberline {A}Statistical complements}{51}{appendix.A}%
 \contentsline {section}{\numberline {B}The score of Germany, validation levels and optimum}{53}{appendix.B}%
 \contentsline {subsection}{\numberline {B.1}Validation levels}{55}{subsection.B.1}%
 \contentsline {subsection}{\numberline {B.2}Existence and non-uniqueness}{55}{subsection.B.2}%
 \contentsline {section}{\numberline {C}Implementation}{56}{appendix.C}%
-\contentsline {paragraph}{One driver, four evaluators.}{56}{section*.51}%
-\contentsline {paragraph}{Parameters.}{56}{section*.52}%
-\contentsline {paragraph}{Calibration.}{56}{section*.53}%
-\contentsline {paragraph}{Randomness and reproducibility.}{57}{section*.54}%
-\contentsline {paragraph}{Cost and parallelism.}{57}{section*.55}%
-\contentsline {paragraph}{Readable progress.}{57}{section*.56}%
-\contentsline {paragraph}{Missing parts.}{57}{section*.57}%
+\contentsline {paragraph}{One driver, four evaluators.}{56}{section*.52}%
+\contentsline {paragraph}{Parameters.}{56}{section*.53}%
+\contentsline {paragraph}{Calibration.}{56}{section*.54}%
+\contentsline {paragraph}{Randomness and reproducibility.}{57}{section*.55}%
+\contentsline {paragraph}{Cost and parallelism.}{57}{section*.56}%
+\contentsline {paragraph}{Readable progress.}{57}{section*.57}%
+\contentsline {paragraph}{Missing parts.}{57}{section*.58}%
 \contentsline {section}{\numberline {D}Definitions, examples and details}{57}{appendix.D}%
 \contentsline {section}{\numberline {E}Earlier experiments with the real game}{60}{appendix.E}%
 \contentsline {section}{\numberline {F}Figures}{61}{appendix.F}%
-\contentsline {paragraph}{How to read the figures.}{61}{section*.58}%
+\contentsline {paragraph}{How to read the figures.}{61}{section*.59}%
