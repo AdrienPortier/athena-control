@@ -1719,7 +1719,7 @@ Package rerunfilecheck Info: File `paper_outline.out' has not changed.
 Here is how much of TeX's memory you used:
  36260 strings out of 467441
  840687 string characters out of 5407591
- 1564434 words of memory out of 5000000
+ 1565434 words of memory out of 5000000
  64637 multiletter control sequences out of 15000+600000
  651282 words of font info for 98 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
@@ -1766,7 +1766,7 @@ cmsy8.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsf
 onts/cm/cmsy9.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/pub
 lic/amsfonts/symbols/msam10.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/f
 onts/type1/public/amsfonts/symbols/msbm10.pfb>
-Output written on paper_outline.pdf (76 pages, 4301047 bytes).
+Output written on paper_outline.pdf (76 pages, 4301144 bytes).
 PDF statistics:
  2264 PDF objects out of 2487 (max. 8388607)
  372 named destinations out of 1000 (max. 500000)
