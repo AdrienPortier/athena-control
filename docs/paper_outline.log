@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  9 DEC 2026 23:30
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  9 DEC 2026 23:32
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1158,121 +1158,120 @@ Package mdframed Info: mdframed detected package amsthm
  [8]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 273.
+(mdframed)              on input line 271.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 286.
+(mdframed)              on input line 283.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 290.
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 293.
+(mdframed)              on input line 296.
  [9]
-<figures/rank_example.png, id=348, 1011.78pt x 332.442pt>
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 300.
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 303.
+ [10]
+<figures/rank_example.png, id=360, 1011.78pt x 332.442pt>
 File: figures/rank_example.png Graphic file (type png)
 <use figures/rank_example.png>
-Package pdftex.def Info: figures/rank_example.png  used on input line 319.
+Package pdftex.def Info: figures/rank_example.png  used on input line 329.
 (pdftex.def)             Requested size: 446.13727pt x 146.58943pt.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 322.
-Package mdframed Info: Box was splittet wrong
- starting loop to iterate the splitting point
-(mdframed)              on input line 324.
- [10]
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 325.
+(mdframed)              on input line 332.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 335.
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 345.
  [11 <./figures/rank_example.png>]
+Package mdframed Info: Not enough space on this page on input line 354.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 350.
+(mdframed)              on input line 360.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 353.
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 357.
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 364.
-Package mdframed Info: Not enough space on this page on input line 372.
+(mdframed)              on input line 363.
+Package mdframed Info: Box was splittet wrong
+ starting loop to iterate the splitting point
+(mdframed)              on input line 365.
  [12]
-Package mdframed Info: Not enough space on this page on input line 372.
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 367.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 374.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 378.
+(mdframed)              on input line 384.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 386.
+(mdframed)              on input line 388.
 Package mdframed Info: Box was splittet wrong
  starting loop to iterate the splitting point
-(mdframed)              on input line 393.
+(mdframed)              on input line 395.
 
 [13]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 410.
+(mdframed)              on input line 396.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 413.
+(mdframed)              on input line 420.
  [14]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 424.
+(mdframed)              on input line 423.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 431.
+(mdframed)              on input line 434.
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 441.
  [15]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 454.
+(mdframed)              on input line 464.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 457.
+(mdframed)              on input line 467.
  [16]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 484.
+(mdframed)              on input line 494.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 487.
+(mdframed)              on input line 497.
+Package mdframed Info: Box was splittet wrong
+ starting loop to iterate the splitting point
+(mdframed)              on input line 504.
  [17]
-<figures/loop_diagram.png, id=520, 794.97pt x 433.62pt>
+<figures/loop_diagram.png, id=517, 794.97pt x 433.62pt>
 File: figures/loop_diagram.png Graphic file (type png)
 <use figures/loop_diagram.png>
-Package pdftex.def Info: figures/loop_diagram.png  used on input line 499.
+Package pdftex.def Info: figures/loop_diagram.png  used on input line 509.
 (pdftex.def)             Requested size: 409.71692pt x 223.48552pt.
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 503.
  [18 <./figures/loop_diagram.png>]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 513.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 524.
+(mdframed)              on input line 523.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 533.
-Package mdframed Info: Box was splittet wrong
- starting loop to iterate the splitting point
-(mdframed)              on input line 546.
+(mdframed)              on input line 534.
  [19]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 564.
+(mdframed)              on input line 543.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 575.
+(mdframed)              on input line 574.
 Package mdframed Info: Not enough space on this page on input line 580.
  [20]
 Package mdframed Info: Not enough space on this page on input line 580.
@@ -1281,327 +1280,318 @@ Package mdframed Info: mdframed detected package amsthm
 (mdframed)              on input line 585.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 596.
+(mdframed)              on input line 595.
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 606.
+Package mdframed Info: Not enough space on this page on input line 612.
  [21]
+Package mdframed Info: Not enough space on this page on input line 612.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 613.
+(mdframed)              on input line 623.
 
-[22]
+[22] [23]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 657.
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 663.
- [23]
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 670.
+(mdframed)              on input line 667.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 673.
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 680.
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 683.
  [24] [25]
-<figures/mini_method.png, id=662, 867.24pt x 614.295pt>
+<figures/mini_method.png, id=663, 867.24pt x 614.295pt>
 File: figures/mini_method.png Graphic file (type png)
 <use figures/mini_method.png>
-Package pdftex.def Info: figures/mini_method.png  used on input line 700.
+Package pdftex.def Info: figures/mini_method.png  used on input line 710.
 (pdftex.def)             Requested size: 450.69417pt x 319.24776pt.
- [26 <./figures/mini_method.png>]
-<figures/mini_extension_domain.png, id=671, 1084.05pt x 346.896pt>
+<figures/mini_extension_domain.png, id=665, 1084.05pt x 346.896pt>
 File: figures/mini_extension_domain.png Graphic file (type png)
 <use figures/mini_extension_domain.png>
 Package pdftex.def Info: figures/mini_extension_domain.png  used on input line 
-705.
+715.
 (pdftex.def)             Requested size: 450.69417pt x 144.2238pt.
-<figures/mini_neutral.png, id=674, 1084.05pt x 520.344pt>
+ [26] [27 <./figures/mini_method.png> <./figures/mini_extension_domain.png>]
+<figures/mini_neutral.png, id=684, 1084.05pt x 520.344pt>
 File: figures/mini_neutral.png Graphic file (type png)
 <use figures/mini_neutral.png>
-Package pdftex.def Info: figures/mini_neutral.png  used on input line 710.
+Package pdftex.def Info: figures/mini_neutral.png  used on input line 720.
 (pdftex.def)             Requested size: 450.69417pt x 216.33571pt.
-<figures/mini_criteria.png, id=677, 1084.05pt x 505.89pt>
+<figures/mini_criteria.png, id=687, 1084.05pt x 505.89pt>
 File: figures/mini_criteria.png Graphic file (type png)
 <use figures/mini_criteria.png>
-Package pdftex.def Info: figures/mini_criteria.png  used on input line 715.
+Package pdftex.def Info: figures/mini_criteria.png  used on input line 725.
 (pdftex.def)             Requested size: 450.69417pt x 210.32639pt.
- [27 <./figures/mini_extension_domain.png>] [28 <./figures/mini_neutral.png> <.
-/figures/mini_criteria.png>]
-<figures/mini_bound.png, id=697, 867.24pt x 578.16pt>
+ [28 <./figures/mini_neutral.png>]
+<figures/mini_bound.png, id=701, 867.24pt x 578.16pt>
 File: figures/mini_bound.png Graphic file (type png)
 <use figures/mini_bound.png>
-Package pdftex.def Info: figures/mini_bound.png  used on input line 720.
+Package pdftex.def Info: figures/mini_bound.png  used on input line 730.
 (pdftex.def)             Requested size: 432.48051pt x 288.32059pt.
- [29 <./figures/mini_bound.png>]
-<figures/mini_tight.png, id=710, 939.51pt x 346.896pt>
+<figures/mini_tight.png, id=705, 939.51pt x 346.896pt>
 File: figures/mini_tight.png Graphic file (type png)
 <use figures/mini_tight.png>
-Package pdftex.def Info: figures/mini_tight.png  used on input line 725.
+Package pdftex.def Info: figures/mini_tight.png  used on input line 735.
 (pdftex.def)             Requested size: 450.69417pt x 166.40761pt.
- [30 <./figures/mini_tight.png>]
-<figures/mini_extension.png, id=723, 1011.78pt x 332.442pt>
+ [29 <./figures/mini_criteria.png>] [30 <./figures/mini_bound.png> <./figures/m
+ini_tight.png>]
+<figures/mini_extension.png, id=726, 1011.78pt x 332.442pt>
 File: figures/mini_extension.png Graphic file (type png)
 <use figures/mini_extension.png>
-Package pdftex.def Info: figures/mini_extension.png  used on input line 730.
+Package pdftex.def Info: figures/mini_extension.png  used on input line 740.
 (pdftex.def)             Requested size: 450.69417pt x 148.08586pt.
-<figures/mini_search.png, id=725, 578.16pt x 375.804pt>
+ [31 <./figures/mini_extension.png>]
+<figures/mini_search.png, id=734, 578.16pt x 375.804pt>
 File: figures/mini_search.png Graphic file (type png)
 <use figures/mini_search.png>
-Package pdftex.def Info: figures/mini_search.png  used on input line 735.
-(pdftex.def)             Requested size: 386.96027pt x 251.52359pt.
- [31 <./figures/mini_extension.png>]
-<figures/mini_cut.png, id=736, 578.16pt x 375.804pt>
-File: figures/mini_cut.png Graphic file (type png)
-<use figures/mini_cut.png>
-Package pdftex.def Info: figures/mini_cut.png  used on input line 740.
+Package pdftex.def Info: figures/mini_search.png  used on input line 745.
 (pdftex.def)             Requested size: 386.96027pt x 251.52359pt.
  [32 <./figures/mini_search.png>]
-<figures/mini_paired.png, id=747, 578.16pt x 375.804pt>
+<figures/mini_cut.png, id=746, 578.16pt x 375.804pt>
+File: figures/mini_cut.png Graphic file (type png)
+<use figures/mini_cut.png>
+Package pdftex.def Info: figures/mini_cut.png  used on input line 750.
+(pdftex.def)             Requested size: 386.96027pt x 251.52359pt.
+<figures/mini_paired.png, id=748, 578.16pt x 375.804pt>
 File: figures/mini_paired.png Graphic file (type png)
 <use figures/mini_paired.png>
-Package pdftex.def Info: figures/mini_paired.png  used on input line 745.
+Package pdftex.def Info: figures/mini_paired.png  used on input line 755.
 (pdftex.def)             Requested size: 386.96027pt x 251.52359pt.
  [33 <./figures/mini_cut.png>]
-<figures/mini_paired_loop.png, id=756, 1084.05pt x 346.896pt>
+<figures/mini_paired_loop.png, id=757, 1084.05pt x 346.896pt>
 File: figures/mini_paired_loop.png Graphic file (type png)
 <use figures/mini_paired_loop.png>
-Package pdftex.def Info: figures/mini_paired_loop.png  used on input line 752.
+Package pdftex.def Info: figures/mini_paired_loop.png  used on input line 762.
 (pdftex.def)             Requested size: 450.69417pt x 144.2238pt.
  [34 <./figures/mini_paired.png>] [35 <./figures/mini_paired_loop.png>]
-<figures/mini_repair.png, id=773, 1084.05pt x 346.896pt>
+<figures/mini_repair.png, id=776, 1084.05pt x 346.896pt>
 File: figures/mini_repair.png Graphic file (type png)
 <use figures/mini_repair.png>
-Package pdftex.def Info: figures/mini_repair.png  used on input line 759.
+Package pdftex.def Info: figures/mini_repair.png  used on input line 769.
 (pdftex.def)             Requested size: 450.69417pt x 144.2238pt.
 
-[36 <./figures/mini_repair.png>]
-<figures/randcut.png, id=787, 831.105pt x 317.988pt>
+[36] [37 <./figures/mini_repair.png>]
+<figures/randcut.png, id=797, 831.105pt x 317.988pt>
 File: figures/randcut.png Graphic file (type png)
 <use figures/randcut.png>
-Package pdftex.def Info: figures/randcut.png  used on input line 764.
+Package pdftex.def Info: figures/randcut.png  used on input line 774.
 (pdftex.def)             Requested size: 455.24411pt x 174.18066pt.
-<figures/mini_tree_flat.png, id=790, 794.97pt x 303.534pt>
+<figures/mini_tree_flat.png, id=800, 794.97pt x 303.534pt>
 File: figures/mini_tree_flat.png Graphic file (type png)
 <use figures/mini_tree_flat.png>
-Package pdftex.def Info: figures/mini_tree_flat.png  used on input line 768.
+Package pdftex.def Info: figures/mini_tree_flat.png  used on input line 778.
 (pdftex.def)             Requested size: 455.24411pt x 173.82669pt.
- [37]
-<figures/mini_split.png, id=801, 794.97pt x 303.534pt>
+<figures/mini_split.png, id=802, 794.97pt x 303.534pt>
 File: figures/mini_split.png Graphic file (type png)
 <use figures/mini_split.png>
-Package pdftex.def Info: figures/mini_split.png  used on input line 774.
+Package pdftex.def Info: figures/mini_split.png  used on input line 784.
 (pdftex.def)             Requested size: 455.24411pt x 173.82669pt.
  [38 <./figures/randcut.png>]
-<figures/mini_adv.png, id=814, 722.7pt x 303.534pt>
+<figures/mini_adv.png, id=815, 722.7pt x 303.534pt>
 File: figures/mini_adv.png Graphic file (type png)
 <use figures/mini_adv.png>
-Package pdftex.def Info: figures/mini_adv.png  used on input line 780.
+Package pdftex.def Info: figures/mini_adv.png  used on input line 790.
 (pdftex.def)             Requested size: 409.71692pt x 172.0806pt.
-<figures/mini_rate.png, id=820, 505.89pt x 325.215pt>
+ [39 <./figures/mini_tree_flat.png>]
+<figures/mini_rate.png, id=829, 505.89pt x 325.215pt>
 File: figures/mini_rate.png Graphic file (type png)
 <use figures/mini_rate.png>
-Package pdftex.def Info: figures/mini_rate.png  used on input line 786.
+Package pdftex.def Info: figures/mini_rate.png  used on input line 796.
 (pdftex.def)             Requested size: 341.43307pt x 219.49576pt.
- [39 <./figures/mini_tree_flat.png>]
-<figures/mini_duels.png, id=833, 1011.78pt x 310.761pt>
+ [40 <./figures/mini_split.png>]
+<figures/mini_duel_cert.png, id=846, 542.025pt x 310.761pt>
+File: figures/mini_duel_cert.png Graphic file (type png)
+<use figures/mini_duel_cert.png>
+Package pdftex.def Info: figures/mini_duel_cert.png  used on input line 802.
+(pdftex.def)             Requested size: 341.43307pt x 195.76149pt.
+<figures/mini_duels.png, id=851, 1011.78pt x 310.761pt>
 File: figures/mini_duels.png Graphic file (type png)
 <use figures/mini_duels.png>
-Package pdftex.def Info: figures/mini_duels.png  used on input line 792.
+Package pdftex.def Info: figures/mini_duels.png  used on input line 806.
 (pdftex.def)             Requested size: 455.24411pt x 139.82692pt.
- [40 <./figures/mini_split.png>]
-<figures/mini_active.png, id=845, 1011.78pt x 310.761pt>
+ [41 <./figures/mini_adv.png>]
+<figures/mini_active.png, id=863, 1011.78pt x 310.761pt>
 File: figures/mini_active.png Graphic file (type png)
 <use figures/mini_active.png>
-Package pdftex.def Info: figures/mini_active.png  used on input line 798.
+Package pdftex.def Info: figures/mini_active.png  used on input line 812.
 (pdftex.def)             Requested size: 455.24411pt x 139.82692pt.
 
-Overfull \hbox (11.6076pt too wide) in paragraph at lines 806--818
+Overfull \hbox (11.6076pt too wide) in paragraph at lines 820--832
  [][] 
  []
 
-[41 <./figures/mini_adv.png>]
-<figures/r5_runs.png, id=858, 939.51pt x 332.442pt>
+[42 <./figures/mini_rate.png>] [43 <./figures/mini_duel_cert.png>]
+<figures/r5_runs.png, id=884, 939.51pt x 332.442pt>
 File: figures/r5_runs.png Graphic file (type png)
 <use figures/r5_runs.png>
-Package pdftex.def Info: figures/r5_runs.png  used on input line 825.
+Package pdftex.def Info: figures/r5_runs.png  used on input line 839.
 (pdftex.def)             Requested size: 455.24411pt x 161.08707pt.
- [42 <./figures/mini_rate.png>] [43 <./figures/mini_duels.png> <./figures/mini_
-active.png>]
-<figures/generic_convergence.png, id=877, 1011.78pt x 578.16pt>
+ [44 <./figures/mini_duels.png> <./figures/mini_active.png>]
+<figures/generic_convergence.png, id=895, 1011.78pt x 578.16pt>
 File: figures/generic_convergence.png Graphic file (type png)
 <use figures/generic_convergence.png>
-Package pdftex.def Info: figures/generic_convergence.png  used on input line 85
-1.
+Package pdftex.def Info: figures/generic_convergence.png  used on input line 86
+5.
 (pdftex.def)             Requested size: 455.24411pt x 260.14313pt.
- [44 <./figures/r5_runs.png>]
-<figures/certificate.png, id=892, 578.16pt x 332.442pt>
+ [45 <./figures/r5_runs.png>]
+<figures/certificate.png, id=909, 578.16pt x 332.442pt>
 File: figures/certificate.png Graphic file (type png)
 <use figures/certificate.png>
-Package pdftex.def Info: figures/certificate.png  used on input line 860.
+Package pdftex.def Info: figures/certificate.png  used on input line 874.
 (pdftex.def)             Requested size: 355.08984pt x 204.17415pt.
- [45 <./figures/generic_convergence.png>]
-<figures/cert_compare.png, id=908, 758.54591pt x 375.804pt>
+
+[46 <./figures/generic_convergence.png>]
+<figures/cert_compare.png, id=925, 758.54591pt x 375.804pt>
 File: figures/cert_compare.png Graphic file (type png)
 <use figures/cert_compare.png>
-Package pdftex.def Info: figures/cert_compare.png  used on input line 866.
+Package pdftex.def Info: figures/cert_compare.png  used on input line 880.
 (pdftex.def)             Requested size: 432.48051pt x 214.26212pt.
- [46 <./figures/certificate.png>] [47 <./figures/cert_compare.png>]
-<figures/alloc.png, id=934, 794.97pt x 303.534pt>
+ [47 <./figures/certificate.png>]
+[48 <./figures/cert_compare.png>]
+<figures/alloc.png, id=951, 794.97pt x 303.534pt>
 File: figures/alloc.png Graphic file (type png)
 <use figures/alloc.png>
-Package pdftex.def Info: figures/alloc.png  used on input line 875.
+Package pdftex.def Info: figures/alloc.png  used on input line 889.
 (pdftex.def)             Requested size: 455.24411pt x 173.82669pt.
 
-Underfull \hbox (badness 3439) in paragraph at lines 889--890
+Underfull \hbox (badness 3439) in paragraph at lines 903--904
 []\T1/cmr/m/n/10 two lo-cal rewrites of hot func-tions
  []
 
 
-Underfull \hbox (badness 1226) in paragraph at lines 906--906
+Underfull \hbox (badness 1226) in paragraph at lines 920--920
 \T1/cmr/m/n/10 con-stants; pre-dicts unau-
  []
 
 
-Underfull \hbox (badness 1436) in paragraph at lines 907--907
+Underfull \hbox (badness 1436) in paragraph at lines 921--921
 []\T1/cmr/m/n/10 Certificate is cor-rect but
  []
 
 
-Underfull \hbox (badness 1163) in paragraph at lines 910--910
+Underfull \hbox (badness 1163) in paragraph at lines 924--924
 []\T1/cmr/m/n/10 From neu-tral pa-ram-e-ters,
  []
 
 
-Underfull \hbox (badness 7740) in paragraph at lines 913--913
+Underfull \hbox (badness 7740) in paragraph at lines 927--927
 []\T1/cmr/m/n/10 detection and re-pair ob-served;
  []
 
 
-Underfull \hbox (badness 6876) in paragraph at lines 916--916
+Underfull \hbox (badness 6876) in paragraph at lines 930--930
 []\T1/cmr/m/n/10 Robust cri-te-rion against
  []
 
 
-Underfull \hbox (badness 3657) in paragraph at lines 917--917
+Underfull \hbox (badness 3657) in paragraph at lines 931--931
 []\T1/cmr/m/n/10 Rate in the num-ber of
  []
 
-[48 <./figures/alloc.png>]
-Overfull \vbox (496.64891pt too high) has occurred while \output is active []
+[49 <./figures/alloc.png>]
+Overfull \vbox (520.64891pt too high) has occurred while \output is active []
 
 
-[49]
-Underfull \hbox (badness 10000) in paragraph at lines 938--938
+[50]
+Underfull \hbox (badness 10000) in paragraph at lines 952--952
 []\T1/cmr/m/n/10 Other grand-strategy
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 938--938
+Underfull \hbox (badness 10000) in paragraph at lines 952--952
 \T1/cmr/m/n/10 games of the same
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 938--939
+Underfull \hbox (badness 10000) in paragraph at lines 952--953
 []\T1/cmr/m/n/10 different me-chan-ics,
  []
 
 
-Underfull \hbox (badness 2119) in paragraph at lines 939--940
+Underfull \hbox (badness 2119) in paragraph at lines 953--954
 []\T1/cmr/m/n/10 turn-based, so sim-
  []
 
 
-Underfull \hbox (badness 1137) in paragraph at lines 940--940
+Underfull \hbox (badness 1137) in paragraph at lines 954--954
 \T1/cmr/m/n/10 fi-cial in-ter-face ([][]Vinyals
  []
 
 
-Underfull \hbox (badness 1226) in paragraph at lines 940--941
+Underfull \hbox (badness 1226) in paragraph at lines 954--955
 []\T1/cmr/m/n/10 real time, huge ac-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 941--941
+Underfull \hbox (badness 10000) in paragraph at lines 955--955
 []\T1/cmr/m/it/10 Command: Mod-ern
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 941--942
+Underfull \hbox (badness 10000) in paragraph at lines 955--956
 []\T1/cmr/m/n/10 operational rather
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 942--942
+Underfull \hbox (badness 10000) in paragraph at lines 956--956
 []\T1/cmr/m/n/10 Board and table-top
  []
 
 
-Underfull \hbox (badness 3088) in paragraph at lines 943--943
+Underfull \hbox (badness 3088) in paragraph at lines 957--957
 []\T1/cmr/m/n/10 Professional cam-paign
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 943--943
+Underfull \hbox (badness 10000) in paragraph at lines 957--957
 []\T1/cmr/m/n/10 the high-resolution
  []
 
 
-Overfull \hbox (4.70218pt too wide) in paragraph at lines 934--946
+Overfull \hbox (4.70218pt too wide) in paragraph at lines 948--960
  [] 
  []
 
-[50] [51] [52]
+[51] [52] [53]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 976.
+(mdframed)              on input line 990.
 
-Underfull \hbox (badness 10000) in paragraph at lines 982--983
+Underfull \hbox (badness 10000) in paragraph at lines 996--997
 
  []
 
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 983.
+(mdframed)              on input line 997.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 989.
+(mdframed)              on input line 1003.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 995.
+(mdframed)              on input line 1009.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 998.
+(mdframed)              on input line 1012.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 1007.
+(mdframed)              on input line 1021.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 1010.
-Package mdframed Info: Not enough space on this page on input line 1012.
-[53
+(mdframed)              on input line 1024.
+Package mdframed Info: Not enough space on this page on input line 1026.
+[54
 
 ]
-Package mdframed Info: Not enough space on this page on input line 1012.
+Package mdframed Info: Not enough space on this page on input line 1026.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 1013.
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 1020.
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 1023.
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 1026.
-
-
-Package mdframed Warning: You got a bad break
-(mdframed)                because the last box will be empty
-(mdframed)                you have to change it manually
-(mdframed)                by changing the text, the space
-(mdframed)                or something else on input line 1033.
-
-[54]
+(mdframed)              on input line 1027.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 1034.
@@ -1611,18 +1601,36 @@ Package mdframed Info: mdframed detected package amsthm
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 1040.
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 1044.
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 1052.
- [55]
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 1060.
 
-Overfull \hbox (51.8105pt too wide) in paragraph at lines 1094--1095
+
+Package mdframed Warning: You got a bad break
+(mdframed)                because the last box will be empty
+(mdframed)                you have to change it manually
+(mdframed)                by changing the text, the space
+(mdframed)                or something else on input line 1047.
+
+[55]
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 1048.
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 1051.
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 1054.
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 1058.
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 1066.
+ [56]
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 1074.
+
+Overfull \hbox (51.8105pt too wide) in paragraph at lines 1108--1109
 []\T1/cmr/m/n/10.95 For the value $\OML/cmm/m/it/10.95 J$\T1/cmr/m/n/10.95 , th
 e same pol-icy was played on four seeds, with archived scores $\OT1/cmr/m/n/10.
 95 (0\OML/cmm/m/it/10.95 :\OT1/cmr/m/n/10.95 332\OML/cmm/m/it/10.95 ; \OT1/cmr/
@@ -1632,100 +1640,100 @@ m/n/10.95 0\OML/cmm/m/it/10.95 :\OT1/cmr/m/n/10.95 335\OML/cmm/m/it/10.95 ; \OT
 /10.95 ,
  []
 
-[56]
-Underfull \hbox (badness 10000) in paragraph at lines 1116--1116
+[57]
+Underfull \hbox (badness 10000) in paragraph at lines 1130--1130
 []\T1/cmr/m/n/10 Deterministic peace,
  []
 
 
-Underfull \hbox (badness 6396) in paragraph at lines 1118--1118
+Underfull \hbox (badness 6396) in paragraph at lines 1132--1132
 []\T1/cmr/m/n/10 Full his-tor-i-cal game,
  []
 
 
-Underfull \hbox (badness 2326) in paragraph at lines 1118--1118
+Underfull \hbox (badness 2326) in paragraph at lines 1132--1132
 []\T1/cmr/m/n/10 Several real runs against many
  []
 
 
-Underfull \hbox (badness 2644) in paragraph at lines 1119--1119
+Underfull \hbox (badness 2644) in paragraph at lines 1133--1133
 []\T1/cmr/m/n/10 Contrasting poli-cies re-played to
  []
 
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 1126.
+(mdframed)              on input line 1140.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 1138.
-[57]
-Package mdframed Info: Not enough space on this page on input line 1140.
+(mdframed)              on input line 1152.
+[58]
+Package mdframed Info: Not enough space on this page on input line 1154.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 1145.
- [58]
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 1177.
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 1180.
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 1183.
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 1186.
+(mdframed)              on input line 1159.
  [59]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 1193.
- [60] [61] [62] [63]
-Overfull \hbox (11.78001pt too wide) in paragraph at lines 1396--1397
+(mdframed)              on input line 1191.
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 1194.
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 1197.
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 1200.
+ [60]
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 1207.
+ [61] [62] [63] [64]
+Overfull \hbox (11.78001pt too wide) in paragraph at lines 1410--1411
  [][] 
  []
 
 
-LaTeX Warning: Float too large for page by 15.80829pt on input line 1496.
+LaTeX Warning: Float too large for page by 15.80829pt on input line 1510.
 
 
-Overfull \hbox (25.87161pt too wide) in paragraph at lines 1511--1512
+Overfull \hbox (25.87161pt too wide) in paragraph at lines 1525--1526
  [][] 
  []
 
-<figures/calibration_progress.png, id=1266, 975.645pt x 346.896pt>
+<figures/calibration_progress.png, id=1285, 975.645pt x 346.896pt>
 File: figures/calibration_progress.png Graphic file (type png)
 <use figures/calibration_progress.png>
 Package pdftex.def Info: figures/calibration_progress.png  used on input line 1
-576.
+590.
 (pdftex.def)             Requested size: 418.82375pt x 148.91359pt.
-Package pgfplots info on input line 1615: Using 'lua backend=false' for axis: x
+Package pgfplots info on input line 1629: Using 'lua backend=false' for axis: x
 mode=log unsupported (yet).
-<figures/r2a_penalized.png, id=1271, 1011.78pt x 317.988pt>
+<figures/r2a_penalized.png, id=1290, 1011.78pt x 317.988pt>
 File: figures/r2a_penalized.png Graphic file (type png)
 <use figures/r2a_penalized.png>
-Package pdftex.def Info: figures/r2a_penalized.png  used on input line 1628.
+Package pdftex.def Info: figures/r2a_penalized.png  used on input line 1642.
 (pdftex.def)             Requested size: 455.24411pt x 143.0787pt.
-<figures/r2b_rate.png, id=1272, 867.24pt x 317.988pt>
+<figures/r2b_rate.png, id=1291, 867.24pt x 317.988pt>
 File: figures/r2b_rate.png Graphic file (type png)
 <use figures/r2b_rate.png>
-Package pdftex.def Info: figures/r2b_rate.png  used on input line 1633.
+Package pdftex.def Info: figures/r2b_rate.png  used on input line 1647.
 (pdftex.def)             Requested size: 409.71692pt x 150.23071pt.
-<figures/identif_sweep.png, id=1273, 578.16pt x 332.442pt>
+<figures/identif_sweep.png, id=1292, 578.16pt x 332.442pt>
 File: figures/identif_sweep.png Graphic file (type png)
 <use figures/identif_sweep.png>
-Package pdftex.def Info: figures/identif_sweep.png  used on input line 1640.
+Package pdftex.def Info: figures/identif_sweep.png  used on input line 1654.
 (pdftex.def)             Requested size: 355.08984pt x 204.17415pt.
-<figures/adversary.png, id=1274, 650.43pt x 346.896pt>
+<figures/adversary.png, id=1293, 650.43pt x 346.896pt>
 File: figures/adversary.png Graphic file (type png)
 <use figures/adversary.png>
-Package pdftex.def Info: figures/adversary.png  used on input line 1647.
+Package pdftex.def Info: figures/adversary.png  used on input line 1661.
 (pdftex.def)             Requested size: 355.08984pt x 189.38539pt.
-[64] [65] [66] [67] [68] [69] [70 <./figures/calibration_progress.png>]
-[71] [72 <./figures/r2a_penalized.png>] [73 <./figures/r2b_rate.png> <./figures
-/identif_sweep.png>] [74 <./figures/adversary.png>] [75
+[65] [66] [67] [68] [69] [70] [71 <./figures/calibration_progress.png>]
+[72] [73 <./figures/r2a_penalized.png>] [74 <./figures/r2b_rate.png> <./figures
+/identif_sweep.png>] [75 <./figures/adversary.png>] [76
 
-] [76] [77] [78]
+] [77] [78] [79]
 (paper_outline.aux)
  ***********
 LaTeX2e <2026-06-01>
@@ -1735,10 +1743,10 @@ Package rerunfilecheck Info: File `paper_outline.out' has not changed.
 (rerunfilecheck)             Checksum: 874FE70822CEE549812A8136F3B821BA;2354.
  ) 
 Here is how much of TeX's memory you used:
- 36291 strings out of 467441
- 841440 string characters out of 5407591
- 1569244 words of memory out of 5000000
- 64661 multiletter control sequences out of 15000+600000
+ 36303 strings out of 467441
+ 841735 string characters out of 5407591
+ 1569912 words of memory out of 5000000
+ 64670 multiletter control sequences out of 15000+600000
  651282 words of font info for 98 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  92i,19n,94p,6360b,2274s stack positions out of 10000i,1000n,20000p,200000b,200000s
@@ -1784,9 +1792,9 @@ cmsy8.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsf
 onts/cm/cmsy9.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/pub
 lic/amsfonts/symbols/msam10.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/f
 onts/type1/public/amsfonts/symbols/msbm10.pfb>
-Output written on paper_outline.pdf (78 pages, 4752020 bytes).
+Output written on paper_outline.pdf (79 pages, 4824078 bytes).
 PDF statistics:
- 2295 PDF objects out of 2487 (max. 8388607)
- 379 named destinations out of 1000 (max. 500000)
- 280 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 2316 PDF objects out of 2487 (max. 8388607)
+ 382 named destinations out of 1000 (max. 500000)
+ 285 words of extra memory for PDF output out of 10000 (max. 10000000)
 
