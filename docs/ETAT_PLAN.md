@@ -71,3 +71,6 @@ Détail, durées et portes : `docs/PLAN_V8.md`. Papier : quatre parties, théor�
 - Nouvelle sous-section `sec:blackbox` : précision après chaque ajustement (prop:fit), vitesse B^{-1/(D+2)} (prop:rate), convergence du paramètre sous identifiabilité (prop:paramconv), certificat d'écart (prop:cert).
 
 - H2 nu0 terminé (608 parties, 2,5 h) : psi_hat=(1,24;1,13) pour psi*=(1,25;1,15), erreur sur politiques non auditées 0,0265 -> 0,0047, perte 0 ; C1 jamais vrai (3 parties par audit). Ajouté au papier (tab:planted0, fig:planted0).
+
+## 2026-12-09 : PLAN_V9
+- Banc générique (tools/generic_bench.py), hoi/psi_update.py (même procédure que le papier), sections Implémentation et Adversaires/humains dans le papier ; voir docs/PLAN_V9.md.

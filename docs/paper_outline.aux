@@ -26,9 +26,9 @@
 \newlabel{sec:obj}{{3}{4}{The objective for Germany}{section.3}{}}
 \newlabel{def:zger}{{3.1}{4}{Composite score $Z_{\mathrm {GER}}$}{definition.3.1}{}}
 \newlabel{prop:zger}{{3.2}{4}{Properties of $Z_{\mathrm {GER}}$}{proposition.3.2}{}}
-\@writefile{toc}{\contentsline {part}{II\hspace  {1em}Mathematical tools}{4}{part.2}\protected@file@percent }
 \citation{wilson1927}
 \citation{hoeffding1963}
+\@writefile{toc}{\contentsline {part}{II\hspace  {1em}Mathematical tools}{5}{part.2}\protected@file@percent }
 \newlabel{part:math}{{II}{5}{Mathematical tools}{part.2}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {4}Statistical tools}{5}{section.4}\protected@file@percent }
 \newlabel{sec:stat}{{4}{5}{Statistical tools}{section.4}{}}
@@ -40,14 +40,13 @@
 \newlabel{prop:select}{{4.6}{5}{Selection accuracy}{proposition.4.6}{}}
 \citation{dunn1961}
 \citation{schuirmann1987}
-\citation{smith2006}
 \@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Seeds needed so that all $K$ estimates are within $t$ with confidence $0.95$: $n=\ln (2K/\delta )/(2t^2)$ (Proposition~\ref {prop:union}), $\delta =0.05$. The cost is quadratic in $1/t$ and only logarithmic in $K$.}}{6}{figure.2}\protected@file@percent }
 \newlabel{fig:budget}{{2}{6}{Seeds needed so that all $K$ estimates are within $t$ with confidence $0.95$: $n=\ln (2K/\delta )/(2t^2)$ (Proposition~\ref {prop:union}), $\delta =0.05$. The cost is quadratic in $1/t$ and only logarithmic in $K$}{figure.2}{}}
 \newlabel{prop:paired}{{4.7}{6}{Paired differences}{proposition.4.7}{}}
 \newlabel{prop:bonf}{{4.8}{6}{Bonferroni}{proposition.4.8}{}}
 \newlabel{def:equiv}{{4.9}{6}{Equivalence}{definition.4.9}{}}
 \newlabel{prop:tost}{{4.10}{6}{Error control of equivalence}{proposition.4.10}{}}
-\newlabel{prop:curse}{{4.11}{6}{Winner's curse}{proposition.4.11}{}}
+\citation{smith2006}
 \citation{spearman1904}
 \citation{page1954}
 \citation{rockafellar2000}
@@ -63,14 +62,15 @@
 \citation{sacks1989}
 \@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Equivalence is shown, not assumed (Definition~\ref {def:equiv}, Proposition~\ref {prop:tost}). A wide interval around $0$ is inconclusive, not evidence of equivalence.}}{7}{figure.3}\protected@file@percent }
 \newlabel{fig:tost}{{3}{7}{Equivalence is shown, not assumed (Definition~\ref {def:equiv}, Proposition~\ref {prop:tost}). A wide interval around $0$ is inconclusive, not evidence of equivalence}{figure.3}{}}
+\newlabel{prop:curse}{{4.11}{7}{Winner's curse}{proposition.4.11}{}}
 \newlabel{def:spearman}{{4.12}{7}{Rank agreement}{definition.4.12}{}}
 \newlabel{def:cusum}{{4.13}{7}{Change detection}{definition.4.13}{}}
 \newlabel{def:cvar}{{4.14}{7}{Conditional value at risk}{definition.4.14}{}}
 \newlabel{def:halving}{{4.15}{7}{Best-arm identification}{definition.4.15}{}}
-\newlabel{def:heur}{{4.16}{7}{Search heuristics}{definition.4.16}{}}
 \citation{kearns2002}
 \citation{powell1964}
 \citation{kennedy2001}
+\newlabel{def:heur}{{4.16}{8}{Search heuristics}{definition.4.16}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {5}Alignment between the simulator and the game}{8}{section.5}\protected@file@percent }
 \newlabel{sec:align}{{5}{8}{Alignment between the simulator and the game}{section.5}{}}
 \newlabel{def:delta}{{5.1}{8}{Discrepancy}{definition.5.1}{}}
@@ -192,38 +192,65 @@
 \newlabel{cor:finite}{{11.9}{24}{Finite-$k$ bound, simultaneous in $k$}{corollary.11.9}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces The guarantees of the paper, with what each assumes. Only Theorem~\ref {thm:conv} relates convergence of the calibration to optimality; the others are one-shot (fixed $\delta $) or concern the growth rule.}}{25}{table.2}\protected@file@percent }
 \newlabel{tab:guar}{{2}{25}{The guarantees of the paper, with what each assumes. Only Theorem~\ref {thm:conv} relates convergence of the calibration to optimality; the others are one-shot (fixed $\delta $) or concern the growth rule}{table.2}{}}
-\@writefile{toc}{\contentsline {part}{V\hspace  {1em}Evidence: earlier experiments, checks and the planted game}{25}{part.5}\protected@file@percent }
-\newlabel{part:status}{{V}{25}{Evidence: earlier experiments, checks and the planted game}{part.5}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {12}Lessons from earlier experiments}{25}{section.12}\protected@file@percent }
-\newlabel{sec:status}{{12}{25}{Lessons from earlier experiments}{section.12}{}}
-\newlabel{rem:worked}{{12.1}{25}{What worked}{remark.12.1}{}}
-\newlabel{rem:failed}{{12.2}{26}{What did not work}{remark.12.2}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces Archived calibration progress of Athena against the game (earlier campaigns, noise from two games).}}{26}{figure.12}\protected@file@percent }
-\newlabel{fig:calib}{{12}{26}{Archived calibration progress of Athena against the game (earlier campaigns, noise from two games)}{figure.12}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {13}Checks of the machinery on toy and planted problems}{26}{section.13}\protected@file@percent }
-\newlabel{sec:checks}{{13}{26}{Checks of the machinery on toy and planted problems}{section.13}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {13.1}The planted game: a fake game to test the method}{26}{subsection.13.1}\protected@file@percent }
-\newlabel{sec:planted}{{13.1}{26}{The planted game: a fake game to test the method}{subsection.13.1}{}}
-\@writefile{toc}{\contentsline {paragraph}{Why it is needed.}{26}{section*.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{What the fake game is.}{26}{section*.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{The procedure.}{26}{section*.8}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {13}{\ignorespaces The planted-game experiment. The hidden engine is a copy of Athena with secret parameters; the method sees only the scores of the games it plays there. Only at the end is the secret revealed and compared with what the method found.}}{27}{figure.13}\protected@file@percent }
-\newlabel{fig:planted}{{13}{27}{The planted-game experiment. The hidden engine is a copy of Athena with secret parameters; the method sees only the scores of the games it plays there. Only at the end is the secret revealed and compared with what the method found}{figure.13}{}}
-\@writefile{toc}{\contentsline {paragraph}{Two cases.}{27}{section*.9}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{What it proves and what it does not.}{27}{section*.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {12}Implementation}{25}{section.12}\protected@file@percent }
+\newlabel{sec:impl}{{12}{25}{Implementation}{section.12}{}}
+\@writefile{toc}{\contentsline {paragraph}{One driver, four evaluators.}{25}{section*.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Parameters.}{25}{section*.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Calibration.}{26}{section*.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Randomness and reproducibility.}{26}{section*.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Cost and parallelism.}{26}{section*.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Readable progress.}{26}{section*.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{What the implementation does not yet do.}{26}{section*.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {13}Non-historical play and opposing players}{26}{section.13}\protected@file@percent }
+\newlabel{sec:adv}{{13}{26}{Non-historical play and opposing players}{section.13}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {13.1}Variable adversary plans}{26}{subsection.13.1}\protected@file@percent }
+\newlabel{def:opp}{{13.1}{26}{Opponent behaviour and robust values}{definition.13.1}{}}
+\newlabel{prop:opp}{{13.2}{27}{Transfer over opponent behaviours}{proposition.13.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {13.2}Human opponents}{27}{subsection.13.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The optimum is no longer an argmax over a fixed game.}{27}{section*.13}\protected@file@percent }
+\newlabel{def:cover}{{13.3}{27}{Coverage of a set of behaviours}{definition.13.3}{}}
+\newlabel{prop:human}{{13.4}{27}{Guarantee against an unmodelled human}{proposition.13.4}{}}
+\@writefile{toc}{\contentsline {paragraph}{Reactions are part of the policy.}{27}{section*.14}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{What is calibrated.}{28}{section*.15}\protected@file@percent }
+\@writefile{toc}{\contentsline {part}{V\hspace  {1em}Evidence: earlier experiments, checks and the planted game}{28}{part.5}\protected@file@percent }
+\newlabel{part:status}{{V}{28}{Evidence: earlier experiments, checks and the planted game}{part.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {14}Lessons from earlier experiments}{28}{section.14}\protected@file@percent }
+\newlabel{sec:status}{{14}{28}{Lessons from earlier experiments}{section.14}{}}
+\newlabel{rem:worked}{{14.1}{28}{What worked}{remark.14.1}{}}
+\newlabel{rem:failed}{{14.2}{28}{What did not work}{remark.14.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces Archived calibration progress of Athena against the game (earlier campaigns, noise from two games).}}{28}{figure.12}\protected@file@percent }
+\newlabel{fig:calib}{{12}{28}{Archived calibration progress of Athena against the game (earlier campaigns, noise from two games)}{figure.12}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {15}Checks of the machinery on toy and planted problems}{29}{section.15}\protected@file@percent }
+\newlabel{sec:checks}{{15}{29}{Checks of the machinery on toy and planted problems}{section.15}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {15.1}The planted game: a fake game to test the method}{29}{subsection.15.1}\protected@file@percent }
+\newlabel{sec:planted}{{15.1}{29}{The planted game: a fake game to test the method}{subsection.15.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{Why it is needed.}{29}{section*.16}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{What the fake game is.}{29}{section*.17}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The procedure.}{29}{section*.18}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Two cases.}{29}{section*.19}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{What it proves and what it does not.}{29}{section*.20}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {13}{\ignorespaces The planted-game experiment. The hidden engine is a copy of Athena with secret parameters; the method sees only the scores of the games it plays there. Only at the end is the secret revealed and compared with what the method found.}}{30}{figure.13}\protected@file@percent }
+\newlabel{fig:planted}{{13}{30}{The planted-game experiment. The hidden engine is a copy of Athena with secret parameters; the method sees only the scores of the games it plays there. Only at the end is the secret revealed and compared with what the method found}{figure.13}{}}
+\@writefile{toc}{\contentsline {paragraph}{Result, case $\nu =0$.}{31}{section*.21}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Planted game, $\nu =0$. The parameter error after four iterations is $0.01$ and $0.02$; the error of Athena on policies that were never audited falls by a factor $5.6$ (from $0.0265$ to $0.0047$, the order of the game noise). The policy found has value $0.638$ in the hidden engine, equal to the best of the $46$ reference policies.}}{31}{table.3}\protected@file@percent }
+\newlabel{tab:planted0}{{3}{31}{Planted game, $\nu =0$. The parameter error after four iterations is $0.01$ and $0.02$; the error of Athena on policies that were never audited falls by a factor $5.6$ (from $0.0265$ to $0.0047$, the order of the game noise). The policy found has value $0.638$ in the hidden engine, equal to the best of the $46$ reference policies}{table.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {14}{\ignorespaces Planted game, $\nu =0$: ten policies never audited. Athena with the calibrated $\hat  \psi $ (blue) lies on the diagonal, Athena with $\psi =1$ (red) underestimates every policy by about $0.03$.}}{31}{figure.14}\protected@file@percent }
+\newlabel{fig:planted0}{{14}{31}{Planted game, $\nu =0$: ten policies never audited. Athena with the calibrated $\hat \psi $ (blue) lies on the diagonal, Athena with $\psi =1$ (red) underestimates every policy by about $0.03$}{figure.14}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {15.2}A generic black box that runs in seconds}{31}{subsection.15.2}\protected@file@percent }
+\newlabel{sec:generic}{{15.2}{31}{A generic black box that runs in seconds}{subsection.15.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{The synthetic game.}{31}{section*.22}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Protocol.}{32}{section*.23}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {15}{\ignorespaces Generic black box, $20$ repetitions per curve (median and quartiles). Left: error on the parameter. Middle: supremum of $|J_{\mathrm  H}-J_{\mathrm  A}(\cdot ;\hat  \psi _k)|$ over $1500$ test policies. Right: regret of the returned policy; dashed: no calibration, dotted: direct search in the game with the same number of games. Top: $\nu =0$; bottom: $\nu =0.05$.}}{32}{figure.15}\protected@file@percent }
+\newlabel{fig:generic}{{15}{32}{Generic black box, $20$ repetitions per curve (median and quartiles). Left: error on the parameter. Middle: supremum of $|J_{\mathrm H}-J_{\mathrm A}(\cdot ;\hat \psi _k)|$ over $1500$ test policies. Right: regret of the returned policy; dashed: no calibration, dotted: direct search in the game with the same number of games. Top: $\nu =0$; bottom: $\nu =0.05$}{figure.15}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Generic black box, values after $8$ iterations ($2400$ games), medians over $20$ repetitions.}}{32}{table.4}\protected@file@percent }
+\newlabel{tab:generic}{{4}{32}{Generic black box, values after $8$ iterations ($2400$ games), medians over $20$ repetitions}{table.4}{}}
+\@writefile{toc}{\contentsline {paragraph}{Reading.}{32}{section*.24}\protected@file@percent }
 \bibcite{auer2002}{{1}{2002}{{Auer et~al.}}{{}}}
 \bibcite{chen2018}{{2}{2018}{{Chen et~al.}}{{}}}
-\@writefile{toc}{\contentsline {paragraph}{Result, case $\nu =0$.}{28}{section*.11}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Planted game, $\nu =0$. The parameter error after four iterations is $0.01$ and $0.02$; the error of Athena on policies that were never audited falls by a factor $5.6$ (from $0.0265$ to $0.0047$, the order of the game noise). The policy found has value $0.638$ in the hidden engine, equal to the best of the $46$ reference policies.}}{28}{table.3}\protected@file@percent }
-\newlabel{tab:planted0}{{3}{28}{Planted game, $\nu =0$. The parameter error after four iterations is $0.01$ and $0.02$; the error of Athena on policies that were never audited falls by a factor $5.6$ (from $0.0265$ to $0.0047$, the order of the game noise). The policy found has value $0.638$ in the hidden engine, equal to the best of the $46$ reference policies}{table.3}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {14}{\ignorespaces Planted game, $\nu =0$: ten policies never audited. Athena with the calibrated $\hat  \psi $ (blue) lies on the diagonal, Athena with $\psi =1$ (red) underestimates every policy by about $0.03$.}}{28}{figure.14}\protected@file@percent }
-\newlabel{fig:planted0}{{14}{28}{Planted game, $\nu =0$: ten policies never audited. Athena with the calibrated $\hat \psi $ (blue) lies on the diagonal, Athena with $\psi =1$ (red) underestimates every policy by about $0.03$}{figure.14}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Checks of the implemented machinery (all on toy or planted data, except the engine fingerprint and the profile).}}{29}{table.4}\protected@file@percent }
-\newlabel{tab:checks}{{4}{29}{Checks of the implemented machinery (all on toy or planted data, except the engine fingerprint and the profile)}{table.4}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {15}{\ignorespaces Fill distance of the audited set (relative to $N=2$) in the schema metric: 58 slots, mostly categorical (top two curves) against a 4-slot real subspace (bottom two). In the full space the distances concentrate near $0.5$ and neither rule reduces $h_N$ appreciably with at most $48$ audits; this is Remark~\ref {rem:convscope}(c).}}{29}{figure.15}\protected@file@percent }
-\newlabel{fig:fill}{{15}{29}{Fill distance of the audited set (relative to $N=2$) in the schema metric: 58 slots, mostly categorical (top two curves) against a 4-slot real subspace (bottom two). In the full space the distances concentrate near $0.5$ and neither rule reduces $h_N$ appreciably with at most $48$ audits; this is Remark~\ref {rem:convscope}(c)}{figure.15}{}}
 \bibcite{chebotar2019}{{3}{2019}{{Chebotar et~al.}}{{}}}
 \bibcite{chow2015}{{4}{2015}{{Chow et~al.}}{{}}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Checks of the implemented machinery (all on toy or planted data, except the engine fingerprint and the profile).}}{33}{table.5}\protected@file@percent }
+\newlabel{tab:checks}{{5}{33}{Checks of the implemented machinery (all on toy or planted data, except the engine fingerprint and the profile)}{table.5}{}}
 \bibcite{churchill2011}{{5}{2011}{{Churchill and Buro}}{{}}}
 \bibcite{deboer2005}{{6}{2005}{{de~Boer et~al.}}{{}}}
 \bibcite{kandasamy2016}{{7}{2016}{{Kandasamy et~al.}}{{}}}
@@ -235,6 +262,8 @@
 \bibcite{sacks1989}{{13}{1989}{{Sacks et~al.}}{{}}}
 \bibcite{tobin2017}{{14}{2017}{{Tobin et~al.}}{{}}}
 \bibcite{dunn1961}{{15}{1961}{{Dunn}}{{}}}
+\@writefile{lof}{\contentsline {figure}{\numberline {16}{\ignorespaces Fill distance of the audited set (relative to $N=2$) in the schema metric: 58 slots, mostly categorical (top two curves) against a 4-slot real subspace (bottom two). In the full space the distances concentrate near $0.5$ and neither rule reduces $h_N$ appreciably with at most $48$ audits; this is Remark~\ref {rem:convscope}(c).}}{34}{figure.16}\protected@file@percent }
+\newlabel{fig:fill}{{16}{34}{Fill distance of the audited set (relative to $N=2$) in the schema metric: 58 slots, mostly categorical (top two curves) against a 4-slot real subspace (bottom two). In the full space the distances concentrate near $0.5$ and neither rule reduces $h_N$ appreciably with at most $48$ audits; this is Remark~\ref {rem:convscope}(c)}{figure.16}{}}
 \bibcite{evendar2006}{{16}{2006}{{Even-Dar et~al.}}{{}}}
 \bibcite{jamieson2016}{{17}{2016}{{Jamieson and Talwalkar}}{{}}}
 \bibcite{kaelbling1998}{{18}{1998}{{Kaelbling et~al.}}{{}}}
@@ -253,4 +282,4 @@
 \bibcite{chaslot2008}{{31}{2008}{{Chaslot et~al.}}{{}}}
 \bibcite{chen2007}{{32}{2007}{{Chen}}{{}}}
 \bibcite{li2018}{{33}{2018}{{Li et~al.}}{{}}}
-\gdef \@abspage@last{31}
+\gdef \@abspage@last{35}

@@ -54,6 +54,7 @@ class Loop:
     play_many: Callable | None = None                     # optionnel : liste de (politique, graines) -> liste de listes de scores (parallèle)
     j_a_many: Callable | None = None                      # optionnel : (politiques, psi) -> liste de J_A (parallèle, avec cache)
     on_iteration: Callable[[dict], None] | None = None    # appelé après chaque itération avec l'entrée de journal (sortie intermédiaire lisible)
+    slots: list | None = None                             # métrique des politiques (None = schéma d'Athena ; sinon créneaux synthétiques)
     planted_ok: Callable[[], bool] | None = None          # C4 : résultat du contrôle sur jeu planté (H2) ; None = non vérifié (C4 faux)
     journal: list = field(default_factory=list)
     audits: list = field(default_factory=list)
@@ -67,7 +68,7 @@ class Loop:
             cands, theta = self.search(psi, k)                                                              # B3
             pool = list(cands) + list(self.explorers(k, rng))
             ja_pool = self.j_a_many(pool, psi) if self.j_a_many else [self.j_a(p, psi) for p in pool]
-            dist = lambda a, b: Q.policy_distance(a, b)
+            dist = lambda a, b: Q.policy_distance(a, b, self.slots)
             pick = audit_rule.select_audits(pool, self.audits, min(cfg.portfolio - 1, len(pool)), dist, ja=ja_pool, zeta=cfg.zeta)
             portfolio = [theta] + [pool[i] for i in pick]
             plays = [(pol, self.book.draw("search", cfg.n_audit_games, f"audit k={k}")) for pol in portfolio]   # B2
@@ -78,7 +79,7 @@ class Loop:
             psi = self.calibrate(self.audits, self.jh, psi)                                                 # B1
             ja = self.j_a_many(self.audits, psi) if self.j_a_many else [self.j_a(a, psi) for a in self.audits]
             probes = list(self.explorers(k + 1000, rng))[:60] or pool[:60]
-            rep = Q.report(self.audits, self.jh, ja, cfg.n_audit_games, probes, cfg.eps_opt, cfg.delta)
+            rep = Q.report(self.audits, self.jh, ja, cfg.n_audit_games, probes, cfg.eps_opt, cfg.delta, self.slots)
             tests = self._stop_tests(theta, psi, rep, k)
             self.journal.append(dict(k=k, psi=dict(psi), n_audits=len(self.audits), report=rep, tests=tests,
                                      theta_value=self.jh[-len(portfolio)], alpha_spent=0.0))

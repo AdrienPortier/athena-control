@@ -2,7 +2,7 @@
 \contentsline {part}{I\hspace {1em}Framework}{2}{part.1}%
 \contentsline {section}{\numberline {2}Setting}{2}{section.2}%
 \contentsline {section}{\numberline {3}The objective for Germany}{4}{section.3}%
-\contentsline {part}{II\hspace {1em}Mathematical tools}{4}{part.2}%
+\contentsline {part}{II\hspace {1em}Mathematical tools}{5}{part.2}%
 \contentsline {section}{\numberline {4}Statistical tools}{5}{section.4}%
 \contentsline {section}{\numberline {5}Alignment between the simulator and the game}{8}{section.5}%
 \contentsline {section}{\numberline {6}Validation levels}{9}{section.6}%
@@ -23,13 +23,31 @@
 \contentsline {subsection}{\numberline {10.2}Adaptive growth of both spaces}{19}{subsection.10.2}%
 \contentsline {section}{\numberline {11}Convergence of the calibrated simulator and near-optimality}{22}{section.11}%
 \contentsline {subsection}{\numberline {11.1}General properties of the black-box scheme: accuracy of each fit, rate, identifiability, certificate}{23}{subsection.11.1}%
-\contentsline {part}{V\hspace {1em}Evidence: earlier experiments, checks and the planted game}{25}{part.5}%
-\contentsline {section}{\numberline {12}Lessons from earlier experiments}{25}{section.12}%
-\contentsline {section}{\numberline {13}Checks of the machinery on toy and planted problems}{26}{section.13}%
-\contentsline {subsection}{\numberline {13.1}The planted game: a fake game to test the method}{26}{subsection.13.1}%
-\contentsline {paragraph}{Why it is needed.}{26}{section*.6}%
-\contentsline {paragraph}{What the fake game is.}{26}{section*.7}%
-\contentsline {paragraph}{The procedure.}{26}{section*.8}%
-\contentsline {paragraph}{Two cases.}{27}{section*.9}%
-\contentsline {paragraph}{What it proves and what it does not.}{27}{section*.10}%
-\contentsline {paragraph}{Result, case $\nu =0$.}{28}{section*.11}%
+\contentsline {section}{\numberline {12}Implementation}{25}{section.12}%
+\contentsline {paragraph}{One driver, four evaluators.}{25}{section*.6}%
+\contentsline {paragraph}{Parameters.}{25}{section*.7}%
+\contentsline {paragraph}{Calibration.}{26}{section*.8}%
+\contentsline {paragraph}{Randomness and reproducibility.}{26}{section*.9}%
+\contentsline {paragraph}{Cost and parallelism.}{26}{section*.10}%
+\contentsline {paragraph}{Readable progress.}{26}{section*.11}%
+\contentsline {paragraph}{What the implementation does not yet do.}{26}{section*.12}%
+\contentsline {section}{\numberline {13}Non-historical play and opposing players}{26}{section.13}%
+\contentsline {subsection}{\numberline {13.1}Variable adversary plans}{26}{subsection.13.1}%
+\contentsline {subsection}{\numberline {13.2}Human opponents}{27}{subsection.13.2}%
+\contentsline {paragraph}{The optimum is no longer an argmax over a fixed game.}{27}{section*.13}%
+\contentsline {paragraph}{Reactions are part of the policy.}{27}{section*.14}%
+\contentsline {paragraph}{What is calibrated.}{28}{section*.15}%
+\contentsline {part}{V\hspace {1em}Evidence: earlier experiments, checks and the planted game}{28}{part.5}%
+\contentsline {section}{\numberline {14}Lessons from earlier experiments}{28}{section.14}%
+\contentsline {section}{\numberline {15}Checks of the machinery on toy and planted problems}{29}{section.15}%
+\contentsline {subsection}{\numberline {15.1}The planted game: a fake game to test the method}{29}{subsection.15.1}%
+\contentsline {paragraph}{Why it is needed.}{29}{section*.16}%
+\contentsline {paragraph}{What the fake game is.}{29}{section*.17}%
+\contentsline {paragraph}{The procedure.}{29}{section*.18}%
+\contentsline {paragraph}{Two cases.}{29}{section*.19}%
+\contentsline {paragraph}{What it proves and what it does not.}{29}{section*.20}%
+\contentsline {paragraph}{Result, case $\nu =0$.}{31}{section*.21}%
+\contentsline {subsection}{\numberline {15.2}A generic black box that runs in seconds}{31}{subsection.15.2}%
+\contentsline {paragraph}{The synthetic game.}{31}{section*.22}%
+\contentsline {paragraph}{Protocol.}{32}{section*.23}%
+\contentsline {paragraph}{Reading.}{32}{section*.24}%

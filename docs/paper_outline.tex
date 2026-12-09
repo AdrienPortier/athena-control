@@ -77,7 +77,7 @@ Let $f_{\mathrm H}$ be a stochastic game, closed-source and slow to evaluate (\e
 
 % ======================================================================================
 \section{Introduction}\label{sec:intro}
-The game $f_{\mathrm H}$ is a program whose source is unavailable; one evaluation of a complete campaign takes about $60$~min, and the only programmatic interface is a log of state variables written by a script hook. We therefore cannot optimize over policies directly in $f_{\mathrm H}$. We build a simulator $f_{\mathrm A}$ from the game's script files, optimize in it, and bring the result back to the game. The question is then what can be \emph{guaranteed} about the transferred policy. The paper has five parts. Part~I establishes the framework: the objects (Section~\ref{sec:setting}) and the objective for Germany (Section~\ref{sec:obj}). Part~II gives the mathematical tools: the statistical tools (Section~\ref{sec:stat}), the transfer guarantee that relates the simulator to the game (Section~\ref{sec:align}), the validation levels (Section~\ref{sec:valid}) and the existence and non-uniqueness of the optimum (Section~\ref{sec:exist}). Part~III describes the parameter spaces, for the engine and for the strategy (Section~\ref{sec:param}), and, one by one, the search methods used to find the optimal policy inside the simulator (Section~\ref{sec:search}). Part~IV gives the two-loop method with its stopping criteria (Section~\ref{sec:loops}), the adaptive growth of both parameter sets, and the convergence theorem (Section~\ref{sec:conv}). Part~V reports what earlier experiments showed (Section~\ref{sec:status}) and the checks of the machinery on toy and planted problems (Section~\ref{sec:checks}). Every notion is defined before it is used, apart from this roadmap and the few pointers worded ``below'' or ``Part~X'', which announce a later result without using it.
+The game $f_{\mathrm H}$ is a program whose source is unavailable; one evaluation of a complete campaign takes about $60$~min, and the only programmatic interface is a log of state variables written by a script hook. We therefore cannot optimize over policies directly in $f_{\mathrm H}$. We build a simulator $f_{\mathrm A}$ from the game's script files, optimize in it, and bring the result back to the game. The question is then what can be \emph{guaranteed} about the transferred policy. The paper has five parts. Part~I establishes the framework: the objects (Section~\ref{sec:setting}) and the objective for Germany (Section~\ref{sec:obj}). Part~II gives the mathematical tools: the statistical tools (Section~\ref{sec:stat}), the transfer guarantee that relates the simulator to the game (Section~\ref{sec:align}), the validation levels (Section~\ref{sec:valid}) and the existence and non-uniqueness of the optimum (Section~\ref{sec:exist}). Part~III describes the parameter spaces, for the engine and for the strategy (Section~\ref{sec:param}), and, one by one, the search methods used to find the optimal policy inside the simulator (Section~\ref{sec:search}). Part~IV gives the two-loop method with its stopping criteria (Section~\ref{sec:loops}), the adaptive growth of both parameter sets, and the convergence theorem (Section~\ref{sec:conv}), then how the procedures are implemented (Section~\ref{sec:impl}) and what changes when the opponents are not historical or are human players (Section~\ref{sec:adv}). Part~V reports what earlier experiments showed (Section~\ref{sec:status}) and the checks of the machinery on a generic black box, a planted game and toy problems (Section~\ref{sec:checks}). Every notion is defined before it is used, apart from this roadmap and the few pointers worded ``below'' or ``Part~X'', which announce a later result without using it.
 
 Related work on build-order search in a commercial strategy game is \citet{churchill2011}; the present problem differs by the horizon (a whole campaign), by the presence of a second, authoritative evaluator ($f_{\mathrm H}$), and by an objective that depends on the player.
 
@@ -1004,6 +1004,70 @@ Thm.~\ref{thm:stop} & loss at most $2\delta_{\max}+2t$ on the candidates at stop
 \caption{The guarantees of the paper, with what each assumes. Only Theorem~\ref{thm:conv} relates convergence of the calibration to optimality; the others are one-shot (fixed $\delta$) or concern the growth rule.}\label{tab:guar}
 \end{table}
 
+% ======================================================================================
+
+\section{Implementation}\label{sec:impl}
+This section states how the procedures above are implemented, because a guarantee is only as good as the code that realizes its hypotheses. Each item names the module of the repository that carries it.
+
+\paragraph{One driver, four evaluators.} The two-loop procedure is implemented once (module \texttt{loop\_driver}) and knows neither the engine nor the game: it receives five functions: the search in the simulator, the value $J_{\mathrm A}(\cdot;\psi)$, the play of games in the evaluator $f_{\mathrm H}$, the calibration, and the generator of exploration candidates. The same driver therefore runs on four evaluators of increasing cost and decreasing control: a \emph{synthetic game} defined in closed form (seconds; described in the last part), a \emph{planted game} in which the hidden $f_{\mathrm H}$ is Athena with secret constants (hours; described in the last part), a replay of recorded games, and the real game. A result obtained on one evaluator says nothing beyond that evaluator, but a failure on a cheap one rules the method out before an expensive one is attempted.
+
+\paragraph{Parameters.} The registry $\mathcal R$ is a table (module \texttt{psi}) whose entries are read at the point of use inside the mechanics: a calibrated constant appears in the code only through the function that looks it up, so that $\psi=\mathbf 1$ reproduces the uncalibrated engine \emph{bit for bit}; this identity is a tested gate (reported in the last part). The slots of the strategy are generated from the decoder of the game's own choice menus (module \texttt{schema}), so that a slot cannot exist for a choice the game does not offer; the map slots$\to$strategy is tested to be the identity.
+
+\paragraph{Calibration.} Procedure~\ref{proc:psiupdate} is implemented in module \texttt{psi\_update}. With the worst-case criterion and an affine local model, step 4 is a \emph{linear program} in the variables $(d,\tau)$: minimize $\tau$ subject to $|\hat J_{\mathrm H}(a)-c_{a,0}-c_a^{\top}d|\le\tau$ for every audit $a$ and $\|d\|_\infty\le\rho$, $\psi$ inside its bounds. It is solved exactly, not on a grid. The verification of step 5 is a real re-simulation of all audits; if the audited residual does not decrease, the trust radius is halved and the step repeated. The planted-game run of the last part used an earlier implementation of the same step 4 on a grid of $71\times71$ points and without the halving; the two solve the same problem, and the generic benchmark uses the linear program.
+
+\paragraph{Randomness and reproducibility.} Every random draw of a game is a function of an integer seed; seeds are drawn from a register in which each seed has a \emph{role} (search, selection, test) and the roles are checked to be disjoint (module \texttt{seed\_roles}); this is what makes the statements of Part II about fresh data true of the code. Results are hashed; a run is reproducible only with the interpreter hash seed fixed, which is part of the command line recorded with the run.
+
+\paragraph{Cost and parallelism.} One simulated campaign takes about $100$\,s; the cost of a run is the number of campaigns times this. Two measures keep it low: common seeds across the candidates or across the design points of the calibration (which makes differences, not levels, the quantities estimated), and parallel evaluation of independent campaigns with a cache keyed on the policy, the seed and $\psi$. Micro-optimization of the engine gave no measurable gain (last part).
+
+\paragraph{Readable progress.} A run that takes more than a few minutes writes after every iteration one line of a journal (the estimate $\hat\psi_k$, the audited discrepancy, the bounds $t_k,h_k,\delta_k$, the five stopping tests, games played, time) and updates a progress display. A long run is therefore never a black box for its user.
+
+\paragraph{What the implementation does not yet do.} The expansion of $J$ by the Morris ranking and the penalized calibration are specified (Procedure~\ref{proc:expand}, Definition~\ref{def:pen}) but have not been exercised on the engine; the audit rule uses the schema distance, which concentrates in high dimension (last part).
+
+% ======================================================================================
+
+\section{Non-historical play and opposing players}\label{sec:adv}
+Up to here the opponents of the player were a part of the random element $\xi$: their decisions are produced by the scripted behaviour of the game, with the seed fixing the draws. Two features of the intended use break this reading, and each needs a statement of what is guaranteed.
+
+\subsection{Variable adversary plans}
+In a non-historical game the other countries do not follow the history: their alliances, wars and strategic orientation vary from one game to the next. The behaviour of the opponents is therefore an object that the player's value depends on, not noise to be averaged away without a model.
+
+\begin{definition}[Opponent behaviour and robust values]\label{def:opp}
+Let $\mathcal B$ be a set of \emph{opponent behaviours}: each $\beta\in\mathcal B$ fixes the decision rules of the other countries (for the scripted game, a mode of the game's own artificial intelligence and the parameters of its aggressiveness and target choice; for human players, see below). The game is $f_{\mathrm H}(\theta,\beta,\xi)$ and the value $J(\theta,\beta)\triangleq\Ex_\xi[Z]$. For a law $\mu$ on $\mathcal B$ and an objective $\omega$ the two criteria are
+\[
+J^{\mu}(\theta)\triangleq\Ex_{\beta\sim\mu}J(\theta,\beta),\qquad J^{\mathrm{rob}}(\theta)\triangleq\min_{\beta\in\mathcal B}J(\theta,\beta).
+\]
+\end{definition}
+
+\begin{proposition}[Transfer over opponent behaviours]\label{prop:opp}
+Suppose $\sup_{\theta\in\Theta,\ \beta\in\mathcal B}\bigl|J_{\mathrm H}(\theta,\beta)-J_{\mathrm A}(\theta,\beta;\psi)\bigr|\le\delta$. Then for both criteria, $\bigl|J^{\bullet}_{\mathrm H}(\theta)-J^{\bullet}_{\mathrm A}(\theta;\psi)\bigr|\le\delta$ for all $\theta$, and the policy $\hat\theta$ maximizing the criterion in the simulator satisfies $J^{\bullet}_{\mathrm H}(\hat\theta)\ge\sup_\Theta J^{\bullet}_{\mathrm H}-2\delta-\varepsilon$.
+\end{proposition}
+\begin{proof}
+The mean over $\mu$ is linear and the minimum over $\mathcal B$ is $1$-Lipschitz for the sup norm, so the discrepancy of the criterion is at most $\delta$ in both cases; the rest is Theorem~\ref{thm:sim} applied to the criterion.
+\end{proof}
+\noindent What changes is the \emph{space on which the discrepancy must be controlled}: the audited points are now pairs $(a,\beta)$, the fill distance is measured in $\Theta\times\mathcal B$, and in the rate of Proposition~\ref{prop:rate} the dimension $D$ becomes $D+D_{\mathcal B}$. Opponent diversity is therefore paid for in audits: the calibration must hold across behaviours, not on one of them, which is a reason to keep $\mathcal B$ low-dimensional and to audit behaviours that differ most (the audit rule of Section~\ref{sec:loops} applied to $\Theta\times\mathcal B$).
+
+\subsection{Human opponents}
+A human opponent is not a draw from a fixed scripted behaviour: the human \emph{reacts} to the player's policy and learns it over repeated games. Two consequences.
+
+\paragraph{The optimum is no longer an argmax over a fixed game.} If the opponent best-responds to $\theta$, the relevant value is $\min_{\beta\in\mathrm{BR}(\theta)}J(\theta,\beta)$ with $\mathrm{BR}(\theta)$ the set of behaviours that are best responses, a bilevel problem. We do not solve it. We guarantee a value against all behaviours of a set $\mathcal B$ (the criterion $J^{\mathrm{rob}}$), which contains any best response lying in $\mathcal B$, and we state what is lost when the human is outside $\mathcal B$.
+
+\begin{definition}[Coverage of a set of behaviours]\label{def:cover}
+For a behaviour $\beta_{\mathrm h}$ not in $\mathcal B$, its \emph{coverage error} is $\varepsilon_{\mathcal B}(\beta_{\mathrm h})\triangleq\min_{\beta\in\mathcal B}\sup_{\theta\in\Theta}|J_{\mathrm H}(\theta,\beta_{\mathrm h})-J_{\mathrm H}(\theta,\beta)|$: how far the value function against $\beta_{\mathrm h}$ is from the one against the closest behaviour of $\mathcal B$.
+\end{definition}
+
+\begin{proposition}[Guarantee against an unmodelled human]\label{prop:human}
+For every $\beta_{\mathrm h}$ and every $\theta$, $J_{\mathrm H}(\theta,\beta_{\mathrm h})\ge J^{\mathrm{rob}}_{\mathrm H}(\theta)-\varepsilon_{\mathcal B}(\beta_{\mathrm h})$. Hence the policy of Proposition~\ref{prop:opp} for $J^{\mathrm{rob}}$ obtains against $\beta_{\mathrm h}$ at least $\sup_\Theta J^{\mathrm{rob}}_{\mathrm H}-2\delta-\varepsilon-\varepsilon_{\mathcal B}(\beta_{\mathrm h})$.
+\end{proposition}
+\begin{proof}
+Let $\beta^\circ$ attain the minimum in the definition of $\varepsilon_{\mathcal B}(\beta_{\mathrm h})$. Then $J_{\mathrm H}(\theta,\beta_{\mathrm h})\ge J_{\mathrm H}(\theta,\beta^\circ)-\varepsilon_{\mathcal B}\ge J^{\mathrm{rob}}_{\mathrm H}(\theta)-\varepsilon_{\mathcal B}$; apply Proposition~\ref{prop:opp} for the second statement.
+\end{proof}
+\noindent The guarantee is a robust, defensive one: it is the price of ignorance of the human, and it is conservative whenever the human is weaker than the worst behaviour of $\mathcal B$. $\varepsilon_{\mathcal B}$ is not observable without games against humans; it is the quantity that recorded human games would estimate.
+
+\paragraph{Reactions are part of the policy.} A policy that fixes its choices in advance is exploitable by an adaptive opponent. The policy $\theta$ of Definition~\ref{def:value} therefore includes \emph{rules of reaction}: the choices are functions $\pi_\theta(o_t)$ of the filtered observation of the state (Definition~\ref{def:pomdp}), for example a rule that changes the production mix when the opponent's observed forces change. What the framework adds to ``determining what the artificial intelligence would choose'' is thus twofold: the \emph{value} is computed against a set of opponents rather than against the script, and the \emph{policy space} contains conditional rules, so that the optimum is a strategy in the game-theoretic sense and not a fixed build order.
+
+\paragraph{What is calibrated.} The engine constants $\psi$ describe the mechanics, which do not depend on who plays; they are calibrated once, on games against scripted behaviours. The behaviour of the human is not a constant of the code and cannot be fitted by $\psi$: it enters through $\mathcal B$ and through the audits of pairs $(a,\beta)$. Estimating a law $\mu$ of the human players from logs of their games is a separate statistical problem that we do not address here.
+
+
 \part{Evidence: earlier experiments, checks and the planted game}\label{part:status}
 
 \section{Lessons from earlier experiments}\label{sec:status}
@@ -1025,7 +1089,7 @@ The numerical campaigns run before this formalization are exploratory: wartime r
 
 \section{Checks of the machinery on toy and planted problems}\label{sec:checks}
 The components of Parts~I--III were implemented and tested before any large campaign. These checks concern \emph{the code and the statistics}, on toy functions or on the unchanged engine; they are not results about the game, and they are not evidence that Assumption~\ref{ass:conv} holds. The planted-game experiment (a hidden engine playing the role of $f_{\mathrm H}$, with $\nu=0$ and $\nu>0$) is the numerical test of Theorem~\ref{thm:conv}; its results are given below for $
-u=0$.
+u=0$; a cheaper and repeatable test on a generic black box follows it.
 
 \subsection{The planted game: a fake game to test the method}\label{sec:planted}
 \paragraph{Why it is needed.} The method claims that, for a fixed objective, calibrating Athena on audits in the game and optimizing in Athena ends with a policy that is nearly optimal in the game (Theorem~\ref{thm:conv}). We cannot check this claim on the real game, because we do not know the best policy of the real game and each real game costs about an hour. We therefore build a \emph{fake game} whose rules we know completely, run the whole method against it as if it were the real game, and compare the outcome with the truth that we planted.
@@ -1093,6 +1157,37 @@ iteration 3 estimate $\hat\psi$ & 1.24 & 1.13 & 0.0047\\
 \end{figure}
 
 \noindent\emph{What this shows and what it does not.} The loop recovered the hidden parameters to within $2\%$ and removed $83\%$ of the error of the simulator on unaudited policies, with only $16$ audited policies, as Theorem~\ref{thm:conv} predicts when $\nu=0$. It does \emph{not} show that the stopping tests are satisfiable at this budget: with $3$ games per audit $t_k\approx1$ (Hoeffding), so $\delta_k\approx2$ and C1 stays false at every iteration, although the observed discrepancy is $0.014$. The bound is vacuous, the estimate is not: this is the gap between the worst case and the observed behaviour that Section~\ref{sec:blackbox} describes. The case $\nu>0$ has not been run yet.
+
+
+\subsection{A generic black box that runs in seconds}\label{sec:generic}
+The planted game of the previous subsection uses the full engine: it takes hours, only two constants are secret, and the result depends on a large program. It illustrates the method on the real simulator, but it cannot be replicated cheaply and cannot be repeated enough times to give statistics. We therefore test the method, exactly as implemented (Section~\ref{sec:impl}), on a \emph{synthetic black box} that is cheap, closed-form and fully specified.
+
+\paragraph{The synthetic game.} The policy is a vector $u\in[0,1]^D$. The simulator is $J_{\mathrm A}(u;\psi)=0.9\exp\bigl(-\tfrac1D\sum_i a_i(\psi)\,(u_i-c_i-(\psi_3-1)d_i)^2\bigr)$, with $a_i=\alpha_i\psi_1$ on the first half of the coordinates and $a_i=\alpha_i\psi_2$ on the second half; $\alpha,c,d$ are drawn once per repetition. The game is $J_{\mathrm H}(u)=J_{\mathrm A}(u;\psi^\star)+\nu\,b(u)$ with a hidden $\psi^\star=(1.5,0.6,1.8)$ and a bump $b$, $|b|\le1$, outside the family; one \emph{game} returns $\min(1,\max(0,J_{\mathrm H}(u)+0.15\,\varepsilon))$ with $\varepsilon$ standard normal. Because $J_{\mathrm H}$ is known in closed form, the regret of the returned policy and the supremum discrepancy over $1500$ random policies are computed \emph{exactly}, not estimated. The case $\nu=0$ satisfies realizability (R); $\nu=0.05$ violates it by a known amount. The parameter $\psi$ shifts the location of the optimum, so that a wrong $\psi$ costs value ($\psi=\mathbf 1$ loses about $0.13$).
+
+\paragraph{Protocol.} Two-loop driver of Section~\ref{sec:loops} with the calibration of Procedure~\ref{proc:psiupdate} (linear program, trust region $0.3$, halving), $6$ audited policies per iteration, $50$ games per audit, $8$ iterations ($B=2400$ games in the black box), $D\in\{3,6,12\}$, $\nu\in\{0,0.05\}$, $20$ independent repetitions per case (different hidden structure and seeds). Baselines with the same budget of $B$ games: (i) \emph{no calibration}, the optimum of $J_{\mathrm A}(\cdot;\mathbf 1)$; (ii) \emph{direct search}, $B/50$ random policies played in the game and the best estimate retained. Command: \texttt{tools/generic\_bench.py}; about $3$ minutes in total.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{generic_convergence.png}
+\caption{Generic black box, $20$ repetitions per curve (median and quartiles). Left: error on the parameter. Middle: supremum of $|J_{\mathrm H}-J_{\mathrm A}(\cdot;\hat\psi_k)|$ over $1500$ test policies. Right: regret of the returned policy; dashed: no calibration, dotted: direct search in the game with the same number of games. Top: $\nu=0$; bottom: $\nu=0.05$.}\label{fig:generic}
+\end{figure}
+
+\begin{table}[htbp]\centering\small
+\begin{tabular}{@{}cccccc c@{}}
+\hline
+$D$ & $\nu$ & $\|\hat\psi-\psi^\star\|_\infty$ & sup discrepancy & regret & regret, no calibr. & regret, direct\\
+\hline
+3 & 0.00 & 0.194 & 0.043 & 0.002 & 0.124 & 0.028\\
+3 & 0.05 & 0.192 & 0.093 & 0.030 & 0.138 & 0.035\\
+6 & 0.00 & 0.154 & 0.036 & 0.001 & 0.134 & 0.066\\
+6 & 0.05 & 0.202 & 0.099 & 0.021 & 0.167 & 0.074\\
+12 & 0.00 & 0.189 & 0.042 & 0.001 & 0.138 & 0.135\\
+12 & 0.05 & 0.231 & 0.092 & 0.039 & 0.167 & 0.176\\
+\hline
+\end{tabular}
+\caption{Generic black box, values after $8$ iterations ($2400$ games), medians over $20$ repetitions.}\label{tab:generic}
+\end{table}
+
+\paragraph{Reading.} (a) \emph{Values converge, as the theorem states.} For $\nu=0$ the supremum discrepancy falls from $0.2$--$0.25$ to about $0.04$, which is the noise level of $50$ games, and the regret falls to $0.001$--$0.002$ within four iterations for every $D$; without calibration it stays at $0.12$--$0.14$. (b) \emph{With $\nu=0.05$ the floor is the model error.} The supremum discrepancy stops near $0.09$--$0.10$, consistent with $\nu+2t_k$ rather than with zero (Theorem~\ref{thm:conv}(i)); the regret stops at $0.02$--$0.04$, well within the bound $2\delta_k$. More audits would not remove it, which is what Remark~\ref{rem:convscope}(b) says. (c) \emph{The simulator pays off as the dimension grows.} At the same budget, direct search loses $0.03$ for $D=3$, $0.07$ for $D=6$ and $0.14$ for $D=12$, while the calibrated method has regret $0.001$ for $\nu=0$: this is the rate of Proposition~\ref{prop:rate} seen from the other side, since the calibration has $3$ unknowns whatever $D$ is, while the direct search has $D$. For $D=3$ with $\nu=0.05$ direct search is as good as the method: with a model error of $0.05$ and a cheap-to-search space, the simulator gives no advantage. (d) \emph{The parameter is not recovered as precisely as the values.} $\|\hat\psi-\psi^\star\|_\infty$ stays at $0.15$--$0.23$: with noisy audits, the worst-case criterion fits the noise of the largest residual, and $\psi_1,\psi_2$ are weakly identified (small constant $s$ in Proposition~\ref{prop:paramconv}); this is the case that motivates the penalized criterion, which is not used here.
 
 \begin{table}[htbp]\centering\small
 \begin{tabular}{@{}p{3.3cm}p{5.2cm}p{6.2cm}@{}}
