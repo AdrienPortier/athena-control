@@ -1,32 +1,34 @@
 \contentsline {section}{\numberline {1}Introduction}{2}{section.1}%
 \contentsline {part}{I\hspace {1em}Framework}{2}{part.1}%
-\contentsline {section}{\numberline {2}Setting}{3}{section.2}%
+\contentsline {section}{\numberline {2}Setting}{2}{section.2}%
 \contentsline {section}{\numberline {3}The objective for Germany}{4}{section.3}%
-\contentsline {section}{\numberline {4}Parameter spaces: calibration of the engine and strategy of the player}{4}{section.4}%
-\contentsline {subsection}{\numberline {4.1}Parameters of the engine}{4}{subsection.4.1}%
-\contentsline {subsection}{\numberline {4.2}How $\psi $ is determined at the next iteration}{5}{subsection.4.2}%
-\contentsline {paragraph}{The objects.}{6}{section*.2}%
-\contentsline {paragraph}{What $\hat \psi _{k+1}$ must do.}{6}{section*.3}%
-\contentsline {paragraph}{From iteration $k$ to $k+1$.}{7}{section*.4}%
-\contentsline {paragraph}{Status of the implementation.}{7}{section*.5}%
-\contentsline {subsection}{\numberline {4.3}Parameters of the strategy}{7}{subsection.4.3}%
-\contentsline {subsection}{\numberline {4.4}How the two sets interact}{8}{subsection.4.4}%
-\contentsline {subsection}{\numberline {4.5}Adaptive growth of both spaces}{8}{subsection.4.5}%
-\contentsline {section}{\numberline {5}The two-loop procedure}{11}{section.5}%
-\contentsline {section}{\numberline {6}Validation levels}{12}{section.6}%
-\contentsline {part}{II\hspace {1em}Mathematical properties}{12}{part.2}%
-\contentsline {section}{\numberline {7}Statistical tools}{12}{section.7}%
-\contentsline {section}{\numberline {8}Alignment between the simulator and the game}{16}{section.8}%
-\contentsline {section}{\numberline {9}Convergence of the calibrated simulator and near-optimality}{17}{section.9}%
-\contentsline {section}{\numberline {10}Existence and non-uniqueness}{19}{section.10}%
-\contentsline {part}{III\hspace {1em}Search methods}{19}{part.3}%
-\contentsline {section}{\numberline {11}Search inside the simulator}{19}{section.11}%
-\contentsline {part}{IV\hspace {1em}What earlier experiments showed}{22}{part.4}%
-\contentsline {section}{\numberline {12}Lessons from earlier experiments}{22}{section.12}%
-\contentsline {section}{\numberline {13}Checks of the machinery on toy and planted problems}{22}{section.13}%
-\contentsline {subsection}{\numberline {13.1}The planted game: a fake game to test the method}{23}{subsection.13.1}%
-\contentsline {paragraph}{Why it is needed.}{23}{section*.6}%
-\contentsline {paragraph}{What the fake game is.}{23}{section*.7}%
-\contentsline {paragraph}{The procedure.}{23}{section*.8}%
-\contentsline {paragraph}{Two cases.}{23}{section*.9}%
-\contentsline {paragraph}{What it proves and what it does not.}{23}{section*.10}%
+\contentsline {part}{II\hspace {1em}Mathematical tools}{4}{part.2}%
+\contentsline {section}{\numberline {4}Statistical tools}{5}{section.4}%
+\contentsline {section}{\numberline {5}Alignment between the simulator and the game}{8}{section.5}%
+\contentsline {section}{\numberline {6}Validation levels}{9}{section.6}%
+\contentsline {section}{\numberline {7}Existence and non-uniqueness}{10}{section.7}%
+\contentsline {part}{III\hspace {1em}Parameter spaces and search methods}{10}{part.3}%
+\contentsline {section}{\numberline {8}Parameter spaces: calibration of the engine and strategy of the player}{10}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Parameters of the engine}{11}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Parameters of the strategy}{12}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}How the two sets interact}{12}{subsection.8.3}%
+\contentsline {section}{\numberline {9}Search inside the simulator}{13}{section.9}%
+\contentsline {part}{IV\hspace {1em}The two-loop method and its guarantees}{15}{part.4}%
+\contentsline {section}{\numberline {10}The two-loop procedure}{15}{section.10}%
+\contentsline {subsection}{\numberline {10.1}How $\psi $ is determined at the next iteration}{17}{subsection.10.1}%
+\contentsline {paragraph}{The objects.}{17}{section*.2}%
+\contentsline {paragraph}{What $\hat \psi _{k+1}$ must do.}{17}{section*.3}%
+\contentsline {paragraph}{From iteration $k$ to $k+1$.}{19}{section*.4}%
+\contentsline {paragraph}{Status of the implementation.}{19}{section*.5}%
+\contentsline {subsection}{\numberline {10.2}Adaptive growth of both spaces}{19}{subsection.10.2}%
+\contentsline {section}{\numberline {11}Convergence of the calibrated simulator and near-optimality}{22}{section.11}%
+\contentsline {subsection}{\numberline {11.1}General properties of the black-box scheme: accuracy of each fit, rate, identifiability, certificate}{23}{subsection.11.1}%
+\contentsline {part}{V\hspace {1em}Evidence: earlier experiments, checks and the planted game}{24}{part.5}%
+\contentsline {section}{\numberline {12}Lessons from earlier experiments}{25}{section.12}%
+\contentsline {section}{\numberline {13}Checks of the machinery on toy and planted problems}{26}{section.13}%
+\contentsline {subsection}{\numberline {13.1}The planted game: a fake game to test the method}{26}{subsection.13.1}%
+\contentsline {paragraph}{Why it is needed.}{26}{section*.6}%
+\contentsline {paragraph}{What the fake game is.}{26}{section*.7}%
+\contentsline {paragraph}{The procedure.}{26}{section*.8}%
+\contentsline {paragraph}{Two cases.}{27}{section*.9}%
+\contentsline {paragraph}{What it proves and what it does not.}{27}{section*.10}%

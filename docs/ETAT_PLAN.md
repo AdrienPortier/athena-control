@@ -64,3 +64,8 @@ Détail, durées et portes : `docs/PLAN_V8.md`. Papier : quatre parties, théor�
 **Mise à jour 2026-12-08 (V8)** : C2 terminé (porte GC : aller-retour exact ; appartenance à Π₀ vérifiée ; 13 tests de schéma, 58 au total). Constat : `upgrade_panzer_to_heavy` jamais atteinte par le décodeur. Prochains lots : P1, S1, B2, C3, C4. Aucune exécution en cours.
 **Mise à jour 2026-12-08 (V8)** : P1, S1, B2 (porte GB passée), C3, C4 terminés ; tests : schéma 13, funnel 5, psi 5, slot_space 6, registre 6, etc. Mesure P1 : micro-optimisations sans gain, abandonnées ; `PYTHONHASHSEED=0` requis pour l'identité des empreintes. Prochains : G1, H1, H3, S4, D3. Aucune exécution en cours.
 **Mise à jour 2026-12-08 (V8, suite)** : H1, H3, S4, D3 (porte GE), G1 terminés ; tout en tests sur données jouets, aucune partie. Constat : h_k presque insensible au nombre d'audits dans l'espace complet. Prochains : H2 et S3 (exigent l'accord de l'utilisateur pour le calcul), puis B3, B4, B5.
+
+## 2026-12-09 : cohérence du papier
+- Papier réordonné en 5 parties (cadre, outils mathématiques, espaces de paramètres et recherche, méthode à deux boucles, preuves expérimentales) ; `tools/paper_order.py` : 0 référence vers l'avant.
+- Style des énoncés : barre latérale (mdframed), inspiré du mémoire de l'auteur.
+- Nouvelle sous-section `sec:blackbox` : précision après chaque ajustement (prop:fit), vitesse B^{-1/(D+2)} (prop:rate), convergence du paramètre sous identifiabilité (prop:paramconv), certificat d'écart (prop:cert).
