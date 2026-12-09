@@ -4,24 +4,29 @@
 \contentsline {section}{\numberline {3}The objective for Germany}{4}{section.3}%
 \contentsline {section}{\numberline {4}Parameter spaces: calibration of the engine and strategy of the player}{4}{section.4}%
 \contentsline {subsection}{\numberline {4.1}Parameters of the engine}{4}{subsection.4.1}%
-\contentsline {subsection}{\numberline {4.2}Parameters of the strategy}{5}{subsection.4.2}%
-\contentsline {subsection}{\numberline {4.3}How the two sets interact}{6}{subsection.4.3}%
-\contentsline {subsection}{\numberline {4.4}Adaptive growth of both spaces}{6}{subsection.4.4}%
-\contentsline {section}{\numberline {5}The two-loop procedure}{9}{section.5}%
-\contentsline {section}{\numberline {6}Validation levels}{10}{section.6}%
-\contentsline {part}{II\hspace {1em}Mathematical properties}{10}{part.2}%
-\contentsline {section}{\numberline {7}Statistical tools}{10}{section.7}%
-\contentsline {section}{\numberline {8}Alignment between the simulator and the game}{14}{section.8}%
-\contentsline {section}{\numberline {9}Convergence of the calibrated simulator and near-optimality}{15}{section.9}%
-\contentsline {section}{\numberline {10}Existence and non-uniqueness}{17}{section.10}%
-\contentsline {part}{III\hspace {1em}Search methods}{17}{part.3}%
-\contentsline {section}{\numberline {11}Search inside the simulator}{17}{section.11}%
-\contentsline {part}{IV\hspace {1em}What earlier experiments showed}{20}{part.4}%
-\contentsline {section}{\numberline {12}Lessons from earlier experiments}{20}{section.12}%
-\contentsline {section}{\numberline {13}Checks of the machinery on toy and planted problems}{20}{section.13}%
-\contentsline {subsection}{\numberline {13.1}The planted game: a fake game to test the method}{21}{subsection.13.1}%
-\contentsline {paragraph}{Why it is needed.}{21}{section*.2}%
-\contentsline {paragraph}{What the fake game is.}{21}{section*.3}%
-\contentsline {paragraph}{The procedure.}{21}{section*.4}%
-\contentsline {paragraph}{Two cases.}{21}{section*.5}%
-\contentsline {paragraph}{What it proves and what it does not.}{21}{section*.6}%
+\contentsline {subsection}{\numberline {4.2}How $\psi $ is determined at the next iteration}{5}{subsection.4.2}%
+\contentsline {paragraph}{The objects.}{6}{section*.2}%
+\contentsline {paragraph}{What $\hat \psi _{k+1}$ must do.}{6}{section*.3}%
+\contentsline {paragraph}{From iteration $k$ to $k+1$.}{7}{section*.4}%
+\contentsline {paragraph}{Status of the implementation.}{7}{section*.5}%
+\contentsline {subsection}{\numberline {4.3}Parameters of the strategy}{7}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}How the two sets interact}{8}{subsection.4.4}%
+\contentsline {subsection}{\numberline {4.5}Adaptive growth of both spaces}{8}{subsection.4.5}%
+\contentsline {section}{\numberline {5}The two-loop procedure}{11}{section.5}%
+\contentsline {section}{\numberline {6}Validation levels}{12}{section.6}%
+\contentsline {part}{II\hspace {1em}Mathematical properties}{12}{part.2}%
+\contentsline {section}{\numberline {7}Statistical tools}{12}{section.7}%
+\contentsline {section}{\numberline {8}Alignment between the simulator and the game}{16}{section.8}%
+\contentsline {section}{\numberline {9}Convergence of the calibrated simulator and near-optimality}{17}{section.9}%
+\contentsline {section}{\numberline {10}Existence and non-uniqueness}{19}{section.10}%
+\contentsline {part}{III\hspace {1em}Search methods}{19}{part.3}%
+\contentsline {section}{\numberline {11}Search inside the simulator}{19}{section.11}%
+\contentsline {part}{IV\hspace {1em}What earlier experiments showed}{22}{part.4}%
+\contentsline {section}{\numberline {12}Lessons from earlier experiments}{22}{section.12}%
+\contentsline {section}{\numberline {13}Checks of the machinery on toy and planted problems}{22}{section.13}%
+\contentsline {subsection}{\numberline {13.1}The planted game: a fake game to test the method}{23}{subsection.13.1}%
+\contentsline {paragraph}{Why it is needed.}{23}{section*.6}%
+\contentsline {paragraph}{What the fake game is.}{23}{section*.7}%
+\contentsline {paragraph}{The procedure.}{23}{section*.8}%
+\contentsline {paragraph}{Two cases.}{23}{section*.9}%
+\contentsline {paragraph}{What it proves and what it does not.}{23}{section*.10}%

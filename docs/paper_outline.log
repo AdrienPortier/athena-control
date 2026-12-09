@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  8 DEC 2026 23:59
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  9 DEC 2026 01:32
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -915,50 +915,55 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 \tf@toc=\write5
 \openout5 = `paper_outline.toc'.
 
- [2] [3] [4] [5] [6] [7] [8] [9]
+ [2] [3] [4] [5]
+Overfull \hbox (25.87161pt too wide) in paragraph at lines 254--255
+ [][] 
+ []
 
-LaTeX Warning: Float too large for page by 15.80829pt on input line 435.
+[6] [7] [8] [9] [10] [11]
+
+LaTeX Warning: Float too large for page by 15.80829pt on input line 486.
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 448--448
+Underfull \hbox (badness 10000) in paragraph at lines 499--499
 []\T1/cmr/m/n/10 Deterministic peace,
  []
 
 
-Underfull \hbox (badness 6396) in paragraph at lines 450--450
+Underfull \hbox (badness 6396) in paragraph at lines 501--501
 []\T1/cmr/m/n/10 Full his-tor-i-cal game,
  []
 
 
-Underfull \hbox (badness 2326) in paragraph at lines 450--450
+Underfull \hbox (badness 2326) in paragraph at lines 501--501
 []\T1/cmr/m/n/10 Several real runs against many
  []
 
 
-Underfull \hbox (badness 2644) in paragraph at lines 451--451
+Underfull \hbox (badness 2644) in paragraph at lines 502--502
 []\T1/cmr/m/n/10 Contrasting poli-cies re-played to
  []
 
-[10] [11] [12] [13] [14] [15] [16]
-Overfull \hbox (11.78001pt too wide) in paragraph at lines 781--782
+[12] [13] [14] [15] [16] [17] [18]
+Overfull \hbox (11.78001pt too wide) in paragraph at lines 832--833
  [][] 
  []
 
-[17] [18] [19]
-<figures/calibration_progress.png, id=595, 975.645pt x 346.896pt>
+[19] [20] [21]
+<figures/calibration_progress.png, id=635, 975.645pt x 346.896pt>
 File: figures/calibration_progress.png Graphic file (type png)
 <use figures/calibration_progress.png>
-Package pdftex.def Info: figures/calibration_progress.png  used on input line 8
-81.
+Package pdftex.def Info: figures/calibration_progress.png  used on input line 9
+32.
 (pdftex.def)             Requested size: 418.82375pt x 148.91359pt.
- [20 <./figures/calibration_progress.png>]
-Underfull \hbox (badness 3439) in paragraph at lines 934--935
+ [22 <./figures/calibration_progress.png>]
+Underfull \hbox (badness 3439) in paragraph at lines 985--986
 []\T1/cmr/m/n/10 two lo-cal rewrites of hot func-tions
  []
 
-Package pgfplots info on input line 942: Using 'lua backend=false' for axis: xm
+Package pgfplots info on input line 993: Using 'lua backend=false' for axis: xm
 ode=log unsupported (yet).
-[21] [22] [23] [24] [25] (paper_outline.aux)
+[23] [24] [25] [26] [27] (paper_outline.aux)
  ***********
 LaTeX2e <2026-06-01>
 L3 programming layer <2026-08-10>
@@ -967,55 +972,57 @@ Package rerunfilecheck Info: File `paper_outline.out' has not changed.
 (rerunfilecheck)             Checksum: 8F65BC2E0BF2CB60267380265719652D;3465.
  ) 
 Here is how much of TeX's memory you used:
- 34276 strings out of 467441
- 799275 string characters out of 5407591
- 1347368 words of memory out of 5000000
- 62868 multiletter control sequences out of 15000+600000
- 651405 words of font info for 97 fonts, out of 8000000 for 9000
+ 34368 strings out of 467441
+ 800368 string characters out of 5407591
+ 1348931 words of memory out of 5000000
+ 62942 multiletter control sequences out of 15000+600000
+ 653598 words of font info for 105 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  92i,19n,94p,1467b,2274s stack positions out of 10000i,1000n,20000p,200000b,200000s
  <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecti
 0800.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi60
 0\ecbx0800.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec
-/dpi600\ecbx1095.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknap
-pen/ec/dpi600\ecbx2074.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour
-/jknappen/ec/dpi600\ecrm0800.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/
-ljfour/jknappen/ec/dpi600\ecbx0900.pk> <C:\Users\porti\AppData\Local\MiKTeX\fon
-ts/pk/ljfour/jknappen/ec/dpi600\ecrm0900.pk> <C:\Users\porti\AppData\Local\MiKT
-eX\fonts/pk/ljfour/jknappen/ec/dpi600\ecti1095.pk> <C:\Users\porti\AppData\Loca
-l\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm1095.pk> <C:\Users\porti\AppDat
-a\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx1200.pk> <C:\Users\porti\
-AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx1440.pk> <C:\Users\
-porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecti1000.pk> <C:\
-Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm1000.pk
-> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx1
+/dpi600\tcrm1095.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknap
+pen/ec/dpi600\ecbx1095.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour
+/jknappen/ec/dpi600\ecbx2074.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/
+ljfour/jknappen/ec/dpi600\ecrm0800.pk> <C:\Users\porti\AppData\Local\MiKTeX\fon
+ts/pk/ljfour/jknappen/ec/dpi600\ecbx0900.pk> <C:\Users\porti\AppData\Local\MiKT
+eX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm0900.pk> <C:\Users\porti\AppData\Loca
+l\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecti1095.pk> <C:\Users\porti\AppDat
+a\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm1095.pk> <C:\Users\porti\
+AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx1200.pk> <C:\Users\
+porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx1440.pk> <C:\
+Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecti1000.pk
+> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm1
 000.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600
-\ecrm1200.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/
-dpi600\ecrm1728.pk><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/pu
-blic/amsfonts/cm/cmbx10.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts
-/type1/public/amsfonts/cm/cmex10.pfb><C:/Users/porti/AppData/Local/Programs/MiK
-TeX/fonts/type1/public/amsfonts/cm/cmmi10.pfb><C:/Users/porti/AppData/Local/Pro
-grams/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi5.pfb><C:/Users/porti/AppData/L
-ocal/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi6.pfb><C:/Users/porti/A
-ppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi7.pfb><C:/Users
-/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi8.pfb><
-C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmm
-i9.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfont
-s/cm/cmr10.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public
-/amsfonts/cm/cmr5.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1
-/public/amsfonts/cm/cmr6.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/font
-s/type1/public/amsfonts/cm/cmr7.pfb><C:/Users/porti/AppData/Local/Programs/MiKT
-eX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/Users/porti/AppData/Local/Progra
-ms/MiKTeX/fonts/type1/public/amsfonts/cm/cmr9.pfb><C:/Users/porti/AppData/Local
-/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><C:/Users/porti/AppD
-ata/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy6.pfb><C:/Users/po
-rti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy8.pfb><C:/
-Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy9.
-pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/s
-ymbols/msbm10.pfb>
-Output written on paper_outline.pdf (25 pages, 779146 bytes).
+\ecbx1000.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/
+dpi600\ecrm1200.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknapp
+en/ec/dpi600\ecrm1728.pk><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/ty
+pe1/public/amsfonts/cm/cmbx10.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX
+/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/Users/porti/AppData/Local/Progra
+ms/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi10.pfb><C:/Users/porti/AppData/Loc
+al/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi12.pfb><C:/Users/porti/Ap
+pData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi5.pfb><C:/Users/
+porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi6.pfb><C
+:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi
+7.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts
+/cm/cmmi8.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/
+amsfonts/cm/cmmi9.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1
+/public/amsfonts/cm/cmr10.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fon
+ts/type1/public/amsfonts/cm/cmr5.pfb><C:/Users/porti/AppData/Local/Programs/MiK
+TeX/fonts/type1/public/amsfonts/cm/cmr6.pfb><C:/Users/porti/AppData/Local/Progr
+ams/MiKTeX/fonts/type1/public/amsfonts/cm/cmr7.pfb><C:/Users/porti/AppData/Loca
+l/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/Users/porti/AppDa
+ta/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr9.pfb><C:/Users/port
+i/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><C:/U
+sers/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy6.p
+fb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm
+/cmsy8.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/ams
+fonts/cm/cmsy9.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/pu
+blic/amsfonts/symbols/msbm10.pfb>
+Output written on paper_outline.pdf (27 pages, 806653 bytes).
 PDF statistics:
- 1467 PDF objects out of 1728 (max. 8388607)
- 195 named destinations out of 1000 (max. 500000)
+ 1526 PDF objects out of 1728 (max. 8388607)
+ 209 named destinations out of 1000 (max. 500000)
  154 words of extra memory for PDF output out of 10000 (max. 10000000)
 

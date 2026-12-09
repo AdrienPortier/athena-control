@@ -38,72 +38,81 @@
 \newlabel{prop:nest}{{4.6}{5}{Nested calibration is monotone}{proposition.4.6}{}}
 \newlabel{proc:expand}{{4.7}{5}{Model expansion}{procedure.4.7}{}}
 \newlabel{prop:laplace}{{4.8}{5}{Uncertainty of the calibration}{proposition.4.8}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Parameters of the strategy}{5}{subsection.4.2}\protected@file@percent }
-\newlabel{def:schema}{{4.9}{5}{Decision schema}{definition.4.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}How $\psi $ is determined at the next iteration}{5}{subsection.4.2}\protected@file@percent }
+\newlabel{sec:psiupdate}{{4.2}{5}{How $\psi $ is determined at the next iteration}{subsection.4.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{The objects.}{6}{section*.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{What $\hat  \psi _{k+1}$ must do.}{6}{section*.3}\protected@file@percent }
+\newlabel{proc:psiupdate}{{4.9}{6}{Computation of $\hat \psi _{k+1}$}{procedure.4.9}{}}
+\@writefile{toc}{\contentsline {paragraph}{From iteration $k$ to $k+1$.}{7}{section*.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Determination of $\hat  \psi _{k+1}$ (Procedure~\ref {proc:psiupdate}). The size of $\psi $ changes only through the expansion branch on the right.}}{7}{figure.2}\protected@file@percent }
+\newlabel{fig:psiupdate}{{2}{7}{Determination of $\hat \psi _{k+1}$ (Procedure~\ref {proc:psiupdate}). The size of $\psi $ changes only through the expansion branch on the right}{figure.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{Status of the implementation.}{7}{section*.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Parameters of the strategy}{7}{subsection.4.3}\protected@file@percent }
+\newlabel{def:schema}{{4.10}{7}{Decision schema}{definition.4.10}{}}
 \citation{chen2007}
 \citation{chaslot2008}
 \citation{li2018,jamieson2016}
-\newlabel{def:novelty}{{4.10}{6}{Historical policy and novelty}{definition.4.10}{}}
-\newlabel{def:unfreeze}{{4.11}{6}{Nested strategy spaces}{definition.4.11}{}}
-\newlabel{prop:unfreeze}{{4.12}{6}{Unfreezing slots}{proposition.4.12}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}How the two sets interact}{6}{subsection.4.3}\protected@file@percent }
-\newlabel{def:bilevel}{{4.13}{6}{Bi-level procedure}{definition.4.13}{}}
-\newlabel{prop:bilevel}{{4.14}{6}{Guarantee of the bi-level procedure}{proposition.4.14}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Adaptive growth of both spaces}{6}{subsection.4.4}\protected@file@percent }
-\newlabel{sec:growth}{{4.4}{6}{Adaptive growth of both spaces}{subsection.4.4}{}}
-\newlabel{def:stagn}{{4.15}{6}{Stagnation}{definition.4.15}{}}
+\newlabel{def:novelty}{{4.11}{8}{Historical policy and novelty}{definition.4.11}{}}
+\newlabel{def:unfreeze}{{4.12}{8}{Nested strategy spaces}{definition.4.12}{}}
+\newlabel{prop:unfreeze}{{4.13}{8}{Unfreezing slots}{proposition.4.13}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}How the two sets interact}{8}{subsection.4.4}\protected@file@percent }
+\newlabel{def:bilevel}{{4.14}{8}{Bi-level procedure}{definition.4.14}{}}
+\newlabel{prop:bilevel}{{4.15}{8}{Guarantee of the bi-level procedure}{proposition.4.15}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5}Adaptive growth of both spaces}{8}{subsection.4.5}\protected@file@percent }
+\newlabel{sec:growth}{{4.5}{8}{Adaptive growth of both spaces}{subsection.4.5}{}}
+\newlabel{def:stagn}{{4.16}{8}{Stagnation}{definition.4.16}{}}
 \citation{morris1991}
 \citation{kennedy2001}
-\newlabel{def:admissible}{{4.16}{7}{Admissible slot}{definition.4.16}{}}
-\newlabel{proc:growth}{{4.17}{7}{Adaptive growth}{procedure.4.17}{}}
-\newlabel{thm:growth}{{4.18}{7}{Properties of adaptive growth}{theorem.4.18}{}}
-\newlabel{rem:order}{{4.19}{7}{Order of priority}{remark.4.19}{}}
-\newlabel{rem:alt}{{4.20}{7}{Alternatives considered}{remark.4.20}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Nested spaces for the two parameter families (Definitions~\ref {def:registry}, \ref {def:unfreeze}). Calibration is monotone in the nesting (Proposition~\ref {prop:nest}), which is why acceptance is judged on data not used to fit; the supremum of $J$ is monotone in $\Pi _k$ (Proposition~\ref {prop:unfreeze}).}}{8}{figure.2}\protected@file@percent }
-\newlabel{fig:nested}{{2}{8}{Nested spaces for the two parameter families (Definitions~\ref {def:registry}, \ref {def:unfreeze}). Calibration is monotone in the nesting (Proposition~\ref {prop:nest}), which is why acceptance is judged on data not used to fit; the supremum of $J$ is monotone in $\Pi _k$ (Proposition~\ref {prop:unfreeze})}{figure.2}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Adaptive growth (Procedure~\ref {proc:growth}). Priority: repair, engine parameters, strategy slots. Every acceptance is a test on fresh data; the level $\alpha /m$ is spent from a ledger (Theorem~\ref {thm:growth}).}}{8}{figure.3}\protected@file@percent }
-\newlabel{fig:growth}{{3}{8}{Adaptive growth (Procedure~\ref {proc:growth}). Priority: repair, engine parameters, strategy slots. Every acceptance is a test on fresh data; the level $\alpha /m$ is spent from a ledger (Theorem~\ref {thm:growth})}{figure.3}{}}
+\newlabel{def:admissible}{{4.17}{9}{Admissible slot}{definition.4.17}{}}
+\newlabel{proc:growth}{{4.18}{9}{Adaptive growth}{procedure.4.18}{}}
+\newlabel{thm:growth}{{4.19}{9}{Properties of adaptive growth}{theorem.4.19}{}}
+\newlabel{rem:order}{{4.20}{9}{Order of priority}{remark.4.20}{}}
+\newlabel{rem:alt}{{4.21}{9}{Alternatives considered}{remark.4.21}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Nested spaces for the two parameter families (Definitions~\ref {def:registry}, \ref {def:unfreeze}). Calibration is monotone in the nesting (Proposition~\ref {prop:nest}), which is why acceptance is judged on data not used to fit; the supremum of $J$ is monotone in $\Pi _k$ (Proposition~\ref {prop:unfreeze}).}}{10}{figure.3}\protected@file@percent }
+\newlabel{fig:nested}{{3}{10}{Nested spaces for the two parameter families (Definitions~\ref {def:registry}, \ref {def:unfreeze}). Calibration is monotone in the nesting (Proposition~\ref {prop:nest}), which is why acceptance is judged on data not used to fit; the supremum of $J$ is monotone in $\Pi _k$ (Proposition~\ref {prop:unfreeze})}{figure.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Adaptive growth (Procedure~\ref {proc:growth}). Priority: repair, engine parameters, strategy slots. Every acceptance is a test on fresh data; the level $\alpha /m$ is spent from a ledger (Theorem~\ref {thm:growth}).}}{10}{figure.4}\protected@file@percent }
+\newlabel{fig:growth}{{4}{10}{Adaptive growth (Procedure~\ref {proc:growth}). Priority: repair, engine parameters, strategy slots. Every acceptance is a test on fresh data; the level $\alpha /m$ is spent from a ledger (Theorem~\ref {thm:growth})}{figure.4}{}}
 \citation{kandasamy2016}
 \citation{sacks1989}
-\@writefile{toc}{\contentsline {section}{\numberline {5}The two-loop procedure}{9}{section.5}\protected@file@percent }
-\newlabel{sec:loops}{{5}{9}{The two-loop procedure}{section.5}{}}
-\newlabel{proc:loops}{{5.1}{9}{Two loops}{procedure.5.1}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Two-loop procedure (Procedure~\ref {proc:loops}). B3 proposes, B2 measures in the game, B1 repairs and recalibrates; the output of each loop is the input of the next. Growth of the parameter spaces (Figure~\ref {fig:growth}) is triggered from B1 and B3.}}{9}{figure.4}\protected@file@percent }
-\newlabel{fig:sim2real}{{4}{9}{Two-loop procedure (Procedure~\ref {proc:loops}). B3 proposes, B2 measures in the game, B1 repairs and recalibrates; the output of each loop is the input of the next. Growth of the parameter spaces (Figure~\ref {fig:growth}) is triggered from B1 and B3}{figure.4}{}}
-\newlabel{def:stop}{{5.2}{9}{Stopping criteria}{definition.5.2}{}}
-\newlabel{thm:stop}{{5.3}{10}{Guarantee at stopping}{theorem.5.3}{}}
-\newlabel{def:gates}{{5.4}{10}{Cumulative gate}{definition.5.4}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {6}Validation levels}{10}{section.6}\protected@file@percent }
-\newlabel{sec:valid}{{6}{10}{Validation levels}{section.6}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Validation levels of Athena against the game, with native plain-text saves and a monthly telemetry hook.}}{10}{table.1}\protected@file@percent }
-\newlabel{tab:levels}{{1}{10}{Validation levels of Athena against the game, with native plain-text saves and a monthly telemetry hook}{table.1}{}}
-\newlabel{def:level}{{6.1}{10}{Level-$i$ check}{definition.6.1}{}}
-\newlabel{ex:level0}{{6.2}{10}{Level 0, measured 2026-12-08}{example.6.2}{}}
-\@writefile{toc}{\contentsline {part}{II\hspace  {1em}Mathematical properties}{10}{part.2}\protected@file@percent }
-\newlabel{part:math}{{II}{10}{Mathematical properties}{part.2}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {7}Statistical tools}{10}{section.7}\protected@file@percent }
-\newlabel{sec:stat}{{7}{10}{Statistical tools}{section.7}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Global view of the method for a fixed objective $\omega $. Top: what is fixed and the two parameter families. Middle: one iteration (search in Athena, audit in the game, repair and calibration), then the growth rule that enlarges $\Psi $ or $\Pi $ only when a test on fresh data accepts it. Bottom: the stopping test C1--C5; if it fails the loop restarts with a larger budget, if it holds the output is the certified policy set with its guarantee and its limits.}}{11}{figure.5}\protected@file@percent }
-\newlabel{fig:global}{{5}{11}{Global view of the method for a fixed objective $\omega $. Top: what is fixed and the two parameter families. Middle: one iteration (search in Athena, audit in the game, repair and calibration), then the growth rule that enlarges $\Psi $ or $\Pi $ only when a test on fresh data accepts it. Bottom: the stopping test C1--C5; if it fails the loop restarts with a larger budget, if it holds the output is the certified policy set with its guarantee and its limits}{figure.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}The two-loop procedure}{11}{section.5}\protected@file@percent }
+\newlabel{sec:loops}{{5}{11}{The two-loop procedure}{section.5}{}}
+\newlabel{proc:loops}{{5.1}{11}{Two loops}{procedure.5.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Two-loop procedure (Procedure~\ref {proc:loops}). B3 proposes, B2 measures in the game, B1 repairs and recalibrates; the output of each loop is the input of the next. Growth of the parameter spaces (Figure~\ref {fig:growth}) is triggered from B1 and B3.}}{11}{figure.5}\protected@file@percent }
+\newlabel{fig:sim2real}{{5}{11}{Two-loop procedure (Procedure~\ref {proc:loops}). B3 proposes, B2 measures in the game, B1 repairs and recalibrates; the output of each loop is the input of the next. Growth of the parameter spaces (Figure~\ref {fig:growth}) is triggered from B1 and B3}{figure.5}{}}
+\newlabel{def:stop}{{5.2}{11}{Stopping criteria}{definition.5.2}{}}
+\newlabel{thm:stop}{{5.3}{12}{Guarantee at stopping}{theorem.5.3}{}}
+\newlabel{def:gates}{{5.4}{12}{Cumulative gate}{definition.5.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Validation levels}{12}{section.6}\protected@file@percent }
+\newlabel{sec:valid}{{6}{12}{Validation levels}{section.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Validation levels of Athena against the game, with native plain-text saves and a monthly telemetry hook.}}{12}{table.1}\protected@file@percent }
+\newlabel{tab:levels}{{1}{12}{Validation levels of Athena against the game, with native plain-text saves and a monthly telemetry hook}{table.1}{}}
+\newlabel{def:level}{{6.1}{12}{Level-$i$ check}{definition.6.1}{}}
+\newlabel{ex:level0}{{6.2}{12}{Level 0, measured 2026-12-08}{example.6.2}{}}
+\@writefile{toc}{\contentsline {part}{II\hspace  {1em}Mathematical properties}{12}{part.2}\protected@file@percent }
+\newlabel{part:math}{{II}{12}{Mathematical properties}{part.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Statistical tools}{12}{section.7}\protected@file@percent }
+\newlabel{sec:stat}{{7}{12}{Statistical tools}{section.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Global view of the method for a fixed objective $\omega $. Top: what is fixed and the two parameter families. Middle: one iteration (search in Athena, audit in the game, repair and calibration), then the growth rule that enlarges $\Psi $ or $\Pi $ only when a test on fresh data accepts it. Bottom: the stopping test C1--C5; if it fails the loop restarts with a larger budget, if it holds the output is the certified policy set with its guarantee and its limits.}}{13}{figure.6}\protected@file@percent }
+\newlabel{fig:global}{{6}{13}{Global view of the method for a fixed objective $\omega $. Top: what is fixed and the two parameter families. Middle: one iteration (search in Athena, audit in the game, repair and calibration), then the growth rule that enlarges $\Psi $ or $\Pi $ only when a test on fresh data accepts it. Bottom: the stopping test C1--C5; if it fails the loop restarts with a larger budget, if it holds the output is the certified policy set with its guarantee and its limits}{figure.6}{}}
 \citation{wilson1927}
 \citation{hoeffding1963}
-\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Validation levels (Table~\ref {tab:levels}) as gates. A level is passed only relative to the intrinsic noise (Definition~\ref {def:level}); a failure sends the work back to a code repair, never to an absorbing multiplier.}}{12}{figure.6}\protected@file@percent }
-\newlabel{fig:levels}{{6}{12}{Validation levels (Table~\ref {tab:levels}) as gates. A level is passed only relative to the intrinsic noise (Definition~\ref {def:level}); a failure sends the work back to a code repair, never to an absorbing multiplier}{figure.6}{}}
-\newlabel{def:wilson}{{7.1}{12}{Wilson interval}{definition.7.1}{}}
-\newlabel{lem:hoeffding}{{7.2}{12}{Hoeffding bound}{lemma.7.2}{}}
-\newlabel{prop:union}{{7.3}{12}{Simultaneous accuracy of $K$ estimates}{proposition.7.3}{}}
-\newlabel{cor:budget}{{7.4}{12}{Seed budget}{corollary.7.4}{}}
-\newlabel{prop:select}{{7.5}{12}{Selection accuracy}{proposition.7.5}{}}
-\newlabel{prop:paired}{{7.6}{12}{Paired differences}{proposition.7.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Validation levels (Table~\ref {tab:levels}) as gates. A level is passed only relative to the intrinsic noise (Definition~\ref {def:level}); a failure sends the work back to a code repair, never to an absorbing multiplier.}}{14}{figure.7}\protected@file@percent }
+\newlabel{fig:levels}{{7}{14}{Validation levels (Table~\ref {tab:levels}) as gates. A level is passed only relative to the intrinsic noise (Definition~\ref {def:level}); a failure sends the work back to a code repair, never to an absorbing multiplier}{figure.7}{}}
+\newlabel{def:wilson}{{7.1}{14}{Wilson interval}{definition.7.1}{}}
+\newlabel{lem:hoeffding}{{7.2}{14}{Hoeffding bound}{lemma.7.2}{}}
+\newlabel{prop:union}{{7.3}{14}{Simultaneous accuracy of $K$ estimates}{proposition.7.3}{}}
+\newlabel{cor:budget}{{7.4}{14}{Seed budget}{corollary.7.4}{}}
+\newlabel{prop:select}{{7.5}{14}{Selection accuracy}{proposition.7.5}{}}
+\newlabel{prop:paired}{{7.6}{14}{Paired differences}{proposition.7.6}{}}
 \citation{dunn1961}
 \citation{schuirmann1987}
-\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Seeds needed so that all $K$ estimates are within $t$ with confidence $0.95$: $n=\ln (2K/\delta )/(2t^2)$ (Proposition~\ref {prop:union}), $\delta =0.05$. The cost is quadratic in $1/t$ and only logarithmic in $K$ (Proposition~\ref {prop:unfreeze}).}}{13}{figure.7}\protected@file@percent }
-\newlabel{fig:budget}{{7}{13}{Seeds needed so that all $K$ estimates are within $t$ with confidence $0.95$: $n=\ln (2K/\delta )/(2t^2)$ (Proposition~\ref {prop:union}), $\delta =0.05$. The cost is quadratic in $1/t$ and only logarithmic in $K$ (Proposition~\ref {prop:unfreeze})}{figure.7}{}}
-\newlabel{prop:bonf}{{7.7}{13}{Bonferroni}{proposition.7.7}{}}
-\newlabel{def:equiv}{{7.8}{13}{Equivalence}{definition.7.8}{}}
-\newlabel{prop:tost}{{7.9}{13}{Error control of equivalence}{proposition.7.9}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Equivalence is shown, not assumed (Definition~\ref {def:equiv}, Proposition~\ref {prop:tost}). A wide interval around $0$ is inconclusive, not evidence of equivalence.}}{13}{figure.8}\protected@file@percent }
-\newlabel{fig:tost}{{8}{13}{Equivalence is shown, not assumed (Definition~\ref {def:equiv}, Proposition~\ref {prop:tost}). A wide interval around $0$ is inconclusive, not evidence of equivalence}{figure.8}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Seeds needed so that all $K$ estimates are within $t$ with confidence $0.95$: $n=\ln (2K/\delta )/(2t^2)$ (Proposition~\ref {prop:union}), $\delta =0.05$. The cost is quadratic in $1/t$ and only logarithmic in $K$ (Proposition~\ref {prop:unfreeze}).}}{15}{figure.8}\protected@file@percent }
+\newlabel{fig:budget}{{8}{15}{Seeds needed so that all $K$ estimates are within $t$ with confidence $0.95$: $n=\ln (2K/\delta )/(2t^2)$ (Proposition~\ref {prop:union}), $\delta =0.05$. The cost is quadratic in $1/t$ and only logarithmic in $K$ (Proposition~\ref {prop:unfreeze})}{figure.8}{}}
+\newlabel{prop:bonf}{{7.7}{15}{Bonferroni}{proposition.7.7}{}}
+\newlabel{def:equiv}{{7.8}{15}{Equivalence}{definition.7.8}{}}
+\newlabel{prop:tost}{{7.9}{15}{Error control of equivalence}{proposition.7.9}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Equivalence is shown, not assumed (Definition~\ref {def:equiv}, Proposition~\ref {prop:tost}). A wide interval around $0$ is inconclusive, not evidence of equivalence.}}{15}{figure.9}\protected@file@percent }
+\newlabel{fig:tost}{{9}{15}{Equivalence is shown, not assumed (Definition~\ref {def:equiv}, Proposition~\ref {prop:tost}). A wide interval around $0$ is inconclusive, not evidence of equivalence}{figure.9}{}}
 \citation{smith2006}
 \citation{spearman1904}
 \citation{page1954}
@@ -118,17 +127,17 @@
 \citation{mouret2015}
 \citation{mckay1979}
 \citation{sacks1989}
-\newlabel{prop:curse}{{7.10}{14}{Winner's curse}{proposition.7.10}{}}
-\newlabel{def:spearman}{{7.11}{14}{Rank agreement}{definition.7.11}{}}
-\newlabel{def:cusum}{{7.12}{14}{Change detection}{definition.7.12}{}}
-\newlabel{def:cvar}{{7.13}{14}{Conditional value at risk}{definition.7.13}{}}
-\newlabel{def:halving}{{7.14}{14}{Best-arm identification}{definition.7.14}{}}
-\newlabel{def:heur}{{7.15}{14}{Search heuristics}{definition.7.15}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {8}Alignment between the simulator and the game}{14}{section.8}\protected@file@percent }
-\newlabel{sec:align}{{8}{14}{Alignment between the simulator and the game}{section.8}{}}
-\newlabel{def:delta}{{8.1}{14}{Discrepancy}{definition.8.1}{}}
-\newlabel{def:noise}{{8.2}{14}{Intrinsic noise}{definition.8.2}{}}
-\newlabel{ass:delta}{{8.3}{14}{Uniform discrepancy}{assumption.8.3}{}}
+\newlabel{prop:curse}{{7.10}{16}{Winner's curse}{proposition.7.10}{}}
+\newlabel{def:spearman}{{7.11}{16}{Rank agreement}{definition.7.11}{}}
+\newlabel{def:cusum}{{7.12}{16}{Change detection}{definition.7.12}{}}
+\newlabel{def:cvar}{{7.13}{16}{Conditional value at risk}{definition.7.13}{}}
+\newlabel{def:halving}{{7.14}{16}{Best-arm identification}{definition.7.14}{}}
+\newlabel{def:heur}{{7.15}{16}{Search heuristics}{definition.7.15}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {8}Alignment between the simulator and the game}{16}{section.8}\protected@file@percent }
+\newlabel{sec:align}{{8}{16}{Alignment between the simulator and the game}{section.8}{}}
+\newlabel{def:delta}{{8.1}{16}{Discrepancy}{definition.8.1}{}}
+\newlabel{def:noise}{{8.2}{16}{Intrinsic noise}{definition.8.2}{}}
+\newlabel{ass:delta}{{8.3}{16}{Uniform discrepancy}{assumption.8.3}{}}
 \citation{kearns2002}
 \citation{powell1964}
 \citation{kennedy2001}
@@ -136,64 +145,64 @@
 \citation{mckeeman1998}
 \citation{tobin2017}
 \citation{chebotar2019}
-\newlabel{thm:sim}{{8.4}{15}{Simulation inequality}{theorem.8.4}{}}
-\newlabel{thm:both}{{8.5}{15}{Selection from estimates}{theorem.8.5}{}}
-\newlabel{def:resid}{{8.6}{15}{Residual and calibration}{definition.8.6}{}}
-\newlabel{def:meta}{{8.7}{15}{Metamorphic agreement}{definition.8.7}{}}
-\newlabel{def:diff}{{8.8}{15}{Differential testing}{definition.8.8}{}}
-\newlabel{def:rob}{{8.9}{15}{Randomized robust value}{definition.8.9}{}}
-\newlabel{prop:rob}{{8.10}{15}{Robust value bounds}{proposition.8.10}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {9}Convergence of the calibrated simulator and near-optimality}{15}{section.9}\protected@file@percent }
-\newlabel{sec:conv}{{9}{15}{Convergence of the calibrated simulator and near-optimality}{section.9}{}}
-\newlabel{ass:conv}{{9.1}{16}{Conditions for convergence}{assumption.9.1}{}}
-\newlabel{thm:conv}{{9.2}{16}{Convergence of the calibrated simulator and near-optimality}{theorem.9.2}{}}
-\newlabel{rem:convscope}{{9.3}{16}{What the theorem does and does not say}{remark.9.3}{}}
+\newlabel{thm:sim}{{8.4}{17}{Simulation inequality}{theorem.8.4}{}}
+\newlabel{thm:both}{{8.5}{17}{Selection from estimates}{theorem.8.5}{}}
+\newlabel{def:resid}{{8.6}{17}{Residual and calibration}{definition.8.6}{}}
+\newlabel{def:meta}{{8.7}{17}{Metamorphic agreement}{definition.8.7}{}}
+\newlabel{def:diff}{{8.8}{17}{Differential testing}{definition.8.8}{}}
+\newlabel{def:rob}{{8.9}{17}{Randomized robust value}{definition.8.9}{}}
+\newlabel{prop:rob}{{8.10}{17}{Robust value bounds}{proposition.8.10}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {9}Convergence of the calibrated simulator and near-optimality}{17}{section.9}\protected@file@percent }
+\newlabel{sec:conv}{{9}{17}{Convergence of the calibrated simulator and near-optimality}{section.9}{}}
+\newlabel{ass:conv}{{9.1}{18}{Conditions for convergence}{assumption.9.1}{}}
+\newlabel{thm:conv}{{9.2}{18}{Convergence of the calibrated simulator and near-optimality}{theorem.9.2}{}}
+\newlabel{rem:convscope}{{9.3}{18}{What the theorem does and does not say}{remark.9.3}{}}
 \citation{mckay1979}
-\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces The guarantees of the paper, with what each assumes. Only Theorem~\ref {thm:conv} relates convergence of the calibration to optimality; the others are one-shot (fixed $\delta $) or concern the growth rule.}}{17}{table.2}\protected@file@percent }
-\newlabel{tab:guar}{{2}{17}{The guarantees of the paper, with what each assumes. Only Theorem~\ref {thm:conv} relates convergence of the calibration to optimality; the others are one-shot (fixed $\delta $) or concern the growth rule}{table.2}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {10}Existence and non-uniqueness}{17}{section.10}\protected@file@percent }
-\newlabel{sec:exist}{{10}{17}{Existence and non-uniqueness}{section.10}{}}
-\newlabel{prop:exist}{{10.1}{17}{Existence}{proposition.10.1}{}}
-\newlabel{prop:nonunique}{{10.2}{17}{Non-uniqueness}{proposition.10.2}{}}
-\@writefile{toc}{\contentsline {part}{III\hspace  {1em}Search methods}{17}{part.3}\protected@file@percent }
-\newlabel{part:search}{{III}{17}{Search methods}{part.3}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {11}Search inside the simulator}{17}{section.11}\protected@file@percent }
-\newlabel{sec:search}{{11}{17}{Search inside the simulator}{section.11}{}}
-\newlabel{def:nested}{{11.1}{17}{Nested policy spaces}{definition.11.1}{}}
-\newlabel{def:funnel}{{11.2}{17}{Internal multi-fidelity funnel}{definition.11.2}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Internal multi-fidelity funnel (Definition~\ref {def:funnel}). Early passes only decide which candidates survive; the last pass uses seeds that played no role in selection, so Proposition~\ref {prop:funnel} applies whatever the earlier passes did.}}{18}{figure.9}\protected@file@percent }
-\newlabel{fig:funnel}{{9}{18}{Internal multi-fidelity funnel (Definition~\ref {def:funnel}). Early passes only decide which candidates survive; the last pass uses seeds that played no role in selection, so Proposition~\ref {prop:funnel} applies whatever the earlier passes did}{figure.9}{}}
-\newlabel{prop:funnel}{{11.3}{18}{Statistical meaning of a funnel}{proposition.11.3}{}}
-\newlabel{rem:treeplace}{{11.4}{18}{Place of the tree in the method}{remark.11.4}{}}
-\newlabel{def:tree}{{11.5}{18}{Continuous relaxation and checkpointed beam tree}{definition.11.5}{}}
-\newlabel{rem:myopia}{{11.6}{18}{Limit of a short-horizon beam}{remark.11.6}{}}
-\newlabel{def:rtree}{{11.7}{18}{Rollout-scored checkpoint tree}{definition.11.7}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Rollout-scored checkpoint tree (Definition~\ref {def:rtree}). A node is a policy prefix and a serialized state; it is scored by continuing to the deadline $T$ on reseeded rollouts, not by an intermediate indicator. Retained nodes (green) are expanded; the final path is replayed from $t_0$ on fresh seeds (Proposition~\ref {prop:rtree}(iv)).}}{19}{figure.10}\protected@file@percent }
-\newlabel{fig:continuous_tree}{{10}{19}{Rollout-scored checkpoint tree (Definition~\ref {def:rtree}). A node is a policy prefix and a serialized state; it is scored by continuing to the deadline $T$ on reseeded rollouts, not by an intermediate indicator. Retained nodes (green) are expanded; the final path is replayed from $t_0$ on fresh seeds (Proposition~\ref {prop:rtree}(iv))}{figure.10}{}}
-\newlabel{prop:rtree}{{11.8}{19}{Properties of the rollout-scored tree}{proposition.11.8}{}}
-\newlabel{rem:repro}{{11.9}{19}{Reproducibility}{remark.11.9}{}}
-\@writefile{toc}{\contentsline {part}{IV\hspace  {1em}What earlier experiments showed}{20}{part.4}\protected@file@percent }
-\newlabel{part:status}{{IV}{20}{What earlier experiments showed}{part.4}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {12}Lessons from earlier experiments}{20}{section.12}\protected@file@percent }
-\newlabel{sec:status}{{12}{20}{Lessons from earlier experiments}{section.12}{}}
-\newlabel{rem:worked}{{12.1}{20}{What worked}{remark.12.1}{}}
-\newlabel{rem:failed}{{12.2}{20}{What did not work}{remark.12.2}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces Archived calibration progress of Athena against the game (earlier campaigns, noise from two games).}}{20}{figure.11}\protected@file@percent }
-\newlabel{fig:calib}{{11}{20}{Archived calibration progress of Athena against the game (earlier campaigns, noise from two games)}{figure.11}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {13}Checks of the machinery on toy and planted problems}{20}{section.13}\protected@file@percent }
-\newlabel{sec:checks}{{13}{20}{Checks of the machinery on toy and planted problems}{section.13}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces The guarantees of the paper, with what each assumes. Only Theorem~\ref {thm:conv} relates convergence of the calibration to optimality; the others are one-shot (fixed $\delta $) or concern the growth rule.}}{19}{table.2}\protected@file@percent }
+\newlabel{tab:guar}{{2}{19}{The guarantees of the paper, with what each assumes. Only Theorem~\ref {thm:conv} relates convergence of the calibration to optimality; the others are one-shot (fixed $\delta $) or concern the growth rule}{table.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {10}Existence and non-uniqueness}{19}{section.10}\protected@file@percent }
+\newlabel{sec:exist}{{10}{19}{Existence and non-uniqueness}{section.10}{}}
+\newlabel{prop:exist}{{10.1}{19}{Existence}{proposition.10.1}{}}
+\newlabel{prop:nonunique}{{10.2}{19}{Non-uniqueness}{proposition.10.2}{}}
+\@writefile{toc}{\contentsline {part}{III\hspace  {1em}Search methods}{19}{part.3}\protected@file@percent }
+\newlabel{part:search}{{III}{19}{Search methods}{part.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {11}Search inside the simulator}{19}{section.11}\protected@file@percent }
+\newlabel{sec:search}{{11}{19}{Search inside the simulator}{section.11}{}}
+\newlabel{def:nested}{{11.1}{19}{Nested policy spaces}{definition.11.1}{}}
+\newlabel{def:funnel}{{11.2}{19}{Internal multi-fidelity funnel}{definition.11.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Internal multi-fidelity funnel (Definition~\ref {def:funnel}). Early passes only decide which candidates survive; the last pass uses seeds that played no role in selection, so Proposition~\ref {prop:funnel} applies whatever the earlier passes did.}}{20}{figure.10}\protected@file@percent }
+\newlabel{fig:funnel}{{10}{20}{Internal multi-fidelity funnel (Definition~\ref {def:funnel}). Early passes only decide which candidates survive; the last pass uses seeds that played no role in selection, so Proposition~\ref {prop:funnel} applies whatever the earlier passes did}{figure.10}{}}
+\newlabel{prop:funnel}{{11.3}{20}{Statistical meaning of a funnel}{proposition.11.3}{}}
+\newlabel{rem:treeplace}{{11.4}{20}{Place of the tree in the method}{remark.11.4}{}}
+\newlabel{def:tree}{{11.5}{20}{Continuous relaxation and checkpointed beam tree}{definition.11.5}{}}
+\newlabel{rem:myopia}{{11.6}{20}{Limit of a short-horizon beam}{remark.11.6}{}}
+\newlabel{def:rtree}{{11.7}{20}{Rollout-scored checkpoint tree}{definition.11.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces Rollout-scored checkpoint tree (Definition~\ref {def:rtree}). A node is a policy prefix and a serialized state; it is scored by continuing to the deadline $T$ on reseeded rollouts, not by an intermediate indicator. Retained nodes (green) are expanded; the final path is replayed from $t_0$ on fresh seeds (Proposition~\ref {prop:rtree}(iv)).}}{21}{figure.11}\protected@file@percent }
+\newlabel{fig:continuous_tree}{{11}{21}{Rollout-scored checkpoint tree (Definition~\ref {def:rtree}). A node is a policy prefix and a serialized state; it is scored by continuing to the deadline $T$ on reseeded rollouts, not by an intermediate indicator. Retained nodes (green) are expanded; the final path is replayed from $t_0$ on fresh seeds (Proposition~\ref {prop:rtree}(iv))}{figure.11}{}}
+\newlabel{prop:rtree}{{11.8}{21}{Properties of the rollout-scored tree}{proposition.11.8}{}}
+\newlabel{rem:repro}{{11.9}{21}{Reproducibility}{remark.11.9}{}}
+\@writefile{toc}{\contentsline {part}{IV\hspace  {1em}What earlier experiments showed}{22}{part.4}\protected@file@percent }
+\newlabel{part:status}{{IV}{22}{What earlier experiments showed}{part.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {12}Lessons from earlier experiments}{22}{section.12}\protected@file@percent }
+\newlabel{sec:status}{{12}{22}{Lessons from earlier experiments}{section.12}{}}
+\newlabel{rem:worked}{{12.1}{22}{What worked}{remark.12.1}{}}
+\newlabel{rem:failed}{{12.2}{22}{What did not work}{remark.12.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces Archived calibration progress of Athena against the game (earlier campaigns, noise from two games).}}{22}{figure.12}\protected@file@percent }
+\newlabel{fig:calib}{{12}{22}{Archived calibration progress of Athena against the game (earlier campaigns, noise from two games)}{figure.12}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {13}Checks of the machinery on toy and planted problems}{22}{section.13}\protected@file@percent }
+\newlabel{sec:checks}{{13}{22}{Checks of the machinery on toy and planted problems}{section.13}{}}
 \bibcite{auer2002}{{1}{2002}{{Auer et~al.}}{{}}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {13.1}The planted game: a fake game to test the method}{21}{subsection.13.1}\protected@file@percent }
-\newlabel{sec:planted}{{13.1}{21}{The planted game: a fake game to test the method}{subsection.13.1}{}}
-\@writefile{toc}{\contentsline {paragraph}{Why it is needed.}{21}{section*.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{What the fake game is.}{21}{section*.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{The procedure.}{21}{section*.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Two cases.}{21}{section*.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{What it proves and what it does not.}{21}{section*.6}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces The planted-game experiment. The hidden engine is a copy of Athena with secret parameters; the method sees only the scores of the games it plays there. Only at the end is the secret revealed and compared with what the method found.}}{22}{figure.12}\protected@file@percent }
-\newlabel{fig:planted}{{12}{22}{The planted-game experiment. The hidden engine is a copy of Athena with secret parameters; the method sees only the scores of the games it plays there. Only at the end is the secret revealed and compared with what the method found}{figure.12}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Checks of the implemented machinery (all on toy or planted data, except the engine fingerprint and the profile).}}{22}{table.3}\protected@file@percent }
-\newlabel{tab:checks}{{3}{22}{Checks of the implemented machinery (all on toy or planted data, except the engine fingerprint and the profile)}{table.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {13.1}The planted game: a fake game to test the method}{23}{subsection.13.1}\protected@file@percent }
+\newlabel{sec:planted}{{13.1}{23}{The planted game: a fake game to test the method}{subsection.13.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{Why it is needed.}{23}{section*.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{What the fake game is.}{23}{section*.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The procedure.}{23}{section*.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Two cases.}{23}{section*.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{What it proves and what it does not.}{23}{section*.10}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {13}{\ignorespaces The planted-game experiment. The hidden engine is a copy of Athena with secret parameters; the method sees only the scores of the games it plays there. Only at the end is the secret revealed and compared with what the method found.}}{24}{figure.13}\protected@file@percent }
+\newlabel{fig:planted}{{13}{24}{The planted-game experiment. The hidden engine is a copy of Athena with secret parameters; the method sees only the scores of the games it plays there. Only at the end is the secret revealed and compared with what the method found}{figure.13}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Checks of the implemented machinery (all on toy or planted data, except the engine fingerprint and the profile).}}{24}{table.3}\protected@file@percent }
+\newlabel{tab:checks}{{3}{24}{Checks of the implemented machinery (all on toy or planted data, except the engine fingerprint and the profile)}{table.3}{}}
 \bibcite{chen2018}{{2}{2018}{{Chen et~al.}}{{}}}
 \bibcite{chebotar2019}{{3}{2019}{{Chebotar et~al.}}{{}}}
 \bibcite{chow2015}{{4}{2015}{{Chow et~al.}}{{}}}
@@ -204,8 +213,8 @@
 \bibcite{mckay1979}{{9}{1979}{{McKay et~al.}}{{}}}
 \bibcite{mckeeman1998}{{10}{1998}{{McKeeman}}{{}}}
 \bibcite{mouret2015}{{11}{2015}{{Mouret and Clune}}{{}}}
-\@writefile{lof}{\contentsline {figure}{\numberline {13}{\ignorespaces Fill distance of the audited set (relative to $N=2$) in the schema metric: 58 slots, mostly categorical (top two curves) against a 4-slot real subspace (bottom two). In the full space the distances concentrate near $0.5$ and neither rule reduces $h_N$ appreciably with at most $48$ audits; this is Remark~\ref {rem:convscope}(c).}}{23}{figure.13}\protected@file@percent }
-\newlabel{fig:fill}{{13}{23}{Fill distance of the audited set (relative to $N=2$) in the schema metric: 58 slots, mostly categorical (top two curves) against a 4-slot real subspace (bottom two). In the full space the distances concentrate near $0.5$ and neither rule reduces $h_N$ appreciably with at most $48$ audits; this is Remark~\ref {rem:convscope}(c)}{figure.13}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {14}{\ignorespaces Fill distance of the audited set (relative to $N=2$) in the schema metric: 58 slots, mostly categorical (top two curves) against a 4-slot real subspace (bottom two). In the full space the distances concentrate near $0.5$ and neither rule reduces $h_N$ appreciably with at most $48$ audits; this is Remark~\ref {rem:convscope}(c).}}{25}{figure.14}\protected@file@percent }
+\newlabel{fig:fill}{{14}{25}{Fill distance of the audited set (relative to $N=2$) in the schema metric: 58 slots, mostly categorical (top two curves) against a 4-slot real subspace (bottom two). In the full space the distances concentrate near $0.5$ and neither rule reduces $h_N$ appreciably with at most $48$ audits; this is Remark~\ref {rem:convscope}(c)}{figure.14}{}}
 \bibcite{ng1999}{{12}{1999}{{Ng et~al.}}{{}}}
 \bibcite{sacks1989}{{13}{1989}{{Sacks et~al.}}{{}}}
 \bibcite{tobin2017}{{14}{2017}{{Tobin et~al.}}{{}}}
@@ -228,4 +237,4 @@
 \bibcite{chaslot2008}{{31}{2008}{{Chaslot et~al.}}{{}}}
 \bibcite{chen2007}{{32}{2007}{{Chen}}{{}}}
 \bibcite{li2018}{{33}{2018}{{Li et~al.}}{{}}}
-\gdef \@abspage@last{25}
+\gdef \@abspage@last{27}
