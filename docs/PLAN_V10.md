@@ -108,3 +108,19 @@ Remarque : le papier affirme encore que l'échelle de la pénalité explique « 
 - Prochain : lot E (mini-jeu, convergence depuis le réglage neutre, paramètres manquants), puis C.
 
 - Lot E, étape 1 faite (9 déc.) : mini-jeu `hoi/mini_war.py`, banc `tools/generic_bench.py --game mini`, figure `docs/figures/mini_neutral.png`. Depuis le réglage neutre : prédiction sous le seuil en 3 à 4 itérations (ν = 0) et 4 à 5 (ν = 0,05) ; constantes non retrouvées (erreur 0,12 à 0,26). Reste pour E : trois critères de calibration, paramètres manquants et extension, entonnoir/arbre/plat, dates de coupe aléatoires.
+
+## Replanification du 9 déc. 2026 (après les retours de l'utilisateur)
+
+Règle ajoutée : **le papier d'abord**. Avant tout calcul, le papier dit quelle méthode est utilisée (la boucle à deux phases, avec ses étapes), quelle question l'expérience pose, ce qu'on attend et quelle référence figure sur le graphique. Aucune expérience n'est ajoutée sans ce texte. Aucun nouveau lot n'est lancé sans accord.
+
+État : A, D, B faits. E : étapes 1 à 6 faites (départ neutre, trois critères, borne, extension en échec, entonnoir/arbre/plat/boucle, dates de coupe). C : ébauché (appariement hors boucle).
+
+Suite, dans cet ordre, chaque étape se termine par une relecture du PDF et un push :
+1. **Relecture du §8 mini-jeu dans le PDF** (jamais relu après compilation) : cohérence des numéros d'expériences, des renvois, des légendes.
+2. **Remonter la méthode** : déplacer la définition d'audit, d'itération, de budget et la boucle en quatre étapes dans la section sur les deux boucles (avant les expériences), avec un petit schéma et l'exemple à la main ; le §8 ne fait que renvoyer.
+3. **Lot C, fin** : mettre l'appariement *dans* la boucle (audits des deux politiques comparées sur les mêmes tirages) et mesurer le regret à budget égal, au lieu de la précision d'un seul classement. Ce lot suppose de mesurer le ρ du vrai jeu, aujourd'hui inconnu.
+4. **Réparation quand ν > 0** : la boucle plafonne à un regret de 0,028 parce que le coût de ravitaillement manque. Question : une fois l'erreur structurelle détectée par le résidu, activer la constante manquante réduit-il ce plancher ? Lié à l'extension (expérience 5), qui échoue à 12 audits : décider avec l'utilisateur de la traiter comme résultat négatif ou de tester avec plus d'audits.
+5. **Lot G** : relecture du reste du papier (hors annexes HOI4) avec les mêmes exigences : définir avant d'utiliser, référence sur chaque figure, aucun résultat sans question.
+6. **Lot I** : restructuration en 8 sections, storyboard et illustrations pour la lecture filmée.
+
+Hors plan (HOI4, bien plus tard) : l'affirmation sur l'échelle de pénalité, la suite complète de tests, les audits dans le jeu réel.
