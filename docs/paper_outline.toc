@@ -15,19 +15,19 @@
 \contentsline {subsection}{\numberline {8.2}Generic black box}{24}{subsection.8.2}%
 \contentsline {subsection}{\numberline {8.3}A small war game, started from neutral constants}{26}{subsection.8.3}%
 \contentsline {subsection}{\numberline {8.4}Checks of the code}{32}{subsection.8.4}%
-\contentsline {section}{\numberline {9}Discussion}{32}{section.9}%
-\contentsline {paragraph}{What is established and what is not.}{32}{section*.23}%
-\contentsline {subsection}{\numberline {9.1}Other war games}{34}{subsection.9.1}%
-\contentsline {paragraph}{The class of problems.}{34}{section*.24}%
+\contentsline {section}{\numberline {9}Discussion}{35}{section.9}%
+\contentsline {paragraph}{What is established and what is not.}{35}{section*.23}%
+\contentsline {subsection}{\numberline {9.1}Other war games}{35}{subsection.9.1}%
+\contentsline {paragraph}{The class of problems.}{35}{section*.24}%
 \contentsline {paragraph}{Candidates.}{35}{section*.25}%
-\contentsline {paragraph}{What is game-independent and what is not.}{35}{section*.26}%
-\contentsline {paragraph}{Real conflicts are not a case of the method.}{35}{section*.27}%
+\contentsline {paragraph}{What is game-independent and what is not.}{36}{section*.26}%
+\contentsline {paragraph}{Real conflicts are not a case of the method.}{36}{section*.27}%
 \contentsline {subsection}{\numberline {9.2}Directions}{36}{subsection.9.2}%
 \contentsline {paragraph}{1. Spend the audits on the ranking.}{36}{section*.28}%
-\contentsline {paragraph}{2. Audit what the simulator underestimates.}{36}{section*.29}%
-\contentsline {paragraph}{3. Human limits as a constraint on the policy.}{36}{section*.30}%
-\contentsline {paragraph}{4. Adaptive opponents and exploitability.}{36}{section*.31}%
-\contentsline {paragraph}{5. Value of information and reliance on the scripted AI.}{36}{section*.32}%
+\contentsline {paragraph}{2. Audit what the simulator underestimates.}{37}{section*.29}%
+\contentsline {paragraph}{3. Human limits as a constraint on the policy.}{37}{section*.30}%
+\contentsline {paragraph}{4. Adaptive opponents and exploitability.}{37}{section*.31}%
+\contentsline {paragraph}{5. Value of information and reliance on the scripted AI.}{37}{section*.32}%
 \contentsline {section}{\numberline {A}Statistical complements}{38}{appendix.A}%
 \contentsline {section}{\numberline {B}The score of Germany, validation levels and optimum}{40}{appendix.B}%
 \contentsline {subsection}{\numberline {B.1}Validation levels}{42}{subsection.B.1}%
