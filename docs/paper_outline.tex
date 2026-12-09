@@ -90,25 +90,6 @@ What we believe is specific, after a literature search that is not exhaustive:
 \end{itemize}
 \noindent The theorems themselves are elementary and are attributed where they appear.
 
-\begin{figure}[htbp]\centering
-\begin{tikzpicture}[x=1cm,y=1cm]
-\node[bx, minimum width=3.6cm] (om) at (0,3.2) {objective $\omega=(c,Z_\omega,T_\omega)$\\ $J(\theta;\omega)=(1-\eta)\Ex[Z]+\eta\CVaR_{\alpha_{\mathrm c}}(Z)$};
-\node[wb, minimum width=4.2cm] (psi) at (-5.3,0.6) {\textbf{engine parameters} $\psi$\\ registry $\mathcal R$, active set $J$\\ $\Psi_{J_0}\subset\Psi_{J_1}\subset\cdots$};
-\node[ob, minimum width=4.2cm] (th) at (5.3,0.6) {\textbf{strategy parameters} $\theta$\\ schema $\mathcal S$ (slots from the game data)\\ $\Pi_0\subset\Pi_1\subset\cdots$};
-\node[gr, minimum width=2.6cm] (gr) at (0,0.6) {\textbf{growth rule}\\ on stagnation\ tests only};
-\draw[ar] (gr)--(psi); \draw[ar] (gr)--(th);
-\node[wb, minimum width=3.2cm] (A) at (-5.3,-2.2) {Athena $f_{\mathrm A}(\theta,\xi;\psi)$};
-\node[bb, minimum width=3.2cm] (H) at (5.3,-2.2) {game $f_{\mathrm H}(\theta,\xi)$};
-\draw[ar] (psi)--(A); \draw[ar] (th)--(H);
-\draw[ar] (th.south west) -- (A.north east);
-\node[au, minimum width=4.0cm] (aud) at (0,-3.9) {audit: residuals, $\delta$, Spearman $\rho$\\ (levels 0--4, Table~\ref{tab:levels})};
-\draw[ar] (A)--(aud); \draw[ar] (H)--(aud);
-\draw[da] (aud.north) -- ++(0,0.9) -- (gr.south);
-\draw[da] (om.south)--(th.north west);
-\node[lb] at (0,-4.95) {guarantee: $J_{\mathrm H}(\hat\theta)\ge\max J_{\mathrm H}-2\delta-2t$ on audited candidates};
-\end{tikzpicture}
-\caption{Objects and frameworks of the method. Two parameter families (engine, strategy), each a nested sequence of spaces extended by one growth rule; one audit against the game measures the discrepancy $\delta$ that enters the transfer guarantee.}\label{fig:overview}
-\end{figure}
 
 
 % ======================================================================================
@@ -168,12 +149,14 @@ with the following terms. $C_{\mathrm{tree}}\in[0,1]$ is the fraction of the nin
 \end{definition}
 
 \begin{proposition}[Properties of $Z_{\mathrm{GER}}$]\label{prop:zger}
+\mbox{}
 \begin{itemize}
 \item[(i)] A partial war cannot exceed a total peace: if no total peace is reached, $Z_{\mathrm{GER}}\le0.70$, while a total peace gives $Z_{\mathrm{GER}}\ge0.20+0.10\varsigma$ plus the conquest terms.
 \item[(ii)] Among games with total peace, an earlier peace has a larger score, all other terms being equal.
 \end{itemize}
 \end{proposition}
 \begin{proof}
+\mbox{}
 \begin{itemize}
 \item[(i)] The terms $0.10\,C_{\mathrm{tree}}+0.45\,C_{\mathrm{maj}}+0.15\,Q\le0.70$ since each factor is at most $1$; the peace term is added only when $\chi_{\mathrm{peace}}=1$.
 \item[(ii)] $\varsigma$ is non-increasing in $\tau_{\mathrm{peace}}$.
@@ -217,18 +200,6 @@ By Lemma~\ref{lem:hoeffding}, each estimate fails with probability at most $2e^{
 To distinguish policies at accuracy $t=0.05$ among $K=50$ candidates with confidence $1-\delta=0.95$, $n\ge\ln(2\cdot50/0.05)/(2\cdot0.05^2)=\ln(2000)/0.005\approx1520$ games per candidate suffice. Fewer games are admissible only through the paired design or the staged design given below.
 \end{corollary}
 
-\begin{figure}[htbp]\centering
-\begin{tikzpicture}
-\begin{axis}[width=10.5cm, height=6.0cm, xlabel={accuracy $t$}, ylabel={games per candidate $n$}, xmin=0.03, xmax=0.2, ymin=0, ymax=3500,
-  xtick={0.04,0.08,0.12,0.16,0.2}, scaled x ticks=false, legend pos=north east, legend style={font=\scriptsize}, tick label style={font=\footnotesize}, label style={font=\footnotesize}, grid=major, grid style={black!10}]
-\addplot[thick, blue!70!black, domain=0.03:0.2, samples=60] {ln(2*10/0.05)/(2*x^2)};
-\addplot[thick, green!50!black, domain=0.03:0.2, samples=60] {ln(2*100/0.05)/(2*x^2)};
-\addplot[thick, red!60!black, domain=0.03:0.2, samples=60] {ln(2*1000/0.05)/(2*x^2)};
-\legend{$K=10$,$K=100$,$K=1000$}
-\end{axis}
-\end{tikzpicture}
-\caption{Seeds needed so that all $K$ estimates are within $t$ with confidence $0.95$: $n=\ln(2K/\delta)/(2t^2)$ (Proposition~\ref{prop:union}), $\delta=0.05$. The cost is quadratic in $1/t$ and only logarithmic in $K$.}\label{fig:budget}
-\end{figure}
 
 
 \begin{proposition}[Selection accuracy]\label{prop:select}
@@ -239,6 +210,7 @@ Let $\hat\theta\in\arg\max_k\hat J(\theta_k)$ and suppose $|\hat J(\theta_k)-J(\
 \end{itemize}
 \end{proposition}
 \begin{proof}
+\mbox{}
 \begin{itemize}
 \item[(i)] $J(\hat\theta)>\hat J(\hat\theta)-t\ge\hat J(\theta^\star)-t>J(\theta^\star)-2t$ for a maximizer $\theta^\star$ of $J$.
 \item[(ii)] For a maximizer $\theta^\star$,  $\theta^\star\in\hat S$. Indeed $\max_j\hat J(\theta_j)=\hat J(\hat\theta)<J(\hat\theta)+t\le J^\star+t$, hence $\hat J(\theta^\star)>J^\star-t>\max_j\hat J(\theta_j)-2t$. If $\theta\in\hat S$ then $J(\theta)>\hat J(\theta)-t\ge\max_j\hat J(\theta_j)-3t\ge\hat J(\theta^\star)-3t>J^\star-4t$.
@@ -270,21 +242,6 @@ If $|\Delta|\ge\varepsilon_{\mathrm{eq}}$, the probability of declaring equivale
 Suppose $\Delta\ge\varepsilon_{\mathrm{eq}}$ (the case $\Delta\le-\varepsilon_{\mathrm{eq}}$ is symmetric). Declaring equivalence requires $U<\varepsilon_{\mathrm{eq}}\le\Delta$, i.e.\ the interval misses $\Delta$ from above, which has probability at most $\alpha$ for an equal-tailed interval.
 \end{proof}
 
-\begin{figure}[htbp]\centering
-\begin{tikzpicture}[x=1cm,y=1cm]
-\draw[-{Stealth}] (-6,0)--(6.2,0) node[right,font=\scriptsize]{$\Delta=J(\theta)-J(\theta')$};
-\fill[green!15] (-2,-0.4) rectangle (2,3.6);
-\draw[thick, dashed] (-2,-0.4)--(-2,3.6); \draw[thick, dashed] (2,-0.4)--(2,3.6);
-\node[font=\footnotesize] at (-2,-0.8) {$-\varepsilon_{\mathrm{eq}}$}; \node[font=\footnotesize] at (2,-0.8) {$+\varepsilon_{\mathrm{eq}}$}; \node[font=\footnotesize] at (0,-0.8) {$0$};
-\draw[very thick, blue!60!black] (-1.1,2.8)--(1.3,2.8); \fill[blue!60!black] (0.1,2.8) circle (2pt);
-\node[font=\scriptsize, anchor=west] at (2.4,2.8) {equivalent: interval inside $(-\varepsilon_{\mathrm{eq}},\varepsilon_{\mathrm{eq}})$};
-\draw[very thick, orange!70!black] (-3.2,1.7)--(3.4,1.7); \fill[orange!70!black] (0.1,1.7) circle (2pt);
-\node[font=\scriptsize, anchor=west] at (3.7,1.7) {inconclusive};
-\draw[very thick, red!60!black] (2.9,0.6)--(5.2,0.6); \fill[red!60!black] (4.05,0.6) circle (2pt);
-\node[font=\scriptsize, anchor=east] at (2.45,0.6) {different:};
-\end{tikzpicture}
-\caption{Equivalence is shown, not assumed (Definition~\ref{def:equiv}, Proposition~\ref{prop:tost}). A wide interval around $0$ is inconclusive, not evidence of equivalence.}\label{fig:tost}
-\end{figure}
 
 \noindent This is the two one-sided tests procedure of \citet{schuirmann1987}. A non-significant difference does not imply equivalence: the interval may simply be wide. The margin used below is $\varepsilon_{\mathrm{eq}}=0.10$ during search and $0.05$ for final claims (defaults, to be confirmed by the user).
 
@@ -402,22 +359,6 @@ Level & Scope & Test & Acceptance\\\midrule
 \caption{Validation levels of Athena against the game, with native plain-text saves and a monthly telemetry hook. The thresholds are conventions fixed once, before any comparison, and never tuned afterwards: counters are discrete quantities read from the game's files, so $1\%$ is a tolerance of a few units; flows (factories, stocks) are compared to $5\%$ because their timing depends on rounding rules of the game; combat quantities to $\pm20$--$30\%$ because they are random; the envelope $[P_{10},P_{90}]$ asks the real run to be a typical draw of Athena; $\rho\ge0.80$ asks the ranking of contrasting policies to be preserved.}\label{tab:levels}
 \end{table}
 
-\begin{figure}[htbp]\centering
-\begin{tikzpicture}[x=1cm,y=1cm]
-\foreach \i/\t/\a in {0/{Level 0: initial state, 7 powers}/{gap $<1\%$ on discrete counters},
-                      1/{Level 1: peace 1936--1939, equal policy}/{gap $<5\%$ factories, stocks},
-                      2/{Level 2: isolated combat and logistics}/{duration $\pm20\%$, losses $\pm25$--$30\%$},
-                      3/{Level 3: full game, many seeds}/{real runs in $[P_{10},P_{90}]$ of Athena},
-                      4/{Level 4: strategic transfer}/{Spearman $\rho\ge0.80$}}{
-  \node[wb, minimum width=6.4cm, anchor=west] (L\i) at (0,\i*1.35) {\t};
-  \node[lb, anchor=west, text width=4.2cm] at (6.7,\i*1.35) {\a};
-}
-\foreach \i/\j in {0/1,1/2,2/3,3/4}{\draw[ar, green!40!black] (L\i.north)--node[lb,right]{gate}(L\j.south);}
-\draw[da, red!60!black] (L3.west) -- ++(-0.9,0) |- node[lb,pos=0.2,left,text width=2.0cm,align=right]{fail: repair the code, return to the failing level}(L1.west);
-\node[lb, anchor=east, text width=2.6cm, align=right] at (-0.2,0) {noise reference: $\sigma_{\mathrm H}$, $\sigma_{\mathrm A}$};
-\end{tikzpicture}
-\caption{Validation levels (Table~\ref{tab:levels}) as gates. A level is passed only relative to the intrinsic noise (defined below); a failure sends the work back to a code repair, never to an absorbing multiplier.}\label{fig:levels}
-\end{figure}
 
 
 \begin{definition}[Level-$i$ check]\label{def:level}
@@ -519,12 +460,14 @@ A chain $\mathcal S_0\subset\mathcal S_1\subset\cdots$ of sets of \emph{free} sl
 \end{definition}
 
 \begin{proposition}[Unfreezing slots]\label{prop:unfreeze}
+\mbox{}
 \begin{itemize}
 \item[(i)] $\sup_{\Pi_k}J\le\sup_{\Pi_{k+1}}J$.
 \item[(ii)] Scoring $K$ candidates of $\Pi_{k+1}$ instead of $K'<K$ candidates of $\Pi_k$ to the same accuracy $t$ and confidence $1-\delta$ requires $\ln(2K/\delta)/(2t^2)$ games each instead of $\ln(2K'/\delta)/(2t^2)$, an increase of $\ln(K/K')/(2t^2)$ games per candidate.
 \end{itemize}
 \end{proposition}
 \begin{proof}
+\mbox{}
 \begin{itemize}
 \item[(i)] is inclusion of the feasible sets.
 \item[(ii)] is Proposition~\ref{prop:union}.
@@ -555,24 +498,6 @@ $\Pi_0$ is the set of historical policies (historical focuses and production, wi
 A funnel is a finite sequence of passes $p=1,\dots,P$ with horizons $H_1<\dots<H_P$ and candidate sets $C_1\supset\dots\supset C_P$. Pass $p$ evaluates each candidate in $C_p$ on the common seeds $\Xi_p$ up to date $H_p$, from saved checkpoints when available, keeps the best fraction by the estimated value, and, between passes, adds new candidates generated by cross-entropy resampling and MAP-Elites (Definition~\ref{def:heur}); a surrogate model (multilayer perceptrons and gradient-boosted trees) is a possible further generator that is \emph{not} implemented. The first pass is a Latin hypercube. In the planted-game runs the funnel is small for cost reasons: $12$ Latin-hypercube candidates, a first pass of $1$ seed keeping $4$, a second of $2$ seeds keeping $2$, then $2$ test seeds; the search it performs is correspondingly weak, and what is reported rests on the evaluation of the last pass. The last pass is evaluated on seeds disjoint from all others.
 \end{definition}
 
-\begin{figure}[htbp]\centering
-\begin{tikzpicture}[x=1cm,y=1cm]
-\node[wb, minimum width=11.0cm, minimum height=0.95cm] (p1) at (0,0) {Pass 1: $K_1$ candidates, horizon $H_1$ (short), seeds $\Xi_1$\\ Latin hypercube + archetypes, checkpoints saved};
-\node[wb, minimum width=8.6cm, minimum height=0.95cm]  (p2) at (0,-1.7) {Pass 2: $K_2<K_1$ candidates, horizon $H_2$, seeds $\Xi_2$\\ resume from checkpoints};
-\node[wb, minimum width=6.2cm, minimum height=0.95cm]  (p3) at (0,-3.4) {Pass $P{-}1$: $K_{P-1}$ candidates, horizon $H_{P-1}$};
-\node[ob, minimum width=4.4cm, minimum height=0.95cm]  (pP) at (0,-5.1) {Pass $P$: $K_P$ candidates, horizon $T$\\ \textbf{fresh seeds} $\Xi_P$};
-\draw[ar] (p1)--node[lb,right]{keep best fraction}(p2);
-\draw[ar] (p2)--(p3);
-\draw[ar] (p3)--(pP);
-\node[gr, minimum width=3.6cm] (gen) at (6.3,-2.55) {generators:\\ surrogate (MLP + GBDT),\\ cross-entropy, MAP-Elites};
-\draw[da] (gen.west) -- ++(-0.5,0) |- (p2.east);
-\draw[da] (gen.south west) -- ++(-0.3,-0.4) |- (p3.east);
-\node[au, minimum width=3.3cm] (out) at (-5.7,-5.1) {$\hat\theta$ and\\ $\hat V\pm t$ (Prop.~\ref{prop:select})};
-\draw[ar] (pP.west)--(out.east);
-\node[lb, anchor=west, text width=3.3cm, align=left] at (-8.0,-1.7) {$K_1>K_2>\dots>K_P$\\ $H_1<H_2<\dots<T$};
-\end{tikzpicture}
-\caption{Internal multi-fidelity funnel (Definition~\ref{def:funnel}). Early passes only decide which candidates survive; the last pass uses seeds that played no role in selection, so the proposition below applies whatever the earlier passes did.}\label{fig:funnel}
-\end{figure}
 
 
 
@@ -592,41 +517,6 @@ The checkpointed tree defined next is a \emph{search engine for the optimizer of
 Every binary lever (for example airborne operations, armoured concentration, agency creation) is replaced by an intensity or a threshold in $[0,1]$, and the naval mix by a point of the simplex $\Delta^2$. The horizon is cut at checkpoints $t_1<t_2<\dots<t_m$; at each checkpoint the exact serialized states of a diversified beam of width $B$ are kept, and the policy is re-tuned by a perturbation $\theta^{(k)}=\theta^{(k-1)}+\Delta\theta^{(k)}$ inside a trust region. The best complete paths are replayed from $t_0$ on held-out seeds.
 \end{definition}
 
-\begin{figure}[htbp]\centering
-\begin{tikzpicture}[x=1cm,y=1cm]
-% time axis
-\draw[-{Stealth}, thick] (-0.3,-3.9) -- (14.2,-3.9) node[right, font=\scriptsize] {time};
-\foreach \x/\l in {0/t_0, 4.2/t_1, 8.4/t_2, 12.6/T}{\draw (\x,-3.8)--(\x,-4.0) node[below, font=\footnotesize]{$\l$};}
-% root and children
-\node[circle, draw, thick, fill=gray!20, minimum size=0.55cm, inner sep=0] (r) at (0,0) {};
-\foreach \i/\y in {1/1.8,2/0.9,3/0,4/-0.9,5/-1.8}{
-  \node[circle, draw, thick, minimum size=0.5cm, inner sep=0] (a\i) at (4.2,\y) {};
-  \draw[ar] (r)--(a\i);
-}
-% rollouts from level-1 nodes (dashed, to T)
-\foreach \i/\y in {1/1.8,2/0.9,3/0,4/-0.9,5/-1.8}{
-  \draw[dashed, black!45] (a\i) -- (12.6,\y+0.35);
-  \draw[dashed, black!45] (a\i) -- (12.6,\y-0.35);
-}
-\node[lb] at (10.4,2.95) {$R$ rollouts from $s_1$ to $T$: $\hat V(\nu)$};
-% beam selection
-\foreach \i in {1,3}{\node[circle, draw=green!50!black, fill=green!25, very thick, minimum size=0.5cm, inner sep=0] at (a\i) {};}
-\node[lb, text=green!40!black] at (4.2,2.95) {beam: top $B$ by $\hat V$};
-% level-2 children of retained nodes
-\foreach \n/\p/\y in {b1a/1/2.25, b1b/1/1.35, b3a/3/0.45, b3b/3/-0.45}{
-  \node[circle, draw, thick, minimum size=0.45cm, inner sep=0] (\n) at (8.4,\y) {};
-  \draw[ar] (a\p)--(\n);
-}
-\node[circle, draw=green!50!black, fill=green!25, very thick, minimum size=0.45cm, inner sep=0] at (b1a) {};
-\node[circle, draw=green!50!black, fill=green!25, very thick, minimum size=0.45cm, inner sep=0] at (b3a) {};
-% final replay
-\node[ob, text width=3.3cm] (rep) at (12.1,-2.3) {replay full path from $t_0$ on \textbf{fresh seeds}; report only this};
-\draw[ar, green!40!black] (b3a) -- (rep.west);
-\node[lb, anchor=north west] at (-0.4,-0.45) {shared prefix: simulated once};
-\node[lb, anchor=west] at (4.55,-2.75) {child: $\theta^{(k+1)}=\theta^{(k)}+\Delta$ (trust region)};
-\end{tikzpicture}
-\caption{Rollout-scored checkpoint tree. A node is a policy prefix and a serialized state; it is scored by continuing to the deadline $T$ on reseeded rollouts, not by an intermediate indicator. Retained nodes (green) are expanded; the final path is replayed from $t_0$ on fresh seeds.}\label{fig:continuous_tree}
-\end{figure}
 
 
 
@@ -643,6 +533,7 @@ where $\xi'$ re-draws all randomness after $t_k$. It is estimated by the mean $\
 \end{definition}
 
 \begin{proposition}[Properties of the rollout-scored tree]\label{prop:rtree}
+\mbox{}
 \begin{itemize}
 \item[(i)] $\hat V(\nu)$ is an unbiased estimator of $V(\nu)$.
 \item[(ii)] If $R\ge\ln(2K/\delta)/(2t^2)$ and $K$ nodes are scored at one step, then with probability at least $1-\delta$ the retained node satisfies $V\ge\max V-2t$ among the $K$ (for $B=1$).
@@ -651,6 +542,7 @@ where $\xi'$ re-draws all randomness after $t_k$. It is estimated by the mean $\
 \end{itemize}
 \end{proposition}
 \begin{proof}
+\mbox{}
 \begin{itemize}
 \item[(i)] The rollouts are independent draws of the continuation given $s_k$, and each score has mean $V(\nu)$.
 \item[(ii)] Proposition~\ref{prop:union} applies to the $K$ estimates conditionally on the nodes, and Proposition~\ref{prop:select}(i) gives the bound.
@@ -680,22 +572,6 @@ Let $\omega$ be fixed. Iterations $k=0,1,\dots$ perform:
 \end{procedure}
 \noindent The audit rule combines exploitation ($\hat\theta_k$ eliminates false positives, i.e.\ policies exploiting artifacts of Athena) with exploration (the bias-adjusted bound reduces false negatives), following multi-fidelity bandit optimization \citep{kandasamy2016} and space-filling designs \citep{sacks1989}.
 
-\begin{figure}[htbp]\centering
-\begin{tikzpicture}[x=1cm,y=1cm]
-\node[wb, minimum width=3.4cm] (A) at (-4.6,2.3) {Athena $f_{\mathrm A}(\cdot;\hat\psi_k)$};
-\node[bb, minimum width=3.4cm] (H) at (4.6,2.3) {game $f_{\mathrm H}$ (hidden window)};
-\node[ob, minimum width=4.6cm] (b3) at (-4.6,0) {\textbf{B3} optimization\ $\hat\theta_k\in\arg\max_{\Pi_{j(k)}}J_{\mathrm A}(\theta;\hat\psi_k)$};
-\node[au, minimum width=4.6cm] (b2) at (4.6,0) {\textbf{B2} audit\ play $\hat\theta_k$ and explorers $\mathcal U_k$};
-\node[wb, minimum width=4.6cm] (b1) at (0,-3.2) {\textbf{B1} repair of Athena\ code first, then $\hat\psi_{k+1}$ and $P_\psi$};
-\node[bx, draw=red!60!black, fill=red!5, minimum width=4.6cm] (st) at (0,-5.3) {stop when C1--C5 hold};
-\draw[da] (A)--(b3); \draw[da] (H)--(b2);
-\draw[ar] (b3)--node[lb,above]{$\hat\theta_k$, portfolio $\mathcal U_k$}(b2);
-\draw[ar] (b2.south) -- ++(0,-1.0) -- node[lb,pos=0.5,right,xshift=2pt]{residuals $r$, $\delta_k$}(4.6,-3.2) -- (b1.east);
-\draw[ar] (b1.west) -- (-4.6,-3.2) -- node[lb,pos=0.5,left,xshift=-2pt]{$\hat\psi_k$, $P_\psi$}(b3.south);
-\draw[da, red!60!black] (b1.south)--(st.north);
-\end{tikzpicture}
-\caption{Two-loop procedure (Procedure~\ref{proc:loops}). B3 proposes, B2 measures in the game, B1 repairs and recalibrates; the output of each loop is the input of the next. Growth of the parameter spaces (Figure~\ref{fig:growth}) is triggered from B1 and B3.}\label{fig:sim2real}
-\end{figure}
 
 
 
@@ -718,50 +594,6 @@ Theorem~\ref{thm:both} with $\delta=\delta_{\max}$.
 \end{proof}
 \noindent The statement is relative to the searched candidates $\mathcal C$; no claim is made about policies outside the search.
 
-\begin{figure}[p]\centering
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[x=1cm,y=1cm]
-\node[bx, text width=15.0cm] (om) at (0,0) {\textbf{Fixed before any run:} objective $\omega=(c,Z_\omega,T_\omega)$ and value $J(\theta;\omega)=(1-\eta)\Ex[Z]+\eta\,\CVaR_{\alpha_{\mathrm c}}(Z)$; accuracy $t$, confidence $\delta$, equivalence margin $\varepsilon_{\mathrm{eq}}$, plateau length $r$, audit tolerance $\delta_{\max}$};
-\node[wb, text width=4.2cm] (psi) at (-5.3,-2.4) {\textbf{engine parameters} $\psi$\ registry $\mathcal R$\ $\Psi_{J_0}\subset\Psi_{J_1}\subset\cdots$};
-\node[bb, text width=3.2cm] (game) at (0,-2.4) {\textbf{game} $f_{\mathrm H}$\ hidden window,\ plain-text saves};
-\node[gr, text width=4.2cm] (th) at (5.3,-2.4) {\textbf{strategy} $\theta$\ slot schema\ $\Pi_0\subset\Pi_1\subset\cdots$};
-\draw[ar] (om.south -| psi)--(psi); \draw[ar] (om.south)--(game); \draw[ar] (om.south -| th)--(th);
-\begin{scope}[on background layer]
-\node[draw=black!50, dashed, rounded corners=6pt, fill=black!2, fit={(-7.0,-4.0) (7.0,-9.6)}] (frame) {};
-\end{scope}
-\node[font=\scriptsize\itshape, text=black!60, anchor=north west] at (-6.9,-4.05) {iteration $k=0,1,2,\dots$ (Procedure~\ref{proc:loops})};
-\node[font=\scriptsize\itshape, text=black!60, anchor=north east, text width=3.2cm, align=right] at (6.9,-4.05) {iteration $k+1$ restarts here, at B3};
-\node[ob, text width=5.9cm] (b3) at (-3.6,-5.8) {\textbf{B3 search in Athena}\ funnel (Def.~\ref{def:funnel}) or rollout tree (Def.~\ref{def:rtree}), interchangeable; value $J_{\mathrm A}(\theta;\hat\psi_k)$ on fresh seeds $\Rightarrow$ candidates $\mathcal C_k$, estimate $\hat\theta_k$};
-\node[au, text width=5.9cm] (b2) at (3.6,-5.8) {\textbf{B2 audit in the game}\ play $\hat\theta_k$ and explorers $\mathcal U_k$ $\Rightarrow$ residuals $r$ and discrepancy $\delta(\mathcal A_k;\hat\psi_k)$};
-\node[wb, text width=8.4cm] (b1) at (0,-8.4) {\textbf{B1 repair.} A structural residual above the noise $\sigma_{\mathrm H},\sigma_{\mathrm A}$ is fixed in the code of Athena first; only then $\hat\psi_{k+1}$ is re-estimated (penalized, nested, accepted on audits not used to fit)};
-\draw[ar] (b3)--node[lb,above]{$\hat\theta_k$, portfolio}(b2);
-\draw[ar] (psi.south)--node[lb,pos=0.45,left]{$\Psi_{J_k}$}(psi.south |- b3.north);
-\draw[ar] (th.south)--++(0,-0.55)-|node[lb,pos=0.25,above]{$\Pi_k$}($(b3.north)+(2.4,0)$);
-\draw[da] ($(game.south)+(1.2,0)$)--node[lb,pos=0.3,right]{plays}($(b2.north)+(-2.4,0)$);
-
-\draw[ar] (b2.south)--node[lb,right]{residuals}(3.6,-7.5|-b1.north);
-\draw[ar] (-3.6,-7.5|-b1.north)--node[lb,left]{$\hat\psi_{k+1}$}(b3.south);
-\node[gr, text width=6.0cm] (g1) at (-3.6,-11.5) {\textbf{growth, engine.} If the engine stagnates: repair the code if a mechanic is missing, else add the $q$ registry entries of largest sensitivity (Morris); accept if $L_{\mathrm{val}}$ falls on fresh audits)};
-\node[gr, text width=6.0cm] (g2) at (3.6,-11.5) {\textbf{growth, strategy.} If the search stagnates (TOST over $r$ iterations) and the engine does not: free the best admissible slot group; accept if the lower end of the level-$(1-\alpha/m)$ interval of $J(\theta')-J(\theta)$ is positive};
-\draw[ar] (-3.6,-9.6)--(g1.north); \draw[ar] (3.6,-9.6)--(g2.north);
-\draw[da] (g1.west)--(-7.7,-11.5)--(-7.7,-2.4)--(psi.west);
-\draw[da] (g2.east)--(7.7,-11.5)--(7.7,-2.4)--(th.east);
-\node[lb, rotate=90] at (-7.7,-7) {enlarges $\Psi$};
-\node[lb, rotate=90] at (7.7,-7) {enlarges $\Pi$};
-\node[bx, draw=red!60!black, fill=red!4, text width=14.6cm] (stoplab) at (0,-14.3) {\textbf{stopping test} at the end of iteration $k$ ; all five must hold};
-\draw[ar] (g1.south)--++(0,-0.3)-|(-3.6,-14.3|-stoplab.north); \draw[ar] (g2.south)--++(0,-0.3)-|(3.6,-14.3|-stoplab.north);
-\foreach \i/\xx/\txt in {1/-6.0/{\textbf{C1} $\varepsilon$-good set at accuracy $t$: $n\ge\frac{\ln(2K/\delta)}{2t^2}$ games per candidate},2/-3.0/{\textbf{C2} plateau: no gain above $\varepsilon_{\mathrm{eq}}$ over $r$ iterations},3/0/{\textbf{C3} independent restarts return equivalent policies (TOST)},4/3.0/{\textbf{C4} planted optimum recovered on a control problem},5/6.0/{\textbf{C5} $\delta(\mathcal A_k;\hat\psi_k)\le\delta_{\max}$ or a written impasse}}
-  \node[bx, draw=red!60!black, text width=2.55cm, minimum height=2.2cm, font=\scriptsize] (c\i) at (\xx,-16.4) {\txt};
-\foreach \i in {1,...,5} \draw[ar] (stoplab.south -| c\i)--(c\i.north);
-\node[bx, text width=3.6cm] (dec) at (0,-18.7) {\textbf{all of C1--C5 hold?}};
-\foreach \i in {1,...,5} \draw[-,thick,draw=red!60!black] (c\i.south)--++(0,-0.3)-|(dec.north);
-\draw[ar] (dec.east)--(8.5,-18.7)--node[lb,pos=0.5,right,rotate=90]{no: next iteration with a larger budget}(8.5,-4.5)--(7.0,-4.5);
-\node[ob, text width=6.2cm] (out) at (-3.7,-21.6) {\textbf{Yes: what is certified.} $\hat\theta$ with $\JH(\hat\theta)\ge\max_{\theta\in\mathcal C}\JH(\theta)-2\delta_{\max}-2t$ with probability $\ge1-\delta$ (Theorem~\ref{thm:stop}); the $\varepsilon$-good set $\hat S$ (the optimum is a set, not a point); the calibrated $\hat\psi$; the ledger of spent $\alpha$};
-\node[bx, text width=6.2cm, fill=black!4] (nc) at (3.7,-21.6) {\textbf{What is not claimed.} Optimality is relative to $\omega$, to the searched set $\mathcal C$ and to the spaces $\Psi,\Pi$ reached, nothing outside them. If a criterion fails for lack of budget, the run reports the gap, not an optimum};
-\draw[ar] (dec.south)--node[lb,right]{yes}(0,-19.9)-|(out.north);
-\end{tikzpicture}}
-\caption{Global view of the method for a fixed objective $\omega$. Top: what is fixed and the two parameter families. Middle: one iteration (search in Athena, audit in the game, repair and calibration), then the growth rule that enlarges $\Psi$ or $\Pi$ only when a test on fresh data accepts it. Bottom: the stopping test C1--C5; if it fails the loop restarts with a larger budget, if it holds the output is the certified policy set with its guarantee and its limits.}\label{fig:global}
-\end{figure}
 
 \begin{definition}[Cumulative gate]\label{def:gates}
 A gate $G_i$ is a condition on the previous stage (for instance level $i$ of Table~\ref{tab:levels}); a stage is started only when the gate before it is satisfied, or when the failure is recorded as an impasse in writing.
@@ -801,22 +633,6 @@ Input: the audits $\mathcal A_k$ with their estimates $\hat J_{\mathrm H}(a)$, t
 
 \paragraph{From iteration $k$ to $k+1$.} The updated $\hat\psi_{k+1}$ is used twice: by the search of iteration $k+1$ (loop B3 runs in $f_{\mathrm A}(\cdot;\hat\psi_{k+1})$) and by the verification of step 5. The dimension of $\psi$ is unchanged. It changes only through the expansion of Procedure~\ref{proc:expand}, which is considered once per iteration, after the calibration above and only if the engine stagnates (defined below), the repair of the code has been tried first, fresh audits are available and the budget of accepted expansions is not exhausted. When $J$ becomes $J'\supset J$, the new coordinates start at $1$, the design of step 1 gains $2$ points per new coordinate, and Procedure~\ref{proc:psiupdate} is applied in dimension $|J'|$.
 
-\begin{figure}[htbp]\centering
-\begin{tikzpicture}[x=1cm,y=1cm]
-\node[au, text width=4.2cm, align=center] (a) at (-4.7,0) {Audits $\mathcal A_k$ played in the game: estimates $\hat J_{\mathrm H}(a)$};
-\node[wb, text width=4.2cm, align=center] (b) at (4.7,0) {Current $\hat\psi_k$ and its design points $x_0\pm h e_j$};
-\node[ob, text width=5.4cm, align=center] (c) at (0,-2.4) {\textbf{Simulate} every audit at every design point (same seeds)};
-\node[ob, text width=5.4cm, align=center] (d) at (0,-4.5) {\textbf{Fit} an affine model of $J_{\mathrm A}(a;\psi)$ for each audit};
-\node[wb, text width=5.4cm, align=center] (e) at (0,-6.6) {\textbf{Solve} worst case or penalized criterion inside the trust region};
-\node[bx, draw=red!60!black, fill=red!5, text width=5.4cm, align=center] (f) at (0,-8.7) {\textbf{Verify} by re-simulating all audits at $\hat\psi_{k+1}$: report $\delta$};
-\node[gr, text width=4.4cm, align=center] (g) at (6.1,-6.6) {Engine stagnates? repair, then enlarge $J$ (Procedure~\ref{proc:expand})};
-\node[ob, text width=4.4cm, align=center] (h) at (-6.1,-8.7) {$\hat\psi_{k+1}$ is used by the search of iteration $k+1$};
-\draw[ar] (a)--(c); \draw[ar] (b)--(c); \draw[ar] (c)--(d); \draw[ar] (d)--(e); \draw[ar] (e)--(f);
-\draw[da] (f.east) -| (g.south);
-\draw[ar] (f)--(h);
-\end{tikzpicture}
-\caption{Determination of $\hat\psi_{k+1}$ (Procedure~\ref{proc:psiupdate}). The size of $\psi$ changes only through the expansion branch on the right.}\label{fig:psiupdate}
-\end{figure}
 
 \paragraph{Status of the implementation.} The planted-game experiment (last section of the paper) uses this procedure with $|J|=2$, the worst-case criterion, no penalty, $h=0.15$ and $\rho=0.3$. The penalized version for ill-posed cases and the expansion of $J$ by the Morris ranking are specified here but not yet exercised on the engine.
 
@@ -851,6 +667,7 @@ Let the registry $\mathcal R$ and the slot set $\mathcal S$ be finite, with each
 \end{itemize}
 \end{theorem}
 \begin{proof}
+\mbox{}
 \begin{itemize}
 \item[(i)] Each accepted strategy expansion frees at least one slot among finitely many; each accepted engine expansion lowers a non-negative loss by at least $\mu$.
 \item[(ii)] An expansion is accepted only if the lower confidence end of the difference exceeds $0$. If the true difference were $\le0$, acceptance requires the interval to miss the true value, which has probability at most $\alpha/m$ for one expansion; the union bound over at most $m$ expansions (Proposition~\ref{prop:bonf}) gives $\alpha$.
@@ -860,64 +677,7 @@ Let the registry $\mathcal R$ and the slot set $\mathcal S$ be finite, with each
 \noindent \emph{Provenance.} Termination is a counting argument and the error control is a Bonferroni spending (\citealp{dunn1961}); nested model selection on held-out data is textbook practice. The combination for a simulator and a strategy space is, to our knowledge, not published.
 \noindent The test of the strategy branch uses seeds not used for selection, to avoid the winner's curse of Proposition~\ref{prop:curse}; the engine branch likewise needs audited scenarios not used to fit, so each accepted expansion consumes audit budget in the game, which is the scarce resource.
 
-\begin{figure}[htbp]\centering
-\begin{tikzpicture}[x=1cm,y=1cm]
-% engine side: nested rounded rectangles
-\begin{scope}[shift={(-4.4,0)}]
-\draw[rounded corners=6pt, thick, blue!60!black, fill=blue!4] (-3.1,-2.3) rectangle (3.1,2.3);
-\draw[rounded corners=6pt, thick, blue!60!black, fill=blue!8] (-2.3,-1.6) rectangle (2.3,1.6);
-\draw[rounded corners=6pt, thick, blue!60!black, fill=blue!14] (-1.5,-0.9) rectangle (1.5,0.9);
-\node[font=\footnotesize] at (0,0.25) {$\Psi_{J_0}$};
-\node[font=\footnotesize] at (0,-0.25) {$|J_0|=6$};
-\node[font=\footnotesize] at (0,1.25) {$\Psi_{J_1}$ ($+q$ entries)};
-\node[font=\footnotesize] at (0,1.95) {$\Psi_{J_2}\subset\mathbb R^{|\mathcal R|}$};
-\node[lb, text width=5.6cm, align=center] at (0,-2.9) {\textbf{engine} --- accept an expansion if $L_{\mathrm{val}}$ on audits \emph{not used to fit} falls by $>\sigma_{\mathrm H}$ (Proc.~\ref{proc:expand}); repair the code first};
-\end{scope}
-% strategy side
-\begin{scope}[shift={(4.4,0)}]
-\draw[rounded corners=6pt, thick, green!45!black, fill=green!4] (-3.1,-2.3) rectangle (3.1,2.3);
-\draw[rounded corners=6pt, thick, green!45!black, fill=green!8] (-2.3,-1.6) rectangle (2.3,1.6);
-\draw[rounded corners=6pt, thick, green!45!black, fill=green!14] (-1.5,-0.9) rectangle (1.5,0.9);
-\node[font=\footnotesize] at (0,0.25) {$\Pi_0$};
-\node[font=\footnotesize] at (0,-0.25) {historical};
-\node[font=\footnotesize] at (0,1.25) {$\Pi_1$ (+ group of slots)};
-\node[font=\footnotesize] at (0,1.95) {$\Pi_2\subset\Pi(\mathcal S)$};
-\node[lb, text width=5.6cm, align=center] at (0,-2.9) {\textbf{strategy} --- accept $\Pi'$ if the lower end of the one-sided interval of level $1-\alpha/m$ for $J(\theta')-J(\theta)$ is $>0$ (Proc.~\ref{proc:growth})};
-\end{scope}
-\draw[ar, violet!70!black, very thick] (-1.2,0.2) -- node[lb, above, text width=1.9cm, align=center]{slot admissible only if its modules are validated}(1.2,0.2);
-\end{tikzpicture}
-\caption{Nested spaces for the two parameter families (Definitions~\ref{def:registry}, \ref{def:unfreeze}). Calibration is monotone in the nesting (Proposition~\ref{prop:nest}), which is why acceptance is judged on data not used to fit; the supremum of $J$ is monotone in $\Pi_k$ (Proposition~\ref{prop:unfreeze}).}\label{fig:nested}
-\end{figure}
 
-\begin{figure}[htbp]\centering
-
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[x=1cm,y=1cm,
-  dec/.style={bx, draw=violet!70!black, fill=violet!6, text width=3.1cm}]
-\node[bx] (it) at (0,0.2) {iteration $k$ of the two loops};
-\node[dec] (E) at (-4.4,-1.7) {engine\ stagnates?};
-\node[dec] (S) at (4.4,-1.7) {search stagnates,\ engine does not?};
-\draw[ar] (it.south west) -- ++(0,-0.35) -| (E.north);
-\draw[ar] (E.east) -- node[lb,above]{no} (S.west);
-\node[bx] (bud) at (9.4,-1.7) {increase the\ search budget};
-\draw[ar] (S.east) -- node[lb,above]{no} (bud.west);
-\node[wb, text width=3.9cm] (rep) at (-4.4,-3.9) {1. repair the code if a mechanic is missing\ 2. else add $q$ entries of $\mathcal R$ (Morris), calibrate with penalty};
-\node[ob, text width=3.9cm] (grp) at (4.4,-3.9) {free the best admissible group $g$ of slots (Morris on $J_{\mathrm A}$); search in $\Pi'$};
-\draw[ar] (E.south) -- node[lb,left]{yes} (rep.north);
-\draw[ar] (S.south) -- node[lb,right]{yes} (grp.north);
-\node[dec] (A1) at (-4.4,-6.0) {$L_{\mathrm{val}}$ on fresh audits\ falls by $>\sigma_{\mathrm H}$?};
-\node[dec] (A2) at (4.4,-6.0) {lower CI end of\ $J(\theta')-J(\theta)>0$?};
-\draw[ar] (rep)--(A1); \draw[ar] (grp)--(A2);
-\node[au, text width=3.6cm] (y1) at (-4.4,-8.2) {accept $J'$};
-\node[au, text width=3.6cm] (y2) at (4.4,-8.2) {accept $\Pi'$; spend $\alpha/m$ from the ledger};
-\draw[ar] (A1.south) -- node[lb,left]{yes} (y1.north);
-\draw[ar] (A2.south) -- node[lb,right]{yes} (y2.north);
-\node[bx, text width=2.4cm] (no) at (0,-6.0) {reject; mark as tested, no detectable gain};
-\draw[ar] (A1.east) -- node[lb,above]{no} (no.west);
-\draw[ar] (A2.west) -- node[lb,above]{no} (no.east);
-\end{tikzpicture}}
-\caption{Adaptive growth (Procedure~\ref{proc:growth}). Priority: repair, engine parameters, strategy slots. Every acceptance is a test on fresh data; the level $\alpha/m$ is spent from a ledger (Theorem~\ref{thm:growth}).}\label{fig:growth}
-\end{figure}
 
 \begin{remark}[Order of priority]\label{rem:order}
 The branches are ordered by cost of error: repair of code before engine parameters (Procedure~\ref{proc:expand}), engine before strategy (Definition~\ref{def:admissible}), and innovation last. A policy found in a larger space is trusted only through the audit of Proposition~\ref{prop:bilevel}.
@@ -970,6 +730,7 @@ which is at most $L_{\mathrm H}h_k+(\nu+2t_k)+L_{\mathrm A}h_k$ by (L). This is 
 \noindent \emph{Provenance.} Not original: the proof combines the simulation inequality of Theorem~\ref{thm:sim} (\citealp{kearns2002}) with a covering argument for Lipschitz interpolation (\citealp{wendland2005}) and Hoeffding's inequality; the dependence on the fill distance $h_k$ is that of Lipschitz optimization and Lipschitz bandits (\citealp{kleinberg2019}).
 
 \begin{remark}[What the theorem does and does not say]\label{rem:convscope}
+\mbox{}
 \begin{itemize}
 \item[(a)] The convergence is of \emph{values} $J_{\mathrm A}(\cdot;\hat\psi_k)\to J_{\mathrm H}$ uniformly on $\Theta$ (up to $\nu$), not of the parameters: $\hat\psi_k$ need not converge to anything, and no identifiability of $\psi$ is used.
 \item[(b)] Realizability (R) is not known to hold. If a mechanism of the game is missing from the registry or from the code, $\nu>0$ and the bound $2\nu$ cannot be reduced by calibrating more data; it is reduced only by repairing the code (loop B1) or by adding registry entries (Procedure~\ref{proc:expand}). The audited discrepancy $\delta(\mathcal A_k;\hat\psi_k)$ is the observable proxy for $\delta_k$.
@@ -1147,6 +908,7 @@ Let $\beta^\circ$ attain the minimum in the definition of $\varepsilon_{\mathcal
 The numerical campaigns run before this formalization are exploratory: wartime results before 2026-12-08 were computed with a combat generator that was not saved in checkpoints (Remark~\ref{rem:repro}), so they cannot be reproduced, and none of them is a claim in the sense of Theorem~\ref{thm:stop}. They are kept only for what they taught. The final model is the one defined in Parts~I to~III; its results will replace this section once it has been run (Section~\ref{sec:valid}).
 
 \begin{remark}[What worked]\label{rem:worked}
+\mbox{}
 \begin{itemize}
 \item[(i)] Searching in the simulator and replaying in the game: a policy found against the baseline AI improved the earlier score by about $58\%$ on held-out seeds.
 \item[(ii)] A multi-pass funnel with a final pass on seeds not used in selection (Definition~\ref{def:funnel}) found a policy whose tail value was about $0.56$ against $0.23$ for the baseline on its final pass, while the best single-seed candidate was not retained, as Proposition~\ref{prop:funnel} predicts.
@@ -1155,6 +917,7 @@ The numerical campaigns run before this formalization are exploratory: wartime r
 \end{remark}
 
 \begin{remark}[What did not work]\label{rem:failed}
+\mbox{}
 \begin{itemize}
 \item[(i)] Selecting on a single seed: the best single-seed policy was dominated on held-out seeds, an instance of the winner's curse (Proposition~\ref{prop:curse}).
 \item[(ii)] A short-horizon beam ranked on an intermediate indicator kept early-rush branches that led at the checkpoints and collapsed at the deadline, which is why the rollout-scored tree replaces it (Remark~\ref{rem:myopia}, Definition~\ref{def:rtree}).
@@ -1163,11 +926,6 @@ The numerical campaigns run before this formalization are exploratory: wartime r
 \end{itemize}
 \end{remark}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.92\textwidth]{figures/calibration_progress.png}
-\caption{Archived calibration progress of Athena against the game (earlier campaigns, noise from two games).}\label{fig:calib}
-\end{figure}
 
 \section{Checks of the machinery on toy and planted problems}\label{sec:checks}
 The components of Parts~I--III were implemented and tested before any large campaign. These checks concern \emph{the code and the statistics}, on toy functions or on the unchanged engine; they are not results about the game, and they are not evidence that Assumption~\ref{ass:conv} holds. The planted-game experiment (a hidden engine playing the role of $f_{\mathrm H}$, with $\nu=0$ and $\nu>0$) is the numerical test of Theorem~\ref{thm:conv}; its results are given below for $\nu=0$; a cheaper and repeatable test on a generic black box follows it.
@@ -1186,24 +944,6 @@ The components of Parts~I--III were implemented and tested before any large camp
 \end{enumerate}
 At the end we open the hidden engine and compare with the truth: how far $\hat\psi$ is from $\psi^\star$, how well $f_{\mathrm A}(\cdot;\hat\psi)$ reproduces $f_{\mathrm H}$ on policies that were \emph{not} audited, and how much value is lost by the final policy with respect to the best policy of $f_{\mathrm H}$ (found separately, at a cost that the real game would not allow). Figure~\ref{fig:planted} shows the process.
 
-\begin{figure}[htbp]\centering
-\begin{tikzpicture}[x=1cm,y=1cm]
-\node[bb, text width=4.6cm, align=center] (H) at (4.6,0) {\textbf{Hidden engine} $f_{\mathrm H}$: Athena with secret $\psi^\star$ (plays the role of the game)};
-\node[wb, text width=4.6cm, align=center] (A) at (-4.6,0) {\textbf{Athena} $f_{\mathrm A}(\cdot;\hat\psi_k)$, starting at $\psi=1$ (the simulator)};
-\node[ob, text width=4.6cm, align=center] (S) at (-4.6,-2.6) {\textbf{1. Search} candidate policies in Athena (funnel)};
-\node[au, text width=4.6cm, align=center] (P) at (4.6,-2.6) {\textbf{2. Audit} play a few candidates in the hidden engine, several seeds each};
-\node[wb, text width=4.6cm, align=center] (C) at (0,-5.2) {\textbf{3. Calibrate} $\hat\psi_{k+1}$ so that Athena matches the audited scores};
-\node[bx, draw=red!60!black, fill=red!5, text width=4.6cm, align=center] (T) at (0,-7.4) {\textbf{4. Test} $\delta$, $t_k$, $\delta_k$ and C1--C5; stop or return to 1};
-\node[ob, text width=11.2cm, align=center] (V) at (0,-9.9) {\textbf{Open the hidden engine and compare with the truth:} $\hat\psi$ against $\psi^\star$; error of Athena on unaudited policies; value lost with respect to the best policy of $f_{\mathrm H}$};
-\draw[da] (A)--(S); \draw[da] (H)--(P);
-\draw[ar] (S)--node[lb,above]{candidates}(P);
-\draw[ar] (P.south) -- ++(0,-1.0) -- (4.6,-5.2) -- (C.east);
-\draw[ar] (C.west) -- (-4.6,-5.2) -- (S.south);
-\draw[ar] (C)--(T);
-\draw[ar] (T)--(V);
-\end{tikzpicture}
-\caption{The planted-game experiment. The hidden engine is a copy of Athena with secret parameters; the method sees only the scores of the games it plays there. Only at the end is the secret revealed and compared with what the method found.}\label{fig:planted}
-\end{figure}
 
 \paragraph{Two cases.} In the case $\nu=0$ the secret $\psi^\star$ lies among the registry parameters that the method may calibrate; the theorem predicts that $\delta_k$ falls to the noise level and the loss is at most $2\delta_k+\varepsilon_k$. In the case $\nu>0$ the secret changes a constant that is \emph{not} in the registry; the method cannot match the hidden engine exactly, and the experiment checks that it reports a residual discrepancy instead of claiming convergence (stopping test C5).
 
@@ -1234,17 +974,6 @@ iteration 3 estimate $\hat\psi$ & 1.24 & 1.13 & 0.0047\\
 \caption{Planted game, $\nu=0$. The parameter error after four iterations is $0.01$ and $0.02$; the error of Athena on policies that were never audited falls by a factor $5.6$ (from $0.0265$ to $0.0047$, the order of the game noise). The policy found has value $0.638$ in the hidden engine, equal to the best of the $46$ reference policies.}\label{tab:planted0}
 \end{table}
 
-\begin{figure}[htbp]\centering
-\begin{tikzpicture}
-\begin{axis}[width=8.2cm,height=7.2cm,xlabel={value in the hidden engine $J_{\mathrm H}$},ylabel={value in Athena},xmin=0.46,xmax=0.64,ymin=0.46,ymax=0.64,legend pos=north west,legend style={font=\footnotesize},grid=major,grid style={black!10},tick label style={font=\footnotesize}]
-\addplot[black!60,dashed,domain=0.46:0.64]{x};
-\addplot[only marks,mark=*,blue!70!black]coordinates{(0.493,0.492)(0.563,0.566)(0.582,0.574)(0.537,0.536)(0.594,0.584)(0.534,0.536)(0.535,0.528)(0.527,0.521)(0.577,0.581)(0.607,0.611)};
-\addplot[only marks,mark=square*,red!70!black]coordinates{(0.493,0.471)(0.563,0.533)(0.582,0.554)(0.537,0.518)(0.594,0.564)(0.534,0.513)(0.535,0.510)(0.527,0.506)(0.577,0.541)(0.607,0.574)};
-\legend{$y=x$,$\hat\psi$ (calibrated),$\psi=1$ (start)}
-\end{axis}
-\end{tikzpicture}
-\caption{Planted game, $\nu=0$: ten policies never audited. Athena with the calibrated $\hat\psi$ (blue) lies on the diagonal, Athena with $\psi=1$ (red) underestimates every policy by about $0.03$.}\label{fig:planted0}
-\end{figure}
 
 \noindent\emph{What this shows and what it does not.} The loop recovered the hidden parameters to within $2\%$ and removed $83\%$ of the error of the simulator on unaudited policies, with only $16$ audited policies, as Theorem~\ref{thm:conv} predicts when $\nu=0$. It does \emph{not} show that the stopping tests are satisfiable at this budget: with $3$ games per audit $t_k\approx1$ (Hoeffding), so $\delta_k\approx2$ and C1 stays false at every iteration, although the observed discrepancy is $0.014$. The bound is vacuous, the estimate is not: this is the gap between the worst case and the observed behaviour that Section~\ref{sec:blackbox} describes. The case $\nu>0$ has not been run yet.
 
@@ -1270,10 +999,6 @@ The planted game of the previous subsection uses the full engine: it takes hours
 \item[(f)] \emph{Baselines.} ``No calibration'' shows what the simulator is worth uncorrected; ``direct search'' ($B/50$ random policies played in the game, best estimate retained) is the simplest method that does not use a simulator. A stronger direct method (for example Bayesian optimization) was not run; the advantage reported for the method is therefore against a weak baseline. \emph{What the generic game does not contain}: several maxima, interactions between coordinates, a parameter that enters nonlinearly, noise that depends on the policy, a model error that is large or non-smooth. Results on it validate the implementation and the logic of the statements; they say nothing about whether Athena is close enough to the game.
 \end{itemize}
 
-\begin{figure}[htbp]\centering
-\includegraphics[width=\textwidth]{generic_convergence.png}
-\caption{Generic black box, $20$ repetitions per curve (median and quartiles). Left: error on the parameter. Middle: supremum of $|J_{\mathrm H}-J_{\mathrm A}(\cdot;\hat\psi_k)|$ over $1500$ test policies. Right: regret of the returned policy; dashed: no calibration, dotted: direct search in the game with the same number of games. Top: $\nu=0$; bottom: $\nu=0.05$.}\label{fig:generic}
-\end{figure}
 
 \begin{table}[htbp]\centering\small
 \begin{tabular}{@{}cccccc c@{}}
@@ -1314,6 +1039,316 @@ Speed (profile) & 1936--1938 campaign, 102\,s & two local rewrites of hot functi
 \caption{Checks of the implemented machinery (all on toy or planted data, except the engine fingerprint and the profile).}\label{tab:checks}
 \end{table}
 
+
+
+\noindent\emph{Not established}: that Assumption~\ref{ass:delta} or Assumption~\ref{ass:conv} holds; any global optimality claim; the values of $\sigma_{\mathrm H}$ and $\delta_k$.
+
+\clearpage
+\appendix
+\section{Figures}\label{app:figures}
+The figures are collected here so that the text reads continuously; each is referred to from the text by its number.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[bx, minimum width=3.6cm] (om) at (0,3.2) {objective $\omega=(c,Z_\omega,T_\omega)$\\ $J(\theta;\omega)=(1-\eta)\Ex[Z]+\eta\CVaR_{\alpha_{\mathrm c}}(Z)$};
+\node[wb, minimum width=4.2cm] (psi) at (-5.3,0.6) {\textbf{engine parameters} $\psi$\\ registry $\mathcal R$, active set $J$\\ $\Psi_{J_0}\subset\Psi_{J_1}\subset\cdots$};
+\node[ob, minimum width=4.2cm] (th) at (5.3,0.6) {\textbf{strategy parameters} $\theta$\\ schema $\mathcal S$ (slots from the game data)\\ $\Pi_0\subset\Pi_1\subset\cdots$};
+\node[gr, minimum width=2.6cm] (gr) at (0,0.6) {\textbf{growth rule}\\ on stagnation\ tests only};
+\draw[ar] (gr)--(psi); \draw[ar] (gr)--(th);
+\node[wb, minimum width=3.2cm] (A) at (-5.3,-2.2) {Athena $f_{\mathrm A}(\theta,\xi;\psi)$};
+\node[bb, minimum width=3.2cm] (H) at (5.3,-2.2) {game $f_{\mathrm H}(\theta,\xi)$};
+\draw[ar] (psi)--(A); \draw[ar] (th)--(H);
+\draw[ar] (th.south west) -- (A.north east);
+\node[au, minimum width=4.0cm] (aud) at (0,-3.9) {audit: residuals, $\delta$, Spearman $\rho$\\ (levels 0--4, Table~\ref{tab:levels})};
+\draw[ar] (A)--(aud); \draw[ar] (H)--(aud);
+\draw[da] (aud.north) -- ++(0,0.9) -- (gr.south);
+\draw[da] (om.south)--(th.north west);
+\node[lb] at (0,-4.95) {guarantee: $J_{\mathrm H}(\hat\theta)\ge\max J_{\mathrm H}-2\delta-2t$ on audited candidates};
+\end{tikzpicture}
+\caption{Objects and frameworks of the method. Two parameter families (engine, strategy), each a nested sequence of spaces extended by one growth rule; one audit against the game measures the discrepancy $\delta$ that enters the transfer guarantee.}\label{fig:overview}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=10.5cm, height=6.0cm, xlabel={accuracy $t$}, ylabel={games per candidate $n$}, xmin=0.03, xmax=0.2, ymin=0, ymax=3500,
+  xtick={0.04,0.08,0.12,0.16,0.2}, scaled x ticks=false, legend pos=north east, legend style={font=\scriptsize}, tick label style={font=\footnotesize}, label style={font=\footnotesize}, grid=major, grid style={black!10}]
+\addplot[thick, blue!70!black, domain=0.03:0.2, samples=60] {ln(2*10/0.05)/(2*x^2)};
+\addplot[thick, green!50!black, domain=0.03:0.2, samples=60] {ln(2*100/0.05)/(2*x^2)};
+\addplot[thick, red!60!black, domain=0.03:0.2, samples=60] {ln(2*1000/0.05)/(2*x^2)};
+\legend{$K=10$,$K=100$,$K=1000$}
+\end{axis}
+\end{tikzpicture}
+\caption{Seeds needed so that all $K$ estimates are within $t$ with confidence $0.95$: $n=\ln(2K/\delta)/(2t^2)$ (Proposition~\ref{prop:union}), $\delta=0.05$. The cost is quadratic in $1/t$ and only logarithmic in $K$.}\label{fig:budget}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[-{Stealth}] (-6,0)--(6.2,0) node[right,font=\scriptsize]{$\Delta=J(\theta)-J(\theta')$};
+\fill[green!15] (-2,-0.4) rectangle (2,3.6);
+\draw[thick, dashed] (-2,-0.4)--(-2,3.6); \draw[thick, dashed] (2,-0.4)--(2,3.6);
+\node[font=\footnotesize] at (-2,-0.8) {$-\varepsilon_{\mathrm{eq}}$}; \node[font=\footnotesize] at (2,-0.8) {$+\varepsilon_{\mathrm{eq}}$}; \node[font=\footnotesize] at (0,-0.8) {$0$};
+\draw[very thick, blue!60!black] (-1.1,2.8)--(1.3,2.8); \fill[blue!60!black] (0.1,2.8) circle (2pt);
+\node[font=\scriptsize, anchor=west] at (2.4,2.8) {equivalent: interval inside $(-\varepsilon_{\mathrm{eq}},\varepsilon_{\mathrm{eq}})$};
+\draw[very thick, orange!70!black] (-3.2,1.7)--(3.4,1.7); \fill[orange!70!black] (0.1,1.7) circle (2pt);
+\node[font=\scriptsize, anchor=west] at (3.7,1.7) {inconclusive};
+\draw[very thick, red!60!black] (2.9,0.6)--(5.2,0.6); \fill[red!60!black] (4.05,0.6) circle (2pt);
+\node[font=\scriptsize, anchor=east] at (2.45,0.6) {different:};
+\end{tikzpicture}
+\caption{Equivalence is shown, not assumed (Definition~\ref{def:equiv}, Proposition~\ref{prop:tost}). A wide interval around $0$ is inconclusive, not evidence of equivalence.}\label{fig:tost}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \i/\t/\a in {0/{Level 0: initial state, 7 powers}/{gap $<1\%$ on discrete counters},
+                      1/{Level 1: peace 1936--1939, equal policy}/{gap $<5\%$ factories, stocks},
+                      2/{Level 2: isolated combat and logistics}/{duration $\pm20\%$, losses $\pm25$--$30\%$},
+                      3/{Level 3: full game, many seeds}/{real runs in $[P_{10},P_{90}]$ of Athena},
+                      4/{Level 4: strategic transfer}/{Spearman $\rho\ge0.80$}}{
+  \node[wb, minimum width=6.4cm, anchor=west] (L\i) at (0,\i*1.35) {\t};
+  \node[lb, anchor=west, text width=4.2cm] at (6.7,\i*1.35) {\a};
+}
+\foreach \i/\j in {0/1,1/2,2/3,3/4}{\draw[ar, green!40!black] (L\i.north)--node[lb,right]{gate}(L\j.south);}
+\draw[da, red!60!black] (L3.west) -- ++(-0.9,0) |- node[lb,pos=0.2,left,text width=2.0cm,align=right]{fail: repair the code, return to the failing level}(L1.west);
+\node[lb, anchor=east, text width=2.6cm, align=right] at (-0.2,0) {noise reference: $\sigma_{\mathrm H}$, $\sigma_{\mathrm A}$};
+\end{tikzpicture}
+\caption{Validation levels (Table~\ref{tab:levels}) as gates. A level is passed only relative to the intrinsic noise (defined below); a failure sends the work back to a code repair, never to an absorbing multiplier.}\label{fig:levels}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[wb, minimum width=11.0cm, minimum height=0.95cm] (p1) at (0,0) {Pass 1: $K_1$ candidates, horizon $H_1$ (short), seeds $\Xi_1$\\ Latin hypercube + archetypes, checkpoints saved};
+\node[wb, minimum width=8.6cm, minimum height=0.95cm]  (p2) at (0,-1.7) {Pass 2: $K_2<K_1$ candidates, horizon $H_2$, seeds $\Xi_2$\\ resume from checkpoints};
+\node[wb, minimum width=6.2cm, minimum height=0.95cm]  (p3) at (0,-3.4) {Pass $P{-}1$: $K_{P-1}$ candidates, horizon $H_{P-1}$};
+\node[ob, minimum width=4.4cm, minimum height=0.95cm]  (pP) at (0,-5.1) {Pass $P$: $K_P$ candidates, horizon $T$\\ \textbf{fresh seeds} $\Xi_P$};
+\draw[ar] (p1)--node[lb,right]{keep best fraction}(p2);
+\draw[ar] (p2)--(p3);
+\draw[ar] (p3)--(pP);
+\node[gr, minimum width=3.6cm] (gen) at (6.3,-2.55) {generators:\\ surrogate (MLP + GBDT),\\ cross-entropy, MAP-Elites};
+\draw[da] (gen.west) -- ++(-0.5,0) |- (p2.east);
+\draw[da] (gen.south west) -- ++(-0.3,-0.4) |- (p3.east);
+\node[au, minimum width=3.3cm] (out) at (-5.7,-5.1) {$\hat\theta$ and\\ $\hat V\pm t$ (Prop.~\ref{prop:select})};
+\draw[ar] (pP.west)--(out.east);
+\node[lb, anchor=west, text width=3.3cm, align=left] at (-8.0,-1.7) {$K_1>K_2>\dots>K_P$\\ $H_1<H_2<\dots<T$};
+\end{tikzpicture}
+\caption{Internal multi-fidelity funnel (Definition~\ref{def:funnel}). Early passes only decide which candidates survive; the last pass uses seeds that played no role in selection, so the proposition below applies whatever the earlier passes did.}\label{fig:funnel}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+% time axis
+\draw[-{Stealth}, thick] (-0.3,-3.9) -- (14.2,-3.9) node[right, font=\scriptsize] {time};
+\foreach \x/\l in {0/t_0, 4.2/t_1, 8.4/t_2, 12.6/T}{\draw (\x,-3.8)--(\x,-4.0) node[below, font=\footnotesize]{$\l$};}
+% root and children
+\node[circle, draw, thick, fill=gray!20, minimum size=0.55cm, inner sep=0] (r) at (0,0) {};
+\foreach \i/\y in {1/1.8,2/0.9,3/0,4/-0.9,5/-1.8}{
+  \node[circle, draw, thick, minimum size=0.5cm, inner sep=0] (a\i) at (4.2,\y) {};
+  \draw[ar] (r)--(a\i);
+}
+% rollouts from level-1 nodes (dashed, to T)
+\foreach \i/\y in {1/1.8,2/0.9,3/0,4/-0.9,5/-1.8}{
+  \draw[dashed, black!45] (a\i) -- (12.6,\y+0.35);
+  \draw[dashed, black!45] (a\i) -- (12.6,\y-0.35);
+}
+\node[lb] at (10.4,2.95) {$R$ rollouts from $s_1$ to $T$: $\hat V(\nu)$};
+% beam selection
+\foreach \i in {1,3}{\node[circle, draw=green!50!black, fill=green!25, very thick, minimum size=0.5cm, inner sep=0] at (a\i) {};}
+\node[lb, text=green!40!black] at (4.2,2.95) {beam: top $B$ by $\hat V$};
+% level-2 children of retained nodes
+\foreach \n/\p/\y in {b1a/1/2.25, b1b/1/1.35, b3a/3/0.45, b3b/3/-0.45}{
+  \node[circle, draw, thick, minimum size=0.45cm, inner sep=0] (\n) at (8.4,\y) {};
+  \draw[ar] (a\p)--(\n);
+}
+\node[circle, draw=green!50!black, fill=green!25, very thick, minimum size=0.45cm, inner sep=0] at (b1a) {};
+\node[circle, draw=green!50!black, fill=green!25, very thick, minimum size=0.45cm, inner sep=0] at (b3a) {};
+% final replay
+\node[ob, text width=3.3cm] (rep) at (12.1,-2.3) {replay full path from $t_0$ on \textbf{fresh seeds}; report only this};
+\draw[ar, green!40!black] (b3a) -- (rep.west);
+\node[lb, anchor=north west] at (-0.4,-0.45) {shared prefix: simulated once};
+\node[lb, anchor=west] at (4.55,-2.75) {child: $\theta^{(k+1)}=\theta^{(k)}+\Delta$ (trust region)};
+\end{tikzpicture}
+\caption{Rollout-scored checkpoint tree. A node is a policy prefix and a serialized state; it is scored by continuing to the deadline $T$ on reseeded rollouts, not by an intermediate indicator. Retained nodes (green) are expanded; the final path is replayed from $t_0$ on fresh seeds.}\label{fig:continuous_tree}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[wb, minimum width=3.4cm] (A) at (-4.6,2.3) {Athena $f_{\mathrm A}(\cdot;\hat\psi_k)$};
+\node[bb, minimum width=3.4cm] (H) at (4.6,2.3) {game $f_{\mathrm H}$ (hidden window)};
+\node[ob, minimum width=4.6cm] (b3) at (-4.6,0) {\textbf{B3} optimization\ $\hat\theta_k\in\arg\max_{\Pi_{j(k)}}J_{\mathrm A}(\theta;\hat\psi_k)$};
+\node[au, minimum width=4.6cm] (b2) at (4.6,0) {\textbf{B2} audit\ play $\hat\theta_k$ and explorers $\mathcal U_k$};
+\node[wb, minimum width=4.6cm] (b1) at (0,-3.2) {\textbf{B1} repair of Athena\ code first, then $\hat\psi_{k+1}$ and $P_\psi$};
+\node[bx, draw=red!60!black, fill=red!5, minimum width=4.6cm] (st) at (0,-5.3) {stop when C1--C5 hold};
+\draw[da] (A)--(b3); \draw[da] (H)--(b2);
+\draw[ar] (b3)--node[lb,above]{$\hat\theta_k$, portfolio $\mathcal U_k$}(b2);
+\draw[ar] (b2.south) -- ++(0,-1.0) -- node[lb,pos=0.5,right,xshift=2pt]{residuals $r$, $\delta_k$}(4.6,-3.2) -- (b1.east);
+\draw[ar] (b1.west) -- (-4.6,-3.2) -- node[lb,pos=0.5,left,xshift=-2pt]{$\hat\psi_k$, $P_\psi$}(b3.south);
+\draw[da, red!60!black] (b1.south)--(st.north);
+\end{tikzpicture}
+\caption{Two-loop procedure (Procedure~\ref{proc:loops}). B3 proposes, B2 measures in the game, B1 repairs and recalibrates; the output of each loop is the input of the next. Growth of the parameter spaces (Figure~\ref{fig:growth}) is triggered from B1 and B3.}\label{fig:sim2real}
+\end{figure}
+
+\begin{figure}[p]\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[bx, text width=15.0cm] (om) at (0,0) {\textbf{Fixed before any run:} objective $\omega=(c,Z_\omega,T_\omega)$ and value $J(\theta;\omega)=(1-\eta)\Ex[Z]+\eta\,\CVaR_{\alpha_{\mathrm c}}(Z)$; accuracy $t$, confidence $\delta$, equivalence margin $\varepsilon_{\mathrm{eq}}$, plateau length $r$, audit tolerance $\delta_{\max}$};
+\node[wb, text width=4.2cm] (psi) at (-5.3,-2.4) {\textbf{engine parameters} $\psi$\ registry $\mathcal R$\ $\Psi_{J_0}\subset\Psi_{J_1}\subset\cdots$};
+\node[bb, text width=3.2cm] (game) at (0,-2.4) {\textbf{game} $f_{\mathrm H}$\ hidden window,\ plain-text saves};
+\node[gr, text width=4.2cm] (th) at (5.3,-2.4) {\textbf{strategy} $\theta$\ slot schema\ $\Pi_0\subset\Pi_1\subset\cdots$};
+\draw[ar] (om.south -| psi)--(psi); \draw[ar] (om.south)--(game); \draw[ar] (om.south -| th)--(th);
+\begin{scope}[on background layer]
+\node[draw=black!50, dashed, rounded corners=6pt, fill=black!2, fit={(-7.0,-4.0) (7.0,-9.6)}] (frame) {};
+\end{scope}
+\node[font=\scriptsize\itshape, text=black!60, anchor=north west] at (-6.9,-4.05) {iteration $k=0,1,2,\dots$ (Procedure~\ref{proc:loops})};
+\node[font=\scriptsize\itshape, text=black!60, anchor=north east, text width=3.2cm, align=right] at (6.9,-4.05) {iteration $k+1$ restarts here, at B3};
+\node[ob, text width=5.9cm] (b3) at (-3.6,-5.8) {\textbf{B3 search in Athena}\ funnel (Def.~\ref{def:funnel}) or rollout tree (Def.~\ref{def:rtree}), interchangeable; value $J_{\mathrm A}(\theta;\hat\psi_k)$ on fresh seeds $\Rightarrow$ candidates $\mathcal C_k$, estimate $\hat\theta_k$};
+\node[au, text width=5.9cm] (b2) at (3.6,-5.8) {\textbf{B2 audit in the game}\ play $\hat\theta_k$ and explorers $\mathcal U_k$ $\Rightarrow$ residuals $r$ and discrepancy $\delta(\mathcal A_k;\hat\psi_k)$};
+\node[wb, text width=8.4cm] (b1) at (0,-8.4) {\textbf{B1 repair.} A structural residual above the noise $\sigma_{\mathrm H},\sigma_{\mathrm A}$ is fixed in the code of Athena first; only then $\hat\psi_{k+1}$ is re-estimated (penalized, nested, accepted on audits not used to fit)};
+\draw[ar] (b3)--node[lb,above]{$\hat\theta_k$, portfolio}(b2);
+\draw[ar] (psi.south)--node[lb,pos=0.45,left]{$\Psi_{J_k}$}(psi.south |- b3.north);
+\draw[ar] (th.south)--++(0,-0.55)-|node[lb,pos=0.25,above]{$\Pi_k$}($(b3.north)+(2.4,0)$);
+\draw[da] ($(game.south)+(1.2,0)$)--node[lb,pos=0.3,right]{plays}($(b2.north)+(-2.4,0)$);
+
+\draw[ar] (b2.south)--node[lb,right]{residuals}(3.6,-7.5|-b1.north);
+\draw[ar] (-3.6,-7.5|-b1.north)--node[lb,left]{$\hat\psi_{k+1}$}(b3.south);
+\node[gr, text width=6.0cm] (g1) at (-3.6,-11.5) {\textbf{growth, engine.} If the engine stagnates: repair the code if a mechanic is missing, else add the $q$ registry entries of largest sensitivity (Morris); accept if $L_{\mathrm{val}}$ falls on fresh audits)};
+\node[gr, text width=6.0cm] (g2) at (3.6,-11.5) {\textbf{growth, strategy.} If the search stagnates (TOST over $r$ iterations) and the engine does not: free the best admissible slot group; accept if the lower end of the level-$(1-\alpha/m)$ interval of $J(\theta')-J(\theta)$ is positive};
+\draw[ar] (-3.6,-9.6)--(g1.north); \draw[ar] (3.6,-9.6)--(g2.north);
+\draw[da] (g1.west)--(-7.7,-11.5)--(-7.7,-2.4)--(psi.west);
+\draw[da] (g2.east)--(7.7,-11.5)--(7.7,-2.4)--(th.east);
+\node[lb, rotate=90] at (-7.7,-7) {enlarges $\Psi$};
+\node[lb, rotate=90] at (7.7,-7) {enlarges $\Pi$};
+\node[bx, draw=red!60!black, fill=red!4, text width=14.6cm] (stoplab) at (0,-14.3) {\textbf{stopping test} at the end of iteration $k$ ; all five must hold};
+\draw[ar] (g1.south)--++(0,-0.3)-|(-3.6,-14.3|-stoplab.north); \draw[ar] (g2.south)--++(0,-0.3)-|(3.6,-14.3|-stoplab.north);
+\foreach \i/\xx/\txt in {1/-6.0/{\textbf{C1} $\varepsilon$-good set at accuracy $t$: $n\ge\frac{\ln(2K/\delta)}{2t^2}$ games per candidate},2/-3.0/{\textbf{C2} plateau: no gain above $\varepsilon_{\mathrm{eq}}$ over $r$ iterations},3/0/{\textbf{C3} independent restarts return equivalent policies (TOST)},4/3.0/{\textbf{C4} planted optimum recovered on a control problem},5/6.0/{\textbf{C5} $\delta(\mathcal A_k;\hat\psi_k)\le\delta_{\max}$ or a written impasse}}
+  \node[bx, draw=red!60!black, text width=2.55cm, minimum height=2.2cm, font=\scriptsize] (c\i) at (\xx,-16.4) {\txt};
+\foreach \i in {1,...,5} \draw[ar] (stoplab.south -| c\i)--(c\i.north);
+\node[bx, text width=3.6cm] (dec) at (0,-18.7) {\textbf{all of C1--C5 hold?}};
+\foreach \i in {1,...,5} \draw[-,thick,draw=red!60!black] (c\i.south)--++(0,-0.3)-|(dec.north);
+\draw[ar] (dec.east)--(8.5,-18.7)--node[lb,pos=0.5,right,rotate=90]{no: next iteration with a larger budget}(8.5,-4.5)--(7.0,-4.5);
+\node[ob, text width=6.2cm] (out) at (-3.7,-21.6) {\textbf{Yes: what is certified.} $\hat\theta$ with $\JH(\hat\theta)\ge\max_{\theta\in\mathcal C}\JH(\theta)-2\delta_{\max}-2t$ with probability $\ge1-\delta$ (Theorem~\ref{thm:stop}); the $\varepsilon$-good set $\hat S$ (the optimum is a set, not a point); the calibrated $\hat\psi$; the ledger of spent $\alpha$};
+\node[bx, text width=6.2cm, fill=black!4] (nc) at (3.7,-21.6) {\textbf{What is not claimed.} Optimality is relative to $\omega$, to the searched set $\mathcal C$ and to the spaces $\Psi,\Pi$ reached, nothing outside them. If a criterion fails for lack of budget, the run reports the gap, not an optimum};
+\draw[ar] (dec.south)--node[lb,right]{yes}(0,-19.9)-|(out.north);
+\end{tikzpicture}}
+\caption{Global view of the method for a fixed objective $\omega$. Top: what is fixed and the two parameter families. Middle: one iteration (search in Athena, audit in the game, repair and calibration), then the growth rule that enlarges $\Psi$ or $\Pi$ only when a test on fresh data accepts it. Bottom: the stopping test C1--C5; if it fails the loop restarts with a larger budget, if it holds the output is the certified policy set with its guarantee and its limits.}\label{fig:global}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[au, text width=4.2cm, align=center] (a) at (-4.7,0) {Audits $\mathcal A_k$ played in the game: estimates $\hat J_{\mathrm H}(a)$};
+\node[wb, text width=4.2cm, align=center] (b) at (4.7,0) {Current $\hat\psi_k$ and its design points $x_0\pm h e_j$};
+\node[ob, text width=5.4cm, align=center] (c) at (0,-2.4) {\textbf{Simulate} every audit at every design point (same seeds)};
+\node[ob, text width=5.4cm, align=center] (d) at (0,-4.5) {\textbf{Fit} an affine model of $J_{\mathrm A}(a;\psi)$ for each audit};
+\node[wb, text width=5.4cm, align=center] (e) at (0,-6.6) {\textbf{Solve} worst case or penalized criterion inside the trust region};
+\node[bx, draw=red!60!black, fill=red!5, text width=5.4cm, align=center] (f) at (0,-8.7) {\textbf{Verify} by re-simulating all audits at $\hat\psi_{k+1}$: report $\delta$};
+\node[gr, text width=4.4cm, align=center] (g) at (6.1,-6.6) {Engine stagnates? repair, then enlarge $J$ (Procedure~\ref{proc:expand})};
+\node[ob, text width=4.4cm, align=center] (h) at (-6.1,-8.7) {$\hat\psi_{k+1}$ is used by the search of iteration $k+1$};
+\draw[ar] (a)--(c); \draw[ar] (b)--(c); \draw[ar] (c)--(d); \draw[ar] (d)--(e); \draw[ar] (e)--(f);
+\draw[da] (f.east) -| (g.south);
+\draw[ar] (f)--(h);
+\end{tikzpicture}
+\caption{Determination of $\hat\psi_{k+1}$ (Procedure~\ref{proc:psiupdate}). The size of $\psi$ changes only through the expansion branch on the right.}\label{fig:psiupdate}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+% engine side: nested rounded rectangles
+\begin{scope}[shift={(-4.4,0)}]
+\draw[rounded corners=6pt, thick, blue!60!black, fill=blue!4] (-3.1,-2.3) rectangle (3.1,2.3);
+\draw[rounded corners=6pt, thick, blue!60!black, fill=blue!8] (-2.3,-1.6) rectangle (2.3,1.6);
+\draw[rounded corners=6pt, thick, blue!60!black, fill=blue!14] (-1.5,-0.9) rectangle (1.5,0.9);
+\node[font=\footnotesize] at (0,0.25) {$\Psi_{J_0}$};
+\node[font=\footnotesize] at (0,-0.25) {$|J_0|=6$};
+\node[font=\footnotesize] at (0,1.25) {$\Psi_{J_1}$ ($+q$ entries)};
+\node[font=\footnotesize] at (0,1.95) {$\Psi_{J_2}\subset\mathbb R^{|\mathcal R|}$};
+\node[lb, text width=5.6cm, align=center] at (0,-2.9) {\textbf{engine} --- accept an expansion if $L_{\mathrm{val}}$ on audits \emph{not used to fit} falls by $>\sigma_{\mathrm H}$ (Proc.~\ref{proc:expand}); repair the code first};
+\end{scope}
+% strategy side
+\begin{scope}[shift={(4.4,0)}]
+\draw[rounded corners=6pt, thick, green!45!black, fill=green!4] (-3.1,-2.3) rectangle (3.1,2.3);
+\draw[rounded corners=6pt, thick, green!45!black, fill=green!8] (-2.3,-1.6) rectangle (2.3,1.6);
+\draw[rounded corners=6pt, thick, green!45!black, fill=green!14] (-1.5,-0.9) rectangle (1.5,0.9);
+\node[font=\footnotesize] at (0,0.25) {$\Pi_0$};
+\node[font=\footnotesize] at (0,-0.25) {historical};
+\node[font=\footnotesize] at (0,1.25) {$\Pi_1$ (+ group of slots)};
+\node[font=\footnotesize] at (0,1.95) {$\Pi_2\subset\Pi(\mathcal S)$};
+\node[lb, text width=5.6cm, align=center] at (0,-2.9) {\textbf{strategy} --- accept $\Pi'$ if the lower end of the one-sided interval of level $1-\alpha/m$ for $J(\theta')-J(\theta)$ is $>0$ (Proc.~\ref{proc:growth})};
+\end{scope}
+\draw[ar, violet!70!black, very thick] (-1.2,0.2) -- node[lb, above, text width=1.9cm, align=center]{slot admissible only if its modules are validated}(1.2,0.2);
+\end{tikzpicture}
+\caption{Nested spaces for the two parameter families (Definitions~\ref{def:registry}, \ref{def:unfreeze}). Calibration is monotone in the nesting (Proposition~\ref{prop:nest}), which is why acceptance is judged on data not used to fit; the supremum of $J$ is monotone in $\Pi_k$ (Proposition~\ref{prop:unfreeze}).}\label{fig:nested}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm,
+  dec/.style={bx, draw=violet!70!black, fill=violet!6, text width=3.1cm}]
+\node[bx] (it) at (0,0.2) {iteration $k$ of the two loops};
+\node[dec] (E) at (-4.4,-1.7) {engine\ stagnates?};
+\node[dec] (S) at (4.4,-1.7) {search stagnates,\ engine does not?};
+\draw[ar] (it.south west) -- ++(0,-0.35) -| (E.north);
+\draw[ar] (E.east) -- node[lb,above]{no} (S.west);
+\node[bx] (bud) at (9.4,-1.7) {increase the\ search budget};
+\draw[ar] (S.east) -- node[lb,above]{no} (bud.west);
+\node[wb, text width=3.9cm] (rep) at (-4.4,-3.9) {1. repair the code if a mechanic is missing\ 2. else add $q$ entries of $\mathcal R$ (Morris), calibrate with penalty};
+\node[ob, text width=3.9cm] (grp) at (4.4,-3.9) {free the best admissible group $g$ of slots (Morris on $J_{\mathrm A}$); search in $\Pi'$};
+\draw[ar] (E.south) -- node[lb,left]{yes} (rep.north);
+\draw[ar] (S.south) -- node[lb,right]{yes} (grp.north);
+\node[dec] (A1) at (-4.4,-6.0) {$L_{\mathrm{val}}$ on fresh audits\ falls by $>\sigma_{\mathrm H}$?};
+\node[dec] (A2) at (4.4,-6.0) {lower CI end of\ $J(\theta')-J(\theta)>0$?};
+\draw[ar] (rep)--(A1); \draw[ar] (grp)--(A2);
+\node[au, text width=3.6cm] (y1) at (-4.4,-8.2) {accept $J'$};
+\node[au, text width=3.6cm] (y2) at (4.4,-8.2) {accept $\Pi'$; spend $\alpha/m$ from the ledger};
+\draw[ar] (A1.south) -- node[lb,left]{yes} (y1.north);
+\draw[ar] (A2.south) -- node[lb,right]{yes} (y2.north);
+\node[bx, text width=2.4cm] (no) at (0,-6.0) {reject; mark as tested, no detectable gain};
+\draw[ar] (A1.east) -- node[lb,above]{no} (no.west);
+\draw[ar] (A2.west) -- node[lb,above]{no} (no.east);
+\end{tikzpicture}}
+\caption{Adaptive growth (Procedure~\ref{proc:growth}). Priority: repair, engine parameters, strategy slots. Every acceptance is a test on fresh data; the level $\alpha/m$ is spent from a ledger (Theorem~\ref{thm:growth}).}\label{fig:growth}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/calibration_progress.png}
+\caption{Archived calibration progress of Athena against the game (earlier campaigns, noise from two games).}\label{fig:calib}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[bb, text width=4.6cm, align=center] (H) at (4.6,0) {\textbf{Hidden engine} $f_{\mathrm H}$: Athena with secret $\psi^\star$ (plays the role of the game)};
+\node[wb, text width=4.6cm, align=center] (A) at (-4.6,0) {\textbf{Athena} $f_{\mathrm A}(\cdot;\hat\psi_k)$, starting at $\psi=1$ (the simulator)};
+\node[ob, text width=4.6cm, align=center] (S) at (-4.6,-2.6) {\textbf{1. Search} candidate policies in Athena (funnel)};
+\node[au, text width=4.6cm, align=center] (P) at (4.6,-2.6) {\textbf{2. Audit} play a few candidates in the hidden engine, several seeds each};
+\node[wb, text width=4.6cm, align=center] (C) at (0,-5.2) {\textbf{3. Calibrate} $\hat\psi_{k+1}$ so that Athena matches the audited scores};
+\node[bx, draw=red!60!black, fill=red!5, text width=4.6cm, align=center] (T) at (0,-7.4) {\textbf{4. Test} $\delta$, $t_k$, $\delta_k$ and C1--C5; stop or return to 1};
+\node[ob, text width=11.2cm, align=center] (V) at (0,-9.9) {\textbf{Open the hidden engine and compare with the truth:} $\hat\psi$ against $\psi^\star$; error of Athena on unaudited policies; value lost with respect to the best policy of $f_{\mathrm H}$};
+\draw[da] (A)--(S); \draw[da] (H)--(P);
+\draw[ar] (S)--node[lb,above]{candidates}(P);
+\draw[ar] (P.south) -- ++(0,-1.0) -- (4.6,-5.2) -- (C.east);
+\draw[ar] (C.west) -- (-4.6,-5.2) -- (S.south);
+\draw[ar] (C)--(T);
+\draw[ar] (T)--(V);
+\end{tikzpicture}
+\caption{The planted-game experiment. The hidden engine is a copy of Athena with secret parameters; the method sees only the scores of the games it plays there. Only at the end is the secret revealed and compared with what the method found.}\label{fig:planted}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=8.2cm,height=7.2cm,xlabel={value in the hidden engine $J_{\mathrm H}$},ylabel={value in Athena},xmin=0.46,xmax=0.64,ymin=0.46,ymax=0.64,legend pos=north west,legend style={font=\footnotesize},grid=major,grid style={black!10},tick label style={font=\footnotesize}]
+\addplot[black!60,dashed,domain=0.46:0.64]{x};
+\addplot[only marks,mark=*,blue!70!black]coordinates{(0.493,0.492)(0.563,0.566)(0.582,0.574)(0.537,0.536)(0.594,0.584)(0.534,0.536)(0.535,0.528)(0.527,0.521)(0.577,0.581)(0.607,0.611)};
+\addplot[only marks,mark=square*,red!70!black]coordinates{(0.493,0.471)(0.563,0.533)(0.582,0.554)(0.537,0.518)(0.594,0.564)(0.534,0.513)(0.535,0.510)(0.527,0.506)(0.577,0.541)(0.607,0.574)};
+\legend{$y=x$,$\hat\psi$ (calibrated),$\psi=1$ (start)}
+\end{axis}
+\end{tikzpicture}
+\caption{Planted game, $\nu=0$: ten policies never audited. Athena with the calibrated $\hat\psi$ (blue) lies on the diagonal, Athena with $\psi=1$ (red) underestimates every policy by about $0.03$.}\label{fig:planted0}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{generic_convergence.png}
+\caption{Generic black box, $20$ repetitions per curve (median and quartiles). Left: error on the parameter. Middle: supremum of $|J_{\mathrm H}-J_{\mathrm A}(\cdot;\hat\psi_k)|$ over $1500$ test policies. Right: regret of the returned policy; dashed: no calibration, dotted: direct search in the game with the same number of games. Top: $\nu=0$; bottom: $\nu=0.05$.}\label{fig:generic}
+\end{figure}
+
 \begin{figure}[htbp]\centering
 \begin{tikzpicture}
 \begin{axis}[width=10.5cm,height=5.6cm,xlabel={number of audits $N$},ylabel={$h_N/h_2$},xmode=log,log basis x=2,xtick={2,4,8,16,32,48},xticklabels={2,4,8,16,32,48},ymin=0,ymax=1.05,legend pos=south west,legend style={font=\footnotesize},grid=major,grid style={black!10}]
@@ -1328,8 +1363,7 @@ Speed (profile) & 1936--1938 campaign, 102\,s & two local rewrites of hot functi
 \end{figure}
 
 
-\noindent\emph{Not established}: that Assumption~\ref{ass:delta} or Assumption~\ref{ass:conv} holds; any global optimality claim; the values of $\sigma_{\mathrm H}$ and $\delta_k$.
-
+\clearpage
 \begin{thebibliography}{99}
 
 \bibitem[Auer et~al.(2002)]{auer2002}

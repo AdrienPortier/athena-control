@@ -2,55 +2,56 @@
 \contentsline {paragraph}{Related work and what is new.}{2}{section*.2}%
 \contentsline {part}{I\hspace {1em}Framework}{3}{part.1}%
 \contentsline {section}{\numberline {2}Setting}{3}{section.2}%
-\contentsline {section}{\numberline {3}The objective for Germany}{5}{section.3}%
-\contentsline {part}{II\hspace {1em}Mathematical tools}{6}{part.2}%
-\contentsline {section}{\numberline {4}Statistical tools}{6}{section.4}%
-\contentsline {section}{\numberline {5}Alignment between the simulator and the game}{9}{section.5}%
+\contentsline {section}{\numberline {3}The objective for Germany}{4}{section.3}%
+\contentsline {part}{II\hspace {1em}Mathematical tools}{5}{part.2}%
+\contentsline {section}{\numberline {4}Statistical tools}{5}{section.4}%
+\contentsline {section}{\numberline {5}Alignment between the simulator and the game}{8}{section.5}%
 \contentsline {section}{\numberline {6}Validation levels}{10}{section.6}%
-\contentsline {section}{\numberline {7}Existence and non-uniqueness}{11}{section.7}%
-\contentsline {part}{III\hspace {1em}Parameter spaces and search methods}{12}{part.3}%
-\contentsline {section}{\numberline {8}Parameter spaces: calibration of the engine and strategy of the player}{12}{section.8}%
-\contentsline {subsection}{\numberline {8.1}Parameters of the engine}{12}{subsection.8.1}%
-\contentsline {subsection}{\numberline {8.2}Parameters of the strategy}{13}{subsection.8.2}%
-\contentsline {subsection}{\numberline {8.3}How the two sets interact}{14}{subsection.8.3}%
-\contentsline {section}{\numberline {9}Search inside the simulator}{15}{section.9}%
-\contentsline {part}{IV\hspace {1em}The two-loop method and its guarantees}{17}{part.4}%
-\contentsline {section}{\numberline {10}The two-loop procedure}{17}{section.10}%
-\contentsline {subsection}{\numberline {10.1}How $\psi $ is determined at the next iteration}{19}{subsection.10.1}%
-\contentsline {paragraph}{The objects.}{19}{section*.3}%
-\contentsline {paragraph}{What $\hat \psi _{k+1}$ must do.}{19}{section*.4}%
-\contentsline {paragraph}{From iteration $k$ to $k+1$.}{21}{section*.5}%
-\contentsline {paragraph}{Status of the implementation.}{21}{section*.6}%
-\contentsline {subsection}{\numberline {10.2}Adaptive growth of both spaces}{21}{subsection.10.2}%
-\contentsline {section}{\numberline {11}Convergence of the calibrated simulator and near-optimality}{23}{section.11}%
-\contentsline {subsection}{\numberline {11.1}General properties of the black-box scheme: accuracy of each fit, rate, identifiability, certificate}{26}{subsection.11.1}%
-\contentsline {section}{\numberline {12}Implementation}{28}{section.12}%
-\contentsline {paragraph}{One driver, four evaluators.}{28}{section*.7}%
-\contentsline {paragraph}{Parameters.}{29}{section*.8}%
-\contentsline {paragraph}{Calibration.}{29}{section*.9}%
-\contentsline {paragraph}{Randomness and reproducibility.}{29}{section*.10}%
-\contentsline {paragraph}{Cost and parallelism.}{29}{section*.11}%
-\contentsline {paragraph}{Readable progress.}{30}{section*.12}%
-\contentsline {paragraph}{What the implementation does not yet do.}{30}{section*.13}%
-\contentsline {section}{\numberline {13}Non-historical play and opposing players}{30}{section.13}%
-\contentsline {subsection}{\numberline {13.1}Variable adversary plans}{30}{subsection.13.1}%
-\contentsline {subsection}{\numberline {13.2}Human opponents}{30}{subsection.13.2}%
-\contentsline {paragraph}{The optimum is no longer an argmax over a fixed game.}{31}{section*.14}%
-\contentsline {paragraph}{Reactions are part of the policy.}{31}{section*.15}%
-\contentsline {paragraph}{What is calibrated.}{31}{section*.16}%
-\contentsline {part}{V\hspace {1em}Evidence: earlier experiments, checks and the planted game}{31}{part.5}%
-\contentsline {section}{\numberline {14}Lessons from earlier experiments}{31}{section.14}%
-\contentsline {section}{\numberline {15}Checks of the machinery on toy and planted problems}{32}{section.15}%
-\contentsline {subsection}{\numberline {15.1}The planted game: a fake game to test the method}{32}{subsection.15.1}%
-\contentsline {paragraph}{Why it is needed.}{32}{section*.17}%
-\contentsline {paragraph}{What the fake game is.}{33}{section*.18}%
-\contentsline {paragraph}{The procedure.}{33}{section*.19}%
-\contentsline {paragraph}{Two cases.}{33}{section*.20}%
-\contentsline {paragraph}{Design choices of the planted game.}{33}{section*.21}%
-\contentsline {paragraph}{What it proves and what it does not.}{35}{section*.22}%
-\contentsline {paragraph}{Result, case $\nu =0$.}{35}{section*.23}%
-\contentsline {subsection}{\numberline {15.2}A generic black box that runs in seconds}{35}{subsection.15.2}%
-\contentsline {paragraph}{The synthetic game.}{36}{section*.24}%
-\contentsline {paragraph}{Protocol.}{36}{section*.25}%
-\contentsline {paragraph}{Why these design choices, and what they leave out.}{36}{section*.26}%
-\contentsline {paragraph}{Reading.}{37}{section*.27}%
+\contentsline {section}{\numberline {7}Existence and non-uniqueness}{10}{section.7}%
+\contentsline {part}{III\hspace {1em}Parameter spaces and search methods}{11}{part.3}%
+\contentsline {section}{\numberline {8}Parameter spaces: calibration of the engine and strategy of the player}{11}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Parameters of the engine}{11}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Parameters of the strategy}{12}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}How the two sets interact}{13}{subsection.8.3}%
+\contentsline {section}{\numberline {9}Search inside the simulator}{13}{section.9}%
+\contentsline {part}{IV\hspace {1em}The two-loop method and its guarantees}{15}{part.4}%
+\contentsline {section}{\numberline {10}The two-loop procedure}{15}{section.10}%
+\contentsline {subsection}{\numberline {10.1}How $\psi $ is determined at the next iteration}{17}{subsection.10.1}%
+\contentsline {paragraph}{The objects.}{17}{section*.3}%
+\contentsline {paragraph}{What $\hat \psi _{k+1}$ must do.}{17}{section*.4}%
+\contentsline {paragraph}{From iteration $k$ to $k+1$.}{18}{section*.5}%
+\contentsline {paragraph}{Status of the implementation.}{18}{section*.6}%
+\contentsline {subsection}{\numberline {10.2}Adaptive growth of both spaces}{18}{subsection.10.2}%
+\contentsline {section}{\numberline {11}Convergence of the calibrated simulator and near-optimality}{20}{section.11}%
+\contentsline {subsection}{\numberline {11.1}General properties of the black-box scheme: accuracy of each fit, rate, identifiability, certificate}{21}{subsection.11.1}%
+\contentsline {section}{\numberline {12}Implementation}{24}{section.12}%
+\contentsline {paragraph}{One driver, four evaluators.}{24}{section*.7}%
+\contentsline {paragraph}{Parameters.}{24}{section*.8}%
+\contentsline {paragraph}{Calibration.}{24}{section*.9}%
+\contentsline {paragraph}{Randomness and reproducibility.}{25}{section*.10}%
+\contentsline {paragraph}{Cost and parallelism.}{25}{section*.11}%
+\contentsline {paragraph}{Readable progress.}{25}{section*.12}%
+\contentsline {paragraph}{What the implementation does not yet do.}{25}{section*.13}%
+\contentsline {section}{\numberline {13}Non-historical play and opposing players}{25}{section.13}%
+\contentsline {subsection}{\numberline {13.1}Variable adversary plans}{25}{subsection.13.1}%
+\contentsline {subsection}{\numberline {13.2}Human opponents}{26}{subsection.13.2}%
+\contentsline {paragraph}{The optimum is no longer an argmax over a fixed game.}{26}{section*.14}%
+\contentsline {paragraph}{Reactions are part of the policy.}{26}{section*.15}%
+\contentsline {paragraph}{What is calibrated.}{26}{section*.16}%
+\contentsline {part}{V\hspace {1em}Evidence: earlier experiments, checks and the planted game}{27}{part.5}%
+\contentsline {section}{\numberline {14}Lessons from earlier experiments}{27}{section.14}%
+\contentsline {section}{\numberline {15}Checks of the machinery on toy and planted problems}{27}{section.15}%
+\contentsline {subsection}{\numberline {15.1}The planted game: a fake game to test the method}{28}{subsection.15.1}%
+\contentsline {paragraph}{Why it is needed.}{28}{section*.17}%
+\contentsline {paragraph}{What the fake game is.}{28}{section*.18}%
+\contentsline {paragraph}{The procedure.}{28}{section*.19}%
+\contentsline {paragraph}{Two cases.}{28}{section*.20}%
+\contentsline {paragraph}{Design choices of the planted game.}{28}{section*.21}%
+\contentsline {paragraph}{What it proves and what it does not.}{29}{section*.22}%
+\contentsline {paragraph}{Result, case $\nu =0$.}{29}{section*.23}%
+\contentsline {subsection}{\numberline {15.2}A generic black box that runs in seconds}{29}{subsection.15.2}%
+\contentsline {paragraph}{The synthetic game.}{30}{section*.24}%
+\contentsline {paragraph}{Protocol.}{30}{section*.25}%
+\contentsline {paragraph}{Why these design choices, and what they leave out.}{30}{section*.26}%
+\contentsline {paragraph}{Reading.}{31}{section*.27}%
+\contentsline {section}{\numberline {A}Figures}{33}{appendix.A}%
