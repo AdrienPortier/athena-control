@@ -16,7 +16,7 @@ Règles permanentes : aucun lancement du jeu HOI4 ; rien d'exécuté qui demande
 | II Outils mathématiques : statistique, transfert, validation, existence, propriétés de la boîte noire | `hoi/stats_tools.py`, `hoi/conv_quantities.py` | T1, H1, R2 |
 | III Espaces de paramètres et recherche | `tools/build_registry.py`, `hoi/psi.py`, `hoi/schema.py`, `hoi/slot_space.py`, `hoi/funnel.py`, `hoi/candidates.py`, `hoi/rollout_tree.py` | B, C, S |
 | IV Méthode à deux boucles, croissance, convergence, implémentation, adversaires et humains | `hoi/loop_driver.py`, `hoi/psi_update.py`, `hoi/growth.py`, `hoi/audit_rule.py` | G1, D3, H3, R3, R4, A |
-| V Preuves : leçons passées, banc générique, jeu planté, contrôles | `hoi/synthetic_game.py`, `tools/generic_bench.py`, `tools/h2_run.py` | H2, R1–R5, F2 |
+| V Preuves : leçons passées, banc générique, jeu synthétique de contrôle, contrôles | `hoi/synthetic_game.py`, `tools/generic_bench.py`, `tools/h2_run.py` | H2, R1–R5, F2 |
 
 ## 2. Portes
 | Porte | Condition | État |
@@ -50,7 +50,7 @@ Règles permanentes : aucun lancement du jeu HOI4 ; rien d'exécuté qui demande
 | T1 | outils statistiques (Wilson, Hoeffding, TOST, apparié, Bonferroni, CVaR) | ✅ 20 tests |
 | H1 | t_k, écart audité, ν̂, h_k, L_H, L_A, δ_k, borne de perte | ✅ 5 tests (+ distances vectorisées, 9 déc.) |
 | H3 | règle d'audit maximin + exploration ζ̂ | ✅ 6 tests ; constat : h_k insensible aux audits dans l'espace complet (concentration des distances) |
-| H2 | jeu planté sur Athena (ψ* caché) | ν=0 ✅ (608 parties, 2,5 h : ψ̂ à 0,01 et 0,02 de ψ*, erreur hors audit 0,0265→0,0047, perte 0 ; C1 jamais vrai à 3 parties/audit) ; ν>0 🔄 `nupos` en cours (ancien code de calibration) |
+| H2 | jeu synthétique de contrôle sur Athena (ψ* caché) | ν=0 ✅ (608 parties, 2,5 h : ψ̂ à 0,01 et 0,02 de ψ*, erreur hors audit 0,0265→0,0047, perte 0 ; C1 jamais vrai à 3 parties/audit) ; ν>0 🔄 `nupos` en cours (ancien code de calibration) |
 | R1 | banc générique + calibration `psi_update.py` + tableau/figure dans le papier | ✅ |
 | R1b | banc générique, runs longs (48 itérations, D=3,6,12,24, ν=0 et 0,05, 10 répétitions, échelle log) | 🔄 en cours ; figure à ajouter au papier |
 | R2 | critère pénalisé contre minimax sous bruit (le minimax suit le bruit : ψ̂ à 0,15–0,23, et se dégrade avec N), vitesse mesurée contre B^{−1/(D+2)}, fréquence du certificat gap_k | ⏳ 15 min |
@@ -146,18 +146,18 @@ Principe : chaque définition, procédure et théorème reçoit au moins un exem
 2. J = (1−η)E[Z] + η CVaR : sur les scores réels de l'entonnoir (politique trouvée contre base, 0,56 contre 0,23 en queue), effet de η.
 3. Registre ψ : trois entrées réelles (par exemple vitesse de construction civile, militaire, efficacité), leurs bornes, leur effet mesuré sur une sortie d'Athena ; la matrice de sensibilité S et le conditionnement de H sur les 6 paramètres déjà calibrés (identifiabilité réelle, pas supposée).
 4. Schéma de décision : nombre réel de créneaux (58) et de coordonnées (42) ; un exemple de politique tirée du décodeur, sa nouveauté ν(θ) contre la politique historique et la distance du schéma entre deux audits.
-5. Budget de parties : n(K, t, δ) avec les K et t des campagnes déjà faites (jeu planté : 3 parties par audit, t ≈ 1) ; ce que coûterait C1 à 0,12 sur le moteur, en heures de calcul mesurées (≈ 100 s par partie courte).
-6. ψ-update : l'itération du jeu planté (H2) refaite en détail : points de design, pentes mesurées, solution du programme linéaire, vérification, δ avant/après.
-7. δ_k : application du théorème de convergence aux mesures du jeu planté (ν̂, t_k, L̂, ĥ_k) et du corollaire à k fini, avec le statut « non certifié » de chaque terme.
+5. Budget de parties : n(K, t, δ) avec les K et t des campagnes déjà faites (jeu synthétique de contrôle : 3 parties par audit, t ≈ 1) ; ce que coûterait C1 à 0,12 sur le moteur, en heures de calcul mesurées (≈ 100 s par partie courte).
+6. ψ-update : l'itération du jeu synthétique de contrôle (H2) refaite en détail : points de design, pentes mesurées, solution du programme linéaire, vérification, δ avant/après.
+7. δ_k : application du théorème de convergence aux mesures du jeu synthétique de contrôle (ν̂, t_k, L̂, ĥ_k) et du corollaire à k fini, avec le statut « non certifié » de chaque terme.
 8. Arbre à rollouts : coût en années de jeu pour les phases et le nombre de rollouts réellement prévus, contre recherche à plat, avec les durées mesurées de simulation.
 9. Reproductibilité : l'exemple de l'incident du générateur aléatoire de combat (deux copies d'un état de guerre qui divergent), chiffré.
 **Expériences sur le banc générique (≈ 1 h de calcul).** R2a critère pénalisé contre pire cas ; R2b vitesse contre B^{−1/(D+2)} ; R2c fréquence du certificat ; R-dur banc difficile ; R3 croissance ; R4 adversaires et humains ; ajout de la figure à grand k (échelle logarithmique) et d'un tableau de synthèse « garantie annoncée / observée ».
-**Expériences sur le moteur (phases 2 et 4).** R5 jeu planté refait (ν=0 et ν>0, 10 parties par audit) ; S3 arbre contre plat ; E niveaux 0–3 ; mesure de σ_H et de ν sur le jeu réel.
+**Expériences sur le moteur (phases 2 et 4).** R5 jeu synthétique de contrôle refait (ν=0 et ν>0, 10 parties par audit) ; S3 arbre contre plat ; E niveaux 0–3 ; mesure de σ_H et de ν sur le jeu réel.
 
 ### Constat du 9 déc. (lot 1) : écart entre scores archivés et Z_GER
 Les scores archivés (`output/tree_search_results.json`, calcul `athena_v2.victorious_peace_outcome`) diffèrent de `ObjectiveGer.score_features` de −0,007 en moyenne (de −0,034 à +0,015 sur 42 parties). **Résolu (9 déc.)** : les archives (07:37, 7 déc.) précèdent la fonction de score finale (commit e9b2079, 23:01 le même jour). Les 42 parties de `tree_search_results.json` re-notées exactement avec `ObjectiveGer` (`tools/rescore_archive.py`, sortie `output/rescore_archive.json`) : écart moyen +0,007, Pearson 0,997, Spearman 0,994 ; les deux premières politiques inchangées, la troisième change. Les valeurs à 4 graines n'ont pas d'état final archivé : restent dans l'ancienne unité. Exemple chiffré ajouté au papier (Exemple « worked score », section Objectif) ; script : `tools/examples_engine.py`.
 
 ### Avancement de la nuit du 9→10 déc.
-Fait : écart de scoring (résolu) ; exemples Z_GER/J, créneaux, certificat du jeu planté, budget/coût, sensibilité du jeu planté (cond H = 12,3) ; R2a (critère pénalisé meilleur que pire cas sur le banc générique, D=6, 10 répétitions ; figure en annexe). Code : `affine_ridge` (hoi/psi_update.py), `--crit/--procs` dans tools/generic_bench.py. Reste : R2b (vitesse contre B^{−1/(D+2)}), R2c (fréquence du certificat), banc difficile.
+Fait : écart de scoring (résolu) ; exemples Z_GER/J, créneaux, certificat du jeu synthétique de contrôle, budget/coût, sensibilité du jeu synthétique de contrôle (cond H = 12,3) ; R2a (critère pénalisé meilleur que pire cas sur le banc générique, D=6, 10 répétitions ; figure en annexe). Code : `affine_ridge` (hoi/psi_update.py), `--crit/--procs` dans tools/generic_bench.py. Reste : R2b (vitesse contre B^{−1/(D+2)}), R2c (fréquence du certificat), banc difficile.
 Résultats R2b/R2c (nuit du 9→10 déc., banc générique, critère pénalisé) : l'écart sup. cesse de baisser après ≈ 1 500 parties (plancher 1,5–1,8 ν) : le taux B^{−1/(D+2)} n'est pas observable ; le certificat 2δ̂_k vaut 1,5–1,7 (> 1) avec 400 parties par audit, dominé par le terme de Lipschitz estimé (≈ 0,5). À faire : certificat de la Prop. cert (résidu mesuré du point choisi) et estimation de L plus serrée ; banc difficile.
 Suite de la nuit : banc difficile (R-dur) fait (la calibration échoue à reproduire le jeu, écart ≈ 0,3, mais la politique renvoyée bat « sans calibration » et, à D=6, la recherche directe ×3) ; R4 adversaires (tools/adv_bench.py : la politique robuste perd 0,10 contre l'adversaire historique, gagne 0,22 contre le pire ; ε_ℬ décroît avec m ; hors plage la garantie ne tient pas) ; R3 croissance (tools/growth_bench.py : ψ4 trouvé 80 % du temps, 0/200 fausses acceptations dans le cas nul). Reste : plus de dimensions du registre avec effets faibles/corrélés ; NH1 (drapeau historical par module) ; B3–B5 sur le moteur ; R5.

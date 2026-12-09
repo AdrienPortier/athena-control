@@ -38,19 +38,19 @@
 \contentsline {paragraph}{The optimum is no longer an argmax over a fixed game.}{28}{section*.14}%
 \contentsline {paragraph}{Reactions are part of the policy.}{29}{section*.15}%
 \contentsline {paragraph}{What is calibrated.}{29}{section*.16}%
-\contentsline {part}{V\hspace {1em}Evidence: earlier experiments, checks and the planted game}{29}{part.5}%
+\contentsline {part}{V\hspace {1em}Evidence: earlier experiments, checks and the synthetic control game}{29}{part.5}%
 \contentsline {section}{\numberline {14}Lessons from earlier experiments}{29}{section.14}%
-\contentsline {section}{\numberline {15}Checks of the machinery on toy and planted problems}{30}{section.15}%
-\contentsline {subsection}{\numberline {15.1}The planted game: a fake game to test the method}{30}{subsection.15.1}%
+\contentsline {section}{\numberline {15}Checks of the machinery on toy and synthetic control problems}{30}{section.15}%
+\contentsline {subsection}{\numberline {15.1}The synthetic control game: a game whose truth is known, to test the method}{30}{subsection.15.1}%
 \contentsline {paragraph}{Why it is needed.}{30}{section*.17}%
-\contentsline {paragraph}{What the fake game is.}{30}{section*.18}%
+\contentsline {paragraph}{What the synthetic control game is.}{30}{section*.18}%
 \contentsline {paragraph}{The procedure.}{30}{section*.19}%
 \contentsline {paragraph}{Two cases.}{31}{section*.20}%
-\contentsline {paragraph}{Design choices of the planted game.}{31}{section*.21}%
+\contentsline {paragraph}{Design choices of the synthetic control game.}{31}{section*.21}%
 \contentsline {paragraph}{What it proves and what it does not.}{32}{section*.22}%
 \contentsline {paragraph}{Result, case $\nu =0$.}{32}{section*.23}%
 \contentsline {subsection}{\numberline {15.2}A generic black box that runs in seconds}{32}{subsection.15.2}%
-\contentsline {paragraph}{The synthetic game.}{33}{section*.24}%
+\contentsline {paragraph}{The synthetic black box.}{33}{section*.24}%
 \contentsline {paragraph}{Protocol.}{33}{section*.25}%
 \contentsline {paragraph}{Worst-case or penalized criterion (experiment R2a).}{33}{section*.26}%
 \contentsline {paragraph}{Rate and certificate (experiments R2b and R2c).}{33}{section*.27}%
