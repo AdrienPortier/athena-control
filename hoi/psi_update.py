@@ -93,3 +93,17 @@ def affine_ridge(audits: Sequence[dict], jh: Sequence[float], psi: dict, ja_many
     info = dict(objective_before=before, objective_after=best_obj, radius=r, n_sim=n_sim,
                 residual_after=audited_residual(jh, ja_many(audits, dict(zip(keys, best)))))
     return dict(zip(keys, map(float, best))), info
+
+
+def rank_discrepancy(j_h, j_a):
+    """Écart de rang delta_rank = inf_{g croissante} max_a |J_H(a) - g(J_A(a))|.
+    Forme fermée : la moitié de la plus grande inversion, max sur les couples (a, b) avec J_A(a) <= J_A(b) de (J_H(a) - J_H(b))^+ / 2.
+    Invariant par tout changement croissant de l'échelle de J_A (décalage constant, facteur, déformation monotone) ; <= osc/2 <= max|J_H - J_A|."""
+    import numpy as _np
+    h = _np.asarray(j_h, float); a = _np.asarray(j_a, float)
+    best = 0.0
+    for i in range(len(a)):
+        m = a[i] <= a
+        if m.any():
+            best = max(best, float((h[i] - h[m]).max()))
+    return max(best, 0.0) / 2.0

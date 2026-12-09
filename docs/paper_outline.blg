@@ -3,9 +3,9 @@ Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: paper_outline.aux
 I found no \bibdata command---while reading file paper_outline.aux
 I found no \bibstyle command---while reading file paper_outline.aux
-You've used 42 entries,
+You've used 49 entries,
             0 wiz_defined-function locations,
-            125 strings with 929 characters,
+            132 strings with 1008 characters,
 and the built_in function-call counts, 0 in all, are:
 = -- 0
 > -- 0

@@ -90,16 +90,24 @@ The method alternates two loops. In the first, good policies are searched in Ath
 \end{enumerate}
 Every notion is defined before it is used, apart from this roadmap.
 
-\paragraph{Related work and what is new.} The method combines four established lines, none of which is claimed here. (1) \emph{Calibrating a simulator on real runs, then optimizing in it}: identification for control, in which a model is fitted on data from the previous controller and the controller is redesigned \citep{gevers2005}; its modern form in robotics adapts the distribution of simulator parameters so that simulated rollouts match real ones \citep{chebotar2019}, randomizes them \citep{tobin2017}, or corrects the simulator's actions \citep{hanna2017}; a calibrated model with an explicit discrepancy term is the framework of \citet{kennedy2001}. (2) \emph{Value error of a wrong model}: the simulation lemma \citep{kearns2002}, extended to Lipschitz models \citep{asadi2018,luo2019}, is the source of our central inequality (Theorem~\ref{thm:sim}); optimizing on a slightly wrong simulator inflates the apparent value, which \citet{muratore2022} call simulation optimization bias and use as a stopping rule. (3) \emph{Statistics of the finite-sample part}: Hoeffding's inequality \citep{hoeffding1963}, the winner's curse \citep{smith2006}, equivalence testing \citep{schuirmann1987} and screening of influential parameters \citep{morris1991}. (4) \emph{Rates and coverage}: a Lipschitz function observed at $N$ points of a $D$-dimensional space is known to within $N^{-1/D}$ times its constant \citep{wendland2005}, the minimax rate of Lipschitz regression is $N^{-1/(D+2)}$ \citep{stone1982}, farthest-point selection is the classical covering heuristic \citep{gonzalez1985}, and optimization of a Lipschitz function from noisy evaluations is the subject of Lipschitz bandits \citep{kleinberg2019}. In games, the closest published work on a commercial strategy game is build-order search \citep{churchill2011}; the present problem differs by the horizon (a whole campaign), by the presence of a second, authoritative evaluator ($f_{\mathrm H}$), and by an objective that depends on the player.
+\paragraph{Related work and what is new.} The method combines four established lines, none of which is claimed here. (1) \emph{Calibrating a simulator on real runs, then optimizing in it}: identification for control, in which a model is fitted on data from the previous controller and the controller is redesigned \citep{gevers2005}; its modern form in robotics adapts the distribution of simulator parameters so that simulated rollouts match real ones \citep{chebotar2019}, randomizes them \citep{tobin2017}, or corrects the simulator's actions \citep{hanna2017}; a calibrated model with an explicit discrepancy term is the framework of \citet{kennedy2001}. (2) \emph{Value error of a wrong model}: the simulation lemma \citep{kearns2002}, extended to Lipschitz models \citep{asadi2018,luo2019}, is the source of our central inequality (Theorem~\ref{thm:sim}); optimizing on a slightly wrong simulator inflates the apparent value, which \citet{muratore2022} call simulation optimization bias and use as a stopping rule. (3) \emph{Statistics of the finite-sample part}: Hoeffding's inequality \citep{hoeffding1963}, the winner's curse \citep{smith2006}, equivalence testing \citep{schuirmann1987} and screening of influential parameters \citep{morris1991}. (4) \emph{Rates and coverage}: a Lipschitz function observed at $N$ points of a $D$-dimensional space is known to within $N^{-1/D}$ times its constant \citep{wendland2005}, the minimax rate of Lipschitz regression is $N^{-1/(D+2)}$ \citep{stone1982}, farthest-point selection is the classical covering heuristic \citep{gonzalez1985}, and optimization of a Lipschitz function from noisy evaluations is the subject of Lipschitz bandits \citep{kleinberg2019}. The closest existing method is \emph{space mapping} in engineering design: a cheap physics-based model is repeatedly re-fitted (``parameter extraction'') so that it reproduces the expensive model at the current design, the design is re-optimized in the corrected cheap model, and the loop repeats \citep{bandler2004}; the same structure, with a trust region and convergence guarantees, is the model-management framework of \citet{alexandrov1998}, and multifidelity optimization in general is surveyed by \citet{peherstorfer2018} (see also co-kriging, \citealp{forrester2007}). Our two-loop procedure is an instance of this family, not a new family. In games, the closest published work on a commercial strategy game is build-order search \citep{churchill2011}; the present problem differs by the horizon (a whole campaign), by the presence of a second, authoritative evaluator ($f_{\mathrm H}$), and by an objective that depends on the player.
 
-What we believe is specific, after a literature search that is not exhaustive:
-\begin{itemize}
-\item[(a)] the assembly in one loop with stopping tests and explicit status for every quantity (Remark~\ref{rem:estimation});
-\item[(b)] the adaptive growth of \emph{both} the engine parameters and the strategy slots with a spent-error ledger and ``repair the code before adding a parameter'' as first rule;
-\item[(c)] the treatment of opponent behaviours and human players as a covering error $\varepsilon_{\mathcal B}$ (Section~\ref{sec:adv});
-\item[(d)] the application to a closed commercial game rebuilt from its script files.
-\end{itemize}
-\noindent The theorems themselves are elementary and are attributed where they appear.
+\paragraph{What is standard and what is ours.} The table separates what we take from the literature and what we add, after a literature search that is not exhaustive.
+\begin{center}\small
+\begin{tabular}{@{}p{3.3cm}p{4.4cm}p{6.6cm}@{}}
+\toprule
+Component & Standard & Added here\tabularnewline
+\midrule
+Correct a cheap model on expensive evaluations, then optimize in it & space mapping \citep{bandler2004}; trust-region model management \citep{alexandrov1998} & nothing: the two-loop procedure is used as such, adapted to policies that are mostly categorical and to noisy audits\tabularnewline
+Value lost by optimizing a wrong model & simulation lemma, loss $2\delta$ \citep{kearns2002} & a \emph{rank-invariant} version: only the rank discrepancy $\delta_{\mathrm{rank}}$ matters, it has a closed form and is the right criterion to calibrate (Theorem~\ref{thm:rank}; related to ordinal optimization, \citealp{ho1992})\tabularnewline
+Coverage of the policy space by audits & Lipschitz covering, rate $N^{-1/D}$ \citep{wendland2005,kleinberg2019} & measured: in the metric of the decision schema (mostly categorical) coverage cannot be obtained with affordable audits (Figure~\ref{fig:fill}), which restricts the guarantee to what is audited\tabularnewline
+Growth of the model & model selection & joint growth of engine constants and strategy slots under a spent-error ledger, with ``repair the code first'' (Section~\ref{sec:growth})\tabularnewline
+Opposing players & robust optimization, domain randomization & covering error $\varepsilon_{\mathcal B}$ of the set of modelled behaviours (Section~\ref{sec:adv})\tabularnewline
+Test protocol & held-out evaluation & the synthetic control game, a copy of the engine with secret constants, to compare the method with a known truth (Section~\ref{sec:planted})\tabularnewline
+\bottomrule
+\end{tabular}
+\end{center}
+The theorems that restate known results are attributed where they appear. The rank-invariant inequality is the main result added to the theory; it is simple, and its interest is that it replaces the quantity to be certified by a much smaller one (Example~\ref{ex:rank}).
 
 
 
@@ -373,6 +381,33 @@ Consequently $\JH(\hat\theta)\ge\sup_\Theta\JH-2\delta$.
 The first and third inequalities are Assumption~\ref{ass:delta} at $\hat\theta$ and $\theta^\star$; the second is maximality of $\hat\theta$.
 \end{proof}
 
+\begin{definition}[Rank discrepancy]\label{def:rankdisc}
+For a finite set $\mathcal C$ of policies and a parameter $\psi$, the \emph{rank discrepancy} is
+\[
+\delta_{\mathrm{rank}}(\mathcal C;\psi)\triangleq\inf_{g\ \mathrm{nondecreasing}}\ \max_{\theta\in\mathcal C}\bigl|\JH(\theta)-g\bigl(\JA(\theta;\psi)\bigr)\bigr| .
+\]
+\end{definition}
+It measures how far Athena is from the game \emph{up to any increasing change of scale}: a constant offset, a factor or any monotone distortion of the scores of Athena costs nothing. Taking $g(x)=x$ shows $\delta_{\mathrm{rank}}\le\delta$, and $g(x)=x+c$ with the best constant gives $\delta_{\mathrm{rank}}\le\tfrac12\bigl(\max_{\mathcal C}\Delta-\min_{\mathcal C}\Delta\bigr)$ for $\Delta=\JH-\JA$.
+
+\begin{proposition}[Closed form]\label{prop:rankform}
+$\delta_{\mathrm{rank}}(\mathcal C;\psi)=\tfrac12\max_{a,b\in\mathcal C,\ \JA(a)\le\JA(b)}\bigl(\JH(a)-\JH(b)\bigr)^+$: half the largest \emph{inversion}, that is the largest amount by which a policy that Athena ranks below another is worth more in the game.
+\end{proposition}
+\begin{proof}
+($\ge$) If $g$ is nondecreasing with error $\varepsilon$ and $\JA(a)\le\JA(b)$, then $\JH(a)\le g(\JA(a))+\varepsilon\le g(\JA(b))+\varepsilon\le\JH(b)+2\varepsilon$. ($\le$) Let $\varepsilon^\star$ be the right-hand side and $u(x)=\max_{\JA(a)\le x}\JH(a)$, $l(x)=\min_{\JA(b)\ge x}\JH(b)$, both nondecreasing. For $c\in\mathcal C$, $l(\JA(c))\le\JH(c)\le u(\JA(c))$ and $u-l\le2\varepsilon^\star$ at the points of $\mathcal C$, so $g=(u+l)/2$ is nondecreasing with error at most $\varepsilon^\star$.
+\end{proof}
+
+\begin{theorem}[Rank-invariant simulation inequality]\label{thm:rank}
+Let $\mathcal C$ be a finite set of candidate policies, $\hat\theta\in\arg\max_{\mathcal C}\JA(\cdot;\psi)$ and $\varepsilon=\delta_{\mathrm{rank}}(\mathcal C;\psi)$. Then $\JH(\hat\theta)\ge\max_{\mathcal C}\JH-2\varepsilon$.
+\end{theorem}
+\begin{proof}
+Take $g$ nondecreasing with error $\varepsilon$ on $\mathcal C$. For any $\theta^\star\in\mathcal C$, $\JA(\hat\theta)\ge\JA(\theta^\star)$ gives $g(\JA(\hat\theta))\ge g(\JA(\theta^\star))$, hence $\JH(\hat\theta)\ge g(\JA(\hat\theta))-\varepsilon\ge g(\JA(\theta^\star))-\varepsilon\ge\JH(\theta^\star)-2\varepsilon$.
+\end{proof}
+\noindent This is Theorem~\ref{thm:sim} with $\delta$ replaced by $\delta_{\mathrm{rank}}\le\delta$. Two consequences. First, calibration should minimize the rank discrepancy, not the value discrepancy: a model that is wrong by a constant but ranks correctly loses nothing. Second, if the game scores are estimated with accuracy $t$ (Proposition~\ref{prop:union}), the estimated rank discrepancy is within $t$ of the true one, since each inversion moves by at most $2t$; so the certificate is $2(\hat\delta_{\mathrm{rank}}+t)$. As in Theorem~\ref{thm:sim}, the hypothesis concerns every candidate of $\mathcal C$, so what is measured on audited policies certifies the whole set only through a coverage argument (Section~\ref{sec:conv}), which applies unchanged to the function $\JH-g\circ\JA$ for a fixed $g$.
+
+\begin{example}[Value discrepancy and rank discrepancy on the synthetic control game]\label{ex:rank}
+Take the ten policies never audited in the first run of Section~\ref{sec:planted} (Figure~\ref{fig:planted0}), played with two seeds each in the hidden engine. With the starting constants $\psi=\mathbf1$, Athena underestimates every policy: the value discrepancy is $\delta=0.036$, but the underestimate is almost the same for all policies, so the offset-free half-range is $0.0085$ and the rank discrepancy is $0.0005$, below the noise of the estimates ($\approx0.003$): the ten policies are ranked correctly (Spearman $\rho=0.988$). With the calibrated $\hat\psi$ the value discrepancy is $0.010$, the half-range $0.0070$ and the rank discrepancy $0.0025$ ($\rho=0.967$). Calibration removes the offset but, on these ten policies and within the noise, does not change the ranking, and the certified loss $2\delta_{\mathrm{rank}}$ is about $0.001$ instead of $2\delta=0.07$. Two cautions: these policies are random and far from the optimum, whereas the ranking that matters is among near-optimal policies; and ten points with noise of the order of the quantity measured do not allow a finer statement. Computation: \texttt{hoi/psi\_update.py}, function \texttt{rank\_discrepancy}.
+\end{example}
+
 \begin{theorem}[Selection from estimates]\label{thm:both}
 Suppose Assumption~\ref{ass:delta} holds on a finite $\Theta_K=\{\theta_1,\dots,\theta_K\}$ and that $|\hat J_{\mathrm A}(\theta_k)-\JA(\theta_k)|<t$ for all $k$. If $\hat\theta\in\arg\max_k\hat J_{\mathrm A}(\theta_k)$ then $\JH(\hat\theta)\ge\max_k\JH(\theta_k)-2\delta-2t$.
 \end{theorem}
@@ -640,6 +675,30 @@ where $\xi'$ re-draws all randomness after $t_k$. It is estimated by the mean $\
 \end{itemize}
 \end{proof}
 
+\begin{definition}[Randomized cut dates]\label{def:randcut}
+In the rollout-scored tree, the date at which a child takes over from its parent is not the fixed date $t_k$ of the phase but a random date $\tau$, drawn for each node independently of the randomness of the game from a law supported on a window $[t_k-w,t_k+w]$, and after the date of the parent. A node is then a triple (policies of the phases, cut dates, serialized state at the last cut date).
+\end{definition}
+
+\begin{proposition}[Randomized cut dates keep the guarantees]\label{prop:randcut}
+\mbox{}
+\begin{itemize}
+\item[(i)] Given its dates, $\hat V(\nu)$ is an unbiased estimator of the continuation value of $\nu$, as in Proposition~\ref{prop:rtree}(i); nodes with different cut dates are comparable because all are scored at the deadline $T$.
+\item[(ii)] The selection bound of Proposition~\ref{prop:rtree}(ii) holds unchanged, conditionally on the nodes and their dates.
+\item[(iii)] The returned path, replayed from $t_0$ with the cut dates of its own node on fresh seeds, is a deterministic policy: its estimated value obeys Proposition~\ref{prop:funnel}, whatever the dates drawn.
+\item[(iv)] The number of simulated game-months is the same as with fixed dates up to the length of the segments, which vary by at most $\pm w$.
+\end{itemize}
+\end{proposition}
+\begin{proof}
+\mbox{}
+\begin{itemize}
+\item[(i)] Conditionally on the dates the rollouts are independent continuations from the state; the dates are independent of the randomness of the game.
+\item[(ii)] Proposition~\ref{prop:union} applies conditionally on the nodes and dates, then Proposition~\ref{prop:select}(i).
+\item[(iii)] The dates are part of the description of the replayed policy, and the replay seeds play no role in the selection.
+\item[(iv)] Each child is still simulated once from the state of its parent to its own cut date.
+\end{itemize}
+\end{proof}
+\noindent The motivation is the following. The date at which a decision is taken is itself a parameter of the policy, so exploring it belongs to the search, whereas fixed checkpoints impose an arbitrary grid that may fall just before an event that matters (a declaration of war, the end of a research). Scoring nodes by rollouts to the deadline is what makes the variant possible: a beam ranked on an intermediate indicator could not compare nodes cut at different dates. The pairs (cut date, continuation value) collected over the nodes also give, for free, a picture of how the value depends on the timing. The effect on the engine has not been measured; the planned test compares windows $w=0$, $30$ and $90$ days at equal budget (\texttt{hoi/rollout\_tree.py}, parameter \texttt{jitter\_days}).
+
 \begin{example}[Cost of the checkpointed tree against a flat search]\label{ex:treecost}
 For the checkpointed tree (Proposition~\ref{prop:rtree}(iii)), take phases at months $t_k=18,44,60,84$ after 1936-01 and the deadline $T=114$ (1945-06), a beam of $B=4$ with $4$ children per node (so $K_k=16$ nodes scored per depth) and $R=4$ rollouts. The cost $\sum_kK_k\bigl[(t_k-t_{k-1})+R(T-t_k)\bigr]$ is $16\,(402+306+232+144)=17\,344$ game-months, about $87$ core-hours at $18$~s per game-month, i.e.\ $7.2$~hours on $12$ cores. A flat search of the same $64$ candidates ($16$ per depth) on $n=4$ seeds over the full horizon costs $64\times4\times114=29\,184$ game-months, about $12.2$~hours: the tree saves about $40\%$ because the prefix is simulated once, at the price of the myopia discussed in Remark~\ref{rem:myopia}. These are computed counts for an illustrative configuration, not measurements of a run.
 \end{example}
@@ -655,7 +714,7 @@ The three methods differ by what they assume about the problem and by their cost
 \begin{itemize}
 \item The \emph{funnel} needs nothing but the ability to simulate a whole policy. It is the default: it is simple, its statistical meaning is exact (Proposition~\ref{prop:funnel}), and it accepts any generator of candidates (Latin hypercube, cross-entropy, MAP-Elites; Definition~\ref{def:heur}).
 \item The \emph{beam tree} is cheaper per candidate because it shares prefixes, but it ranks nodes on an intermediate indicator and can discard the optimum (Remark~\ref{rem:myopia}). It is used only to propose candidates for a funnel.
-\item The \emph{rollout-scored tree} removes that bias by scoring each node on continuations to the deadline, at the price of $R$ rollouts per node. It is preferable when the decisions are sequential and the early phases matter (Example~\ref{ex:treecost} gives the cost on the engine).
+\item The \emph{rollout-scored tree} removes that bias by scoring each node on continuations to the deadline, at the price of $R$ rollouts per node. It is preferable when the decisions are sequential and the early phases matter (Example~\ref{ex:treecost} gives the cost on the engine), and it accepts random cut dates (Definition~\ref{def:randcut}).
 \end{itemize}
 The three are interchangeable inside the two-loop procedure: it only needs candidates. Which one is more efficient on the real engine has not been measured; the comparison of the tree with a flat search of equal budget is one of the experiments still to be run (Section~\ref{sec:status}).
 
@@ -1721,6 +1780,21 @@ Hoerl, A.~E., \& Kennard, R.~W. (1970). Ridge regression: biased estimation for 
 
 \bibitem[Karnin et~al.(2013)]{karnin2013}
 Karnin, Z., Koren, T., \& Somekh, O. (2013). Almost optimal exploration in multi-armed bandits. \emph{Proceedings of ICML}, PMLR 28(3), 1238--1246.
+
+\bibitem[Bandler et~al.(2004)]{bandler2004}
+Bandler, J.~W., Cheng, Q.~S., Dakroury, S.~A., Mohamed, A.~S., Bakr, M.~H., Madsen, K., \& S{\o}ndergaard, J. (2004). Space mapping: the state of the art. \emph{IEEE Transactions on Microwave Theory and Techniques}, 52(1), 337--361.
+
+\bibitem[Alexandrov et~al.(1998)]{alexandrov1998}
+Alexandrov, N.~M., Dennis, J.~E., Lewis, R.~M., \& Torczon, V. (1998). A trust-region framework for managing the use of approximation models in optimization. \emph{Structural Optimization}, 15, 16--23.
+
+\bibitem[Peherstorfer et~al.(2018)]{peherstorfer2018}
+Peherstorfer, B., Willcox, K., \& Gunzburger, M. (2018). Survey of multifidelity methods in uncertainty propagation, inference, and optimization. \emph{SIAM Review}, 60(3), 550--591.
+
+\bibitem[Forrester et~al.(2007)]{forrester2007}
+Forrester, A. I.~J., S\'obester, A., \& Keane, A.~J. (2007). Multi-fidelity optimization via surrogate modelling. \emph{Proceedings of the Royal Society A}, 463(2088), 3251--3269.
+
+\bibitem[Ho et~al.(1992)]{ho1992}
+Ho, Y.-C., Sreenivas, R.~S., \& Vakili, P. (1992). Ordinal optimization of DEDS. \emph{Discrete Event Dynamic Systems}, 2(1), 61--88.
 
 \end{thebibliography}
 

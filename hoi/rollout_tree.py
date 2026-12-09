@@ -120,8 +120,22 @@ def _mean(xs):
     return sum(xs) / len(xs)
 
 
-def tree_search(omega, switches, n_root, beam, children, rollouts, seeds, workdir, workers, progress=None, seed=7):
+def cut_date(base_iso, jitter_days, key, seed, prev_iso=None):
+    """Date de coupe d'un nœud : la date de phase `base` décalée d'un entier uniforme dans [-jitter, +jitter] jours (tirage
+    déterministe en (graine, clé du nœud)), et strictement après la date de coupe du parent. jitter = 0 : date fixe."""
+    base = dt.date.fromisoformat(base_iso)
+    if jitter_days > 0:
+        base = base + dt.timedelta(days=random.Random(f"{seed}/{key}").randint(-jitter_days, jitter_days))
+    if prev_iso is not None:
+        base = max(base, dt.date.fromisoformat(prev_iso) + dt.timedelta(days=1))
+    return base.isoformat()
+
+
+def tree_search(omega, switches, n_root, beam, children, rollouts, seeds, workdir, workers, progress=None, seed=7, jitter_days=0):
     """Arbre à rollouts. `switches` : dates de bascule de phase (ex. 1938-01-01, 1939-07-01) ; dernière phase = jusqu'à l'échéance.
+
+    `jitter_days` > 0 : dates de coupe aléatoires, tirées par nœud autour de `switches` (les nœuds sont comparables car notés à
+    l'échéance) ; le chemin final est rejoué avec les dates de coupe de son propre nœud.
 
     Retourne (meilleur chemin = liste de stratégies, valeur estimée, journal des phases).
     """
@@ -134,15 +148,17 @@ def tree_search(omega, switches, n_root, beam, children, rollouts, seeds, workdi
         base_seed = 1
         for phase in range(len(switches) + 1):
             if phase == 0:
-                cands = [dict(path=[s], parent=None, key=f"p0_{i}") for i, s in enumerate(roots)]
+                cands = [dict(path=[s], parent=None, key=f"p0_{i}", sw=[]) for i, s in enumerate(roots)]
             else:
                 cands = []
                 for node in frontier:
                     kids = _retune_continuous(node["path"][-1], children, phase, seed + 31 * phase)
                     for j, s in enumerate(kids):
-                        cands.append(dict(path=node["path"] + [s], parent=node["ckpt"], key=f"{node['key']}_{phase}_{j}"))
+                        cands.append(dict(path=node["path"] + [s], parent=node["ckpt"], key=f"{node['key']}_{phase}_{j}", sw=list(node["sw"])))
             if phase < len(switches):
-                out = list(ex.map(seg_task, [(c["key"], c["path"][-1], base_seed, switches[phase], c["parent"],
+                for c in cands:
+                    c["sw"].append(cut_date(switches[phase], jitter_days, c["key"], seed, c["sw"][-1] if c["sw"] else None))
+                out = list(ex.map(seg_task, [(c["key"], c["path"][-1], base_seed, c["sw"][phase], c["parent"],
                                               os.path.join(workdir, c["key"] + ".pkl")) for c in cands]))
                 ck = dict(out)
                 for c in cands:
@@ -158,7 +174,7 @@ def tree_search(omega, switches, n_root, beam, children, rollouts, seeds, workdi
                 keep = beam if phase < len(switches) - 1 else max(1, beam // 2)
                 frontier = cands[:keep]
             else:
-                full = [(c["path"], switches, 500 + r, end, omega) for c in cands for r in range(rollouts)]
+                full = [(c["path"], c["sw"], 500 + r, end, omega) for c in cands for r in range(rollouts)]
                 sc = list(ex.map(full_task, full))
                 for i, c in enumerate(cands):
                     c["value"] = _mean(sc[i * rollouts:(i + 1) * rollouts])
