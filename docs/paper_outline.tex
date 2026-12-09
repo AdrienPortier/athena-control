@@ -973,6 +973,18 @@ For $\theta^\star\in\Theta$: $J_{\mathrm H}(\theta^\star)\le J_{\mathrm A}(\thet
 \end{proof}
 \noindent Compared with Theorem~\ref{thm:conv}(ii), the loss of the \emph{chosen} point enters through its measured residual, not through $\delta_k$: $\mathrm{gap}_k\approx\delta_k+\rho_k$ instead of $2\delta_k$, and the gap is computed from quantities observed at iteration $k$ (all but $L_\Delta h_k$ inside $\delta_k$).
 
+\begin{corollary}[Finite-$k$ bound, simultaneous in $k$]\label{cor:finite}
+Under Assumption~\ref{ass:conv}, run the iterations $k=1,2,\dots$ with the audit accuracy of (E) computed at confidence level $\delta_k'=\delta/(k(k+1))$, that is $n_k\ge\ln(2N_k/\delta_k')/(2t_k^2)$. Then with probability at least $1-\delta$ the following holds \emph{for all $k\ge1$ at once}:
+\[
+\sup_\Theta J_{\mathrm H}-J_{\mathrm H}(\hat\theta_k)\ \le\ 2\nu+4t_k+2(L_{\mathrm H}+L_{\mathrm A})\,h_k+\varepsilon_k ,
+\]
+and, with the farthest-point design of Proposition~\ref{prop:rate}, $h_k\le2c_0N_k^{-1/D}$, so every term on the right is explicit at each finite $k$ from $(N_k,n_k,\varepsilon_k)$.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:conv}(ii) at iteration $k$ fails with probability at most $\delta_k'$; $\sum_{k\ge1}\delta/(k(k+1))=\delta$, so a union bound over $k$ gives the simultaneous statement.
+\end{proof}
+\noindent The limit statement of Theorem~\ref{thm:conv} is the consequence $k\to\infty$ of this bound; the bound itself holds at every finite $k$, the price of simultaneity being the factor $\ln(k(k+1))$ inside $t_k$. Its terms are of two kinds: $2\nu$ cannot be reduced by more audits, and $4t_k+2(L_{\mathrm H}+L_{\mathrm A})h_k+\varepsilon_k$ decreases at the rate of Proposition~\ref{prop:rate} in the number of games.
+
 \begin{table}[htbp]\centering\small
 \begin{tabular}{@{}p{3.6cm}p{5.6cm}p{5.6cm}@{}}
 \hline
@@ -982,6 +994,7 @@ Prop.~\ref{prop:union}, \ref{prop:select} & all estimates, and the $\varepsilon$
 Thm.~\ref{thm:sim} & loss at most $2\delta$ when transferring the optimum & uniform discrepancy $\delta$\\
 Thm.~\ref{thm:conv} & $\delta_k\to\nu$ and loss at most $2\nu$ in the limit & (R), (L), (A), (E)\\
 Prop.~\ref{prop:fit}, \ref{prop:cert} & accuracy after each fit, with an observed residual, and a computable optimality gap & (L), (A), (E)\\
+Cor.~\ref{cor:finite} & loss bound explicit at every finite $k$, simultaneously in $k$ & (R), (L), (A), (E) at level $\delta/(k(k+1))$\\
 Prop.~\ref{prop:rate} & rate $B^{-1/(D+2)}$ in the number of games $B$ & covering dimension $D$\\
 Prop.~\ref{prop:paramconv} & convergence of $\hat\psi_k$ at the rate of $t_k$ & identification constant $s>0$\\
 Thm.~\ref{thm:growth} & monotone value, termination, error at most $\alpha$ in growth & tests on fresh data\\
