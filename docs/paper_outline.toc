@@ -3,18 +3,18 @@
 \contentsline {paragraph}{What is standard and what is ours.}{4}{section*.3}%
 \contentsline {part}{I\hspace {1em}The problem and its objects}{4}{part.1}%
 \contentsline {section}{\numberline {2}Setting}{4}{section.2}%
-\contentsline {subsection}{\numberline {2.1}A running test case: the synthetic control game}{5}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.1}A running test case: the synthetic control game}{6}{subsection.2.1}%
 \contentsline {section}{\numberline {3}The objective for Germany}{6}{section.3}%
-\contentsline {part}{II\hspace {1em}Mathematical tools}{7}{part.2}%
+\contentsline {part}{II\hspace {1em}Mathematical tools}{8}{part.2}%
 \contentsline {section}{\numberline {4}Statistical tools}{8}{section.4}%
 \contentsline {section}{\numberline {5}Alignment between the simulator and the game}{11}{section.5}%
 \contentsline {section}{\numberline {6}Validation levels}{13}{section.6}%
 \contentsline {section}{\numberline {7}Existence and non-uniqueness}{14}{section.7}%
 \contentsline {part}{III\hspace {1em}What is adjusted: parameters of the engine and of the strategy}{14}{part.3}%
-\contentsline {section}{\numberline {8}Parameter spaces: calibration of the engine and strategy of the player}{14}{section.8}%
+\contentsline {section}{\numberline {8}Parameter spaces: calibration of the engine and strategy of the player}{15}{section.8}%
 \contentsline {subsection}{\numberline {8.1}Parameters of the engine}{15}{subsection.8.1}%
 \contentsline {subsection}{\numberline {8.2}Parameters of the strategy}{16}{subsection.8.2}%
-\contentsline {part}{IV\hspace {1em}How policies are searched in Athena}{17}{part.4}%
+\contentsline {part}{IV\hspace {1em}How policies are searched in Athena}{18}{part.4}%
 \contentsline {section}{\numberline {9}The principle: propose, then evaluate on fresh seeds}{18}{section.9}%
 \contentsline {section}{\numberline {10}The multi-fidelity funnel}{18}{section.10}%
 \contentsline {section}{\numberline {11}The checkpointed beam tree}{19}{section.11}%
@@ -58,5 +58,17 @@
 \contentsline {subsection}{\numberline {20.3}A harder black box (experiment R-hard)}{39}{subsection.20.3}%
 \contentsline {section}{\numberline {21}Checks of the code}{40}{section.21}%
 \contentsline {section}{\numberline {22}Earlier experiments with the real game}{40}{section.22}%
-\contentsline {section}{\numberline {A}Figures}{42}{appendix.A}%
-\contentsline {paragraph}{How to read the figures.}{42}{section*.21}%
+\contentsline {part}{VII\hspace {1em}Beyond this game: generalization and directions}{41}{part.7}%
+\contentsline {section}{\numberline {23}What transfers to other war games}{41}{section.23}%
+\contentsline {paragraph}{The class of problems.}{41}{section*.21}%
+\contentsline {paragraph}{Candidates.}{41}{section*.22}%
+\contentsline {paragraph}{What is game-independent and what is not.}{42}{section*.23}%
+\contentsline {paragraph}{Real conflicts are not a case of the method.}{42}{section*.24}%
+\contentsline {section}{\numberline {24}Directions}{42}{section.24}%
+\contentsline {paragraph}{1. Spend the audits on the ranking.}{42}{section*.25}%
+\contentsline {paragraph}{2. Audit what the simulator underestimates.}{43}{section*.26}%
+\contentsline {paragraph}{3. Human limits as a constraint on the policy.}{43}{section*.27}%
+\contentsline {paragraph}{4. Adaptive opponents and exploitability.}{43}{section*.28}%
+\contentsline {paragraph}{5. Value of information and reliance on the scripted AI.}{43}{section*.29}%
+\contentsline {section}{\numberline {A}Figures}{44}{appendix.A}%
+\contentsline {paragraph}{How to read the figures.}{44}{section*.30}%

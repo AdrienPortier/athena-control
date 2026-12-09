@@ -79,7 +79,7 @@ Let $f_{\mathrm H}$ be a stochastic game, closed-source and slow to evaluate (\e
 \section{Introduction}\label{sec:intro}
 This paper concerns the search for a good strategy in \emph{Hearts of Iron IV}, a grand-strategy game, for a given player and a given objective, for example the score of Germany at a given date. A \emph{policy} is a complete strategy: the order of the national focuses, the decisions, the production, the composition of the army, the conquests. The \emph{game}, denoted $f_{\mathrm H}$, is the commercial program. Its source is unavailable, one complete campaign takes about $60$~min, and the only programmatic interface is a log of state variables written by a script hook, so policies cannot be optimized directly in it. We therefore build from the game's script files a faster simulator, called \emph{Athena} and denoted $f_{\mathrm A}$, optimize in Athena, and bring the result back to the game. The question is what can be \emph{guaranteed} about the transferred policy, that is, how far its value in the game can be from the best attainable one.
 
-The method alternates two loops. In the first, good policies are searched in Athena. In the second, a few of them are \emph{audited}, which means played in the game, and the gap between Athena and the game is used to correct the engine constants of Athena. The paper follows this thread in six parts.
+The method alternates two loops. In the first, good policies are searched in Athena. In the second, a few of them are \emph{audited}, which means played in the game, and the gap between Athena and the game is used to correct the engine constants of Athena. The paper follows this thread in seven parts.
 \begin{enumerate}
 \item[\textbf{I.}] \emph{The problem} (Sections~\ref{sec:setting}--\ref{sec:obj}): what is optimized, for which player, in which game, and the test case used throughout.
 \item[\textbf{II.}] \emph{Mathematical tools} (Sections~\ref{sec:stat}--\ref{sec:exist}): statistics for noisy scores, the inequality that relates simulator and game, the validation levels, the existence of an optimum.
@@ -87,6 +87,7 @@ The method alternates two loops. In the first, good policies are searched in Ath
 \item[\textbf{IV.}] \emph{How policies are searched in Athena} (Sections~\ref{sec:search}--\ref{sec:choose}): the funnel, the beam tree and the rollout-scored tree, and how to choose among them.
 \item[\textbf{V.}] \emph{How Athena is corrected and what is guaranteed} (Sections~\ref{sec:bilevel}--\ref{sec:adv}): the two-loop procedure, the adaptive growth of both parameter sets, the convergence theorem, the implementation, and opponents that are not historical.
 \item[\textbf{VI.}] \emph{Experiments} (Sections~\ref{sec:planted}--\ref{sec:status}): the synthetic control game and a generic black box, which have a known truth, the checks of the code, and the earlier experiments with the real game.
+\item[\textbf{VII.}] \emph{Beyond this game} (Sections~\ref{sec:transfer}--\ref{sec:directions}): which other war games have the needed structure, and five directions, mathematical and strategic.
 \end{enumerate}
 Every notion is defined before it is used, apart from this roadmap.
 
@@ -1278,6 +1279,46 @@ The numerical campaigns run before this formalization are exploratory: wartime r
 \end{itemize}
 \end{remark}
 
+\part{Beyond this game: generalization and directions}\label{part:beyond}
+The method was built for one game, but its hypotheses concern the structure of the problem, not the game. This part says which structure is needed, which other war games have it, and which questions the method opens, mathematical and strategic. The directions are stated as questions with the result one would expect and the test that would settle it; none of them has been run, and none is claimed.
+
+\section{What transfers to other war games}\label{sec:transfer}
+\paragraph{The class of problems.} The method applies to a game with five properties: (i) the rules can be read, from data files, a database or scripts, so that a fast simulator can be written from them (the white box); (ii) one authoritative evaluator, the game itself, can only be played, slowly and with noise; (iii) the player's objective is a score defined by the user; (iv) a policy can be written as a typed schema generated from the choices the game offers; (v) randomness is controlled by seeds in the simulator, not necessarily in the game. Hypotheses H1--H4 of Theorem~\ref{thm:conv} are statements about these properties: realizability up to $\nu$ of the game by the simulator, regularity in the schema metric, coverage by audits, and accuracy of the audits.
+
+\paragraph{Candidates.} The table lists games, not claims: for each, what can be read and what the authoritative evaluator is. The entries come from the public descriptions of these games and were not tested.
+\begin{center}\small
+\begin{tabular}{@{}p{3.6cm}p{4.2cm}p{3.8cm}p{3.3cm}@{}}
+\toprule
+Game & Readable rules & Authoritative evaluator & Main difference\tabularnewline
+\midrule
+Other grand-strategy games of the same publisher (for example \emph{Europa Universalis IV}, \emph{Victoria 3}) & plain-text script files, as in this paper & the game, played slowly & different mechanics, same pipeline\tabularnewline
+\emph{Civilization} series & rules stored as data tables and scripts & the game & turn-based, so simpler time handling\tabularnewline
+\emph{StarCraft II} & unit data; engine closed & the game through its official interface \citep{vinyals2019} & real time, huge action rate, a policy is a learned controller\tabularnewline
+\emph{Command: Modern Operations} & database of platforms and weapons, scripting interface & the game & operational rather than strategic scale\tabularnewline
+Board and tabletop wargames \citep{perla1990,sabin2012} & written rules, easy to simulate & human play & the evaluator is humans, so audits are slow and noisy\tabularnewline
+Professional campaign models & a high-resolution model and an aggregated model & the high-resolution model & the two models play the roles of game and simulator\tabularnewline
+\bottomrule
+\end{tabular}
+\end{center}
+The last line is the closest to our setting and has a literature of its own: in multiresolution modelling a family of models of different resolution is kept consistent \citep{davis1998}. Our rank discrepancy (Definition~\ref{def:rankdisc}) is one way to measure that consistency for the purpose of choosing a policy.
+
+\paragraph{What is game-independent and what is not.} Independent of the game: the two-loop procedure, the statistics of Part~\ref{part:math}, the rank-invariant inequality, the schema generated from the decision menus, the registry of engine constants read from the data files, the growth rule, the treatment of opponent behaviours, the synthetic control game as a test protocol (any simulator can be copied with secret constants). Specific to the game: the mechanics that must be implemented, the score, the content of the schema, and the validation levels. The cost of porting is therefore dominated by writing the simulator; the rest is reused. Whether the hypotheses hold is, as here, an empirical question for each game.
+
+\paragraph{Real conflicts are not a case of the method.} In a real war the authoritative evaluator is reality, which differs from a game on exactly the points the method relies on. There is a single realization and no seed, so the audits of hypothesis H4 (the same policy played many times) do not exist; the only audits are past engagements and exercises. The adversary adapts, so the constants of the simulator drift and calibration is never finished (the change-detection statistic of Definition~\ref{def:cusum} is the tool that would be needed). Part of the system is a genuine black box, in the sense of this paper: the decision process of the adversary, the cohesion of its forces and the effect of a new technique before it is used. Another part is white box: the physics of weapons, the arithmetic of logistics and the order of battle can be written down. This is why we treat real operations only as a limit case of the class above, in which hypotheses H1 and H4 cannot be checked, and why the experiments of this paper concern games.
+
+\section{Directions}\label{sec:directions}
+Each direction states a question, the result expected and the test that would settle it.
+
+\paragraph{1. Spend the audits on the ranking.} Question: how many games per audited policy are needed to rank the best $m$ candidates correctly with probability $1-\delta$? Theorem~\ref{thm:rank} says that only the ranking matters, so the budget should go where the ranking is uncertain, not be spread evenly. Expected result: an allocation rule of the type of optimal computing budget allocation \citep{chen2000}, which gives more games to the candidates close to the best and to the noisiest ones, together with a bound on the probability of selecting a policy more than $\varepsilon$ below the best. Test: replace the uniform allocation of the audits by this rule in the generic black box and compare the regret at equal games.
+
+\paragraph{2. Audit what the simulator underestimates.} Question: can the certificate be made one-sided? The regret of the returned policy is $\sup\JH-\JH(\hat\theta)\le\sup_{\mathcal C}\Delta-\Delta(\hat\theta)$ with $\Delta=\JH-\JA$, because $\JA(\theta^\star)\le\JA(\hat\theta)$. The term $\Delta(\hat\theta)$ is measured when $\hat\theta$ is audited; only the \emph{underestimation} of the best policy by Athena, $\sup\Delta$, must be bounded. Expected result: audits chosen to maximize an upper confidence bound on $\Delta$ among the candidates, instead of the largest distance to what was audited, tighten the certificate with fewer audits. Test: compare the two audit rules on the generic black box and on the synthetic control game, using the certificate of Figure~\ref{fig:cert}.
+
+\paragraph{3. Human limits as a constraint on the policy.} A human cannot change fifty slots of the schema; the research question of the project is the win probability under such limits. Define $\Pi_\kappa$, the policies that deviate from the historical one on at most $\kappa$ slots. Expected result: the covering number of $\Pi_\kappa$ in the Hamming metric of the schema is polynomial in the number of slots for fixed $\kappa$, so that coverage by audits, out of reach in the full space (Figure~\ref{fig:fill}), becomes meaningful for small $\kappa$; and the best value in $\Pi_\kappa$ as a function of $\kappa$ measures what each extra decision is worth, a quantitative form of the cost of complexity. Test: the best policy found in $\Pi_\kappa$ for $\kappa=1,2,4,8$ and the number of audits needed to cover each.
+
+\paragraph{4. Adaptive opponents and exploitability.} Policies tuned against the scripted AI may fail against an adaptive opponent. A league of opponents, as in AlphaStar \citep{vinyals2019} and in the double-oracle family \citep{lanctot2017}, computes a best response in the simulator, adds it to the population and iterates. Expected result: if every best response is computed in Athena with a rank discrepancy at most $\varepsilon$ (Theorem~\ref{thm:rank}), the exploitability of the final mixture in the game exceeds the exploitability computed in Athena by at most a quantity of order $2\varepsilon$ plus the covering error $\varepsilon_{\mathcal B}$ of Section~\ref{sec:adv}. This has not been derived. Test: a league on the generic black box with a parametrized opponent behaviour, then on the engine once the opponent of Example~\ref{ex:adv} is implemented.
+
+\paragraph{5. Value of information and reliance on the scripted AI.} Two quantities describe how a strategy wins, not only how often. The \emph{value of information} is the difference between the best value with full access to the state and the best value for a policy that sees only what the player sees (Definition~\ref{def:pomdp}): it measures how much of the advantage needs knowledge that a human does not have. The \emph{reliance on the scripted AI} is the difference between the value against the scripted opponents and against opponents that adapt: it measures how much of the advantage comes from predictability. Expected result: both are computable in Athena by changing only the observation filter and the opponent model, and they separate strategies that are sound from strategies that exploit the simulator or the AI. Test: compute both for the best policies found for Germany and compare them with the historical policy.
+
 \clearpage
 \appendix
 \section{Figures}\label{app:figures}
@@ -1795,6 +1836,24 @@ Forrester, A. I.~J., S\'obester, A., \& Keane, A.~J. (2007). Multi-fidelity opti
 
 \bibitem[Ho et~al.(1992)]{ho1992}
 Ho, Y.-C., Sreenivas, R.~S., \& Vakili, P. (1992). Ordinal optimization of DEDS. \emph{Discrete Event Dynamic Systems}, 2(1), 61--88.
+
+\bibitem[Davis and Bigelow(1998)]{davis1998}
+Davis, P.~K., \& Bigelow, J.~H. (1998). \emph{Experiments in Multiresolution Modeling (MRM)}. RAND Report MR-1004-DARPA.
+
+\bibitem[Chen et~al.(2000)]{chen2000}
+Chen, C.-H., Lin, J., Y\"ucesan, E., \& Chick, S.~E. (2000). Simulation budget allocation for further enhancing the efficiency of ordinal optimization. \emph{Discrete Event Dynamic Systems}, 10(3), 251--270.
+
+\bibitem[Lanctot et~al.(2017)]{lanctot2017}
+Lanctot, M., Zambaldi, V., Gruslys, A., Lazaridou, A., Tuyls, K., P\'erolat, J., Silver, D., \& Graepel, T. (2017). A unified game-theoretic approach to multiagent reinforcement learning. \emph{Advances in Neural Information Processing Systems 30}.
+
+\bibitem[Vinyals et~al.(2019)]{vinyals2019}
+Vinyals, O., Babuschkin, I., Czarnecki, W.~M., et~al. (2019). Grandmaster level in StarCraft II using multi-agent reinforcement learning. \emph{Nature}, 575, 350--354.
+
+\bibitem[Perla(1990)]{perla1990}
+Perla, P.~P. (1990). \emph{The Art of Wargaming: A Guide for Professionals and Hobbyists}. Naval Institute Press, Annapolis.
+
+\bibitem[Sabin(2012)]{sabin2012}
+Sabin, P. (2012). \emph{Simulating War: Studying Conflict through Simulation Games}. Continuum (later Bloomsbury), London.
 
 \end{thebibliography}
 
