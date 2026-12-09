@@ -18,11 +18,11 @@
 \contentsline {paragraph}{What is established and what is not.}{25}{section*.23}%
 \contentsline {subsection}{\numberline {9.1}Other war games}{26}{subsection.9.1}%
 \contentsline {paragraph}{The class of problems.}{26}{section*.24}%
-\contentsline {paragraph}{Candidates.}{26}{section*.25}%
+\contentsline {paragraph}{Candidates.}{27}{section*.25}%
 \contentsline {paragraph}{What is game-independent and what is not.}{27}{section*.26}%
 \contentsline {paragraph}{Real conflicts are not a case of the method.}{27}{section*.27}%
-\contentsline {subsection}{\numberline {9.2}Directions}{27}{subsection.9.2}%
-\contentsline {paragraph}{1. Spend the audits on the ranking.}{27}{section*.28}%
+\contentsline {subsection}{\numberline {9.2}Directions}{28}{subsection.9.2}%
+\contentsline {paragraph}{1. Spend the audits on the ranking.}{28}{section*.28}%
 \contentsline {paragraph}{2. Audit what the simulator underestimates.}{28}{section*.29}%
 \contentsline {paragraph}{3. Human limits as a constraint on the policy.}{28}{section*.30}%
 \contentsline {paragraph}{4. Adaptive opponents and exploitability.}{28}{section*.31}%

@@ -79,8 +79,8 @@ def r2b():
 # ---------- 4. R5 : les runs sur le jeu synthétique de contrôle ----------
 def r5():
     runs = [("1. grid search,\n3 games/audit", "output/h2/nu0/truth.json"), ("2. penalized,\n10 games/audit", "output/h2/nu0_ridge/truth.json"),
-            ("3. + audits chosen for\nsensitivity to civ. speed", "output/h2/nu0_ridge_excite/truth.json"), ("4. + score of Athena\naveraged on 3 seeds", "output/h2/nu0_ridge_ja3/truth.json"),
-            ("5. penalty scaled with\nthe measured noise", "output/h2/nu0_ridge_sd0.0043/truth.json")]
+            ("3. audits chosen\nfor sensitivity", "output/h2/nu0_ridge_excite/truth.json"), ("4. Athena score\naveraged on 3 seeds", "output/h2/nu0_ridge_ja3/truth.json"),
+            ("5. penalty scaled\nto measured noise", "output/h2/nu0_ridge_sd0.0043/truth.json")]
     runs = [(n, f) for n, f in runs if os.path.exists(f)]
     T = [json.load(open(f)) for _, f in runs]; x = np.arange(len(T))
     fig, ax = plt.subplots(1, 2, figsize=(13, 4.6))
@@ -92,7 +92,7 @@ def r5():
     ax[1].bar(x - 0.2, base, 0.4, color=GRAY, label="Athena with the starting constants (no calibration)"); ax[1].bar(x + 0.2, mae, 0.4, color=GREEN, label="Athena with the calibrated constants")
     for xi, m, b in zip(x, mae, base): ax[1].text(xi + 0.2, m + 0.0006, f"x{b / m:.1f}", ha="center", fontsize=8)
     ax[1].set_ylabel("mean |game value - Athena value|"); ax[1].set_title("Prediction error on 10 policies never played in the hidden engine\n(lower is better; xN = reduction compared with no calibration)")
-    for a in ax: a.set_xticks(x); a.set_xticklabels([n for n, _ in runs], fontsize=7.5); a.legend(fontsize=8); a.grid(alpha=.25, axis="y")
+    for a in ax: a.set_xticks(x); a.set_xticklabels([n.replace(' ', chr(10), 1) if len(n) > 22 and chr(10) not in n else n for n, _ in runs], fontsize=7.5); a.legend(fontsize=8); a.grid(alpha=.25, axis="y")
     plt.tight_layout(); plt.savefig(f"{OUT}/r5_runs.png", dpi=125); plt.close()
 
 # ---------- 5. balayage d'identifiabilité ----------
