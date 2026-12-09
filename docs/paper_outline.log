@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  9 DEC 2026 18:25
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  9 DEC 2026 18:26
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1354,7 +1354,8 @@ File: figures/mini_tight.png Graphic file (type png)
 <use figures/mini_tight.png>
 Package pdftex.def Info: figures/mini_tight.png  used on input line 776.
 (pdftex.def)             Requested size: 450.69417pt x 166.40761pt.
-<figures/mini_search.png, id=727, 578.16pt x 375.804pt>
+ [31 <./figures/mini_extension.png>]
+<figures/mini_search.png, id=735, 578.16pt x 375.804pt>
 File: figures/mini_search.png Graphic file (type png)
 <use figures/mini_search.png>
 Package pdftex.def Info: figures/mini_search.png  used on input line 781.
@@ -1364,8 +1365,7 @@ Underfull \hbox (badness 3439) in paragraph at lines 794--795
 []\T1/cmr/m/n/10 two lo-cal rewrites of hot func-tions
  []
 
-[31 <./figures/mini_extension.png>] [32 <./figures/mini_tight.png> <./figures/m
-ini_search.png>]
+
 Underfull \hbox (badness 1226) in paragraph at lines 811--811
 \T1/cmr/m/n/10 con-stants; pre-dicts unau-
  []
@@ -1380,7 +1380,7 @@ Underfull \hbox (badness 2269) in paragraph at lines 815--815
 []\T1/cmr/m/n/10 Random cut dates; tree
  []
 
-[33]
+[32 <./figures/mini_tight.png>] [33 <./figures/mini_search.png>]
 Underfull \hbox (badness 10000) in paragraph at lines 830--830
 []\T1/cmr/m/n/10 Other grand-strategy
  []
@@ -1628,7 +1628,7 @@ Package rerunfilecheck Info: File `paper_outline.out' has not changed.
 Here is how much of TeX's memory you used:
  36121 strings out of 467441
  837622 string characters out of 5407591
- 1560222 words of memory out of 5000000
+ 1557222 words of memory out of 5000000
  64542 multiletter control sequences out of 15000+600000
  651282 words of font info for 98 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
@@ -1675,7 +1675,7 @@ cmsy8.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsf
 onts/cm/cmsy9.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/pub
 lic/amsfonts/symbols/msam10.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/f
 onts/type1/public/amsfonts/symbols/msbm10.pfb>
-Output written on paper_outline.pdf (62 pages, 2965492 bytes).
+Output written on paper_outline.pdf (62 pages, 2966170 bytes).
 PDF statistics:
  2073 PDF objects out of 2073 (max. 8388607)
  328 named destinations out of 1000 (max. 500000)

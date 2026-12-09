@@ -14,9 +14,9 @@
 \contentsline {subsection}{\numberline {8.1}Synthetic control game}{23}{subsection.8.1}%
 \contentsline {subsection}{\numberline {8.2}Generic black box}{24}{subsection.8.2}%
 \contentsline {subsection}{\numberline {8.3}A small war game, started from neutral constants}{26}{subsection.8.3}%
-\contentsline {subsection}{\numberline {8.4}Checks of the code}{31}{subsection.8.4}%
-\contentsline {section}{\numberline {9}Discussion}{33}{section.9}%
-\contentsline {paragraph}{What is established and what is not.}{33}{section*.23}%
+\contentsline {subsection}{\numberline {8.4}Checks of the code}{32}{subsection.8.4}%
+\contentsline {section}{\numberline {9}Discussion}{32}{section.9}%
+\contentsline {paragraph}{What is established and what is not.}{32}{section*.23}%
 \contentsline {subsection}{\numberline {9.1}Other war games}{34}{subsection.9.1}%
 \contentsline {paragraph}{The class of problems.}{34}{section*.24}%
 \contentsline {paragraph}{Candidates.}{34}{section*.25}%

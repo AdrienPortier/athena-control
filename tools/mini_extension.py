@@ -43,18 +43,24 @@ def one(rep, kt):
             q = {k: psi3[k] + r.uniform(-0.2, 0.2) for k in KEYS3}; q["p4"] = r.uniform(0, 1.5); q["p5"] = r.uniform(0.5, 1.5)
             q2 = dict(q); q2[key] += 0.3; eff.append(abs(L(q2) - L(q)) / 0.3)
         mu[key] = float(np.mean(eff))
-    top = max(mu, key=mu.get)
+    res_ = jh - np.array([sim(u, psi3) for u in aud]); sc = {}
+    for key, h in (("p4", 0.1), ("p5", -0.1)):
+        q = dict(psi3); q[key] = q.get(key, 0.0) + h if key == "p4" else 1.0 + h
+        d = (np.array([sim(u, q) for u in aud]) - np.array([sim(u, psi3) for u in aud])) / h
+        sc[key] = float(abs(d @ res_) / (np.linalg.norm(d) * np.linalg.norm(res_) + 1e-12))
+    top = max(sc, key=sc.get) if MODE == "resid" else max(mu, key=mu.get)
     keys_ext = KEYS3 + [top]
     psi_e = calibrate(aud, jh, keys_ext, psi3)
     held_e = err(psi_e, held, jhh)
-    return dict(mu=mu, top=top, held3=held3, held_e=held_e, gain=held3 - held_e, accepted=bool(held3 - held_e > SH), kappa_ok=(top == "p4"))
+    return dict(mu=mu, sc=sc, top=top, held3=held3, held_e=held_e, gain=held3 - held_e, accepted=bool(held3 - held_e > SH), kappa_ok=(top == "p4"))
 
 
+import sys as _s; MODE = _s.argv[1] if len(_s.argv) > 1 else 'morris'
 res = {kt: [one(rep, kt) for rep in range(30)] for kt in (0.2, 0.0)}
 for kt, rs in res.items():
     print(f"kappa_true={kt}: Morris top = kappa in {np.mean([r['kappa_ok'] for r in rs]):.2f}; held-out error before {np.median([r['held3'] for r in rs]):.4f} after {np.median([r['held_e'] for r in rs]):.4f}; "
           f"extension accepted {np.mean([r['accepted'] for r in rs]):.2f}; accepted-with-kappa {np.mean([r['accepted'] and r['kappa_ok'] for r in rs]):.2f}")
-json.dump({str(k): v for k, v in res.items()}, open("output/mini/extension.json", "w"))
+json.dump({str(k): v for k, v in res.items()}, open(f"output/mini/extension_{MODE}.json", "w"))
 fig, ax = plt.subplots(1, 3, figsize=(14, 4.6))
 rs = res[0.2]; ax[0].boxplot([[r["mu"]["p4"] for r in rs], [r["mu"]["p5"] for r in rs]], tick_labels=["supply cost\n(really missing)", "growth rate\n(decoy, matches game)"])
 ax[0].set_yscale("log"); ax[0].set_title("Morris screening statistic of the two frozen constants\n(game with supply cost; the missing one should rank first)", fontsize=9); ax[0].set_ylabel("mean absolute effect on the audit loss"); ax[0].grid(alpha=.25)
@@ -68,4 +74,4 @@ ax[2].axhline(0.05, color="k", ls=":", lw=1.2); ax[2].text(1.4, 0.07, "target fo
 ax[2].set_xticks([0, 1]); ax[2].set_xticklabels(["supply cost present" + chr(10) + "(should be 1)", "nothing missing" + chr(10) + "(should be 0)"], fontsize=8)
 ax[2].set_title("Share of runs where the extension is accepted\n(held-out error drops by more than the noise)", fontsize=9); ax[2].grid(alpha=.25, axis="y")
 fig.text(0.5, 0.005, "Neutral start (psi = 1, supply cost frozen at 0). Extension = free the top-ranked frozen constant, recalibrate, accept if the held-out error falls by more than the noise 0.011. 30 runs per case, 12 audits and 12 held-out policies, 20 games each.", ha="center", fontsize=7)
-plt.tight_layout(rect=(0, 0.04, 1, 1)); plt.savefig("docs/figures/mini_extension.png", dpi=120)
+plt.tight_layout(rect=(0, 0.04, 1, 1)); plt.savefig(f"docs/figures/mini_extension_{MODE}.png", dpi=120)
