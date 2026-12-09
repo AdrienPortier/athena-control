@@ -138,3 +138,17 @@ Porte : GF doit être passée sur le banc générique avant R5.
 
 **Chemin critique.** Relecture → R2a–R2c (GF) → R-dur → B3–B5 → R5 → E → F1 → F2. S3, R3/R4, NH1 et les extensions s'insèrent en parallèle selon les accords.
 **Estimation totale restante** : travail ≈ 45 h hors jeu + ≈ 30 h pour E ; calcul sans jeu ≈ 8 h ; jeu 20–40 h (E) + 4–6 h (NH2).
+
+## 15. Étoffer le papier : exemples numériques et expériences (demande du 9 décembre)
+Principe : chaque définition, procédure et théorème reçoit au moins un exemple chiffré à la main ou une expérience, avec figure ou tableau. Ces lots s'ajoutent à la phase 1 du § 14 ; ceux sans calcul lourd sont faits avant la relecture finale.
+**Exemples chiffrés (sans simulation, quelques heures au total).**
+1. Z_GER : un petit scénario (casualties, usines, victoires) calculé terme à terme jusqu'au score.
+2. J = (1−η)E[Z] + η CVaR : 10 scores explicites, moyenne, CVaR à 25 %, effet de η.
+3. Budget de parties : tableau n(K, t, δ) et exemple C1 (N_k=20 audits, 232 parties).
+4. Malédiction du gagnant : simulation à la main de K candidats identiques, biais de la meilleure estimation.
+5. Calibration : exemple à 2 paramètres, matrice H, cas non identifiable, effet de λ.
+6. Procédure ψ-update : une itération complète chiffrée (design 2|J|+1 points, modèle affine, programme linéaire, vérification).
+7. δ_k : application numérique du théorème de convergence (ν, t_k, L, h_k) et du corollaire à k fini.
+8. Arbre à rollouts : coût en années de jeu contre recherche à plat (formule de la Prop. 9.8 appliquée).
+**Expériences sur le banc générique (≈ 1 h de calcul).** R2a critère pénalisé contre pire cas ; R2b vitesse contre B^{−1/(D+2)} ; R2c fréquence du certificat ; R-dur banc difficile ; R3 croissance ; R4 adversaires et humains ; ajout de la figure à grand k (échelle logarithmique) et d'un tableau de synthèse « garantie annoncée / observée ».
+**Expériences sur le moteur (phases 2 et 4).** R5 jeu planté refait (ν=0 et ν>0, 10 parties par audit) ; S3 arbre contre plat ; E niveaux 0–3 ; mesure de σ_H et de ν sur le jeu réel.
