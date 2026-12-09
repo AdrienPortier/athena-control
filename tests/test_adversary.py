@@ -48,3 +48,29 @@ def test_passive_adversary_runs_in_nonhistorical_world():
         while w.date < dt.date(1936, 2, 15):
             e.day()
         assert w.date >= dt.date(1936, 2, 15)
+
+
+def test_parametric_adversary_limits_and_determinism():
+    import datetime as dt
+
+    class W:
+        date = dt.date(1936, 3, 1)
+
+    class Ai:
+        w = W()
+
+        def choose_focus(self, c):
+            return "f"
+    ai = Ai()
+    p0 = A.ParametricAdversary(0.0).policies(None, ai, ["FRA"])["FRA"]
+    p1 = A.ParametricAdversary(1.0).policies(None, ai, ["FRA"])["FRA"]
+    assert p0.ai_wars is False and p0.choose_focus(None) is None
+    assert p1.ai_wars is True and p1.choose_focus(None) == "f"
+    q = A.ParametricAdversary(0.5, seed=3).policies(None, ai, ["FRA"])["FRA"]
+    assert q.ai_wars == q.ai_wars                      # déterministe pour une date donnée
+    n = 0
+    for m in range(1, 13):
+        for y in range(1936, 1946):
+            W.date = dt.date(y, m, 1)
+            n += q.ai_wars
+    assert 40 <= n <= 80                                 # ≈ 50 % de 120 mois
