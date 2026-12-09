@@ -180,7 +180,7 @@ $Z_{\mathrm{GER}}$ & & & $0.370$\tabularnewline
 \bottomrule
 \end{tabular}
 \end{center}
-The value $0.370$ is what Definition~\ref{def:zger} gives for this final state. The archived score of the same game is $0.348$, because the archive was written with an earlier scoring function (it is the one of the continuous-tree code); over the $42$ archived games the two differ by $-0.007$ on average, from $-0.034$ to $+0.015$. The campaign results quoted in Section~\ref{sec:status} are therefore in the archived unit, and their re-scoring with Definition~\ref{def:zger} is part of the planned work.
+The value $0.370$ is what Definition~\ref{def:zger} gives for this final state. The archived score of the same game is $0.348$: the archive was written a few hours before the final scoring function was committed (same day, earlier formula with different weights). Because the archive keeps the final state of each game, all $42$ archived games were re-scored exactly with Definition~\ref{def:zger}: the new score exceeds the archived one by $0.007$ on average (from $-0.015$ to $+0.034$), the Pearson correlation is $0.997$ and the Spearman correlation $0.994$. The first two policies of the ranking are unchanged (the military opening, then the civilian one used here); the third changes. The four-seed values used below were not archived with their final states and remain in the archived unit; the campaign results of Section~\ref{sec:status} are likewise to be read in that unit.
 
 For the value $J$, the same policy was played on four seeds, with archived scores $(0.332,0.335,0.334,0.343)$, mean $0.336$. With $\alpha_{\mathrm c}=0.25$ and $n=4$ the $\CVaR$ is the lowest score, $0.332$; the baseline AI, with scores $(0.245,0.205,0.201,0.217)$, has mean $0.217$ and $\CVaR$ $0.201$.
 \begin{center}\small
@@ -231,6 +231,25 @@ By Lemma~\ref{lem:hoeffding}, each estimate fails with probability at most $2e^{
 \begin{corollary}[Seed budget]\label{cor:budget}
 To distinguish policies at accuracy $t=0.05$ among $K=50$ candidates with confidence $1-\delta=0.95$, $n\ge\ln(2\cdot50/0.05)/(2\cdot0.05^2)=\ln(2000)/0.005\approx1520$ games per candidate suffice. Fewer games are admissible only through the paired design or the staged design given below.
 \end{corollary}
+\begin{example}[Games needed, and their cost on the engine]\label{ex:budget}
+With $\delta=0.05$ the number of games per candidate $n=\lceil\ln(2K/\delta)/(2t^2)\rceil$ is:
+\begin{center}\small
+\begin{tabular}{rccc}
+\toprule
+$K$ candidates & $t=0.12$ & $t=0.06$ & $t=0.03$\tabularnewline
+\midrule
+$1$ & $129$ & $513$ & $2\,050$\tabularnewline
+$10$ & $209$ & $833$ & $3\,329$\tabularnewline
+$100$ & $288$ & $1\,152$ & $4\,608$\tabularnewline
+$1000$ & $368$ & $1\,472$ & $5\,888$\tabularnewline
+\bottomrule
+\end{tabular}
+\end{center}
+Halving $t$ multiplies $n$ by four, while multiplying $K$ by $10$ adds only $\ln 10/(2t^2)$ games ($80$ games at $t=0.12$): the number of candidates is cheap, the accuracy is expensive. On the engine one game costs about $100$~s from 1936-01 to 1937-07 and about $35$~min for a full campaign (Section~\ref{sec:status}); one game-month therefore costs about $5.5$~s on the short window and $18$~s on the full campaign. Distinguishing $K=10$ policies at $t=0.12$ requires $2\,090$ games; on a $12$-core machine this is $2\,090\times100/12\approx5$~hours on the short window and $2\,090\times2100/12\approx102$ hours on the full campaign. This is why certified statements are made on short windows or on a few policies, and why the funnel uses cheap early passes (Proposition~\ref{prop:funnel}).
+
+For the checkpointed tree (Proposition~\ref{prop:rtree}(iii)), take phases at months $t_k=18,44,60,84$ after 1936-01 and the deadline $T=114$ (1945-06), a beam of $B=4$ with $4$ children per node (so $K_k=16$ nodes scored per depth) and $R=4$ rollouts. The cost $\sum_kK_k\bigl[(t_k-t_{k-1})+R(T-t_k)\bigr]$ is $16\,(402+306+232+144)=17\,344$ game-months, about $87$ core-hours at $18$~s per game-month, i.e.\ $7.2$~hours on $12$ cores. A flat search of the same $64$ candidates ($16$ per depth) on $n=4$ seeds over the full horizon costs $64\times4\times114=29\,184$ game-months, about $12.2$~hours: the tree saves about $40\%$ because the prefix is simulated once, at the price of the myopia discussed in Remark~\ref{rem:myopia}. These are computed counts for an illustrative configuration, not measurements of a run.
+\end{example}
+
 
 
 
