@@ -287,7 +287,7 @@ The duel certificate needs no score, only winners, but it needs a model of the n
 \begin{figure}[htbp]\centering\includegraphics[width=0.7\linewidth]{figures/certificate_games.png}
 \caption{Games needed per audit for a margin $t$ on all of $36$ audited values at confidence $95\%$ (log scale): Hoeffding's margin, which uses only the range $[0,1]$ (red), and the margin of Remark~\ref{rem:subg} under the assumption that one game is $0.14$-sub-Gaussian (blue). Dotted: $50$ games per audit, the budget of the experiments of Section~\ref{sec:generic}. \emph{Reading:} the assumption divides the games needed by about $13$; at $50$ games the margin falls from $0.27$ to $0.076$.}\label{fig:certgames}
 \end{figure}
-The certificate of Proposition~ef{prop:certfinite} costs $n$ games for each of the $|\mathcal C|$ policies it covers; on a subset $\mathcal A\subset\mathcal C$ it covers only $\mathcal A$, and the passage from $\mathcal A$ to $\mathcal C$ is the covering term of Section~\ref{sec:loop}. When $\JA$ is also estimated with accuracy $t$:
+The certificate of Proposition~\ref{prop:certfinite} costs $n$ games for each of the $|\mathcal C|$ policies it covers; on a subset $\mathcal A\subset\mathcal C$ it covers only $\mathcal A$, and the passage from $\mathcal A$ to $\mathcal C$ is the covering term of Section~\ref{sec:loop}. When $\JA$ is also estimated with accuracy $t$:
 
 \begin{theorem}[Selection from estimates]\label{thm:both}
 Suppose Assumption~\ref{ass:delta} holds on a finite $\Theta_K=\{\theta_1,\dots,\theta_K\}$ and that $|\hat J_{\mathrm A}(\theta_k)-\JA(\theta_k)|<t$ for all $k$. If $\hat\theta\in\arg\max_k\hat J_{\mathrm A}(\theta_k)$ then $\JH(\hat\theta)\ge\max_k\JH(\theta_k)-2\delta-2t$.
