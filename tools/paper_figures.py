@@ -94,7 +94,7 @@ def r5():
     T = [json.load(open(f)) for _, f in runs]; x = np.arange(len(T))
     fig, ax = plt.subplots(1, 2, figsize=(13, 4.6))
     ec = [t["psi_error"]["industry.speed_civ"] for t in T]; em = [t["psi_error"]["industry.speed_mil"] for t in T]
-    ax[0].bar(x - 0.2, ec, 0.4, color=RED, label="civilian factory speed (true value 1.25)"); ax[0].bar(x + 0.2, em, 0.4, color=BLUE, label="military factory speed (true value 1.15)")
+    ax[0].bar(x - 0.2, ec, 0.4, color=RED, label="parameter 1 (true value 1.25)"); ax[0].bar(x + 0.2, em, 0.4, color=BLUE, label="parameter 2 (true value 1.15)")
     ax[0].axhline(0, color="k", lw=.8); ax[0].set_ylabel("estimate - true value (0 = recovered exactly)")
     ax[0].set_title("How well the method recovers the two hidden engine constants\n(4 iterations, 4 audits each; calibration run on the hidden engine)")
     mae = [t["unaudited"]["mae_hat"] for t in T]; base = [t["unaudited"]["mae_one"] for t in T]
@@ -110,8 +110,8 @@ def identif():
     fig, ax = plt.subplots(figsize=(8, 4.6))
     for i in range(m.shape[0]): ax.plot(s["civ"], m[i], "o-", ms=4, label=f"policy {i + 1}")
     ax.axvspan(1.12, 1.25, color=ORANGE, alpha=0.15); ax.text(1.185, ax.get_ylim()[0] + 0.002, "the two values the\nmethod could not tell apart", ha="center", fontsize=8)
-    ax.set_xlabel("civilian factory speed of the engine"); ax.set_ylabel("score of the policy in the engine (6 games each, mean)")
-    ax.set_title("Is the civilian speed detectable? Yes: the score changes by 0.005 to 0.012\nbetween 1.12 and 1.25, for a noise of only 0.0013 (mean of 10 games)")
+    ax.set_xlabel("parameter 1 of the engine"); ax.set_ylabel("score of the policy in the engine (6 games each, mean)")
+    ax.set_title("Is parameter 1 detectable? Yes: the score changes by 0.005 to 0.012\nbetween 1.12 and 1.25, for a noise of only 0.0013 (mean of 10 games)")
     ax.legend(fontsize=7, ncol=2); ax.grid(alpha=.3); plt.tight_layout(); plt.savefig(f"{OUT}/identif_sweep.png", dpi=125); plt.close()
 
 # ---------- 6. certificat contre regret ----------
