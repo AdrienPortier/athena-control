@@ -11,28 +11,26 @@ On veut choisir une stratégie dans un jeu fermé et lent. On construit un simul
 | Partie du papier | Ce qu'on montre | Ce qu'on dit en plus | Limite à annoncer |
 |---|---|---|---|
 | Résumé, §1 | le titre et les résultats A à D | « la seule chose qui compte, c'est l'ordre des politiques, pas les niveaux » | le certificat est juste mais vide aux budgets utilisés |
-| §2 Notations | la table des symboles | un audit = une politique jouée n fois dans le jeu | — |
-| §3 Du simulateur au jeu | Théorème 3.7 puis 3.10, Figure 1 (exemple 4.4) | un simulateur décalé d'une constante ne perd rien ; montrer la courbe rouge (critère de valeur) qui se tord pour suivre un niveau impossible | le cas inverse existe (optimum au bord), il est écrit |
-| §4 Ajuster le simulateur | les trois critères, la Procédure 4.7 | ψ bouge d'au plus 0,3 par itération : on le verra sur la Figure 7 (a) | l'extension automatique (Procédure 4.11) ne sait pas nommer le paramètre manquant (exp. 5 et 10) |
-| §5 Chercher dans Athena | entonnoir, arbre | ce sont des générateurs de candidats ; la valeur annoncée vient toujours d'une réévaluation | les dates de coupe aléatoires ne sont pas testées |
-| §6 Les deux boucles | **Figure 2 (schéma de la boucle)**, Théorème 6.6 | relire le schéma case par case ; l'étape 4 n'est prise que si les résidus restent au-dessus du bruit | la borne δ_k reste au-dessus de 1 dans tous les essais |
-| §7 Adversaires | Proposition 7.4 | la garantie contre un humain coûte l'erreur de couverture ε_B, non observable sans parties humaines | — |
-| §8.1 Copie secrète du moteur | Figure 3 | la prédiction est 3 à 6 fois meilleure ; ψ1 mal retrouvé par les variantes pénalisées | l'échelle de pénalité n'explique qu'une partie |
-| §8.2 Boîte noire en formule | Figures 4, 5, 6 | la boucle bat la recherche directe quand D grandit | certificat vide |
-| §8.3 Petit jeu | **Figure 7 (un run pas à pas)**, puis Figures 8, 9, 11, 12, 14, 18 | (a) les paramètres montent vers la vérité sans la connaître ; (b) le nuage rouge se couche sur la diagonale ; (c) la politique se fige dès l'itération 4 ; puis montrer que les paramètres ne sont pas retrouvés exactement mais que la prédiction l'est | la borne théorique ne se resserre pas (Figure 12) ; 30 % de fausses alertes (Figure 18) |
-| §9 Discussion | la table « établi / pas établi » | la lire ligne par ligne, c'est le résumé honnête | Athena ressemble-t-il au vrai jeu : non établi |
+| §1.1 Notations | la table des symboles | un audit = une politique jouée n fois dans le jeu | — |
+| §2 Du simulateur au jeu | Théorèmes 2.7 et 2.10, Figure 1 | un simulateur décalé d'une constante ne perd rien ; montrer la courbe du critère de valeur qui se tord pour suivre un niveau impossible | le cas inverse existe (optimum au bord), il est écrit |
+| §3 Ajuster le simulateur | les trois critères | ψ bouge d'au plus 0,3 par itération : on le verra sur la Figure 3 (a) | l'extension automatique ne sait pas nommer le paramètre manquant (exp. 5 et 10) |
+| §4 Chercher dans Athena | entonnoir, arbre | ce sont des générateurs de candidats ; la valeur annoncée vient toujours d'une réévaluation | les dates de coupe aléatoires ne sont pas testées |
+| §5 Les deux boucles | **Figure 2 (schéma de la boucle)**, Théorème 5.6 | relire le schéma case par case ; l'étape 4 n'est prise que si les résidus restent au-dessus du bruit | la borne δ_k reste au-dessus de 1 dans tous les essais |
+| §6 Adversaires | Proposition 6.4 | la garantie contre un humain coûte l'erreur de couverture ε_B, non observable sans parties humaines | — |
+| §7.1 Petit jeu | **Figure 3 (un run pas à pas)**, puis Figures 4, 5, 7, 9, 10, 14 | (a) les paramètres montent vers la vérité sans la connaître ; (b) le nuage se couche sur la diagonale ; (c) la politique se fige dès l'itération 4 ; les paramètres ne sont pas retrouvés exactement mais la prédiction l'est | la borne théorique ne se resserre pas (Figure 8) ; 30 % de fausses alertes, 10 % avec seuil calibré (Figure 14) |
+| §7.2 Copie secrète du moteur | Figure 15 | la prédiction est 3 à 6 fois meilleure ; ψ1 mal retrouvé par les variantes pénalisées | l'échelle de pénalité n'explique qu'une partie |
+| §7.3 Boîte noire en formule | Figures 16, 17 | la boucle bat la recherche directe quand D grandit | certificat vide |
+| §8 Discussion | la table « établi / pas établi » | la lire ligne par ligne, c'est le résumé honnête | Athena ressemble-t-il au vrai jeu : non établi |
 
 Annexes : ne pas les lire ; dire qu'elles contiennent les détails du jeu réel (HOI4) et des campagnes antérieures.
 
 ## Illustrations à garder à l'écran
 
-1. Figure 2, schéma de la boucle (nouveau) : à montrer au début du §6 et à rappeler au début du §8.3.
-2. Figure 7, un run pas à pas : la figure qui explique la méthode le mieux.
+1. Figure 2, schéma de la boucle (nouveau) : à montrer au début du §5 et à rappeler au début du §7.1.
+2. Figure 3, un run pas à pas : la figure qui explique la méthode le mieux.
 3. Figure 1, exemple du critère de rang : la figure qui explique le résultat théorique.
-4. Figure 14, cinq façons de dépenser les mêmes parties : la figure qui dit à quoi sert la méthode.
+4. Figure 10, cinq façons de dépenser les mêmes parties : la figure qui dit à quoi sert la méthode.
 
-## Proposition de restructuration en 8 sections (non appliquée)
+## Restructuration en 8 sections (appliquée le 9 déc.)
 
-Le papier a aujourd'hui 9 sections et 6 annexes. Une version en 8 sections fusionnerait §2 dans §1 (les notations tiennent en une page) et garderait le reste dans l'ordre :
-1. Problème et notations ; 2. Du simulateur au jeu ; 3. Ajuster le simulateur ; 4. Chercher dans Athena ; 5. Les deux boucles ; 6. Adversaires ; 7. Expériences (avec le petit jeu en premier, puisqu'il explique la méthode) ; 8. Discussion.
-Le changement principal serait de mettre le petit jeu (§8.3) **avant** la copie secrète du moteur et la boîte noire, car c'est l'expérience la plus lisible. C'est un choix de forme qui touche tous les renvois : à décider par l'utilisateur.
+Les notations sont devenues la sous-section 1.1 de l'introduction, et le petit jeu ouvre les expériences (§7.1), avant la copie secrète du moteur (§7.2) et la boîte noire (§7.3). Les numéros ci-dessus suivent cette version.
