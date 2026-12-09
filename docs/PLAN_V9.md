@@ -153,3 +153,6 @@ Principe : chaque définition, procédure et théorème reçoit au moins un exem
 9. Reproductibilité : l'exemple de l'incident du générateur aléatoire de combat (deux copies d'un état de guerre qui divergent), chiffré.
 **Expériences sur le banc générique (≈ 1 h de calcul).** R2a critère pénalisé contre pire cas ; R2b vitesse contre B^{−1/(D+2)} ; R2c fréquence du certificat ; R-dur banc difficile ; R3 croissance ; R4 adversaires et humains ; ajout de la figure à grand k (échelle logarithmique) et d'un tableau de synthèse « garantie annoncée / observée ».
 **Expériences sur le moteur (phases 2 et 4).** R5 jeu planté refait (ν=0 et ν>0, 10 parties par audit) ; S3 arbre contre plat ; E niveaux 0–3 ; mesure de σ_H et de ν sur le jeu réel.
+
+### Constat du 9 déc. (lot 1) : écart entre scores archivés et Z_GER
+Les scores archivés (`output/tree_search_results.json`, calcul `athena_v2.victorious_peace_outcome`) diffèrent de `ObjectiveGer.score_features` de −0,007 en moyenne (de −0,034 à +0,015 sur 42 parties). À faire : comprendre la différence de formule, choisir celle du papier, re-noter les archives. Exemple chiffré ajouté au papier (Exemple « worked score », section Objectif) ; script : `tools/examples_engine.py`.

@@ -164,6 +164,38 @@ with the following terms. $C_{\mathrm{tree}}\in[0,1]$ is the fraction of the nin
 \end{proof}
 \noindent In particular, defeating one major alone gives about $0.22$, a one-front victory about $0.48$--$0.55$, a two-front victory about $0.68$--$0.70$, and a rapid total peace $0.85$--$1.00$, as measured on archived games. This score was chosen by the author; it is the objective, not a surrogate for another one. Its structure follows one rule: the weights $0.10+0.45+0.30+0.15=1$ give the largest share ($0.45$) to the defeat of the four major enemies, the second ($0.30$) to ending the war completely, rewarded more when it is early, and small shares to the minor conquests ($0.10$) and to the state in which the country ends ($0.15$). The numbers themselves are conventions: they encode the author's ordering of goals and are not estimated from data; another player is represented by another triple $\omega$ (Definition~\ref{def:omega}).
 
+\begin{example}[A worked score from an archived run of Athena]\label{ex:zger}
+Take the best policy of the tree search of the earlier campaign (a civilian-industry opening until July 1938, production weights favouring infantry equipment and small aircraft), played from 1936-01 to 1945-06 on seed $104729$ with the engine at $\psi_0$. Germany survives; Poland capitulates on 1941-01-01, Britain on 1941-08-02 and France on 1941-08-16; the Soviet Union does not capitulate, so there is no total peace ($\chi_{\mathrm{peace}}=0$). The terms of Definition~\ref{def:zger} are read from the final state:
+\begin{center}\small
+\begin{tabular}{lccl}
+\toprule
+term & value & weight & contribution\tabularnewline
+\midrule
+$C_{\mathrm{tree}}$ (conquests of the focus tree) & $0$ & $0.10$ & $0$\tabularnewline
+$C_{\mathrm{maj}}$ (Poland $5/45$, France $10/45$, Britain $15/45$) & $30/45=0.667$ & $0.45$ & $0.300$\tabularnewline
+$Q$ (campaign quality) & $0.467$ & $0.15$ & $0.070$\tabularnewline
+peace term ($\chi_{\mathrm{peace}}=0$) & $0$ & --- & $0$\tabularnewline
+\midrule
+$Z_{\mathrm{GER}}$ & & & $0.370$\tabularnewline
+\bottomrule
+\end{tabular}
+\end{center}
+The value $0.370$ is what Definition~\ref{def:zger} gives for this final state. The archived score of the same game is $0.348$, because the archive was written with an earlier scoring function (it is the one of the continuous-tree code); over the $42$ archived games the two differ by $-0.007$ on average, from $-0.034$ to $+0.015$. The campaign results quoted in Section~\ref{sec:status} are therefore in the archived unit, and their re-scoring with Definition~\ref{def:zger} is part of the planned work.
+
+For the value $J$, the same policy was played on four seeds, with archived scores $(0.332,0.335,0.334,0.343)$, mean $0.336$. With $\alpha_{\mathrm c}=0.25$ and $n=4$ the $\CVaR$ is the lowest score, $0.332$; the baseline AI, with scores $(0.245,0.205,0.201,0.217)$, has mean $0.217$ and $\CVaR$ $0.201$.
+\begin{center}\small
+\begin{tabular}{lcccc}
+\toprule
+$\eta$ & $0$ (mean) & $0.30$ & $0.60$ & $1$ ($\CVaR$)\tabularnewline
+\midrule
+$J$, searched policy & $0.336$ & $0.335$ & $0.334$ & $0.332$\tabularnewline
+$J$, baseline AI & $0.217$ & $0.212$ & $0.207$ & $0.201$\tabularnewline
+\bottomrule
+\end{tabular}
+\end{center}
+Here the four scores of the searched policy are tightly grouped ($0.332$--$0.343$), so the tail adds almost nothing and the choice of $\eta$ does not change the comparison; it would for a policy whose bad games are rare but severe, as the baseline's spread ($0.201$--$0.245$) begins to show. Four seeds give an accuracy $t=\sqrt{\ln(2K/\delta)/(2n)}$ of about $0.7$ for $K=1$, $\delta=0.05$ (Proposition~\ref{prop:union}), so these numbers illustrate the computation and are not a claim of superiority; the difference $0.12$ between the two means is far larger than the spread within each group, which is the kind of evidence a paired test on more seeds would turn into a statement.
+\end{example}
+
 
 % ======================================================================================
 
