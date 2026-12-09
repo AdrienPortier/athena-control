@@ -61,7 +61,7 @@ Production : script en anglais (publication) puis, si voulu, une version frança
 | V1 | image d'en-tête + README (fait) | fait |
 | V2 | GIF d'en-tête (animation à partir des vraies valeurs) | fait |
 | V3 | page de résumé d'une page (PDF) + liens README | 45 min |
-| V4 | carrousel LinkedIn (7 pages) + texte du post | 2 h |
+| V4 | carrousel LinkedIn (7 pages) + texte du post | fait (`docs/social/`, `tools/carousel.py`) |
 | V5 | script de la vidéo + animations (C1) | 4 h |
 | V6 | montage final (si C1 : après ta voix off) | 1 h à 2 h |
 
