@@ -1,127 +1,75 @@
-# `athena-control` — The Athena Simulator & Learned-Value Control Framework
+# athena-control
 
-**Athena** is a deterministic, seed-reproducible headless grand-strategy simulator and stochastic control testbed, designed as the companion codebase for formalizing **sequential decision-making under imperfect information and sparse terminal outcomes**.
+**Choosing a strategy through an audited simulator.** How much value is lost by optimizing in a fast, imperfect copy of a slow closed-source game, and can that loss be certified?
 
-Rather than relying on hand-crafted intermediate reward functions (which suffer from *reward shaping bias* and *specification gaming*), `athena-control` learns a state-value estimator directly from real full-horizon trajectories:
+![Two loops: search in Athena, audit in the game, calibrate](docs/figures/hero_two_loops.png)
 
-$$
-V_\phi(\mathbf{x}_t, t) \approx E[Z \mid \mathbf{x}_t, t]
-$$
+This repository holds **Athena**, a deterministic, seed-reproducible simulator rebuilt from the script files of a grand-strategy game (*Hearts of Iron IV*), and the method and paper built around it. The game takes about an hour per campaign and exposes only scores, so policies are searched in Athena, a few of them are *audited* (played in the game), and the gap between the two is used to correct the simulator.
 
-where $Z$ is the pure terminal campaign outcome and $\mathbf{x}_t \in \mathbb{R}^d$ is the full state vector extracted from **Athena** at month $t$.
+**Paper:** [`docs/paper_outline.pdf`](docs/paper_outline.pdf) (source: [`docs/paper_outline.tex`](docs/paper_outline.tex)).
 
----
+## What the paper shows
 
-## 1. Scientific Motivation & Problem Formulation
+1. **Rank-invariant transfer.** The policy that is best in the simulator loses at most $2\,\delta_{\mathrm{rank}}$ in the game, where $\delta_{\mathrm{rank}}$ is the discrepancy between simulator and game *up to any increasing change of scale*. It has a closed form (half the largest ranking inversion), is never larger than the value discrepancy $\delta$ of the usual simulation lemma, and is zero for a simulator that is wrong by a constant.
+2. **A certificate from noisy audits.** With $n$ games per audited policy, the loss is bounded with probability $1-\delta$ by a quantity computed from the audits.
+3. **Convergence and its limits.** Under realizability up to $\nu$, regularity and audit coverage, the loss falls to $2\nu$ plus explicit terms. Coverage cannot be obtained in the mostly categorical decision schema, so the guarantee is in practice local to the audited policies (for instance policies that deviate from a reference on at most $\kappa$ decisions).
+4. **Method.** A calibration criterion (worst case, penalized, by rank), two search methods that propose candidates without biasing the reported value (a multi-fidelity funnel, a rollout-scored checkpoint tree with random cut dates), a rule by which engine constants and strategy slots grow, and a treatment of opposing players by a covering error.
 
-Grand-strategy campaigns present a high-dimensional sequential stochastic control problem coupling:
-- **Macro-industrial allocation** (civilian/military factory transitions, dockyards, synthetic refineries, per-equipment production lines, efficiency dynamics),
-- **Research, laws, and policy trees** (focus prerequisites, mobilization laws, advisor selection),
-- **Intelligence and occupation** (agency networks, collaboration governments, compliance/resistance dynamics, occupation laws),
-- **Operational military execution** (province-level front deployment, supply networks, encirclements, coastal garrisoning against amphibious landings, air superiority, naval convoy warfare).
+## Results
 
-### Core Design Principles
-1. **Zero hand-copied game data**: Athena parses local campaign definitions, maps, unit statistics, focus trees, technologies, and scripted events directly from a local installation (`HOI4_DIR`). No proprietary third-party game assets are distributed in this repository.
-2. **Explicit modeling assumptions**: Any reconstructed operational mechanic not directly specified in data files is explicitly documented in module-level `ASSUMPTIONS` lists (see [ARCHITECTURE.md](ARCHITECTURE.md), [CADRE.md](CADRE.md), and [MECANIQUES.md](MECANIQUES.md)).
-3. **Trajectory-averaged Bolza target & relative balance**:
-   - On full-horizon episodes, victory/defeat provides the terminal label ($Z \in \{0, 1\}$).
-   - On finite-horizon truncated episodes ($T$), the target combines territorial/capitulation progress $P_{\text{VP}}$, relative military superiority $p_{\text{mil}} = r_{\text{mil}}^3/(1+r_{\text{mil}}^3)$, and relative industrial superiority $p_{\text{ind}} = r_{\text{ind}}^3/(1+r_{\text{ind}}^3)$ against remaining threats, averaged over wartime months (Bolza functional, $\lambda = 0.30$):
-     $$
-     \bar{Z}_T = (1 - \lambda)\, s(\mathbf{x}_T) + \lambda\, \frac{1}{|\mathcal{T}_{\text{war}}|} \sum_{t \in \mathcal{T}_{\text{war}}} s(\mathbf{x}_t), \qquad s(\mathbf{x}_t) = 0.50\, P_{\text{VP}} + 0.25\, p_{\text{mil}} + 0.25\, p_{\text{ind}}.
-     $$
-   - Across multiple random seeds, policies can be ranked with a risk-sensitive mean-CVaR criterion (`cvar_score`, lower-tail Expected Shortfall, cf. Chow et al., 2015) to favor stable strategies over fragile high-variance ones.
-4. **Episode-grouped hyperparameter calibration & anti-Goodhart refinement**:
-   - Monthly states within a trajectory are strongly autocorrelated; both **hyperparameter calibration** (`max_depth`, `learning_rate`, `n_estimators`, `min_samples_leaf`, `ridge_alpha`) and out-of-fold evaluation are therefore strictly grouped by episode (`GroupKFold`).
-   - Epistemic uncertainty $\hat{\sigma}(\mathbf{x}_t, t)$ is estimated via an episode-level bootstrap ensemble and used for Upper Confidence Bound (UCB) selection on short-horizon rollouts.
-   - Top UCB candidates are **always** re-evaluated to the full terminal horizon and re-injected into the training set, preventing the optimizer from exploiting out-of-distribution approximation errors in $V_\phi$.
+Tested against problems whose truth is known by construction:
 
-### Key Methodological References
-- Mahadevan, S. (1996). *Average Reward Reinforcement Learning: Foundations, Algorithms, and Empirical Results*. Machine Learning.
-- Ng, A. Y., Harada, D., & Russell, S. J. (1999). *Policy Invariance Under Reward Transformations: Theory and Application to Reward Shaping*. ICML 1999.
-- Chow, Y., Tamar, A., Mannor, S., & Pavone, M. (2015). *Risk-Sensitive and Robust Decision-Making: a CVaR Optimization Approach*. NIPS 2015, pp. 1522–1530.
+| Test | What it is | Result |
+| :--- | :--- | :--- |
+| Synthetic control game | a copy of Athena with secret constants, used as a stand-in for the game | the calibrated simulator predicts unaudited policies 3 to 6 times better than the uncalibrated one |
+| Generic black box | closed-form game and simulator, $D\in\{3,6,12\}$ | regret $10^{-3}$ for $\nu=0$ against $0.12$–$0.14$ without calibration; the gap to direct search grows with $D$ |
+| Certificate | audits of $400$ games | correct in all runs, but above $1$ (vacuous) at the budgets used |
 
----
+<p align="center">
+<img src="docs/figures/generic_convergence.png" width="48%" alt="Convergence on the generic black box">
+<img src="docs/figures/certificate.png" width="48%" alt="Certificate against observed regret">
+</p>
 
-## 2. Architecture of Athena
+What is **not** established: that Athena reproduces the real game (no audit has been run in the game with the final method), and that the assumptions of the convergence theorem hold for it. The experiments concern the method and its implementation.
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the full system diagram, daily/weekly/monthly execution cadence, parametric policy space $\boldsymbol{\theta}$, and state representation $\mathbf{x}_t \in \mathbb{R}^{51}$.
+## Repository layout
 
 ```text
-.
-├── README.md            # Scientific overview, methodology, and reproduction guide
-├── ARCHITECTURE.md      # Formal specification of the Athena engine and V_phi pipeline
-├── CITATION.cff         # Standard academic citation metadata
-├── pyproject.toml       # Package metadata and dependencies
-├── CADRE.md             # Scope, explicit assumptions, and known discrepancies
-├── MECANIQUES.md        # Reconstructed mechanics reference
-├── METHODE.md           # Experimental protocol and evaluation methodology
-├── clausewitz.py        # Script parser
-├── gamedata.py          # Local data loader (reads HOI4_DIR)
-├── hoi/                 # Athena simulation engine & optimization modules
-│   ├── engine.py        # Daily / weekly / monthly simulation loop
-│   ├── world.py         # World, state, and country data structures
-│   ├── war.py           # Fronts, orders, coastal defense, landings, capitulation
-│   ├── combat.py        # Land battle resolution
-│   ├── supply.py        # Rail/port/truck supply distribution
-│   ├── air.py / navy.py # Air superiority, naval dominance, convoy warfare
-│   ├── intel.py / occupation.py / operations.py # Intelligence, compliance, collaboration
-│   ├── industry.py / forces.py / research.py / focus.py
-│   ├── player.py        # Parametric policy interface (decision vector theta)
-│   ├── checkpoints.py   # Period-based state checkpoint tree (deviations & multi-agent ready)
-│   ├── tree_search.py   # Free checkpoint-tree search (1936 -> 1937-01 -> 1945-06) with trunk pruning
-│   ├── value_learner.py # State extractor x_t, GroupKFold V_phi ensemble, Bolza/CVaR, UCB loop
-│   ├── optimise.py      # Full-horizon lexicographic campaign evaluator
-│   └── dashboard.py / opti_visuals.py # Fast consultative (720p) & HD replay visualization
-└── tests/               # Unit and integration test suite
+hoi/                 Athena engine and method
+  engine.py, war.py, supply.py, combat.py, industry.py, ...   simulation of the mechanics
+  psi.py, psi_update.py     engine constants (registry) and calibration, rank discrepancy
+  schema.py, slot_space.py  decision schema generated from the game's choice menus
+  funnel.py, rollout_tree.py search methods (funnel; rollout-scored tree, random cut dates)
+  loop_driver.py            the two-loop procedure
+  synthetic_game.py, planted.py   hidden-engine test case (synthetic control game)
+tools/               experiments and figure scripts (generic_bench.py, r5_run.py, paper_figures.py, ...)
+tests/               unit and integration tests
+docs/                paper, plans, figures
 ```
 
----
+## Installation and reproduction
 
-## 3. Installation & Reproducibility
-
-### Prerequisites
-- Python 3.11+
-- A local Hearts of Iron IV installation (read-only; the game executable is never launched).
+Requires Python 3.11+ and a local installation of the game, read only (the game executable is never launched); no game asset is distributed here.
 
 ```powershell
-# Install package and dev dependencies
 pip install -e ".[dev]"
-
-# Point Athena to your local data directory
 $env:HOI4_DIR = "E:\SteamLibrary\steamapps\common\Hearts of Iron IV"
 $env:PYTHONHASHSEED = "0"
 ```
 
-### Verification & Experiments
-
 | Command | Purpose |
 | :--- | :--- |
-| `pytest` | Run the unit and integration test suite |
-| `python -m hoi.value_learner --brief --workers 8 --full-end 1943-01-01 --short-end 1941-07-01` | Run the brief closed-loop value-learning benchmark (`output/value_learning_brief.json`) |
-| `python -m hoi.optimise --mode historical --seeds 1 2 3` | Evaluate policies on the full 1948 campaign objective (`output/optimisation_historical.json`) |
-| `python -m hoi.dashboard 1941-01-01 1` | Generate an instrumented campaign replay video (`output/tableau_1.mp4`) |
+| `pytest` | unit and integration tests |
+| `python tools/generic_bench.py` | generic black box benchmark (about 3 minutes) |
+| `python tools/paper_figures.py` | regenerates the figures of the paper |
+| `python tools/hero_figure.py` | regenerates the figure above |
 
-Every experiment records deterministic seeds, `mechanics_fingerprint` (SHA-256 of engine source files), and `game_inputs_fingerprint` (hash of local game inputs) to guarantee exact reproducibility.
+Every run records its seeds and a fingerprint of the engine source and of the game inputs. A run is reproducible only with `PYTHONHASHSEED=0`.
 
----
+## Legal notice
 
-## 4. Initial Benchmark Snapshot (`value_learner --brief`)
-
-On a first 10-episode closed-loop test (`1936-01 -> 1943-01`, `seed=1`, historical mode):
-- **Learned value function generalization (`GroupKFold` by episode)**: after a single anti-Goodhart re-injection cycle (`8 -> 10` episodes, `771` monthly states), out-of-fold RMSE dropped from `0.2098` to `0.1524` and episode-level Spearman rank correlation rose from `-0.19` to `+0.53`.
-- **Policy discovery**: the UCB-selected refinement (`r4_earlier_mil_switch`: economic growth branch, early military switch `1937-01`, zero medium bombers, fighter/CAS/naval-bomber priority, Panzer III medium tank upgrade) reached terminal score **`Z = 0.545`** vs **`0.401`** for the reconstructed AI baseline (`+36%`), with `0` German core provinces lost and active VP advances on both `ENG` (`22.5%`) and `SOV` (`26.0%`).
-
----
-
-## 5. Limitations, Roadmap & Legal Notice
-
-- **External validity**: Athena is a reconstructed research simulator; results have not been validated inside the proprietary game executable.
-- **Compute scaling roadmap (without simplifying mechanics)**:
-  1. State-checkpointed MCTS (`1937-07`, `1938-09`, `1939-08`, `1940-06`, `1941-01`) to avoid re-simulating identical pre-war years,
-  2. Exact CPU acceleration (incremental caches + Cython/Rust compilation of hot loops in `war.py`, `supply.py`, `combat.py`),
-  3. Multi-core parallel data generation to train $V_\phi$ on hundreds of full trajectories.
-- **Intellectual property**: This repository contains only original Python simulation, analysis, and learning code. All third-party game assets remain on the user’s local machine and are excluded from version control.
+This repository contains only original simulation, analysis and method code. Third-party game assets remain on the user's machine and are excluded from version control.
 
 ## Citation
 
-If you build upon **Athena** or `athena-control`, please use the metadata in [CITATION.cff](CITATION.cff).
+See [`CITATION.cff`](CITATION.cff). Earlier documentation, including the first README, is in [`docs/archive/`](docs/archive/).
