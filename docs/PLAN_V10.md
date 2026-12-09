@@ -8,6 +8,8 @@ Aucun lot ci-dessous ne lance le grand modèle HOI4. Rien n'est lancé tant que 
 1. **Intuition d'abord.** Chaque lot commence par un exemple à la main (3 politiques, chiffres vérifiables) et une phrase : « si le résultat est X, ça soutient le papier ; si c'est Y, ça le met en doute ».
 2. **Budget de calcul.** Un run ne dépasse pas 5 minutes sur la machine d'Adrien. Au-delà, accord explicite préalable. Les runs de 3 h comme le run 5 sont exclus.
 3. **Chaque figure se lit seule** : axes, ce qui est bien, ce que la figure ne prouve pas, écrits dans la légende (déjà dans BILAN_FIGURES.md).
+4. **Grandeurs redéfinies, toujours avec une référence** (remarque d'Adrien, 9 déc.). Chaque grandeur technique d'une légende est redéfinie en une phrase, même si elle l'a été dans le texte (par exemple : « regret = valeur de la meilleure politique du jeu moins valeur, dans le jeu, de la politique retournée »). Chaque courbe ou barre montre une **référence** : la valeur cible (0 = parfait), le plancher de bruit, ou la convergence attendue (pente théorique, borne du théorème, recherche directe dans le jeu). Une figure sans référence n'est pas publiée.
+5. **Les bancs ne doivent pas converger trivialement** (remarque d'Adrien, 9 déc.). Les fonctions des bancs sont non linéaires et non quadratiques en θ et en ψ : rendements décroissants, effets de seuil, interactions, plusieurs optima locaux. Sinon une régression affine retrouve tout du premier coup et la figure ne prouve rien.
 
 ## 1. Nouvelle structure du papier (fil rouge en 8 sections)
 
@@ -31,7 +33,7 @@ Les adversaires, les autres jeux et les compléments passent en fin de §6 ou en
 | Niveau | Jeu « vrai » | Coût d'une partie | Statut |
 |---|---|---|---|
 | 0 | Formule fermée (boîte noire générique) | millisecondes | fait ; borne correcte mais vide |
-| 1 | Copie d'Athena aux constantes cachées | environ 14 s | fait (5 runs de 3 h) ; ne pas relancer |
+| 1 | Copie d'Athena aux constantes cachées | environ 14 s | fait (5 runs de 3 h) ; ne pas relancer. Limite : les constantes cachées sont deux facteurs d'échelle, donc le modèle affine local est presque exact et la calibration est peu mise à l'épreuve (voir L5) |
 | 2 | **Mini-jeu de guerre écrit pour l'occasion** (voir L5) | millisecondes à secondes | à faire ; c'est le nouveau banc principal |
 | 3 | Audits HOI4 déjà archivés (`output/pilot_audit`) | zéro (données existantes) | à inspecter (L7) |
 | 4 | Petit audit réel dans HOI4 (8 politiques) | environ 35 min la partie | **reporté**, après accord et quand le calcul le permet |
@@ -60,6 +62,7 @@ Chaque lot : intuition (à la main), travail, coût, critère pour ou contre le 
 
 **L5. Mini-jeu de guerre de niveau 2 (le nouveau banc, à la main puis code court)**
 - Idée : deux phases comme dans HOI4. Phase 1 : répartir chaque période la production entre usines civiles et militaires (politique θ à 6–10 paramètres). Phase 2 : bataille de type Lanchester avec usure et bruit. Le « jeu » contient un mécanisme de plus que le « simulateur » (par exemple un coût de ravitaillement non linéaire) : c'est une erreur structurelle ν > 0 réelle.
+- **Fonctions non triviales (règle 5)** : rendement décroissant de la production (x puis x^a avec a < 1), effet de seuil de ravitaillement (la force chute au-delà d'une distance), interaction entre périodes (investir tôt rapporte plus que tard), bruit qui dépend du niveau. Les constantes cachées ψ entrent de façon non linéaire (exposants, seuils), pas seulement comme facteurs d'échelle. Côté « copie d'Athena » : en plus des facteurs d'échelle, le moteur caché change la **forme** d'une fonction (par exemple la courbe d'efficacité des usines) ; le simulateur doit l'approcher par une courbe d'une autre famille, ce qui donne une erreur structurelle ν > 0 que la calibration ne peut pas annuler. Le banc générique difficile (`SyntheticHard`) est la base de départ.
 - Intuition à la main : 3 politiques, calcul de la bataille sur papier avec et sans le mécanisme omis, montrer l'inversion de classement, δ_rang, perte.
 - Travail : environ 150 lignes, une partie en moins d'une seconde. Tests du papier sur ce banc : certificat, critères de calibration, entonnoir contre arbre contre recherche à plat, dates de coupe aléatoires (fenêtre 0, 30, 90 jours), boucle de réparation quand ν > 0.
 - Pour le papier : les résultats du niveau 0 se retrouvent sur une structure qui ressemble à HOI4 ; contre : si l'arbre ne bat pas la recherche à plat ici, le dire.
@@ -82,6 +85,9 @@ Chaque lot : intuition (à la main), travail, coût, critère pour ou contre le 
 - Audit actif : choisir la prochaine politique à auditer là où la borne est la plus lâche (coût : secondes sur le mini-jeu).
 - Mesure de la vitesse de convergence en fonction du nombre d'audits sur le mini-jeu (la courbe théorique B^(−1/(D+2)) n'a jamais été observée).
 
+**L11. Légendes du papier selon la règle 4 (lecture et rédaction, zéro calcul)**
+- Travail : pour chacune des 8 figures existantes (liste dans BILAN_FIGURES.md), redéfinir en une phrase chaque grandeur (regret, écart maximal, erreur de prédiction, certificat) et ajouter la référence visible : ligne de valeur cible, plancher de bruit ν, pente théorique, ou perte de la recherche directe. Les figures qui n'ont pas de référence calculable (comme l'erreur de prédiction du run 5) reçoivent le plancher de bruit mesuré (0,0043). Ce lot est court et peut passer avant L2.
+
 ## 4. Ce qui est reporté (grand modèle HOI4)
 
 - Calibration complète sur le vrai jeu, recherche d'optimum sur 1936–1945, repasses longues : **tout reporté**.
@@ -89,9 +95,8 @@ Chaque lot : intuition (à la main), travail, coût, critère pour ou contre le 
 
 ## 5. Préparation de la vidéo de lecture du papier
 
-Objectif : enregistrer la lecture du papier avec commentaires. Il faut donc un papier qui se lit bien à voix haute, et un enchaînement visuel prêt.
+Objectif : enregistrer la lecture du papier tel quel, avec commentaires. Pas de version spéciale du papier pour la vidéo (décision d'Adrien, 9 déc.) : on prépare seulement un enchaînement visuel.
 
-- **Version lecture** : un `paper_lecture.pdf` d'environ 20 pages, corps seul (sections 1 à 8), annexes exclues, avec une « boîte résumé » d'une phrase au début de chaque section.
 - **Storyboard** `docs/STORYBOARD.md` : pour chaque section, la figure ou la scène à montrer, la phrase-clé à dire, l'exemple à la main, les chiffres à citer. Les trois scènes animées déjà produites (`docs/social/video/`) y sont placées : boucle (§6), arbre (§5), autres jeux (§8).
 - **Illustrations manquantes à produire** : schéma « décaler ne change pas le classement » (§2), exemple A, B, C sous forme de diagramme (§1/§2), courbe « parties nécessaires » avant et après le certificat informatif (§3, dépend de L2), tableau des niveaux de preuve (§7).
 - **Ordre de lecture et durée** : une section par segment de 3 à 4 minutes, environ 30 minutes au total.
@@ -102,6 +107,6 @@ Objectif : enregistrer la lecture du papier avec commentaires. Il faut donc un p
 2. L7 (audits HOI4 déjà archivés, zéro calcul) ;
 3. L2 (certificat informatif) ;
 4. L5 (mini-jeu de niveau 2, avec exemple à la main d'abord) ;
-5. L4 (exemple où le critère de rang gagne), puis restructuration du papier et storyboard.
+5. L4 (exemple où le critère de rang gagne), puis restructuration du papier et storyboard. L11 (légendes avec références, zéro calcul) peut passer dès après L1.
 
 Les lots L3, L6, L8, L9, L10 suivent selon les résultats. Après chaque lot, les cinq suivants sont rappelés.
