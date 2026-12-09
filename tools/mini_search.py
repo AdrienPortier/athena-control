@@ -11,7 +11,8 @@ from hoi.mini_war import MiniWar
 from hoi.psi_update import affine_minimax
 from hoi.synthetic_game import KEYS
 
-BUD = (200, 800, 3200, 12800, 51200, 204800, 819200); REPS = 20; NU = 0.0
+import json
+NU = float(os.environ.get('NU', '0.0')); BUD = (200, 800, 3200, 12800, 51200, 204800, 819200) if NU == 0 else (200, 800, 3200, 12800); REPS = 20
 
 
 def best_value(g):
@@ -62,8 +63,10 @@ for B in BUD:
 fig, ax = plt.subplots(figsize=(8, 5.2)); cols = ["#7f8c8d", "#2471a3", "#27ae60", "#c0392b"]
 for (k, v), c in zip(res.items(), cols):
     v = np.array(v); ax.plot(BUD, v[:, 0], "o-", color=c, label=k); ax.fill_between(BUD, v[:, 1], v[:, 2], color=c, alpha=0.10)
-ax.set_xscale("log"); ax.set_yscale("log"); ax.set_ylim(2e-3, 0.4); ax.grid(alpha=.25, which="both")
+LP = [r for r in json.load(open("output/mini/loop16.json")) if r["nu"] == NU]; Mx = np.array([[x["regret"] for x in r["rows"]] for r in LP]); ks = np.arange(1, Mx.shape[1] + 1)
+ax.plot(120 * ks, np.maximum(np.median(Mx, 0), 1e-4), "-", color="k", lw=2.4, label="two-loop method (full loop: calibrate, search in Athena, audit, repeat)"); ax.fill_between(120 * ks, np.maximum(np.percentile(Mx, 25, 0), 1e-4), np.maximum(np.percentile(Mx, 75, 0), 1e-4), color="k", alpha=0.10)
+ax.set_xscale("log"); ax.set_yscale("log"); ax.set_ylim(1e-4, 0.4); ax.grid(alpha=.25, which="both")
 ax.set_xlabel("budget: games played in the real game (log scale)"); ax.set_ylabel("regret = best value - game value of the policy returned\n(0 = optimal, off the bottom of the scale)")
-ax.set_title("Four ways to spend the same games (small war game, 5 periods)", fontsize=10); ax.legend(fontsize=8)
-fig.text(0.5, 0.005, "Medians over 20 runs, bands = quartiles; the right end approximates an unlimited budget. Best value = best of 200 000 random policies." + chr(10) + "Guided = a few audits calibrate Athena (neutral start), Athena ranks thousands of policies for free, the top 10 are tested.", ha="center", fontsize=6.5)
-plt.tight_layout(rect=(0, 0.05, 1, 1)); plt.savefig("docs/figures/mini_search.png", dpi=120)
+ax.set_title("Five ways to spend the same games (small war game, 5 periods)", fontsize=10); ax.legend(fontsize=8)
+fig.text(0.5, 0.005, "Medians over 20 runs, bands = quartiles; the right end approximates an unlimited budget. Best value = best of 200 000 random policies." + chr(10) + "Black = the two-loop method (16 runs; clipped at 1e-4 where regret is 0). Guided = one-shot: a few audits calibrate Athena (neutral start), Athena ranks thousands of policies for free, the top 10 are tested.", ha="center", fontsize=6.5)
+plt.tight_layout(rect=(0, 0.05, 1, 1)); plt.savefig("docs/figures/mini_search.png" if NU == 0 else "output/mini/search_nu.png", dpi=120); json.dump({"bud": BUD, "res": {k: [list(map(float, x)) for x in v] for k, v in res.items()}}, open(f"output/mini/search_{NU}.json", "w"))
