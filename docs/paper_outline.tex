@@ -321,7 +321,7 @@ the mean of the worst fraction $\alpha_{\mathrm c}$ of outcomes. It is the minim
 \end{definition}
 
 \begin{definition}[Best-arm identification]\label{def:halving}
-Among $K$ candidates with unknown means, an arm is $\varepsilon$-good if its mean is within $\varepsilon$ of the best. Procedures that eliminate arms by confidence intervals return an $\varepsilon$-optimal arm \citep{evendar2006} or all $\varepsilon$-good arms \citep{mason2020} with probability $\ge1-\delta$. \emph{Successive halving} evaluates all candidates on a small budget, keeps the better half, doubles the budget, and repeats \citep{jamieson2016} \tbv{the abstract does not name the algorithm; the correspondence is read in the full text}. The upper-confidence rule chooses the arm maximizing $\bar x_i+\sqrt{2\ln N/n_i}$ \citep{auer2002}; its multi-fidelity form is in \citet{kandasamy2016}.
+Among $K$ candidates with unknown means, an arm is $\varepsilon$-good if its mean is within $\varepsilon$ of the best. Procedures that eliminate arms by confidence intervals return an $\varepsilon$-optimal arm \citep{evendar2006} or all $\varepsilon$-good arms \citep{mason2020} with probability $\ge1-\delta$. \emph{Successive halving} evaluates all candidates on a small budget, keeps the better half, doubles the budget, and repeats (\citealp{karnin2013}, analysed for the selection of hyperparameters by \citealp{jamieson2016}). The upper-confidence rule chooses the arm maximizing $\bar x_i+\sqrt{2\ln N/n_i}$ \citep{auer2002}; its multi-fidelity form is in \citet{kandasamy2016}.
 \end{definition}
 
 \begin{definition}[Search heuristics]\label{def:heur}
@@ -1628,6 +1628,9 @@ Gonzalez, T.~F. (1985). Clustering to minimize the maximum intercluster distance
 
 \bibitem[Hoerl and Kennard(1970)]{hoerl1970}
 Hoerl, A.~E., \& Kennard, R.~W. (1970). Ridge regression: biased estimation for nonorthogonal problems. \emph{Technometrics}, 12(1), 55--67.
+
+\bibitem[Karnin et~al.(2013)]{karnin2013}
+Karnin, Z., Koren, T., \& Somekh, O. (2013). Almost optimal exploration in multi-armed bandits. \emph{Proceedings of ICML}, PMLR 28(3), 1238--1246.
 
 \end{thebibliography}
 
