@@ -6,7 +6,7 @@
 \contentsline {part}{II\hspace {1em}Mathematical tools}{5}{part.2}%
 \contentsline {section}{\numberline {4}Statistical tools}{5}{section.4}%
 \contentsline {section}{\numberline {5}Alignment between the simulator and the game}{8}{section.5}%
-\contentsline {section}{\numberline {6}Validation levels}{10}{section.6}%
+\contentsline {section}{\numberline {6}Validation levels}{9}{section.6}%
 \contentsline {section}{\numberline {7}Existence and non-uniqueness}{10}{section.7}%
 \contentsline {part}{III\hspace {1em}Parameter spaces and search methods}{11}{part.3}%
 \contentsline {section}{\numberline {8}Parameter spaces: calibration of the engine and strategy of the player}{11}{section.8}%
@@ -28,30 +28,30 @@
 \contentsline {paragraph}{One driver, four evaluators.}{24}{section*.7}%
 \contentsline {paragraph}{Parameters.}{24}{section*.8}%
 \contentsline {paragraph}{Calibration.}{24}{section*.9}%
-\contentsline {paragraph}{Randomness and reproducibility.}{25}{section*.10}%
-\contentsline {paragraph}{Cost and parallelism.}{25}{section*.11}%
-\contentsline {paragraph}{Readable progress.}{25}{section*.12}%
+\contentsline {paragraph}{Randomness and reproducibility.}{24}{section*.10}%
+\contentsline {paragraph}{Cost and parallelism.}{24}{section*.11}%
+\contentsline {paragraph}{Readable progress.}{24}{section*.12}%
 \contentsline {paragraph}{What the implementation does not yet do.}{25}{section*.13}%
 \contentsline {section}{\numberline {13}Non-historical play and opposing players}{25}{section.13}%
 \contentsline {subsection}{\numberline {13.1}Variable adversary plans}{25}{subsection.13.1}%
-\contentsline {subsection}{\numberline {13.2}Human opponents}{26}{subsection.13.2}%
-\contentsline {paragraph}{The optimum is no longer an argmax over a fixed game.}{26}{section*.14}%
+\contentsline {subsection}{\numberline {13.2}Human opponents}{25}{subsection.13.2}%
+\contentsline {paragraph}{The optimum is no longer an argmax over a fixed game.}{25}{section*.14}%
 \contentsline {paragraph}{Reactions are part of the policy.}{26}{section*.15}%
 \contentsline {paragraph}{What is calibrated.}{26}{section*.16}%
-\contentsline {part}{V\hspace {1em}Evidence: earlier experiments, checks and the planted game}{27}{part.5}%
-\contentsline {section}{\numberline {14}Lessons from earlier experiments}{27}{section.14}%
+\contentsline {part}{V\hspace {1em}Evidence: earlier experiments, checks and the planted game}{26}{part.5}%
+\contentsline {section}{\numberline {14}Lessons from earlier experiments}{26}{section.14}%
 \contentsline {section}{\numberline {15}Checks of the machinery on toy and planted problems}{27}{section.15}%
-\contentsline {subsection}{\numberline {15.1}The planted game: a fake game to test the method}{28}{subsection.15.1}%
-\contentsline {paragraph}{Why it is needed.}{28}{section*.17}%
-\contentsline {paragraph}{What the fake game is.}{28}{section*.18}%
-\contentsline {paragraph}{The procedure.}{28}{section*.19}%
+\contentsline {subsection}{\numberline {15.1}The planted game: a fake game to test the method}{27}{subsection.15.1}%
+\contentsline {paragraph}{Why it is needed.}{27}{section*.17}%
+\contentsline {paragraph}{What the fake game is.}{27}{section*.18}%
+\contentsline {paragraph}{The procedure.}{27}{section*.19}%
 \contentsline {paragraph}{Two cases.}{28}{section*.20}%
 \contentsline {paragraph}{Design choices of the planted game.}{28}{section*.21}%
-\contentsline {paragraph}{What it proves and what it does not.}{29}{section*.22}%
+\contentsline {paragraph}{What it proves and what it does not.}{28}{section*.22}%
 \contentsline {paragraph}{Result, case $\nu =0$.}{29}{section*.23}%
 \contentsline {subsection}{\numberline {15.2}A generic black box that runs in seconds}{29}{subsection.15.2}%
-\contentsline {paragraph}{The synthetic game.}{30}{section*.24}%
-\contentsline {paragraph}{Protocol.}{30}{section*.25}%
-\contentsline {paragraph}{Why these design choices, and what they leave out.}{30}{section*.26}%
-\contentsline {paragraph}{Reading.}{31}{section*.27}%
-\contentsline {section}{\numberline {A}Figures}{33}{appendix.A}%
+\contentsline {paragraph}{The synthetic game.}{29}{section*.24}%
+\contentsline {paragraph}{Protocol.}{29}{section*.25}%
+\contentsline {paragraph}{Why these design choices, and what they leave out.}{29}{section*.26}%
+\contentsline {paragraph}{Reading.}{30}{section*.27}%
+\contentsline {section}{\numberline {A}Figures}{32}{appendix.A}%

@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  9 DEC 2026 04:04
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  9 DEC 2026 04:06
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1144,145 +1144,148 @@ Package mdframed Info: mdframed detected package amsthm
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 297.
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 308.
  [8]
+Package mdframed Info: Not enough space on this page on input line 310.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 309.
+(mdframed)              on input line 315.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 316.
+(mdframed)              on input line 324.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 325.
+(mdframed)              on input line 328.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 329.
+(mdframed)              on input line 332.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 333.
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 338.
+(mdframed)              on input line 337.
 
-Underfull \hbox (badness 10000) in paragraph at lines 354--354
+Underfull \hbox (badness 10000) in paragraph at lines 353--353
 []\T1/cmr/m/n/10 Deterministic peace,
  []
 
 
-Underfull \hbox (badness 6396) in paragraph at lines 356--356
+Underfull \hbox (badness 6396) in paragraph at lines 355--355
 []\T1/cmr/m/n/10 Full his-tor-i-cal game,
  []
 
 
-Underfull \hbox (badness 2326) in paragraph at lines 356--356
+Underfull \hbox (badness 2326) in paragraph at lines 355--355
 []\T1/cmr/m/n/10 Several real runs against many
  []
 
 
-Underfull \hbox (badness 2644) in paragraph at lines 357--357
+Underfull \hbox (badness 2644) in paragraph at lines 356--356
 []\T1/cmr/m/n/10 Contrasting poli-cies re-played to
  []
 
+
+LaTeX Warning: `h' float specifier changed to `ht'.
+
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 363.
+Package mdframed Info: Not enough space on this page on input line 365.
 [9]
+Package mdframed Info: Not enough space on this page on input line 365.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 364.
+(mdframed)              on input line 375.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 376.
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 383.
+(mdframed)              on input line 382.
  [10]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 402.
+(mdframed)              on input line 401.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 406.
+(mdframed)              on input line 405.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 414.
+(mdframed)              on input line 413.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 418.
-
-
-Package mdframed Warning: You got a bad break
-(mdframed)                because the last box will be empty
-(mdframed)                you have to change it manually
-(mdframed)                by changing the text, the space
-(mdframed)                or something else on input line 420.
-
-[11]
+(mdframed)              on input line 417.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 425.
+(mdframed)              on input line 424.
+Package mdframed Info: Not enough space on this page on input line 426.
+ [11]
+Package mdframed Info: Not enough space on this page on input line 426.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 433.
+(mdframed)              on input line 432.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 443.
+(mdframed)              on input line 442.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 449.
+(mdframed)              on input line 448.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 454.
-Package mdframed Info: Not enough space on this page on input line 456.
+(mdframed)              on input line 453.
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 457.
+Package mdframed Info: Not enough space on this page on input line 459.
  [12]
-Package mdframed Info: Not enough space on this page on input line 456.
+Package mdframed Info: Not enough space on this page on input line 459.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 458.
+(mdframed)              on input line 461.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 462.
+(mdframed)              on input line 478.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 479.
+(mdframed)              on input line 482.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 483.
+(mdframed)              on input line 492.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 493.
+(mdframed)              on input line 496.
  [13]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 497.
+(mdframed)              on input line 503.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 504.
+(mdframed)              on input line 515.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 516.
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 527.
+(mdframed)              on input line 526.
+Package mdframed Info: Box was splittet wrong
+ starting loop to iterate the splitting point
+(mdframed)              on input line 532.
  [14]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 535.
+(mdframed)              on input line 534.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 565.
+(mdframed)              on input line 564.
+Package mdframed Info: Box was splittet wrong
+ starting loop to iterate the splitting point
+(mdframed)              on input line 571.
  [15]
-Package mdframed Info: Not enough space on this page on input line 572.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 578.
+(mdframed)              on input line 577.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 589.
+(mdframed)              on input line 588.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 598.
+(mdframed)              on input line 597.
  [16]
-Package mdframed Info: Not enough space on this page on input line 600.
-
-Overfull \hbox (16.278pt too wide) in paragraph at lines 618--619
+Overfull \hbox (16.278pt too wide) in paragraph at lines 617--618
 []\T1/cmr/m/it/10.95 Worst-case cri-te-rion \T1/cmr/m/n/10.95 (used by the con-
 ver-gence the-o-rem): $[] \OMS/cmsy/m/n/10.95 2 [] [][] [][] j\OML/cmm/m/it/10.
 95 r[]\OT1/cmr/m/n/10.95 (\OML/cmm/m/it/10.95  \OT1/cmr/m/n/10.95 )\OMS/cmsy/m/
@@ -1291,99 +1294,114 @@ n/10.95 j$\T1/cmr/m/n/10.95 .
 
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 622.
+(mdframed)              on input line 621.
+
+Package mdframed Warning: You got a bad break
+(mdframed)                because the last box will be empty
+(mdframed)                you have to change it manually
+(mdframed)                by changing the text, the space
+(mdframed)                or something else on input line 630.
+
 Package mdframed Info: Box was splittet wrong
  starting loop to iterate the splitting point
-(mdframed)              on input line 631.
+(mdframed)              on input line 630.
 [17]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 642.
+(mdframed)              on input line 641.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 647.
+(mdframed)              on input line 646.
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 651.
  [18]
+Package mdframed Info: Not enough space on this page on input line 658.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 652.
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 661.
+(mdframed)              on input line 660.
  [19]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 695.
+(mdframed)              on input line 693.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 705.
- [20] [21]
+(mdframed)              on input line 703.
+ [20]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 756.
+(mdframed)              on input line 753.
+Package mdframed Info: Box was splittet wrong
+ starting loop to iterate the splitting point
+(mdframed)              on input line 759.
+ [21]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 768.
+(mdframed)              on input line 765.
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 783.
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 791.
  [22]
+Package mdframed Info: Not enough space on this page on input line 796.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 787.
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 796.
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 808.
+(mdframed)              on input line 802.
  [23] [24]
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 860.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 867.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 874.
+(mdframed)              on input line 880.
+Package mdframed Info: Not enough space on this page on input line 882.
  [25]
+Package mdframed Info: Not enough space on this page on input line 882.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 888.
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 892.
+(mdframed)              on input line 884.
  [26] [27] [28] [29] [30]
-Underfull \hbox (badness 3439) in paragraph at lines 1036--1037
+Underfull \hbox (badness 3439) in paragraph at lines 1028--1029
 []\T1/cmr/m/n/10 two lo-cal rewrites of hot func-tions
  []
 
-[31] [32]
-Overfull \hbox (11.78001pt too wide) in paragraph at lines 1132--1133
+[31]
+Overfull \hbox (11.78001pt too wide) in paragraph at lines 1124--1125
  [][] 
  []
 
 
-LaTeX Warning: Float too large for page by 15.80829pt on input line 1232.
+LaTeX Warning: Float too large for page by 15.80829pt on input line 1224.
 
 
-Overfull \hbox (25.87161pt too wide) in paragraph at lines 1247--1248
+Overfull \hbox (25.87161pt too wide) in paragraph at lines 1239--1240
  [][] 
  []
 
-<figures/calibration_progress.png, id=816, 975.645pt x 346.896pt>
+<figures/calibration_progress.png, id=797, 975.645pt x 346.896pt>
 File: figures/calibration_progress.png Graphic file (type png)
 <use figures/calibration_progress.png>
 Package pdftex.def Info: figures/calibration_progress.png  used on input line 1
-312.
+304.
 (pdftex.def)             Requested size: 418.82375pt x 148.91359pt.
-<generic_convergence.png, id=818, 1011.78pt x 542.025pt>
+<generic_convergence.png, id=799, 1011.78pt x 542.025pt>
 File: generic_convergence.png Graphic file (type png)
 <use generic_convergence.png>
-Package pdftex.def Info: generic_convergence.png  used on input line 1348.
+Package pdftex.def Info: generic_convergence.png  used on input line 1340.
 (pdftex.def)             Requested size: 455.24411pt x 243.88417pt.
-Package pgfplots info on input line 1354: Using 'lua backend=false' for axis: x
+Package pgfplots info on input line 1346: Using 'lua backend=false' for axis: x
 mode=log unsupported (yet).
-[33
+[32
 
-] [34] [35] [36] [37] [38 <./figures/calibration_progress.png>] [39]
-[40 <./generic_convergence.png>] [41
+] [33] [34] [35] [36] [37 <./figures/calibration_progress.png>] [38]
+[39 <./generic_convergence.png>] [40
 
-] [42] [43] (paper_outline.aux)
+] [41] [42] (paper_outline.aux)
  ***********
 LaTeX2e <2026-06-01>
 L3 programming layer <2026-08-10>
@@ -1392,9 +1410,9 @@ Package rerunfilecheck Info: File `paper_outline.out' has not changed.
 (rerunfilecheck)             Checksum: 44996CC3615C6686F31EC0196579BE86;4430.
  ) 
 Here is how much of TeX's memory you used:
- 35924 strings out of 467441
- 833177 string characters out of 5407591
- 1534773 words of memory out of 5000000
+ 35923 strings out of 467441
+ 833170 string characters out of 5407591
+ 1534068 words of memory out of 5000000
  64395 multiletter control sequences out of 15000+600000
  653912 words of font info for 106 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
@@ -1443,9 +1461,9 @@ ic/amsfonts/cm/cmsy8.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/ty
 pe1/public/amsfonts/cm/cmsy9.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/
 fonts/type1/public/amsfonts/symbols/msam10.pfb><C:/Users/porti/AppData/Local/Pr
 ograms/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
-Output written on paper_outline.pdf (43 pages, 1168100 bytes).
+Output written on paper_outline.pdf (42 pages, 1163101 bytes).
 PDF statistics:
- 1804 PDF objects out of 2073 (max. 8388607)
- 274 named destinations out of 1000 (max. 500000)
+ 1784 PDF objects out of 2073 (max. 8388607)
+ 273 named destinations out of 1000 (max. 500000)
  191 words of extra memory for PDF output out of 10000 (max. 10000000)
 

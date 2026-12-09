@@ -294,7 +294,7 @@ There is $\delta\ge0$ with $|\JH(\theta)-\JA(\theta;\psi)|\le\delta$ for all $\t
 \end{assumption}
 \noindent This assumption is \emph{not} known to hold. It is estimated on audited policies only (Definition~\ref{def:delta}); nothing is claimed outside them.
 
-\begin{theorem}[Simulation inequality]\label{thm:sim}
+\begin{theorem}[Simulation inequality; simulation lemma of \citealp{kearns2002}, in the form used with Lipschitz models by \citealp{asadi2018,luo2019}]\label{thm:sim}
 Under Assumption~\ref{ass:delta}, if $\hat\theta\in\arg\max_{\Theta}\JA(\cdot;\psi)$, then for all $\theta^\star\in\Theta$,
 \[
 \JH(\hat\theta)\ \ge\ \JA(\hat\theta;\psi)-\delta\ \ge\ \JA(\theta^\star;\psi)-\delta\ \ge\ \JH(\theta^\star)-2\delta .
@@ -304,7 +304,6 @@ Consequently $\JH(\hat\theta)\ge\sup_\Theta\JH-2\delta$.
 \begin{proof}
 The first and third inequalities are Assumption~\ref{ass:delta} at $\hat\theta$ and $\theta^\star$; the second is maximality of $\hat\theta$.
 \end{proof}
-\noindent \emph{Provenance.} This is not an original result. It is the elementary form of the simulation lemma of \citet{kearns2002}, which bounds the error of a value computed in an approximate model, and of its use in model-based reinforcement learning with Lipschitz models (\citealp{asadi2018,luo2019}); the form used here, uniform in the policy, is a two-line triangle inequality. In the sim-to-real literature the same quantity appears as the "simulation optimization bias", whose estimate is used as a stopping rule by \citet{muratore2022}.
 
 \begin{theorem}[Selection from estimates]\label{thm:both}
 Suppose Assumption~\ref{ass:delta} holds on a finite $\Theta_K=\{\theta_1,\dots,\theta_K\}$ and that $|\hat J_{\mathrm A}(\theta_k)-\JA(\theta_k)|<t$ for all $k$. If $\hat\theta\in\arg\max_k\hat J_{\mathrm A}(\theta_k)$ then $\JH(\hat\theta)\ge\max_k\JH(\theta_k)-2\delta-2t$.
@@ -674,7 +673,6 @@ Let the registry $\mathcal R$ and the slot set $\mathcal S$ be finite, with each
 \item[(iii)] Slots are only taken from $\mathcal S$.
 \end{itemize}
 \end{proof}
-\noindent \emph{Provenance.} Termination is a counting argument and the error control is a Bonferroni spending (\citealp{dunn1961}); nested model selection on held-out data is textbook practice. The combination for a simulator and a strategy space is, to our knowledge, not published.
 \noindent The test of the strategy branch uses seeds not used for selection, to avoid the winner's curse of Proposition~\ref{prop:curse}; the engine branch likewise needs audited scenarios not used to fit, so each accepted expansion consumes audit budget in the game, which is the scarce resource.
 
 
@@ -692,7 +690,7 @@ A Gaussian-process or neural residual added to the engine \citep{kennedy2001} wo
 \section{Convergence of the calibrated simulator and near-optimality}\label{sec:conv}
 This section answers one question: can the simulator be made to behave like the game, and the policy found in it be optimal in the game for a fixed objective $\omega$? the theorem below says yes, in value, under four explicit assumptions, and it says by how much the answer degrades when they fail. Throughout, $J_{\mathrm H}(\theta)=J(\theta;\omega)$ in the game and $J_{\mathrm A}(\theta;\psi)$ in Athena, as in Section~\ref{sec:setting}, with $\omega$ fixed.
 
-\begin{assumption}[Conditions for convergence]\label{ass:conv}
+\begin{assumption}[Conditions for convergence; (H2)--(H3) are the assumptions of Lipschitz bandits, \citealp{kleinberg2019}]\label{ass:conv}
 Let $(\Theta,d)$ be a compact metric space of policies and $\Psi$ the parameter space reached by the growth rule.
 \begin{itemize}
 \item[(H1)] \emph{Realizability up to $\nu$.} There is $\psi^\star\in\Psi$ with $\sup_{\theta\in\Theta}|J_{\mathrm H}(\theta)-J_{\mathrm A}(\theta;\psi^\star)|\le\nu$, with $\nu\ge0$.
@@ -702,7 +700,7 @@ Let $(\Theta,d)$ be a compact metric space of policies and $\Psi$ the parameter 
 \end{itemize}
 \end{assumption}
 
-\begin{theorem}[Convergence of the calibrated simulator and near-optimality]\label{thm:conv}
+\begin{theorem}[Convergence of the calibrated simulator and near-optimality; Lipschitz covering argument as in \citealp{kleinberg2019}]\label{thm:conv}
 Under Assumption~\ref{ass:conv}, let
 \[
 \hat\psi_k\in\arg\min_{\psi\in\Psi}\ \max_{a\in\mathcal A_k}\bigl|\hat J_{\mathrm H}(a)-J_{\mathrm A}(a;\psi)\bigr|,
@@ -727,7 +725,6 @@ hence $|J_{\mathrm H}(a)-J_{\mathrm A}(a;\hat\psi_k)|\le\nu+2t_k$ on $\mathcal A
 \]
 which is at most $L_{\mathrm H}h_k+(\nu+2t_k)+L_{\mathrm A}h_k$ by (H2). This is (i). For (ii), for every $\theta^\star\in\Theta$, $J_{\mathrm H}(\hat\theta_k)\ge J_{\mathrm A}(\hat\theta_k;\hat\psi_k)-\delta_k\ge J_{\mathrm A}(\theta^\star;\hat\psi_k)-\varepsilon_k-\delta_k\ge J_{\mathrm H}(\theta^\star)-2\delta_k-\varepsilon_k$, which is Theorem~\ref{thm:sim} with the optimization tolerance $\varepsilon_k$. The limit statement follows from $\delta_k\to\nu$.
 \end{proof}
-\noindent \emph{Provenance.} Not original: the proof combines the simulation inequality of Theorem~\ref{thm:sim} (\citealp{kearns2002}) with a covering argument for Lipschitz interpolation (\citealp{wendland2005}) and Hoeffding's inequality; the dependence on the fill distance $h_k$ is that of Lipschitz optimization and Lipschitz bandits (\citealp{kleinberg2019}).
 
 \begin{remark}[What the theorem does and does not say]\label{rem:convscope}
 \mbox{}
@@ -765,7 +762,7 @@ On the event of Proposition~\ref{prop:union}, $|J_{\mathrm H}(a)-\hat J_{\mathrm
 \end{proof}
 \noindent The first two terms are measured after the fit; only $L_\Delta h_k$ is not, and it is the term that audits must reduce. This is the sense in which the approximation is controlled at \emph{every} iteration and not only in the limit.
 
-\begin{proposition}[Rate in the number of black-box evaluations]\label{prop:rate}
+\begin{proposition}[Rate in the number of black-box evaluations; exponent of \citealp{stone1982}, design of \citealp{gonzalez1985}]\label{prop:rate}
 Assume that $(\Theta,d)$ has covering numbers $\mathcal N(h)\le(c_0/h)^D$ for $h>0$ (a space of dimension $D$), that the audits are chosen by farthest-point selection, and that a total of $B$ black-box evaluations is split equally over $N$ audited policies ($n_k=B/N$). Then with probability at least $1-\delta$,
 \[
 \delta_k-\nu\ \le\ \sqrt{\frac{2N\ln(2N/\delta)}{B}}\ +\ 2\,(L_{\mathrm H}+L_{\mathrm A})\,c_0\,N^{-1/D},
@@ -775,7 +772,6 @@ and with $N=\lceil B^{D/(D+2)}\rceil$ both terms are of order $B^{-1/(D+2)}$ up 
 \begin{proof}
 With $n=B/N$ games per audit, $2t_k=2\sqrt{\ln(2N/\delta)/(2n)}=\sqrt{2N\ln(2N/\delta)/B}$. Farthest-point selection is within a factor $2$ of the optimal $N$-center radius, and $\mathcal N(h)\le(c_0/h)^D$ gives an $N$-center covering of radius $c_0N^{-1/D}$; hence $h_k\le2c_0N^{-1/D}$. Insert both in $\delta_k$.
 \end{proof}
-\noindent \emph{Provenance.} The exponent $1/(D+2)$ is the minimax rate for Lipschitz regression of \citet{stone1982} (there for the $L_2$ error; the bound here is uniform and uses a deterministic design), and the farthest-point design is the $2$-approximate covering of \citet{gonzalez1985}. No new rate is claimed.
 \begin{remark}[The rate is slow and cannot be improved in general]\label{rem:rate}
 The exponent $1/(D+2)$ is the one of nonparametric regression of an $L$-Lipschitz function from noisy values in dimension $D$; no method that uses only the audited values can do better over the whole Lipschitz class. It is the quantitative form of the observation, made in the checks of the last part, that $h_k$ barely decreases in the $58$-slot space: with $D=58$ and $B=10^4$ games, $B^{-1/60}\approx0.86$. Two ways out are available and are the ones used:
 \begin{itemize}
@@ -784,13 +780,12 @@ The exponent $1/(D+2)$ is the one of nonparametric regression of an $L$-Lipschit
 \end{itemize}
 \end{remark}
 
-\begin{proposition}[Convergence of the fitted parameter under identifiability]\label{prop:paramconv}
+\begin{proposition}[Convergence of the fitted parameter under identifiability; standard, \citealp{seber1989}]\label{prop:paramconv}
 Assume (H1) with $\psi^\star$, and that the parameter is identified on the audits: there is $s>0$ with $\max_{a\in\mathcal A_k}|J_{\mathrm A}(a;\psi)-J_{\mathrm A}(a;\psi')|\ge s\,\|\psi-\psi'\|$ for all $\psi,\psi'\in\Psi$. Let $\hat\psi_k$ minimize $\rho_k$. With probability at least $1-\delta$, $\ \|\hat\psi_k-\psi^\star\|\le 2(\nu+t_k)/s$. In particular, if $\nu=0$ and $t_k\to0$, then $\hat\psi_k\to\psi^\star$.
 \end{proposition}
 \begin{proof}
 As in the proof of Proposition~\ref{prop:fit}, $\rho_k(\hat\psi_k)\le\rho_k(\psi^\star)\le\nu+t_k$, so for every $a\in\mathcal A_k$, $|J_{\mathrm A}(a;\hat\psi_k)-J_{\mathrm A}(a;\psi^\star)|\le|J_{\mathrm A}(a;\hat\psi_k)-\hat J_{\mathrm H}(a)|+|\hat J_{\mathrm H}(a)-J_{\mathrm A}(a;\psi^\star)|\le2(\nu+t_k)$. Identification gives $s\|\hat\psi_k-\psi^\star\|\le2(\nu+t_k)$.
 \end{proof}
-\noindent \emph{Provenance.} Standard stability of a least-squares solution under a sensitivity matrix of full column rank (\citealp{seber1989}); stated for completeness.
 \noindent This complements Remark~\ref{rem:convscope}(a): values converge without identifiability, the parameter converges with it, at the rate of $t_k$. A weakly identified scale (small $s$, for example a constant to which the score is insensitive on the audited policies) gives a vacuous bound, which is what the planted-game experiment shows for the industrial constants before 1939 (planted game, last part).
 
 \begin{proposition}[Certificate on the returned policy]\label{prop:cert}
@@ -802,7 +797,6 @@ Under the hypotheses of Theorem~\ref{thm:conv}, if the returned policy $\hat\the
 \begin{proof}
 For $\theta^\star\in\Theta$: $J_{\mathrm H}(\theta^\star)\le J_{\mathrm A}(\theta^\star;\hat\psi_k)+\delta_k\le J_{\mathrm A}(\hat\theta_k;\hat\psi_k)+\varepsilon_k+\delta_k$, and $J_{\mathrm A}(\hat\theta_k;\hat\psi_k)\le\hat J_{\mathrm H}(\hat\theta_k)+\rho_k(\hat\psi_k)\le J_{\mathrm H}(\hat\theta_k)+t_k+\rho_k(\hat\psi_k)$.
 \end{proof}
-\noindent \emph{Provenance.} Elementary; it is the a posteriori counterpart of Theorem~\ref{thm:sim}, in the spirit of the transferability assessment of \citet{muratore2022}.
 \noindent Compared with Theorem~\ref{thm:conv}(ii), the loss of the \emph{chosen} point enters through its measured residual, not through $\delta_k$: $\mathrm{gap}_k\approx\delta_k+\rho_k$ instead of $2\delta_k$, and the gap is computed from quantities observed at iteration $k$ (all but $L_\Delta h_k$ inside $\delta_k$).
 
 \begin{corollary}[Finite-$k$ bound, simultaneous in $k$]\label{cor:finite}
@@ -815,7 +809,6 @@ and, with the farthest-point design of Proposition~\ref{prop:rate}, $h_k\le2c_0N
 \begin{proof}
 Theorem~\ref{thm:conv}(ii) at iteration $k$ fails with probability at most $\delta_k'$; $\sum_{k\ge1}\delta/(k(k+1))=\delta$, so a union bound over $k$ gives the simultaneous statement.
 \end{proof}
-\noindent \emph{Provenance.} Standard union bound with a summable confidence budget $\delta/(k(k+1))$, as in anytime confidence sequences for bandits (\citealp{auer2002,evendar2006}).
 \noindent The limit statement of Theorem~\ref{thm:conv} is the consequence $k\to\infty$ of this bound; the bound itself holds at every finite $k$, the price of simultaneity being the factor $\ln(k(k+1))$ inside $t_k$. Its terms are of two kinds: $2\nu$ cannot be reduced by more audits, and $4t_k+2(L_{\mathrm H}+L_{\mathrm A})h_k+\varepsilon_k$ decreases at the rate of Proposition~\ref{prop:rate} in the number of games.
 
 \begin{table}[htbp]\centering\small
@@ -877,7 +870,6 @@ Suppose $\sup_{\theta\in\Theta,\ \beta\in\mathcal B}\bigl|J_{\mathrm H}(\theta,\
 \begin{proof}
 The mean over $\mu$ is linear and the minimum over $\mathcal B$ is $1$-Lipschitz for the sup norm, so the discrepancy of the criterion is at most $\delta$ in both cases; the rest is Theorem~\ref{thm:sim} applied to the criterion.
 \end{proof}
-\noindent \emph{Provenance.} Elementary: it is Theorem~\ref{thm:sim} on the product space $\Theta\times\mathcal B$; robust optimization against a set of adversaries is classical, and the novelty, if any, is the audit of the discrepancy over behaviours.
 \noindent What changes is the \emph{space on which the discrepancy must be controlled}: the audited points are now pairs $(a,\beta)$, the fill distance is measured in $\Theta\times\mathcal B$, and in the rate of Proposition~\ref{prop:rate} the dimension $D$ becomes $D+D_{\mathcal B}$. Opponent diversity is therefore paid for in audits: the calibration must hold across behaviours, not on one of them, which is a reason to keep $\mathcal B$ low-dimensional and to audit behaviours that differ most (the audit rule of Section~\ref{sec:loops} applied to $\Theta\times\mathcal B$).
 
 \subsection{Human opponents}
