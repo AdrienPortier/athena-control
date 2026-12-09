@@ -110,3 +110,7 @@ Z_GER pré-1939 insensible à ψ ; valeur aberrante Z_GER 0,19 ; six `\tbv` roug
 
 ## 12. Estimations
 Travail restant sans jeu : R2–R4 ≈ 4 h, B3–B5 ≈ 3 h, NH1 3 h, A ≈ 6 h, F2 4 h. Avec le jeu : E ≈ 30 h de travail et 20–40 h de jeu, NH2 4–6 h, F1 plusieurs heures. Calcul sans jeu < 1 h pour R1–R4, ≈ 5 h pour R5 + S3.
+
+## 13. Mise à jour 2026-12-09 (soir)
+- **H2 ν>0 (`nupos`) arrêté** à l'itération 1/4 sur décision de l'utilisateur : le comparatif sur le moteur est vain pour l'instant, le banc générique couvre ν>0 de façon répétable. Reste à refaire sous R5 avec `psi_update.py` si utile. Aucun calcul en cours (sauf le tableau de bord).
+- **R1b fait** : runs longs (48 itérations, 14 400 parties, D = 3, 6, 12, 24, 10 répétitions) : plateau dès ≈ 2 400 parties pour tous les D ; le minimax se dégrade légèrement avec N sous bruit → motive R2.
