@@ -248,8 +248,6 @@ $1000$ & $368$ & $1\,472$ & $5\,888$\tabularnewline
 \end{tabular}
 \end{center}
 Halving $t$ multiplies $n$ by four, while multiplying $K$ by $10$ adds only $\ln 10/(2t^2)$ games ($80$ games at $t=0.12$): the number of candidates is cheap, the accuracy is expensive. On the engine one game costs about $100$~s from 1936-01 to 1937-07 and about $35$~min for a full campaign (Section~\ref{sec:status}); one game-month therefore costs about $5.5$~s on the short window and $18$~s on the full campaign. Distinguishing $K=10$ policies at $t=0.12$ requires $2\,090$ games; on a $12$-core machine this is $2\,090\times100/12\approx5$~hours on the short window and $2\,090\times2100/12\approx102$ hours on the full campaign. This is why certified statements are made on short windows or on a few policies, and why the funnel uses cheap early passes (Proposition~\ref{prop:funnel}).
-
-For the checkpointed tree (Proposition~\ref{prop:rtree}(iii)), take phases at months $t_k=18,44,60,84$ after 1936-01 and the deadline $T=114$ (1945-06), a beam of $B=4$ with $4$ children per node (so $K_k=16$ nodes scored per depth) and $R=4$ rollouts. The cost $\sum_kK_k\bigl[(t_k-t_{k-1})+R(T-t_k)\bigr]$ is $16\,(402+306+232+144)=17\,344$ game-months, about $87$ core-hours at $18$~s per game-month, i.e.\ $7.2$~hours on $12$ cores. A flat search of the same $64$ candidates ($16$ per depth) on $n=4$ seeds over the full horizon costs $64\times4\times114=29\,184$ game-months, about $12.2$~hours: the tree saves about $40\%$ because the prefix is simulated once, at the price of the myopia discussed in Remark~\ref{rem:myopia}. These are computed counts for an illustrative configuration, not measurements of a run.
 \end{example}
 
 
@@ -296,7 +294,7 @@ Suppose $\Delta\ge\varepsilon_{\mathrm{eq}}$ (the case $\Delta\le-\varepsilon_{\
 \end{proof}
 
 
-\noindent This is the two one-sided tests procedure of \citet{schuirmann1987}. A non-significant difference does not imply equivalence: the interval may simply be wide. The margin used below is $\varepsilon_{\mathrm{eq}}=0.10$ during search and $0.05$ for final claims (defaults, to be confirmed by the user).
+\noindent This is the two one-sided tests procedure of \citet{schuirmann1987}. A non-significant difference does not imply equivalence: the interval may simply be wide. The margin used below is $\varepsilon_{\mathrm{eq}}=0.10$ during search and $0.05$ for final claims.
 
 \begin{proposition}[Winner's curse]\label{prop:curse}
 For random variables $X_1,\dots,X_K$ with finite means, $\Ex[\max_iX_i]\ge\max_i\Ex[X_i]$.
@@ -304,7 +302,7 @@ For random variables $X_1,\dots,X_K$ with finite means, $\Ex[\max_iX_i]\ge\max_i
 \begin{proof}
 For each $j$, $\max_iX_i\ge X_j$ pointwise; take expectations and then the maximum over $j$.
 \end{proof}
-\noindent Hence the best of $K$ unbiased estimates is optimistic in expectation, the optimizer's curse of \citet{smith2006} (the authors later corrected the numbers of one figure of that paper, a simulation error, and state that the qualitative finding is unchanged). A selected policy is therefore always re-evaluated on seeds that did not serve to select it.
+\noindent Hence the best of $K$ unbiased estimates is optimistic in expectation, the optimizer's curse of \citet{smith2006}. A selected policy is therefore always re-evaluated on seeds that did not serve to select it.
 
 \begin{definition}[Rank agreement]\label{def:spearman}
 For $n$ items without ties and rank differences $d_i$, Spearman's coefficient is $\rho=1-\dfrac{6\sum_id_i^2}{n(n^2-1)}$ \citep{spearman1904}; $\rho=1$ for identical rankings.
@@ -319,7 +317,7 @@ For a random variable $R$ (larger is better) and $\alpha_{\mathrm c}\in(0,1]$,
 \[
 \CVaR_{\alpha_{\mathrm c}}(R)\triangleq\max_{s\in\mathbb{R}}\Bigl\{s-\alpha_{\mathrm c}^{-1}\Ex[(s-R)^+]\Bigr\},
 \]
-the mean of the worst fraction $\alpha_{\mathrm c}$ of outcomes. It is the minimization formula of \citet{rockafellar2000} applied to the loss $-R$ (volume~2 of the \emph{Journal of Risk}; the issue number and last page differ between catalogues), and is used for control in \citet{chow2015}.
+the mean of the worst fraction $\alpha_{\mathrm c}$ of outcomes. It is the minimization formula of \citet{rockafellar2000} applied to the loss $-R$, and is used for control in \citet{chow2015}.
 \end{definition}
 
 \begin{definition}[Best-arm identification]\label{def:halving}
@@ -620,6 +618,11 @@ where $\xi'$ re-draws all randomness after $t_k$. It is estimated by the mean $\
 \item[(iv)] The expectation is taken over $\xi'$ with $\xi_0$ fixed, and a policy held fixed is one admissible continuation among others.
 \end{itemize}
 \end{proof}
+
+\begin{example}[Cost of the checkpointed tree against a flat search]\label{ex:treecost}
+For the checkpointed tree (Proposition~\ref{prop:rtree}(iii)), take phases at months $t_k=18,44,60,84$ after 1936-01 and the deadline $T=114$ (1945-06), a beam of $B=4$ with $4$ children per node (so $K_k=16$ nodes scored per depth) and $R=4$ rollouts. The cost $\sum_kK_k\bigl[(t_k-t_{k-1})+R(T-t_k)\bigr]$ is $16\,(402+306+232+144)=17\,344$ game-months, about $87$ core-hours at $18$~s per game-month, i.e.\ $7.2$~hours on $12$ cores. A flat search of the same $64$ candidates ($16$ per depth) on $n=4$ seeds over the full horizon costs $64\times4\times114=29\,184$ game-months, about $12.2$~hours: the tree saves about $40\%$ because the prefix is simulated once, at the price of the myopia discussed in Remark~\ref{rem:myopia}. These are computed counts for an illustrative configuration, not measurements of a run.
+\end{example}
+
 \noindent Item (iv) is why a replay from $t_0$ on fresh seeds is required: selecting on $\hat V$ alone would bias the reported value by Proposition~\ref{prop:curse}. The tree replaces the earlier beam that was ranked on an intermediate indicator (Remark~\ref{rem:myopia}); the comparison with a flat search of equal simulation budget is reported with the earlier experiments.
 
 \begin{remark}[Reproducibility]\label{rem:repro}

@@ -7,7 +7,7 @@
 \contentsline {section}{\numberline {4}Statistical tools}{6}{section.4}%
 \contentsline {section}{\numberline {5}Alignment between the simulator and the game}{9}{section.5}%
 \contentsline {section}{\numberline {6}Validation levels}{11}{section.6}%
-\contentsline {section}{\numberline {7}Existence and non-uniqueness}{12}{section.7}%
+\contentsline {section}{\numberline {7}Existence and non-uniqueness}{11}{section.7}%
 \contentsline {part}{III\hspace {1em}Parameter spaces and search methods}{12}{part.3}%
 \contentsline {section}{\numberline {8}Parameter spaces: calibration of the engine and strategy of the player}{12}{section.8}%
 \contentsline {subsection}{\numberline {8.1}Parameters of the engine}{12}{subsection.8.1}%
@@ -15,7 +15,7 @@
 \contentsline {subsection}{\numberline {8.3}How the two sets interact}{15}{subsection.8.3}%
 \contentsline {section}{\numberline {9}Search inside the simulator}{15}{section.9}%
 \contentsline {part}{IV\hspace {1em}The two-loop method and its guarantees}{17}{part.4}%
-\contentsline {section}{\numberline {10}The two-loop procedure}{17}{section.10}%
+\contentsline {section}{\numberline {10}The two-loop procedure}{18}{section.10}%
 \contentsline {subsection}{\numberline {10.1}How $\psi $ is determined at the next iteration}{19}{subsection.10.1}%
 \contentsline {paragraph}{The objects.}{19}{section*.3}%
 \contentsline {paragraph}{What $\hat \psi _{k+1}$ must do.}{19}{section*.4}%
@@ -26,7 +26,7 @@
 \contentsline {subsection}{\numberline {11.1}General properties of the black-box scheme: accuracy of each fit, rate, identifiability, certificate}{24}{subsection.11.1}%
 \contentsline {section}{\numberline {12}Implementation}{26}{section.12}%
 \contentsline {paragraph}{One driver, four evaluators.}{26}{section*.7}%
-\contentsline {paragraph}{Parameters.}{26}{section*.8}%
+\contentsline {paragraph}{Parameters.}{27}{section*.8}%
 \contentsline {paragraph}{Calibration.}{27}{section*.9}%
 \contentsline {paragraph}{Randomness and reproducibility.}{27}{section*.10}%
 \contentsline {paragraph}{Cost and parallelism.}{27}{section*.11}%
@@ -39,16 +39,16 @@
 \contentsline {paragraph}{Reactions are part of the policy.}{29}{section*.15}%
 \contentsline {paragraph}{What is calibrated.}{29}{section*.16}%
 \contentsline {part}{V\hspace {1em}Evidence: earlier experiments, checks and the synthetic control game}{29}{part.5}%
-\contentsline {section}{\numberline {14}Lessons from earlier experiments}{29}{section.14}%
+\contentsline {section}{\numberline {14}Lessons from earlier experiments}{30}{section.14}%
 \contentsline {section}{\numberline {15}Checks of the machinery on synthetic control problems}{30}{section.15}%
-\contentsline {subsection}{\numberline {15.1}The synthetic control game: a game whose truth is known, to test the method}{30}{subsection.15.1}%
+\contentsline {subsection}{\numberline {15.1}The synthetic control game: a game whose truth is known, to test the method}{31}{subsection.15.1}%
 \contentsline {paragraph}{Setup.}{31}{section*.17}%
 \contentsline {paragraph}{First run ($\nu =0$, $3$ games per audit, no penalty).}{32}{section*.18}%
-\contentsline {paragraph}{Later runs with the penalized criterion (experiment R5).}{32}{section*.19}%
+\contentsline {paragraph}{Later runs with the penalized criterion (experiment R5).}{33}{section*.19}%
 \contentsline {subsection}{\numberline {15.2}A generic black box that runs in seconds}{33}{subsection.15.2}%
 \contentsline {paragraph}{The synthetic black box.}{33}{section*.20}%
 \contentsline {paragraph}{Protocol.}{34}{section*.21}%
-\contentsline {paragraph}{Worst-case or penalized criterion (experiment R2a).}{34}{section*.22}%
+\contentsline {paragraph}{Worst-case or penalized criterion (experiment R2a).}{35}{section*.22}%
 \contentsline {paragraph}{Rate and certificate (experiments R2b and R2c).}{35}{section*.23}%
 \contentsline {paragraph}{A harder black box (experiment R-hard).}{35}{section*.24}%
 \contentsline {section}{\numberline {A}Figures}{37}{appendix.A}%
