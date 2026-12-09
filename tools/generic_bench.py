@@ -72,7 +72,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--reps", type=int, default=20); ap.add_argument("--iters", type=int, default=8)
     ap.add_argument("--games", type=int, default=50); ap.add_argument("--dims", type=int, nargs="+", default=[3, 6, 12])
-    ap.add_argument("--nus", type=float, nargs="+", default=[0.0, 0.05])
+    ap.add_argument("--nus", type=float, nargs="+", default=[0.0, 0.05]); ap.add_argument("--out", default="output/generic/results.json")
     a = ap.parse_args()
     os.makedirs("output/generic", exist_ok=True)
     res, t0 = [], time.time()
@@ -84,4 +84,4 @@ if __name__ == "__main__":
                 last = r["rows"][-1]
                 print(f"D={D} nu={nu} rep={rep}  psi_err={last['psi_err']:.3f} sup_disc={last['sup_disc']:.3f} regret={last['regret']:.3f} "
                       f"(sans calib {r['regret_nocal']:.3f}, direct {r['regret_direct']:.3f})  {time.time()-t0:.0f}s", flush=True)
-                json.dump(res, open("output/generic/results.json", "w"))
+                json.dump(res, open(a.out, "w"))

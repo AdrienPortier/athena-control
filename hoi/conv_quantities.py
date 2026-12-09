@@ -25,6 +25,30 @@ def policy_distance(a: dict, b: dict, slots: list[S.Slot] | None = None) -> floa
     return float(np.mean([_dist(s, a[s.name], b[s.name]) for s in slots]))
 
 
+
+def pair_matrix(a_list: Sequence[dict], b_list: Sequence[dict], slots: list[S.Slot] | None = None):
+    """Matrice des distances du schéma (même valeurs que `policy_distance`), calculée par colonnes avec numpy ; None si un créneau réel contient None."""
+    slots = slots or S.build_slots(with_coords=False)
+    A, Bm = len(a_list), len(b_list)
+    acc = np.zeros((A, Bm))
+    for s in slots:
+        va = [x[s.name] for x in a_list]
+        vb = [x[s.name] for x in b_list]
+        if s.kind in ("real", "weight"):
+            if any(v is None for v in va) or any(v is None for v in vb):
+                return None
+            span = s.domain[1] - s.domain[0]
+            xa, xb = np.asarray(va, float), np.asarray(vb, float)
+            d = np.abs(xa[:, None] - xb[None, :])
+            acc += np.minimum(1.0, d / span) if span > 0 else (d > 0).astype(float)
+        else:
+            ids: dict = {}
+            ia = np.array([ids.setdefault(repr(v), len(ids)) for v in va])
+            ib = np.array([ids.setdefault(repr(v), len(ids)) for v in vb])
+            acc += (ia[:, None] != ib[None, :]).astype(float)
+    return acc / len(slots)
+
+
 def audit_accuracy(n_games: int, n_audits: int, delta: float = 0.05) -> float:
     """t_k : précision simultanée des N_k estimations Ĵ_H (Hoeffding + union)."""
     return st.hoeffding_accuracy(int(n_games), delta, int(n_audits))
@@ -39,14 +63,22 @@ def nu_lower_bound(disc: float, t: float) -> float:
     return max(0.0, disc - t)
 
 
-def fill_distance(audits: Sequence[dict], probes: Sequence[dict], dist: Callable[[dict, dict], float]) -> float:
-    """h_k estimé : plus grande distance d'une sonde à l'audit le plus proche (minorant du sup sur tout l'espace)."""
+def fill_distance(audits: Sequence[dict], probes: Sequence[dict], dist: Callable[[dict, dict], float], matrix=None) -> float:
+    """h_k estimé : plus grande distance d'une sonde à l'audit le plus proche (minorant du sup sur tout l'espace). `matrix` : distances sondes×audits déjà calculées."""
+    if matrix is not None:
+        return float(np.max(np.min(matrix, axis=1)))
     return float(max(min(dist(p, a) for a in audits) for p in probes))
 
 
 def lipschitz_lower(values: Sequence[float], audits: Sequence[dict], dist: Callable[[dict, dict], float], noise: float = 0.0,
-                    min_dist: float = 1e-9) -> float:
-    """Plus grande pente |ΔJ|/d sur les paires d'audits, après retrait du bruit (2·noise) : minorant empirique de la constante de Lipschitz."""
+                    min_dist: float = 1e-9, matrix=None) -> float:
+    """Plus grande pente |ΔJ|/d sur les paires d'audits, après retrait du bruit (2·noise) : minorant empirique de la constante de Lipschitz.
+    `matrix` : distances audits×audits déjà calculées."""
+    if matrix is not None:
+        v = np.asarray(values, float)
+        gap = np.maximum(0.0, np.abs(v[:, None] - v[None, :]) - 2 * noise)
+        ok = matrix > min_dist
+        return float(np.max(np.where(ok, gap / np.where(ok, matrix, 1.0), 0.0))) if ok.any() else 0.0
     best = 0.0
     n = len(audits)
     for i in range(n):
@@ -73,9 +105,11 @@ def report(audits: Sequence[dict], jh: Sequence[float], ja: Sequence[float], n_g
     t = audit_accuracy(n_games, n, delta)
     disc = audited_discrepancy(jh, ja)
     nu = nu_lower_bound(disc, t)
-    h = fill_distance(audits, probes, dist)
-    l_h = lipschitz_lower(jh, audits, dist, noise=t / 2)
-    l_a = lipschitz_lower(ja, audits, dist)
+    m_aa = pair_matrix(audits, audits, slots)
+    m_pa = pair_matrix(probes, audits, slots) if m_aa is not None else None
+    h = fill_distance(audits, probes, dist, m_pa)
+    l_h = lipschitz_lower(jh, audits, dist, noise=t / 2, matrix=m_aa)
+    l_a = lipschitz_lower(ja, audits, dist, matrix=m_aa)
     dk = delta_k(nu, t, l_h, l_a, h)
     return dict(n_audits=n, n_games=int(n_games), t_k=t, discrepancy=disc, nu_hat=nu, h_k=h, L_H=l_h, L_A=l_a, delta_k=dk,
                 loss_bound=loss_bound(dk, eps_opt), certified=False,

@@ -22,3 +22,26 @@ Rôle : complète PLAN_V8. Il corrige trois défauts relevés : (1) la preuve nu
 
 ## Règles
 Rien ne devient « résultat » dans le papier sans le banc générique correspondant ; chaque lot ajoute sa figure ou son tableau ; journal lisible à chaque itération pour tout run > quelques minutes ; pas de lancement du jeu HOI4.
+
+## Reprise intégrale de PLAN_V8 (rien d'oublié)
+V9 ne remplace pas V8 : il s'insère devant. Statut de chaque élément de V8 après V9 :
+
+| Élément V8 | Statut |
+|---|---|
+| A1, A2, T1, B1, B2 (GB), C1–C4 (GC), P1, S1, H1, H3, G1, D3 (GE) | faits (voir ETAT_PLAN) |
+| H2 jeu planté sur Athena | ν=0 fait ; `nupos` en cours ; refaire avec `psi_update.py` = R5 |
+| S2, S4 (générateurs de candidats, faisceau en comparaison) | faits dans `hoi/candidates.py` ; comparaison à faire avec S3 |
+| S3 arbre contre plat (porte GD) | en attente de ton accord |
+| B3, B4, B5 | inchangés (B4 est testé d'abord sur le banc générique = R2, B5 = R3) |
+| H3 → règle d'audit sur Θ×ℬ | étendu par R4 |
+| **E** (Z2 σ_H, C1, C2 audit A0, N1, N3–N7, niveaux de validation V6 avec le jeu) | inchangé, **toujours à faire** : seule étape qui mesure ν et σ_H sur le vrai jeu ; ≈ 30 h de travail, jeu caché ; aucun lancement sans accord |
+| **F1** rejeu complet, **F2** papier final (lever les six « à vérifier », remplacer la partie « leçons ») | inchangés |
+| Porte **GF** (δ_k → ν, perte ≤ 2δ_k+ε_k avec la fréquence annoncée) | sera mesurée sur le banc générique (R2) puis H2 |
+| **NH1–NH4** (mode non historique : drapeau `historical`, audit A_nh, objectif adapté, recherche robuste sur deux environnements) | repris et précisés par **A** et R4 (adversaires variables, critères J^μ et J^rob) ; NH1 (état du drapeau dans chaque module) reste à faire avant A |
+| **X1–X3** (autres objectifs, autres pays) | inchangés, après GF |
+| Multijoueur | en réserve ; le cas « humain qui réagit » est traité en garantie défensive (Prop. `human`), pas par un équilibre |
+| Contraintes C-1 à C-5 (objectif générique, pays/mode/politiques par pays/environnement en paramètre) | gardées ; C-5 devient la définition de ℬ (Déf. `def:opp`) |
+| Décisions du 2026-12-08 (registre ψ petit puis étendu ; 42 créneaux d'abord ; ε_eq 0,10 / 0,05 ; échéances 1946 final, 1944 essais) | inchangées |
+| Z_GER pré-1939 insensible à ψ ; valeur aberrante Z_GER 0,19 | à examiner (ouvert) |
+| Machine distante pour l'étape 2 | plus tard, après R5 |
+| Règles : une instance de jeu, pas de lancement de HOI4, progression lisible, ETA, push sans attribution | inchangées |

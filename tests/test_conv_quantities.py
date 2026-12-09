@@ -58,3 +58,17 @@ def test_report_fields_are_finite_and_ordered():
     r = Q.report(audits, [0.5] * 10, [0.5] * 10, 30, policies(20, 7), 0.01)
     assert r["discrepancy"] == 0 and r["nu_hat"] == 0 and r["L_H"] == 0 and r["delta_k"] == pytest.approx(2 * r["t_k"])
     assert all(np.isfinite(v) for v in r.values() if isinstance(v, float))
+
+
+def test_vectorized_distances_equal_the_reference_implementation():
+    from hoi import slot_space as SS
+    rng = np.random.default_rng(3)
+    pols = [SS.sample_pi0(rng) for _ in range(9)]
+    m = Q.pair_matrix(pols, pols)
+    assert m is not None
+    ref = np.array([[Q.policy_distance(a, b) for b in pols] for a in pols])
+    assert np.allclose(m, ref)
+    vals = rng.uniform(size=9)
+    assert abs(Q.lipschitz_lower(vals, pols, Q.policy_distance, matrix=m) - Q.lipschitz_lower(vals, pols, Q.policy_distance)) < 1e-12
+    probes = [SS.sample_pi0(rng) for _ in range(5)]
+    assert abs(Q.fill_distance(pols, probes, Q.policy_distance, Q.pair_matrix(probes, pols)) - Q.fill_distance(pols, probes, Q.policy_distance)) < 1e-12
