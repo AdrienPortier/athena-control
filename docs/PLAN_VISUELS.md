@@ -14,7 +14,7 @@
 |---|---|---|
 | Image d'en-tête (PNG) | les deux boucles, la garantie, un résultat (`docs/figures/hero_two_loops.png`, générée par `tools/hero_figure.py`) | **fait** |
 | README refait | résumé, figure, trois résultats, tableau de résultats, organisation du dépôt, reproduction, limites, citation | **fait** (voir `README.md`) |
-| GIF animé (8 à 10 s, boucle, 900 px, < 5 Mo) | 4 plans : (1) le jeu est lent, Athena est rapide ; (2) la boucle tourne : des points (politiques) se classent dans Athena ; (3) 3 audits dans le jeu corrigent le classement ; (4) l'écart de classement δ_rang tombe, le chiffre « perte ≤ 2 δ_rang » apparaît | à faire (R1) |
+| GIF animé (5 s, boucle, 900 px, 342 Ko, `docs/figures/hero_calibration.gif`, `tools/hero_gif.py`, **fait** : vraies valeurs du banc générique D=3) | 4 plans : (1) le jeu est lent, Athena est rapide ; (2) la boucle tourne : des points (politiques) se classent dans Athena ; (3) 3 audits dans le jeu corrigent le classement ; (4) l'écart de classement δ_rang tombe, le chiffre « perte ≤ 2 δ_rang » apparaît | à faire (R1) |
 | Réduction du papier | `docs/paper_outline.pdf` lié depuis le README ; une page « résumé » de 1 page (PDF) | à faire (R2) |
 
 Fabrication du GIF : `matplotlib.animation` ou Manim, données du banc générique (`output/generic/results.json`) pour que l'animation montre de vraies courbes ; export GIF avec palette optimisée (ffmpeg `palettegen`).
@@ -59,7 +59,7 @@ Production : script en anglais (publication) puis, si voulu, une version frança
 | Lot | Contenu | Estimation |
 |---|---|---|
 | V1 | image d'en-tête + README (fait) | fait |
-| V2 | GIF d'en-tête (animation à partir des vraies courbes) | 1,5 h |
+| V2 | GIF d'en-tête (animation à partir des vraies valeurs) | fait |
 | V3 | page de résumé d'une page (PDF) + liens README | 45 min |
 | V4 | carrousel LinkedIn (7 pages) + texte du post | 2 h |
 | V5 | script de la vidéo + animations (C1) | 4 h |

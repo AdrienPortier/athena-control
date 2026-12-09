@@ -6,6 +6,12 @@
 
 This repository holds **Athena**, a deterministic, seed-reproducible simulator rebuilt from the script files of a grand-strategy game (*Hearts of Iron IV*), and the method and paper built around it. The game takes about an hour per campaign and exposes only scores, so policies are searched in Athena, a few of them are *audited* (played in the game), and the gap between the two is used to correct the simulator.
 
+<p align="center">
+<img src="docs/figures/hero_calibration.gif" width="85%" alt="Calibration on the generic black box">
+<br><sub>Generic black box ($D=3$, $
+u=0$, one repetition; script <code>tools/hero_gif.py</code>). Each point is a policy never played in the game. Six rounds of audits correct Athena: the discrepancies fall and the policy Athena prefers becomes the best one.</sub>
+</p>
+
 **Paper:** [`docs/paper_outline.pdf`](docs/paper_outline.pdf) (source: [`docs/paper_outline.tex`](docs/paper_outline.tex)).
 
 ## What the paper shows
@@ -62,7 +68,7 @@ $env:PYTHONHASHSEED = "0"
 | `pytest` | unit and integration tests |
 | `python tools/generic_bench.py` | generic black box benchmark (about 3 minutes) |
 | `python tools/paper_figures.py` | regenerates the figures of the paper |
-| `python tools/hero_figure.py` | regenerates the figure above |
+| `python tools/hero_figure.py`, `python tools/hero_gif.py` | regenerate the figure and the animation above |
 
 Every run records its seeds and a fingerprint of the engine source and of the game inputs. A run is reproducible only with `PYTHONHASHSEED=0`.
 
