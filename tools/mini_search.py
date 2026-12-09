@@ -52,8 +52,11 @@ def guided(g, B, r):
 
 
 M = {"flat search": flat, "funnel": funnel, "tree (coordinate by coordinate)": tree, "guided by calibrated Athena": guided}
-g0 = MiniWar(nu=NU, seed=0); VB = best_value(g0); res = {k: [] for k in M}
-for B in BUD:
+REPLOT = os.environ.get('REPLOT') == '1'
+if REPLOT: _d = json.load(open(f'output/mini/search_{NU}.json')); BUD = tuple(_d['bud']); res = {k: [tuple(x) for x in v] for k, v in _d['res'].items()}
+else:
+  g0 = MiniWar(nu=NU, seed=0); VB = best_value(g0); res = {k: [] for k in M}
+for B in (() if REPLOT else BUD):
     for k, f in M.items():
         v = []
         for rep in range(REPS):
@@ -67,6 +70,6 @@ LP = [r for r in json.load(open("output/mini/loop16.json")) if r["nu"] == NU]; M
 ax.plot(120 * ks, np.maximum(np.median(Mx, 0), 1e-4), "-", color="k", lw=2.4, label="two-loop method (full loop: calibrate, search in Athena, audit, repeat)"); ax.fill_between(120 * ks, np.maximum(np.percentile(Mx, 25, 0), 1e-4), np.maximum(np.percentile(Mx, 75, 0), 1e-4), color="k", alpha=0.10)
 ax.set_xscale("log"); ax.set_yscale("log"); ax.set_ylim(1e-4, 0.4); ax.grid(alpha=.25, which="both")
 ax.set_xlabel("budget: games played in the real game (log scale)"); ax.set_ylabel("regret = best value - game value of the policy returned\n(0 = optimal, off the bottom of the scale)")
-ax.set_title("Five ways to spend the same games (small war game, 5 periods)", fontsize=10); ax.legend(fontsize=8)
-fig.text(0.5, 0.005, "Medians over 20 runs, bands = quartiles; the right end approximates an unlimited budget. Best value = best of 200 000 random policies." + chr(10) + "Black = the two-loop method (16 runs; clipped at 1e-4 where regret is 0). Guided = one-shot: a few audits calibrate Athena (neutral start), Athena ranks thousands of policies for free, the top 10 are tested.", ha="center", fontsize=6.5)
-plt.tight_layout(rect=(0, 0.05, 1, 1)); plt.savefig("docs/figures/mini_search.png" if NU == 0 else "output/mini/search_nu.png", dpi=120); json.dump({"bud": BUD, "res": {k: [list(map(float, x)) for x in v] for k, v in res.items()}}, open(f"output/mini/search_{NU}.json", "w"))
+ax.set_title("Five ways to spend the same games (small game, 5 periods)", fontsize=10); ax.legend(fontsize=8)
+fig.text(0.5, 0.005, "Medians over 20 runs, bands = quartiles; the right end approximates an unlimited budget. Best value = best of 200 000 random policies." + chr(10) + "Black: the two-loop method (16 runs; drawn at 1e-4 where its regret is 0)." + chr(10) + "Red: one-shot use of Athena (a few audits calibrate it once, it ranks thousands of policies for free, the top 10 are tested).", ha="center", fontsize=6.5)
+plt.tight_layout(rect=(0, 0.08, 1, 1)); plt.savefig("docs/figures/mini_search.png" if NU == 0 else "output/mini/search_nu.png", dpi=120); json.dump({"bud": BUD, "res": {k: [list(map(float, x)) for x in v] for k, v in res.items()}}, open(f"output/mini/search_{NU}.json", "w"))

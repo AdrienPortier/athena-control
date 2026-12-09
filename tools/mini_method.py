@@ -49,7 +49,7 @@ a.plot(ks, np.median(E, 0), "o-", color="#2471a3", label="prediction error (mean
 a.plot(ks, np.median(Rg, 0), "s-", color="#c0392b", label="regret of the policy preferred"); a.fill_between(ks, np.percentile(Rg, 25, 0), np.percentile(Rg, 75, 0), color="#c0392b", alpha=.12)
 a.axhline(0.011, color="gray", ls=":", lw=1.2); a.text(IT, 0.0125, "noise of one audit 0.011", ha="right", fontsize=7); a.axhline(0, color="k", lw=0.8); a.set_yscale("symlog", linthresh=1e-3); a.set_ylim(0, 0.3)
 a.set_title("(d) Both errors against the iterations (reference 0 = perfect)\n20 runs, medians, bands = quartiles", fontsize=9); a.set_xlabel("iteration"); a.legend(fontsize=7); a.grid(alpha=.25)
-fig.text(0.5, 0.005, "Small war game, 5 periods, nu = 0 (Athena can reproduce the game). Panels (a)-(c): one run. The method never sees the true constants: it sees only the scores of the audited policies.", ha="center", fontsize=7)
+fig.text(0.5, 0.005, "Small war game, 5 periods, nu = 0 (Athena can reproduce the game). Panels (a)-(c): one run. The method never sees the true parameters: it sees only the scores of the audited policies.", ha="center", fontsize=7)
 plt.tight_layout(rect=(0, 0.02, 1, 1)); plt.savefig("docs/figures/mini_method.png", dpi=120)
 # ---- figure 2 : extension du domaine, jeu avec coût de ravitaillement ----
 res_n = [run(s, 0.2, None)[0] for s in range(20)]; res_e = [run(s, 0.2, EXT)[0] for s in range(20)]

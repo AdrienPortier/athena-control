@@ -2,7 +2,7 @@
 Intuition : T court = plus d'audits mais le déclin delta et la force ennemie E se voient mal ; T = 5 = peu d'audits, tout visible. Mesure : erreur sur le jeu COMPLET."""
 import os, sys
 import numpy as np
-import matplotlib; matplotlib.use("Agg")
+import matplotlib; matplotlib.use("Agg"); import matplotlib.ticker
 import matplotlib.pyplot as plt
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hoi.mini_war import _run
@@ -32,8 +32,8 @@ fig, ax = plt.subplots(figsize=(8, 5.2)); cols = ["#e67e22", "#8e44ad", "#16a085
 for (m, nm), c in zip(modes.items(), cols):
     v = np.array(res[m]); ax.plot(BUD, v[:, 0], "o-", color=c, label=nm); ax.fill_between(BUD, v[:, 1], v[:, 2], color=c, alpha=0.08)
 ax.axhline(0.011, color="gray", ls=":", lw=1.2); ax.text(BUD[-1], 0.0125, "noise of one audit 0.011", ha="right", fontsize=7)
-ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xticks(BUD); ax.set_xticklabels([str(b) for b in BUD]); ax.grid(alpha=.25, which="both")
+ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xticks(BUD); ax.set_xticklabels([str(b) for b in BUD]); ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter()); ax.grid(alpha=.25, which="both")
 ax.set_xlabel("audit budget: sum of audit horizons (periods played, 20 games each)"); ax.set_ylabel("mean error on the FULL game, 1500 policies\n(0 = perfect)")
 ax.set_title("Truncating audits at a shorter date: same budget, more but shorter audits", fontsize=10); ax.legend(fontsize=8)
-fig.text(0.5, 0.005, "Small war game, nu = 0, neutral start, worst-case criterion, 40 runs, bands = quartiles. A horizon-T audit costs T periods. Prediction is always tested on the full 5-period game.", ha="center", fontsize=7)
-plt.tight_layout(rect=(0, 0.03, 1, 1)); plt.savefig("docs/figures/mini_cut.png", dpi=120)
+fig.text(0.5, 0.005, "Small game, nu = 0, neutral start, worst-case criterion, 40 runs, bands = quartiles." + chr(10) + "A horizon-T audit costs T periods. Prediction is always tested on the full 5-period game.", ha="center", fontsize=7)
+import json; json.dump({str(m): res[m] for m in res}, open('output/mini/cut.json', 'w'), default=float); plt.tight_layout(rect=(0, 0.05, 1, 1)); plt.savefig("docs/figures/mini_cut.png", dpi=120)
