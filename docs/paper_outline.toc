@@ -40,23 +40,16 @@
 \contentsline {paragraph}{What is calibrated.}{29}{section*.16}%
 \contentsline {part}{V\hspace {1em}Evidence: earlier experiments, checks and the synthetic control game}{29}{part.5}%
 \contentsline {section}{\numberline {14}Lessons from earlier experiments}{29}{section.14}%
-\contentsline {section}{\numberline {15}Checks of the machinery on toy and synthetic control problems}{30}{section.15}%
+\contentsline {section}{\numberline {15}Checks of the machinery on synthetic control problems}{30}{section.15}%
 \contentsline {subsection}{\numberline {15.1}The synthetic control game: a game whose truth is known, to test the method}{30}{subsection.15.1}%
-\contentsline {paragraph}{Why it is needed.}{30}{section*.17}%
-\contentsline {paragraph}{What the synthetic control game is.}{30}{section*.18}%
-\contentsline {paragraph}{The procedure.}{31}{section*.19}%
-\contentsline {paragraph}{Two cases.}{31}{section*.20}%
-\contentsline {paragraph}{Second run with the procedure of the paper (experiment R5).}{31}{section*.21}%
-\contentsline {paragraph}{Design choices of the synthetic control game.}{32}{section*.22}%
-\contentsline {paragraph}{What it proves and what it does not.}{33}{section*.23}%
-\contentsline {paragraph}{Result, case $\nu =0$.}{33}{section*.24}%
+\contentsline {paragraph}{Setup.}{31}{section*.17}%
+\contentsline {paragraph}{First run ($\nu =0$, $3$ games per audit, no penalty).}{32}{section*.18}%
+\contentsline {paragraph}{Later runs with the penalized criterion (experiment R5).}{32}{section*.19}%
 \contentsline {subsection}{\numberline {15.2}A generic black box that runs in seconds}{33}{subsection.15.2}%
-\contentsline {paragraph}{The synthetic black box.}{34}{section*.25}%
-\contentsline {paragraph}{Protocol.}{34}{section*.26}%
-\contentsline {paragraph}{Worst-case or penalized criterion (experiment R2a).}{34}{section*.27}%
-\contentsline {paragraph}{Rate and certificate (experiments R2b and R2c).}{34}{section*.28}%
-\contentsline {paragraph}{A harder black box (experiment R-hard).}{35}{section*.29}%
-\contentsline {paragraph}{Why these design choices, and what they leave out.}{35}{section*.30}%
-\contentsline {paragraph}{Reading.}{36}{section*.31}%
-\contentsline {section}{\numberline {A}Figures}{38}{appendix.A}%
-\contentsline {paragraph}{How to read the figures.}{38}{section*.32}%
+\contentsline {paragraph}{The synthetic black box.}{33}{section*.20}%
+\contentsline {paragraph}{Protocol.}{33}{section*.21}%
+\contentsline {paragraph}{Worst-case or penalized criterion (experiment R2a).}{34}{section*.22}%
+\contentsline {paragraph}{Rate and certificate (experiments R2b and R2c).}{34}{section*.23}%
+\contentsline {paragraph}{A harder black box (experiment R-hard).}{35}{section*.24}%
+\contentsline {section}{\numberline {A}Figures}{37}{appendix.A}%
+\contentsline {paragraph}{How to read the figures.}{37}{section*.25}%
