@@ -138,4 +138,5 @@ Lots suivants, dans l'ordre : (1) corriger la Déf. 4.3 (continuation par défau
 
 ### Suite (9 déc., nuit)
 Fait : Déf. 4.3 corrigée (règle de continuation explicite) ; exp. 15 (calibration par duels : ordre et décision gardés, niveaux 10× pires) ; exp. 16 (placement des audits d'exploration : le point le plus éloigné accélère le début, viser la sensibilité à ψ est pire que le hasard) ; déclencheur de l'étape 4 sans jeu complet : résidus hors échantillon (38 % de fausses alertes) et départ tardif (33 %) n'aident pas.
-Lots suivants, dans l'ordre : (1) déclencheur fondé sur un ajustement des moindres carrés mené à côté du pire cas ; (2) duels + certificat : quelle borne de rang avec des duels seuls ; (3) relecture G des expériences 15–16 et du §7.1 entier, qui devient long (scinder en sous-parties : méthode, calibration, extension, recherche, adversaires) ; (4) storyboard mis à jour.
+Fait ensuite : (1) déclencheur sur un ajustement des moindres carrés mené à côté : 2,5 % de fausses alertes, détection 40/40, ψ4 nommé 33/40.
+Lots suivants : (2) duels + certificat : quelle borne de rang avec des duels seuls ; (3) relecture G des expériences 15–16 et du §7.1 entier, qui devient long (scinder en sous-parties : méthode, calibration, extension, recherche, adversaires) ; (4) storyboard mis à jour.

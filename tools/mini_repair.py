@@ -6,7 +6,7 @@ import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hoi.mini_war import _run
-from hoi.psi_update import affine_minimax
+from hoi.psi_update import affine_minimax, affine_ridge
 STAR = np.array([1.8, 2.0, 1.8]); SD = 0.05; NG = 20; IT = 12; SH = SD / np.sqrt(NG); REPS = 20
 def game(u, kt): return float(_run(u, 0.6 * STAR[0], 0.2 * STAR[1], 2.0 * STAR[2], kappa=kt))
 def sim(u, p): return float(_run(np.asarray(u), 0.6 * p["p1"], 0.2 * p["p2"], 2.0 * p["p3"], kappa=0.2 * p.get("p4", 0.0), R=0.5 * p.get("p5", 1.0)))
@@ -16,7 +16,7 @@ def run(args):
     kt, mode, seed = args[:3]; thr = args[3] if len(args) > 3 else None
     r = np.random.default_rng(seed); psi = dict(p1=1.0, p2=1.0, p3=1.0, p4=0.0, p5=1.0); keys = ["p1", "p2", "p3"]
     pool = r.uniform(size=(1500, 5)); gp = np.array([game(u, kt) for u in pool]); VB = gp.max(); test, gt = pool[:400], gp[:400]
-    aud, jh, out, hits, freed = [], [], [], 0, None; s2 = []
+    aud, jh, out, hits, freed = [], [], [], 0, None; s2 = []; psi_ls = dict(p1=1.0, p2=1.0, p3=1.0, p4=0.0, p5=1.0)
     many = lambda ps, q: [sim(u, q) for u in ps]
     for k in range(IT):
         S = np.array([sim(u, psi) for u in pool]); cand = list(pool[np.argsort(-S)[:3]]) + [r.uniform(size=5) for _ in range(3)]
@@ -28,6 +28,9 @@ def run(args):
                 jh.append(game(u, kt) + SH * r.normal())
         new, _ = affine_minimax(aud, np.array(jh), psi, many, keys, bounds=(0.0, 2.2)); psi = {**psi, **new}
         res = np.array(jh) - np.array([sim(u, psi) for u in aud]); N = len(aud); ratio = float(np.mean(res ** 2) / SH ** 2)
+        if TRIG == "ls":   # test sur un ajustement des moindres carrés mené à côté (psi_ls), la calibration de la boucle reste au pire cas
+            nw, _ = affine_ridge(aud, np.array(jh), psi_ls, many, keys, bounds=(0.0, 2.2)); psi_ls = {**psi_ls, **nw}
+            res_ls = np.array(jh) - np.array([sim(u, psi_ls) for u in aud]); ratio = float(np.mean(res_ls ** 2) / SH ** 2)
         if TRIG == "cv" and k >= TSTART:   # résidus hors échantillon (3 plis) rapportés à la variance observée d'une moyenne d'audit
             A_ = np.array(aud); J_ = np.array(jh); fold = np.arange(N) % 3; e = np.zeros(N)
             for f in range(3):
