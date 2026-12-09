@@ -781,6 +781,11 @@ Figure~\ref{fig:miniSearch} compares four ways of spending the same games, from 
 \begin{figure}[htbp]\centering\includegraphics[width=0.85\textwidth]{figures/mini_search.png}
 \caption{Regret of the policy returned against the number of games played in the real game (log scales), for four searches. Regret is the best value of the game minus the game value of the policy returned (reference $0$, below the scale). Medians over $20$ runs, bands are quartiles. \emph{Reading:} the guided search leads at both ends; the tree stalls at $0.012$.}\label{fig:miniSearch}\end{figure}
 
+I also tested the cut dates (Figure~\ref{fig:miniCut}). An audit is cut at the horizon $T$ of the game (the policy is the first $T$ periods, the score is the one at date $T$), and costs $T$ periods; the budget is the sum of horizons, from $15$ to $120$, and the error is always measured on the full five-period game ($40$ runs, $20$ games per audit). By hand, short horizons give more audits for the same cost but show the decay and the enemy strength badly, so I expected them to plateau. They do: at a budget of $120$, horizon $2$ gives $0.029$ (and stays between $0.029$ and $0.034$ from $15$ on), horizon $3$ $0.014$, horizon $4$ $0.007$, the full horizon $0.0044$, and a random horizon between $2$ and $5$ $0.0064$. In this game the full horizon is the best at every budget, the random horizon is close behind (it is the cheapest compromise when the best date is unknown), and cutting early is harmful. The result depends on the cost model, which here is proportional to $T$; if the early dates were much cheaper than that, the conclusion could reverse. It is one game and one cost rule, not a general finding.
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.85\textwidth]{figures/mini_cut.png}
+\caption{Calibration from audits cut at a shorter date, same budget (sum of the audit horizons). Error on the full game against the budget (log scales); dotted: noise of one audit; reference $0$ is perfect. Medians over $40$ runs, bands are quartiles. \emph{Reading:} short horizons plateau well above the noise; the full horizon is best, the random horizon close.}\label{fig:miniCut}\end{figure}
+
 \subsection{Checks of the code}\label{sec:checks}
 \begin{table}[htbp]\centering\small
 \begin{tabular}{@{}p{3.3cm}p{5.2cm}p{6.2cm}@{}}
