@@ -60,9 +60,9 @@ Production : script en anglais (publication) puis, si voulu, une version frança
 |---|---|---|
 | V1 | image d'en-tête + README (fait) | fait |
 | V2 | GIF d'en-tête (animation à partir des vraies valeurs) | fait |
-| V3 | page de résumé d'une page (PDF) + liens README | 45 min |
+| V3 | page de résumé d'une page (PDF) : `docs/resume_1page.pdf` | fait |
 | V4 | carrousel LinkedIn (7 pages) + texte du post | fait (`docs/social/`, `tools/carousel.py`) |
-| V5 | script de la vidéo + animations (C1) | 4 h |
+| V5 | script de la vidéo (fait : `docs/social/video_script.md`) ; animations restantes (arbre, flèches de la boucle) | 3 h |
 | V6 | montage final (si C1 : après ta voix off) | 1 h à 2 h |
 
 Aucun calcul lourd ; le run en cours (écart type mesuré) peut finir pendant ce temps ; ses chiffres entreront dans le support B et C dès qu'ils sont dans le papier.
