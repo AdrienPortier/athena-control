@@ -1,5 +1,5 @@
 \contentsline {section}{\numberline {1}Introduction}{2}{section.1}%
-\contentsline {paragraph}{What is standard and what is ours.}{3}{section*.3}%
+\contentsline {paragraph}{Relation to the literature.}{3}{section*.3}%
 \contentsline {section}{\numberline {2}Setting and notation}{4}{section.2}%
 \contentsline {paragraph}{Fixed objective.}{5}{section*.4}%
 \contentsline {paragraph}{Observation.}{5}{section*.5}%
@@ -7,7 +7,7 @@
 \contentsline {section}{\numberline {3}From the simulator to the game}{5}{section.3}%
 \contentsline {section}{\numberline {4}Adjusting the simulator}{8}{section.4}%
 \contentsline {section}{\numberline {5}Searching policies in Athena}{12}{section.5}%
-\contentsline {paragraph}{Random cut dates (ours).}{14}{section*.16}%
+\contentsline {paragraph}{Random cut dates.}{14}{section*.16}%
 \contentsline {section}{\numberline {6}The two loops and their guarantee}{15}{section.6}%
 \contentsline {section}{\numberline {7}Opposing players}{20}{section.7}%
 \contentsline {section}{\numberline {8}Experiments}{21}{section.8}%

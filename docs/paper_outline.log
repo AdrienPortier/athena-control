@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  9 DEC 2026 16:56
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  9 DEC 2026 17:00
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1083,6 +1083,11 @@ Underfull \hbox (badness 1931) in paragraph at lines 100--100
  []
 
 
+Underfull \hbox (badness 2012) in paragraph at lines 100--101
+\T1/cmr/m/n/10 meth-ods, adapted to poli-cies that are
+ []
+
+
 Underfull \hbox (badness 1297) in paragraph at lines 101--101
 []\T1/cmr/m/n/10 simulation lemma, loss $\OT1/cmr/m/n/10 2\OML/cmm/m/it/10 ^^N$
 
@@ -1111,10 +1116,11 @@ Package mdframed Info: mdframed detected package amsthm
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 130.
- [4]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 136.
+ [4]
+Package mdframed Info: Not enough space on this page on input line 138.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 168.
@@ -1137,6 +1143,9 @@ Package mdframed Info: mdframed detected package amsthm
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 212.
+Package mdframed Info: Box was splittet wrong
+ starting loop to iterate the splitting point
+(mdframed)              on input line 218.
  [6]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
@@ -1147,10 +1156,10 @@ Package mdframed Info: mdframed detected package amsthm
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 240.
- [7]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 256.
+ [7]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 267.
@@ -2220,13 +2229,13 @@ Overfull \hbox (25.87161pt too wide) in paragraph at lines 1334--1335
  [][] 
  []
 
-<figures/calibration_progress.png, id=931, 975.645pt x 346.896pt>
+<figures/calibration_progress.png, id=935, 975.645pt x 346.896pt>
 File: figures/calibration_progress.png Graphic file (type png)
 <use figures/calibration_progress.png>
 Package pdftex.def Info: figures/calibration_progress.png  used on input line 1
 399.
 (pdftex.def)             Requested size: 418.82375pt x 148.91359pt.
-<figures/generic_convergence.png, id=933, 1011.78pt x 578.16pt>
+<figures/generic_convergence.png, id=937, 1011.78pt x 578.16pt>
 File: figures/generic_convergence.png Graphic file (type png)
 <use figures/generic_convergence.png>
 Package pdftex.def Info: figures/generic_convergence.png  used on input line 14
@@ -2234,32 +2243,32 @@ Package pdftex.def Info: figures/generic_convergence.png  used on input line 14
 (pdftex.def)             Requested size: 455.24411pt x 260.14313pt.
 Package pgfplots info on input line 1441: Using 'lua backend=false' for axis: x
 mode=log unsupported (yet).
-<figures/r2a_penalized.png, id=940, 1011.78pt x 317.988pt>
+<figures/r2a_penalized.png, id=944, 1011.78pt x 317.988pt>
 File: figures/r2a_penalized.png Graphic file (type png)
 <use figures/r2a_penalized.png>
 Package pdftex.def Info: figures/r2a_penalized.png  used on input line 1454.
 (pdftex.def)             Requested size: 455.24411pt x 143.0787pt.
-<figures/r2b_rate.png, id=941, 867.24pt x 317.988pt>
+<figures/r2b_rate.png, id=945, 867.24pt x 317.988pt>
 File: figures/r2b_rate.png Graphic file (type png)
 <use figures/r2b_rate.png>
 Package pdftex.def Info: figures/r2b_rate.png  used on input line 1459.
 (pdftex.def)             Requested size: 409.71692pt x 150.23071pt.
-<figures/r5_runs.png, id=942, 939.51pt x 332.442pt>
+<figures/r5_runs.png, id=946, 939.51pt x 332.442pt>
 File: figures/r5_runs.png Graphic file (type png)
 <use figures/r5_runs.png>
 Package pdftex.def Info: figures/r5_runs.png  used on input line 1464.
 (pdftex.def)             Requested size: 455.24411pt x 161.08707pt.
-<figures/identif_sweep.png, id=945, 578.16pt x 332.442pt>
+<figures/identif_sweep.png, id=949, 578.16pt x 332.442pt>
 File: figures/identif_sweep.png Graphic file (type png)
 <use figures/identif_sweep.png>
 Package pdftex.def Info: figures/identif_sweep.png  used on input line 1469.
 (pdftex.def)             Requested size: 355.08984pt x 204.17415pt.
-<figures/certificate.png, id=946, 578.16pt x 332.442pt>
+<figures/certificate.png, id=950, 578.16pt x 332.442pt>
 File: figures/certificate.png Graphic file (type png)
 <use figures/certificate.png>
 Package pdftex.def Info: figures/certificate.png  used on input line 1474.
 (pdftex.def)             Requested size: 355.08984pt x 204.17415pt.
-<figures/adversary.png, id=951, 650.43pt x 346.896pt>
+<figures/adversary.png, id=955, 650.43pt x 346.896pt>
 File: figures/adversary.png Graphic file (type png)
 <use figures/adversary.png>
 Package pdftex.def Info: figures/adversary.png  used on input line 1479.
@@ -2275,21 +2284,17 @@ sweep.png> <./figures/certificate.png>] [50 <./figures/adversary.png>] [51
 LaTeX2e <2026-06-01>
 L3 programming layer <2026-08-10>
  ***********
-
-
-LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
-
 Package rerunfilecheck Info: File `paper_outline.out' has not changed.
 (rerunfilecheck)             Checksum: 6D38F2DF521E1B5C0E83869ABC497371;2504.
  ) 
 Here is how much of TeX's memory you used:
  36031 strings out of 467441
  835560 string characters out of 5407591
- 1563179 words of memory out of 5000000
+ 1564275 words of memory out of 5000000
  64473 multiletter control sequences out of 15000+600000
  651282 words of font info for 98 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 92i,19n,94p,2738b,2274s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 92i,19n,94p,2675b,2274s stack positions out of 10000i,1000n,20000p,200000b,200000s
  <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx
 0800.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi60
 0\ecti0800.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec
@@ -2332,9 +2337,9 @@ cmsy8.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsf
 onts/cm/cmsy9.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/pub
 lic/amsfonts/symbols/msam10.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/f
 onts/type1/public/amsfonts/symbols/msbm10.pfb>
-Output written on paper_outline.pdf (54 pages, 1820155 bytes).
+Output written on paper_outline.pdf (54 pages, 1819376 bytes).
 PDF statistics:
- 1975 PDF objects out of 2073 (max. 8388607)
+ 1976 PDF objects out of 2073 (max. 8388607)
  307 named destinations out of 1000 (max. 500000)
  173 words of extra memory for PDF output out of 10000 (max. 10000000)
 
