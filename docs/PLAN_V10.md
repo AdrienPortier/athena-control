@@ -102,3 +102,7 @@ Puis les tests de E, G, I, et en option F et H. Après chaque lot, les cinq suiv
 Reporté, sans date, à la demande d'Adrien : audits archivés (`output/pilot_audit`), protocole du petit audit réel (8 politiques), explication de l'erreur sur la vitesse civile (journaux du run 5), calibration sur le vrai jeu, recherche d'optimum 1936–1945. Condition de déblocage : le banc mini-jeu terminé et les résultats consignés dans le papier, accord d'Adrien et machine disponible.
 
 Remarque : le papier affirme encore que l'échelle de la pénalité explique « en partie » l'erreur du run 5. Ce point n'est pas vérifié (une estimation d'ordre de grandeur suggère que non). Il reste tel quel dans cette phase et sera revu avec le lot HOI4 correspondant.
+
+## Avancement (9 déc., soir)
+- Lot A fait (légendes et références, commit 40cb1c3). Lot D fait (exemple, commit 62461ee ; le contre-exemple inverse est dans le papier). Lot B fait : certificat sur les audits, 0,20 à 0,26 avec hypothèse sous-gaussienne, 0,59 à 0,65 avec Hoeffding, global 2,0 ; 40 runs sans violation. Limite : borne relative au meilleur audité, pas à l optimum global.
+- Prochain : lot E (mini-jeu, convergence depuis le réglage neutre, paramètres manquants), puis C.

@@ -67,7 +67,18 @@ def run_one(D, nu, rep, iters, games, portfolio=6, crit="minimax", sigma_prior=0
     cands = r.uniform(size=(n_c, D))
     est = [np.mean(g.play(g.pol(u), r.integers(0, 2**31, games))) for u in cands]
     reg_direct = float(jh_opt - g.jh_u(cands[int(np.argmax(est))]))
-    return dict(D=D, nu=nu, rep=rep, rows=rows, regret_nocal=reg_nocal, regret_direct=reg_direct, B=B)
+    # certificats sur l'ensemble fini des audits (Prop. certfinite) : classement par Athena, pas de terme de couverture
+    from hoi.psi_update import rank_discrepancy
+    jh_hat = np.array(lp.jh, float); psi_f = lp.journal[-1]["psi"]; ja_f = np.array(ja_many(lp.audits, psi_f), float)
+    N = len(lp.audits); jh_true_aud = np.array([g.jh(a_) for a_ in lp.audits]); gam = 0.05
+    drk = rank_discrepancy(jh_hat, ja_f); t_h = rows[-1]["t_k"]
+    rs_ = np.random.default_rng(31 + rep); sd_est = float(np.mean([np.std(g.play(lp.audits[i], rs_.integers(0, 2**31, 20)), ddof=1) for i in range(min(3, N))]))
+    t_sg = sd_est * float(np.sqrt(2 * np.log(2 * N / gam) / games))
+    pick = int(np.argmax(ja_f)); loss_c = float(jh_true_aud.max() - jh_true_aud[pick])
+    extra = dict(N=N, drk=float(drk), t_h=float(t_h), t_sg=t_sg, sd=sd_est, cert_global=2 * rows[-1]["delta_k"], cert_rank_h=2 * (drk + t_h), cert_rank_sg=2 * (drk + t_sg),
+                 loss_C=loss_c, ok_h=bool(np.all(np.abs(jh_hat - jh_true_aud) < t_h)), ok_sg=bool(np.all(np.abs(jh_hat - jh_true_aud) < t_sg)),
+                 max_err=float(np.max(np.abs(jh_hat - jh_true_aud))))
+    return dict(D=D, nu=nu, rep=rep, rows=rows, regret_nocal=reg_nocal, regret_direct=reg_direct, B=B, extra=extra)
 
 
 def _job(args):

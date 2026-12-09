@@ -10,36 +10,36 @@
 \contentsline {paragraph}{Random cut dates.}{15}{section*.16}%
 \contentsline {section}{\numberline {6}The two loops and their guarantee}{16}{section.6}%
 \contentsline {section}{\numberline {7}Opposing players}{21}{section.7}%
-\contentsline {section}{\numberline {8}Experiments}{22}{section.8}%
-\contentsline {subsection}{\numberline {8.1}Synthetic control game}{22}{subsection.8.1}%
-\contentsline {subsection}{\numberline {8.2}Generic black box}{23}{subsection.8.2}%
+\contentsline {section}{\numberline {8}Experiments}{23}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Synthetic control game}{23}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Generic black box}{24}{subsection.8.2}%
 \contentsline {subsection}{\numberline {8.3}Checks of the code}{26}{subsection.8.3}%
 \contentsline {section}{\numberline {9}Discussion}{27}{section.9}%
 \contentsline {paragraph}{What is established and what is not.}{27}{section*.23}%
-\contentsline {subsection}{\numberline {9.1}Other war games}{28}{subsection.9.1}%
-\contentsline {paragraph}{The class of problems.}{28}{section*.24}%
-\contentsline {paragraph}{Candidates.}{28}{section*.25}%
-\contentsline {paragraph}{What is game-independent and what is not.}{28}{section*.26}%
-\contentsline {paragraph}{Real conflicts are not a case of the method.}{28}{section*.27}%
-\contentsline {subsection}{\numberline {9.2}Directions}{29}{subsection.9.2}%
-\contentsline {paragraph}{1. Spend the audits on the ranking.}{29}{section*.28}%
-\contentsline {paragraph}{2. Audit what the simulator underestimates.}{29}{section*.29}%
-\contentsline {paragraph}{3. Human limits as a constraint on the policy.}{29}{section*.30}%
-\contentsline {paragraph}{4. Adaptive opponents and exploitability.}{29}{section*.31}%
-\contentsline {paragraph}{5. Value of information and reliance on the scripted AI.}{29}{section*.32}%
-\contentsline {section}{\numberline {A}Statistical complements}{31}{appendix.A}%
-\contentsline {section}{\numberline {B}The score of Germany, validation levels and optimum}{33}{appendix.B}%
-\contentsline {subsection}{\numberline {B.1}Validation levels}{35}{subsection.B.1}%
-\contentsline {subsection}{\numberline {B.2}Existence and non-uniqueness}{35}{subsection.B.2}%
-\contentsline {section}{\numberline {C}Implementation}{36}{appendix.C}%
-\contentsline {paragraph}{One driver, four evaluators.}{36}{section*.33}%
-\contentsline {paragraph}{Parameters.}{36}{section*.34}%
-\contentsline {paragraph}{Calibration.}{36}{section*.35}%
-\contentsline {paragraph}{Randomness and reproducibility.}{37}{section*.36}%
-\contentsline {paragraph}{Cost and parallelism.}{37}{section*.37}%
-\contentsline {paragraph}{Readable progress.}{37}{section*.38}%
-\contentsline {paragraph}{Missing parts.}{37}{section*.39}%
-\contentsline {section}{\numberline {D}Definitions, examples and details}{37}{appendix.D}%
-\contentsline {section}{\numberline {E}Earlier experiments with the real game}{40}{appendix.E}%
-\contentsline {section}{\numberline {F}Figures}{41}{appendix.F}%
-\contentsline {paragraph}{How to read the figures.}{41}{section*.40}%
+\contentsline {subsection}{\numberline {9.1}Other war games}{29}{subsection.9.1}%
+\contentsline {paragraph}{The class of problems.}{29}{section*.24}%
+\contentsline {paragraph}{Candidates.}{29}{section*.25}%
+\contentsline {paragraph}{What is game-independent and what is not.}{29}{section*.26}%
+\contentsline {paragraph}{Real conflicts are not a case of the method.}{29}{section*.27}%
+\contentsline {subsection}{\numberline {9.2}Directions}{30}{subsection.9.2}%
+\contentsline {paragraph}{1. Spend the audits on the ranking.}{30}{section*.28}%
+\contentsline {paragraph}{2. Audit what the simulator underestimates.}{30}{section*.29}%
+\contentsline {paragraph}{3. Human limits as a constraint on the policy.}{30}{section*.30}%
+\contentsline {paragraph}{4. Adaptive opponents and exploitability.}{30}{section*.31}%
+\contentsline {paragraph}{5. Value of information and reliance on the scripted AI.}{30}{section*.32}%
+\contentsline {section}{\numberline {A}Statistical complements}{32}{appendix.A}%
+\contentsline {section}{\numberline {B}The score of Germany, validation levels and optimum}{34}{appendix.B}%
+\contentsline {subsection}{\numberline {B.1}Validation levels}{36}{subsection.B.1}%
+\contentsline {subsection}{\numberline {B.2}Existence and non-uniqueness}{36}{subsection.B.2}%
+\contentsline {section}{\numberline {C}Implementation}{37}{appendix.C}%
+\contentsline {paragraph}{One driver, four evaluators.}{37}{section*.33}%
+\contentsline {paragraph}{Parameters.}{37}{section*.34}%
+\contentsline {paragraph}{Calibration.}{37}{section*.35}%
+\contentsline {paragraph}{Randomness and reproducibility.}{38}{section*.36}%
+\contentsline {paragraph}{Cost and parallelism.}{38}{section*.37}%
+\contentsline {paragraph}{Readable progress.}{38}{section*.38}%
+\contentsline {paragraph}{Missing parts.}{38}{section*.39}%
+\contentsline {section}{\numberline {D}Definitions, examples and details}{38}{appendix.D}%
+\contentsline {section}{\numberline {E}Earlier experiments with the real game}{41}{appendix.E}%
+\contentsline {section}{\numberline {F}Figures}{42}{appendix.F}%
+\contentsline {paragraph}{How to read the figures.}{42}{section*.40}%
