@@ -496,10 +496,10 @@ Procedure~\ref{proc:loops} stops for the objective $\omega$ at iteration $k$ whe
 \end{itemize}
 \end{definition}
 \begin{theorem}[Guarantee at stopping]\label{thm:stop}
-If C1 holds with accuracy $t$ and C5 holds with $\delta_{\max}$ on a set containing the candidates, then $\JH(\hat\theta)\ge\max_{\theta\in\mathcal C}\JH(\theta)-2\delta_{\max}-2t$ with probability at least $1-\gamma$.
+Suppose the candidates $\mathcal C$ are audited, C1 holds with accuracy $t$ on them, C5 holds with $\delta_{\max}$ measured on the estimates, $\max_{a\in\mathcal C}|\hat J_{\mathrm H}(a)-\JA(a;\hat\psi)|\le\delta_{\max}$, and $\JA$ is exact. Then, with probability at least $1-\gamma$, the policy $\hat\theta$ preferred by Athena on $\mathcal C$ satisfies $\JH(\hat\theta)\ge\max_{\theta\in\mathcal C}\JH(\theta)-2\delta_{\max}-2t$. If $\JA$ is itself estimated with accuracy $t_{\mathrm A}$, add $2t_{\mathrm A}$ (Theorem~\ref{thm:both}).
 \end{theorem}
 \begin{proof}
-Theorem~\ref{thm:both} with $\delta=\delta_{\max}$.
+On the event of Proposition~\ref{prop:union}, $|\hat J_{\mathrm H}-\JH|<t$ on $\mathcal C$, so the true discrepancy on $\mathcal C$ is at most $\delta_{\max}+t$. Theorem~\ref{thm:sim} applied to the finite set $\mathcal C$ with this discrepancy gives the loss $2(\delta_{\max}+t)$.
 \end{proof}
 \noindent The statement is relative to the searched candidates $\mathcal C$; no claim is made about policies outside the search.
 
