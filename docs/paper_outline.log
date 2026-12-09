@@ -1373,42 +1373,42 @@ Package mdframed Info: mdframed detected package amsthm
  changed the theorem header of amsthm
 (mdframed)              on input line 919.
  [27] [28] [29] [30] [31]
-Underfull \hbox (badness 3439) in paragraph at lines 1063--1064
+Underfull \hbox (badness 3439) in paragraph at lines 1080--1081
 []\T1/cmr/m/n/10 two lo-cal rewrites of hot func-tions
  []
 
-[32]
-Overfull \hbox (11.78001pt too wide) in paragraph at lines 1159--1160
+[32] [33]
+Overfull \hbox (11.78001pt too wide) in paragraph at lines 1176--1177
  [][] 
  []
 
 
-LaTeX Warning: Float too large for page by 15.80829pt on input line 1259.
+LaTeX Warning: Float too large for page by 15.80829pt on input line 1276.
 
 
-Overfull \hbox (25.87161pt too wide) in paragraph at lines 1274--1275
+Overfull \hbox (25.87161pt too wide) in paragraph at lines 1291--1292
  [][] 
  []
 
-<figures/calibration_progress.png, id=808, 975.645pt x 346.896pt>
+<figures/calibration_progress.png, id=814, 975.645pt x 346.896pt>
 File: figures/calibration_progress.png Graphic file (type png)
 <use figures/calibration_progress.png>
 Package pdftex.def Info: figures/calibration_progress.png  used on input line 1
-339.
+356.
 (pdftex.def)             Requested size: 418.82375pt x 148.91359pt.
-<generic_convergence.png, id=810, 1011.78pt x 542.025pt>
+<generic_convergence.png, id=816, 1011.78pt x 542.025pt>
 File: generic_convergence.png Graphic file (type png)
 <use generic_convergence.png>
-Package pdftex.def Info: generic_convergence.png  used on input line 1375.
+Package pdftex.def Info: generic_convergence.png  used on input line 1392.
 (pdftex.def)             Requested size: 455.24411pt x 243.88417pt.
-Package pgfplots info on input line 1381: Using 'lua backend=false' for axis: x
+Package pgfplots info on input line 1398: Using 'lua backend=false' for axis: x
 mode=log unsupported (yet).
-[33
+[34
 
-] [34] [35] [36] [37] [38 <./figures/calibration_progress.png>] [39]
-[40 <./generic_convergence.png>] [41
+] [35] [36] [37] [38] [39 <./figures/calibration_progress.png>] [40]
+[41 <./generic_convergence.png>] [42
 
-] [42] [43] (paper_outline.aux)
+] [43] [44] (paper_outline.aux)
  ***********
 LaTeX2e <2026-06-01>
 L3 programming layer <2026-08-10>
@@ -1417,10 +1417,10 @@ Package rerunfilecheck Info: File `paper_outline.out' has not changed.
 (rerunfilecheck)             Checksum: 44996CC3615C6686F31EC0196579BE86;4430.
  ) 
 Here is how much of TeX's memory you used:
- 35928 strings out of 467441
- 833220 string characters out of 5407591
- 1534223 words of memory out of 5000000
- 64397 multiletter control sequences out of 15000+600000
+ 35931 strings out of 467441
+ 833256 string characters out of 5407591
+ 1534301 words of memory out of 5000000
+ 64398 multiletter control sequences out of 15000+600000
  653912 words of font info for 106 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  92i,19n,94p,2443b,2274s stack positions out of 10000i,1000n,20000p,200000b,200000s
@@ -1468,9 +1468,9 @@ ic/amsfonts/cm/cmsy8.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/ty
 pe1/public/amsfonts/cm/cmsy9.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/
 fonts/type1/public/amsfonts/symbols/msam10.pfb><C:/Users/porti/AppData/Local/Pr
 ograms/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
-Output written on paper_outline.pdf (43 pages, 1172020 bytes).
+Output written on paper_outline.pdf (44 pages, 1175435 bytes).
 PDF statistics:
- 1798 PDF objects out of 2073 (max. 8388607)
- 276 named destinations out of 1000 (max. 500000)
+ 1805 PDF objects out of 2073 (max. 8388607)
+ 278 named destinations out of 1000 (max. 500000)
  191 words of extra memory for PDF output out of 10000 (max. 10000000)
 

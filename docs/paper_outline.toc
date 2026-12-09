@@ -47,11 +47,11 @@
 \contentsline {paragraph}{The procedure.}{28}{section*.19}%
 \contentsline {paragraph}{Two cases.}{29}{section*.20}%
 \contentsline {paragraph}{Design choices of the planted game.}{29}{section*.21}%
-\contentsline {paragraph}{What it proves and what it does not.}{29}{section*.22}%
+\contentsline {paragraph}{What it proves and what it does not.}{30}{section*.22}%
 \contentsline {paragraph}{Result, case $\nu =0$.}{30}{section*.23}%
 \contentsline {subsection}{\numberline {15.2}A generic black box that runs in seconds}{30}{subsection.15.2}%
-\contentsline {paragraph}{The synthetic game.}{30}{section*.24}%
-\contentsline {paragraph}{Protocol.}{30}{section*.25}%
-\contentsline {paragraph}{Why these design choices, and what they leave out.}{30}{section*.26}%
-\contentsline {paragraph}{Reading.}{31}{section*.27}%
-\contentsline {section}{\numberline {A}Figures}{33}{appendix.A}%
+\contentsline {paragraph}{The synthetic game.}{31}{section*.24}%
+\contentsline {paragraph}{Protocol.}{31}{section*.25}%
+\contentsline {paragraph}{Why these design choices, and what they leave out.}{31}{section*.26}%
+\contentsline {paragraph}{Reading.}{32}{section*.27}%
+\contentsline {section}{\numberline {A}Figures}{34}{appendix.A}%
