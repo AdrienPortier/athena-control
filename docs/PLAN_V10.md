@@ -106,3 +106,5 @@ Remarque : le papier affirme encore que l'échelle de la pénalité explique « 
 ## Avancement (9 déc., soir)
 - Lot A fait (légendes et références, commit 40cb1c3). Lot D fait (exemple, commit 62461ee ; le contre-exemple inverse est dans le papier). Lot B fait : certificat sur les audits, 0,20 à 0,26 avec hypothèse sous-gaussienne, 0,59 à 0,65 avec Hoeffding, global 2,0 ; 40 runs sans violation. Limite : borne relative au meilleur audité, pas à l optimum global.
 - Prochain : lot E (mini-jeu, convergence depuis le réglage neutre, paramètres manquants), puis C.
+
+- Lot E, étape 1 faite (9 déc.) : mini-jeu `hoi/mini_war.py`, banc `tools/generic_bench.py --game mini`, figure `docs/figures/mini_neutral.png`. Depuis le réglage neutre : prédiction sous le seuil en 3 à 4 itérations (ν = 0) et 4 à 5 (ν = 0,05) ; constantes non retrouvées (erreur 0,12 à 0,26). Reste pour E : trois critères de calibration, paramètres manquants et extension, entonnoir/arbre/plat, dates de coupe aléatoires.

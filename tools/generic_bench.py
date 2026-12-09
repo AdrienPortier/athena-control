@@ -14,8 +14,12 @@ from hoi.objective_ger import ObjectiveGer
 from hoi.seed_roles import SeedBook
 
 
-def run_one(D, nu, rep, iters, games, portfolio=6, crit="minimax", sigma_prior=0.5, sd=0.15, hard=False):
-    g = (SyntheticHard if hard else Synthetic)(D=D, nu=nu, seed=rep)
+def run_one(D, nu, rep, iters, games, portfolio=6, crit="minimax", sigma_prior=0.5, sd=0.15, hard=False, game=None):
+    if game == "mini":
+        from hoi.mini_war import MiniWar
+        g = MiniWar(D=D, nu=nu, seed=rep)
+    else:
+        g = (SyntheticHard if hard else Synthetic)(D=D, nu=nu, seed=rep)
     star = dict(zip(KEYS, g.star))
     rng_test = np.random.default_rng(777 + rep)
     test = rng_test.uniform(size=(1500, D))
@@ -54,7 +58,7 @@ def run_one(D, nu, rep, iters, games, portfolio=6, crit="minimax", sigma_prior=0
         pa = [dict(zip(KEYS, ps))] * len(test)
         ja_test = np.array([g.j_family(u, ps) for u in test])
         rows.append(dict(k=e["k"], games=(e["k"] + 1) * portfolio * games, psi_err=float(np.max(np.abs(ps - np.array(g.star)))),
-                         sup_disc=float(np.max(np.abs(jh_test - ja_test))), mean_disc=float(np.mean(np.abs(jh_test - ja_test))),
+                         sup_disc=float(np.max(np.abs(jh_test - ja_test))), drank_test=float(_drank(jh_test[:400], ja_test[:400])), mean_disc=float(np.mean(np.abs(jh_test - ja_test))),
                          audited=e["report"]["discrepancy"], delta_k=e["report"]["delta_k"], t_k=e["report"]["t_k"],
                          regret=float(jh_opt - g.jh(lp_theta(lp, e, g)))))
     B = rows[-1]["games"]
@@ -81,6 +85,11 @@ def run_one(D, nu, rep, iters, games, portfolio=6, crit="minimax", sigma_prior=0
     return dict(D=D, nu=nu, rep=rep, rows=rows, regret_nocal=reg_nocal, regret_direct=reg_direct, B=B, extra=extra)
 
 
+def _drank(jh, ja):
+    from hoi.psi_update import rank_discrepancy
+    return rank_discrepancy(jh, ja)
+
+
 def _job(args):
     return run_one(*args)
 
@@ -95,11 +104,11 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--reps", type=int, default=20); ap.add_argument("--iters", type=int, default=8)
     ap.add_argument("--games", type=int, default=50); ap.add_argument("--dims", type=int, nargs="+", default=[3, 6, 12])
-    ap.add_argument("--nus", type=float, nargs="+", default=[0.0, 0.05]); ap.add_argument("--out", default="output/generic/results.json"); ap.add_argument("--crit", default="minimax"); ap.add_argument("--procs", type=int, default=1); ap.add_argument("--hard", action="store_true")
+    ap.add_argument("--nus", type=float, nargs="+", default=[0.0, 0.05]); ap.add_argument("--out", default="output/generic/results.json"); ap.add_argument("--crit", default="minimax"); ap.add_argument("--procs", type=int, default=1); ap.add_argument("--hard", action="store_true"); ap.add_argument("--game", default=None); ap.add_argument("--sd", type=float, default=0.15)
     a = ap.parse_args()
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     res, t0 = [], time.time()
-    jobs = [(D, nu, rep, a.iters, a.games, 6, a.crit, 0.5, 0.15, a.hard) for D in a.dims for nu in a.nus for rep in range(a.reps)]
+    jobs = [(D, nu, rep, a.iters, a.games, 6, a.crit, 0.5, a.sd, a.hard, a.game) for D in a.dims for nu in a.nus for rep in range(a.reps)]
     from multiprocessing import Pool
     with Pool(a.procs) as pool:
         for r in pool.starmap(run_one, jobs, chunksize=1) if False else pool.imap(_job, jobs):
