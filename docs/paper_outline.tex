@@ -1024,7 +1024,8 @@ The numerical campaigns run before this formalization are exploratory: wartime r
 \end{figure}
 
 \section{Checks of the machinery on toy and planted problems}\label{sec:checks}
-The components of Parts~I--III were implemented and tested before any large campaign. These checks concern \emph{the code and the statistics}, on toy functions or on the unchanged engine; they are not results about the game, and they are not evidence that Assumption~\ref{ass:conv} holds. The planted-game experiment (a hidden engine playing the role of $f_{\mathrm H}$, with $\nu=0$ and $\nu>0$) is the numerical test of Theorem~\ref{thm:conv}; its results will be added here when it has run.
+The components of Parts~I--III were implemented and tested before any large campaign. These checks concern \emph{the code and the statistics}, on toy functions or on the unchanged engine; they are not results about the game, and they are not evidence that Assumption~\ref{ass:conv} holds. The planted-game experiment (a hidden engine playing the role of $f_{\mathrm H}$, with $\nu=0$ and $\nu>0$) is the numerical test of Theorem~\ref{thm:conv}; its results are given below for $
+u=0$.
 
 \subsection{The planted game: a fake game to test the method}\label{sec:planted}
 \paragraph{Why it is needed.} The method claims that, for a fixed objective, calibrating Athena on audits in the game and optimizing in Athena ends with a policy that is nearly optimal in the game (Theorem~\ref{thm:conv}). We cannot check this claim on the real game, because we do not know the best policy of the real game and each real game costs about an hour. We therefore build a \emph{fake game} whose rules we know completely, run the whole method against it as if it were the real game, and compare the outcome with the truth that we planted.
@@ -1062,6 +1063,36 @@ At the end we open the hidden engine and compare with the truth: how far $\hat\p
 \paragraph{Two cases.} In the case $\nu=0$ the secret $\psi^\star$ lies among the registry parameters that the method may calibrate; the theorem predicts that $\delta_k$ falls to the noise level and the loss is at most $2\delta_k+\varepsilon_k$. In the case $\nu>0$ the secret changes a constant that is \emph{not} in the registry; the method cannot match the hidden engine exactly, and the experiment checks that it reports a residual discrepancy instead of claiming convergence (stopping test C5).
 
 \paragraph{What it proves and what it does not.} A success shows that the loop, the statistics and the stopping tests work when the model is correct up to $\nu$ and the game is a noisy simulator of the same family. It does not show that Athena reproduces the real game: the hidden engine shares all the code of Athena, so every mechanic that Athena lacks is lacking in both. Only the audits in the real game can address that, and this is the role of the later campaigns.
+
+
+\paragraph{Result, case $\nu=0$.} Setting: (hidden $\psi^\star=(1.25,\,1.15)$ for the speeds of civilian and military factories; window 1936-01 to 1937-07; 4 iterations, 3 games per audit, 16 audits, 608 games in total, 2.5\,h)).
+\begin{table}[htbp]\centering\small
+\begin{tabular}{@{}lccc@{}}
+\hline
+ & civilian speed & military speed & mean abs.\ error on 10 unaudited policies\\
+\hline
+truth $\psi^\star$ & 1.25 & 1.15 & --\\
+start $\psi=1$ & 1.00 & 1.00 & 0.0265\\
+iteration 0 estimate & 0.99 & 1.27 & --\\
+iteration 3 estimate $\hat\psi$ & 1.24 & 1.13 & 0.0047\\
+\hline
+\end{tabular}
+\caption{Planted game, $\nu=0$. The parameter error after four iterations is $0.01$ and $0.02$; the error of Athena on policies that were never audited falls by a factor $5.6$ (from $0.0265$ to $0.0047$, the order of the game noise). The policy found has value $0.638$ in the hidden engine, equal to the best of the $46$ reference policies.}\label{tab:planted0}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=8.2cm,height=7.2cm,xlabel={value in the hidden engine $J_{\mathrm H}$},ylabel={value in Athena},xmin=0.46,xmax=0.64,ymin=0.46,ymax=0.64,legend pos=north west,legend style={font=\footnotesize},grid=major,grid style={black!10},tick label style={font=\footnotesize}]
+\addplot[black!60,dashed,domain=0.46:0.64]{x};
+\addplot[only marks,mark=*,blue!70!black]coordinates{(0.493,0.492)(0.563,0.566)(0.582,0.574)(0.537,0.536)(0.594,0.584)(0.534,0.536)(0.535,0.528)(0.527,0.521)(0.577,0.581)(0.607,0.611)};
+\addplot[only marks,mark=square*,red!70!black]coordinates{(0.493,0.471)(0.563,0.533)(0.582,0.554)(0.537,0.518)(0.594,0.564)(0.534,0.513)(0.535,0.510)(0.527,0.506)(0.577,0.541)(0.607,0.574)};
+\legend{$y=x$,$\hat\psi$ (calibrated),$\psi=1$ (start)}
+\end{axis}
+\end{tikzpicture}
+\caption{Planted game, $\nu=0$: ten policies never audited. Athena with the calibrated $\hat\psi$ (blue) lies on the diagonal, Athena with $\psi=1$ (red) underestimates every policy by about $0.03$.}\label{fig:planted0}
+\end{figure}
+
+\noindent\emph{What this shows and what it does not.} The loop recovered the hidden parameters to within $2\%$ and removed $83\%$ of the error of the simulator on unaudited policies, with only $16$ audited policies, as Theorem~\ref{thm:conv} predicts when $\nu=0$. It does \emph{not} show that the stopping tests are satisfiable at this budget: with $3$ games per audit $t_k\approx1$ (Hoeffding), so $\delta_k\approx2$ and C1 stays false at every iteration, although the observed discrepancy is $0.014$. The bound is vacuous, the estimate is not: this is the gap between the worst case and the observed behaviour that Section~\ref{sec:blackbox} describes. The case $\nu>0$ has not been run yet.
 
 \begin{table}[htbp]\centering\small
 \begin{tabular}{@{}p{3.3cm}p{5.2cm}p{6.2cm}@{}}

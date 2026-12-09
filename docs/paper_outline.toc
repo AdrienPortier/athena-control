@@ -32,3 +32,4 @@
 \contentsline {paragraph}{The procedure.}{26}{section*.8}%
 \contentsline {paragraph}{Two cases.}{27}{section*.9}%
 \contentsline {paragraph}{What it proves and what it does not.}{27}{section*.10}%
+\contentsline {paragraph}{Result, case $\nu =0$.}{28}{section*.11}%
