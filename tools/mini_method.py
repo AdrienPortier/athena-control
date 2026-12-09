@@ -42,7 +42,7 @@ a = ax[1][0]; M = np.array([x["best"] for x in o] + [pool_best for pool_best in 
 r0 = np.random.default_rng(0); r0.uniform(size=(400, 5)); pool = r0.uniform(size=(3000, 5)); opt = pool[int(np.argmax([game(u, 0.0) for u in pool]))]
 H = np.vstack([M, opt]); im = a.imshow(H, aspect="auto", cmap="viridis", vmin=0, vmax=1)
 a.set_yticks(range(IT + 1)); a.set_yticklabels(["iter %d" % k for k in ks] + ["best in the game"], fontsize=7); a.set_xticks(range(5)); a.set_xticklabels(["period %d" % (i + 1) for i in range(5)], fontsize=8)
-a.set_title("(c) Policy Athena prefers at each iteration\n(colour = share of factories on the military; last row = best policy of the game)", fontsize=9); plt.colorbar(im, ax=a, fraction=0.04)
+a.set_title("(c) Policy Athena prefers at each iteration\n(colour = value of the coordinate in [0, 1]; last row = best policy of the game)", fontsize=9); plt.colorbar(im, ax=a, fraction=0.04)
 a = ax[1][1]
 res = [run(s, 0.0, None)[0] for s in range(20)]; E = np.array([[x["err"] for x in o_] for o_ in res]); Rg = np.array([[x["regret"] for x in o_] for o_ in res])
 a.plot(ks, np.median(E, 0), "o-", color="#2471a3", label="prediction error (mean over 400 policies)"); a.fill_between(ks, np.percentile(E, 25, 0), np.percentile(E, 75, 0), color="#2471a3", alpha=.12)

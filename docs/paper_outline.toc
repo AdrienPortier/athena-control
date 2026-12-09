@@ -16,9 +16,9 @@
 \contentsline {subsection}{\numberline {8.3}A small war game, started from neutral constants}{26}{subsection.8.3}%
 \contentsline {paragraph}{The game and the simulator, and why they are chosen so.}{27}{section*.23}%
 \contentsline {paragraph}{A run, step by step.}{29}{section*.24}%
-\contentsline {paragraph}{Extending the domain of the constants.}{29}{section*.25}%
-\contentsline {paragraph}{Experiment 1: convergence from neutral constants.}{29}{section*.26}%
-\contentsline {paragraph}{Experiment 2: the three calibration criteria.}{29}{section*.27}%
+\contentsline {paragraph}{Extending the domain of the constants.}{30}{section*.25}%
+\contentsline {paragraph}{Experiment 1: convergence from neutral constants.}{30}{section*.26}%
+\contentsline {paragraph}{Experiment 2: the three calibration criteria.}{30}{section*.27}%
 \contentsline {paragraph}{Experiment 3: the measured error against the bound.}{31}{section*.28}%
 \contentsline {paragraph}{Experiment 5: a missing mechanism.}{31}{section*.29}%
 \contentsline {paragraph}{Experiment 4: more games per audit.}{32}{section*.30}%
@@ -26,10 +26,10 @@
 \contentsline {paragraph}{Experiment 7: audits cut at a shorter date.}{34}{section*.32}%
 \contentsline {paragraph}{Experiment 8: paired comparisons.}{35}{section*.33}%
 \contentsline {subsection}{\numberline {8.4}Checks of the code}{35}{subsection.8.4}%
-\contentsline {section}{\numberline {9}Discussion}{37}{section.9}%
-\contentsline {paragraph}{What is established and what is not.}{37}{section*.34}%
-\contentsline {subsection}{\numberline {9.1}Other war games}{38}{subsection.9.1}%
-\contentsline {paragraph}{The class of problems.}{38}{section*.35}%
+\contentsline {section}{\numberline {9}Discussion}{35}{section.9}%
+\contentsline {paragraph}{What is established and what is not.}{35}{section*.34}%
+\contentsline {subsection}{\numberline {9.1}Other war games}{37}{subsection.9.1}%
+\contentsline {paragraph}{The class of problems.}{37}{section*.35}%
 \contentsline {paragraph}{Candidates.}{38}{section*.36}%
 \contentsline {paragraph}{What is game-independent and what is not.}{38}{section*.37}%
 \contentsline {paragraph}{Real conflicts are not a case of the method.}{38}{section*.38}%

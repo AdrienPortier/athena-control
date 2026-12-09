@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  9 DEC 2026 18:52
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  9 DEC 2026 18:55
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1332,19 +1332,19 @@ File: figures/mini_method.png Graphic file (type png)
 <use figures/mini_method.png>
 Package pdftex.def Info: figures/mini_method.png  used on input line 765.
 (pdftex.def)             Requested size: 450.69417pt x 319.24776pt.
-<figures/mini_extension_domain.png, id=699, 1084.05pt x 346.896pt>
+ [29 <./figures/mini_method.png>]
+<figures/mini_extension_domain.png, id=706, 1084.05pt x 346.896pt>
 File: figures/mini_extension_domain.png Graphic file (type png)
 <use figures/mini_extension_domain.png>
 Package pdftex.def Info: figures/mini_extension_domain.png  used on input line 
 770.
 (pdftex.def)             Requested size: 450.69417pt x 144.2238pt.
-<figures/mini_neutral.png, id=702, 1084.05pt x 520.344pt>
+<figures/mini_neutral.png, id=709, 1084.05pt x 520.344pt>
 File: figures/mini_neutral.png Graphic file (type png)
 <use figures/mini_neutral.png>
 Package pdftex.def Info: figures/mini_neutral.png  used on input line 775.
 (pdftex.def)             Requested size: 450.69417pt x 216.33571pt.
- [29]
-[30 <./figures/mini_method.png> <./figures/mini_extension_domain.png>]
+ [30 <./figures/mini_extension_domain.png>]
 <figures/mini_criteria.png, id=723, 1084.05pt x 505.89pt>
 File: figures/mini_criteria.png Graphic file (type png)
 <use figures/mini_criteria.png>
@@ -1373,12 +1373,12 @@ File: figures/mini_search.png Graphic file (type png)
 <use figures/mini_search.png>
 Package pdftex.def Info: figures/mini_search.png  used on input line 800.
 (pdftex.def)             Requested size: 386.96027pt x 251.52359pt.
- [34 <./figures/mini_tight.png>]
-<figures/mini_cut.png, id=773, 578.16pt x 375.804pt>
+<figures/mini_cut.png, id=764, 578.16pt x 375.804pt>
 File: figures/mini_cut.png Graphic file (type png)
 <use figures/mini_cut.png>
 Package pdftex.def Info: figures/mini_cut.png  used on input line 805.
 (pdftex.def)             Requested size: 386.96027pt x 251.52359pt.
+ [34 <./figures/mini_tight.png>]
 <figures/mini_paired.png, id=775, 578.16pt x 375.804pt>
 File: figures/mini_paired.png Graphic file (type png)
 <use figures/mini_paired.png>
@@ -1389,8 +1389,7 @@ Underfull \hbox (badness 3439) in paragraph at lines 823--824
 []\T1/cmr/m/n/10 two lo-cal rewrites of hot func-tions
  []
 
-[35 <./figures/mini_search.png>] [36 <./figures/mini_cut.png> <./figures/mini_p
-aired.png>]
+
 Underfull \hbox (badness 1226) in paragraph at lines 840--840
 \T1/cmr/m/n/10 con-stants; pre-dicts unau-
  []
@@ -1405,7 +1404,8 @@ Underfull \hbox (badness 2269) in paragraph at lines 844--844
 []\T1/cmr/m/n/10 Random cut dates; tree
  []
 
-[37]
+[35 <./figures/mini_search.png>] [36 <./figures/mini_cut.png> <./figures/mini_p
+aired.png>] [37]
 Underfull \hbox (badness 10000) in paragraph at lines 859--859
 []\T1/cmr/m/n/10 Other grand-strategy
  []
@@ -1653,7 +1653,7 @@ Package rerunfilecheck Info: File `paper_outline.out' has not changed.
 Here is how much of TeX's memory you used:
  36172 strings out of 467441
  838756 string characters out of 5407591
- 1560656 words of memory out of 5000000
+ 1561705 words of memory out of 5000000
  64574 multiletter control sequences out of 15000+600000
  651282 words of font info for 98 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
@@ -1700,7 +1700,7 @@ cmsy8.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsf
 onts/cm/cmsy9.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/pub
 lic/amsfonts/symbols/msam10.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/f
 onts/type1/public/amsfonts/symbols/msbm10.pfb>
-Output written on paper_outline.pdf (66 pages, 3440793 bytes).
+Output written on paper_outline.pdf (66 pages, 3440403 bytes).
 PDF statistics:
  2126 PDF objects out of 2487 (max. 8388607)
  347 named destinations out of 1000 (max. 500000)

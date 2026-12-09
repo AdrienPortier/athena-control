@@ -124,3 +124,6 @@ Suite, dans cet ordre, chaque étape se termine par une relecture du PDF et un p
 6. **Lot I** : restructuration en 8 sections, storyboard et illustrations pour la lecture filmée.
 
 Hors plan (HOI4, bien plus tard) : l'affirmation sur l'échelle de pénalité, la suite complète de tests, les audits dans le jeu réel.
+
+### À lancer plus tard (plan mis de côté, 9 déc. 2026)
+Rien n'est lancé tant que l'utilisateur ne l'a pas dit. Ordre : (1) relire le §8 mini-jeu dans le PDF ; (2) remonter la définition d'audit/itération/budget/boucle dans la section des deux boucles ; (3) lot C : appariement dans la boucle, après mesure du ρ du vrai jeu ; (4) réparation quand ν > 0 (plancher de regret 0,028), avec décision sur l'extension automatique (échec à 12 audits, test à plus d'audits non fait) ; (5) lot G, relecture hors annexes HOI4 ; (6) lot I, restructuration en 8 sections, storyboard et illustrations. Convention fixée : dans le jeu simple, les paramètres sont nommés ψ1…ψ4 (ψ5 = leurre), sans interprétation ; le papier énonce la formule et les raisons du choix.
