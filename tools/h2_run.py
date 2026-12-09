@@ -114,9 +114,17 @@ def main():
         def explorers(k, rng):
             return [SS.sample_pi0(rng) for _ in range(12)]
 
+        def interim(e):
+            r = e["report"]
+            line = dict(k=e["k"], psi_hat=e["psi"], star=star, psi_error={k_: e["psi"][k_] - star[k_] for k_ in ACTIVE if k_ in star}, discrepancy=r["discrepancy"],
+                        nu_hat=r["nu_hat"], h_k=r["h_k"], delta_k=r["delta_k"], t_k=r["t_k"], tests=e["tests"], games=G.n_games, elapsed_s=time.time() - t0)
+            with open(os.path.join(out, "interim.jsonl"), "a", encoding="utf-8") as f:
+                f.write(json.dumps(line, default=float) + chr(10))
+            prog.result(**{k_: v for k_, v in line.items() if k_ in ("k", "discrepancy", "psi_error")})
+
         loop = Loop(search, None, None, calibrate, explorers, obj, book, {k: 1.0 for k in ACTIVE},
                     Config(n_audit_games=3, portfolio=4, max_iter=iters, n_stop_games=3, t_target=0.05, zeta=0.3),
-                    play_many=play_many, j_a_many=j_a_many, planted_ok=lambda: True)
+                    play_many=play_many, j_a_many=j_a_many, planted_ok=lambda: True, on_iteration=lambda e: interim(e))
         prog.stage("Boucle G1", total=1, unit="exécution")
         res = loop.run(rng_seed=3)
         json.dump(dict(case=case, star=star, end=end, psi_hat=res["psi"], journal=res["journal"], games=G.n_games, elapsed_s=time.time() - t0,

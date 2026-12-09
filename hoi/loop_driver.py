@@ -53,6 +53,7 @@ class Loop:
     cfg: Config = field(default_factory=Config)
     play_many: Callable | None = None                     # optionnel : liste de (politique, graines) -> liste de listes de scores (parallèle)
     j_a_many: Callable | None = None                      # optionnel : (politiques, psi) -> liste de J_A (parallèle, avec cache)
+    on_iteration: Callable[[dict], None] | None = None    # appelé après chaque itération avec l'entrée de journal (sortie intermédiaire lisible)
     planted_ok: Callable[[], bool] | None = None          # C4 : résultat du contrôle sur jeu planté (H2) ; None = non vérifié (C4 faux)
     journal: list = field(default_factory=list)
     audits: list = field(default_factory=list)
@@ -81,6 +82,8 @@ class Loop:
             tests = self._stop_tests(theta, psi, rep, k)
             self.journal.append(dict(k=k, psi=dict(psi), n_audits=len(self.audits), report=rep, tests=tests,
                                      theta_value=self.jh[-len(portfolio)], alpha_spent=0.0))
+            if self.on_iteration:
+                self.on_iteration(self.journal[-1])
             if all(tests.values()):
                 stop = k
                 break
