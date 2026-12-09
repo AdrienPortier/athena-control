@@ -28,39 +28,39 @@
 \contentsline {paragraph}{Experiment 10: step 4 triggered by the loop itself.}{34}{section*.36}%
 \contentsline {paragraph}{Experiment 11: random cut dates of the tree.}{36}{section*.37}%
 \contentsline {paragraph}{Experiment 12: how to split the games of an iteration.}{37}{section*.38}%
-\contentsline {paragraph}{Experiment 13: an opponent of uncertain behaviour.}{37}{section*.39}%
-\contentsline {paragraph}{Experiment 14: the rate in the number of games.}{38}{section*.40}%
+\contentsline {paragraph}{Experiment 13: an opponent of uncertain behaviour.}{38}{section*.39}%
+\contentsline {paragraph}{Experiment 14: the rate in the number of games.}{39}{section*.40}%
 \contentsline {paragraph}{Experiment 15: calibration by duels.}{39}{section*.41}%
 \contentsline {paragraph}{Experiment 16: where to place the exploration audits.}{40}{section*.42}%
-\contentsline {subsection}{\numberline {7.2}Synthetic control game}{41}{subsection.7.2}%
-\contentsline {subsection}{\numberline {7.3}Generic black box}{42}{subsection.7.3}%
+\contentsline {subsection}{\numberline {7.2}Synthetic control game}{42}{subsection.7.2}%
+\contentsline {subsection}{\numberline {7.3}Generic black box}{43}{subsection.7.3}%
 \contentsline {subsection}{\numberline {7.4}Checks of the code}{47}{subsection.7.4}%
-\contentsline {section}{\numberline {8}Discussion}{47}{section.8}%
-\contentsline {paragraph}{What is established and what is not.}{47}{section*.43}%
-\contentsline {subsection}{\numberline {8.1}Other war games}{49}{subsection.8.1}%
-\contentsline {paragraph}{The class of problems.}{49}{section*.44}%
-\contentsline {paragraph}{Candidates.}{49}{section*.45}%
-\contentsline {paragraph}{What is game-independent and what is not.}{49}{section*.46}%
-\contentsline {paragraph}{Real conflicts are not a case of the method.}{49}{section*.47}%
-\contentsline {subsection}{\numberline {8.2}Directions}{50}{subsection.8.2}%
-\contentsline {paragraph}{1. Spend the audits on the ranking.}{50}{section*.48}%
-\contentsline {paragraph}{2. Audit what the simulator underestimates.}{50}{section*.49}%
-\contentsline {paragraph}{3. Human limits as a constraint on the policy.}{50}{section*.50}%
-\contentsline {paragraph}{4. Adaptive opponents and exploitability.}{50}{section*.51}%
-\contentsline {paragraph}{5. Value of information and reliance on the scripted AI.}{51}{section*.52}%
-\contentsline {section}{\numberline {A}Statistical complements}{52}{appendix.A}%
-\contentsline {section}{\numberline {B}The score of Germany, validation levels and optimum}{54}{appendix.B}%
-\contentsline {subsection}{\numberline {B.1}Validation levels}{56}{subsection.B.1}%
-\contentsline {subsection}{\numberline {B.2}Existence and non-uniqueness}{56}{subsection.B.2}%
-\contentsline {section}{\numberline {C}Implementation}{57}{appendix.C}%
-\contentsline {paragraph}{One driver, four evaluators.}{57}{section*.53}%
-\contentsline {paragraph}{Parameters.}{57}{section*.54}%
-\contentsline {paragraph}{Calibration.}{57}{section*.55}%
-\contentsline {paragraph}{Randomness and reproducibility.}{58}{section*.56}%
-\contentsline {paragraph}{Cost and parallelism.}{58}{section*.57}%
-\contentsline {paragraph}{Readable progress.}{58}{section*.58}%
-\contentsline {paragraph}{Missing parts.}{58}{section*.59}%
-\contentsline {section}{\numberline {D}Definitions, examples and details}{58}{appendix.D}%
-\contentsline {section}{\numberline {E}Earlier experiments with the real game}{61}{appendix.E}%
-\contentsline {section}{\numberline {F}Figures}{62}{appendix.F}%
-\contentsline {paragraph}{How to read the figures.}{62}{section*.60}%
+\contentsline {section}{\numberline {8}Discussion}{48}{section.8}%
+\contentsline {paragraph}{What is established and what is not.}{48}{section*.43}%
+\contentsline {subsection}{\numberline {8.1}Other war games}{50}{subsection.8.1}%
+\contentsline {paragraph}{The class of problems.}{50}{section*.44}%
+\contentsline {paragraph}{Candidates.}{50}{section*.45}%
+\contentsline {paragraph}{What is game-independent and what is not.}{50}{section*.46}%
+\contentsline {paragraph}{Real conflicts are not a case of the method.}{50}{section*.47}%
+\contentsline {subsection}{\numberline {8.2}Directions}{51}{subsection.8.2}%
+\contentsline {paragraph}{1. Spend the audits on the ranking.}{51}{section*.48}%
+\contentsline {paragraph}{2. Audit what the simulator underestimates.}{51}{section*.49}%
+\contentsline {paragraph}{3. Human limits as a constraint on the policy.}{51}{section*.50}%
+\contentsline {paragraph}{4. Adaptive opponents and exploitability.}{51}{section*.51}%
+\contentsline {paragraph}{5. Value of information and reliance on the scripted AI.}{52}{section*.52}%
+\contentsline {section}{\numberline {A}Statistical complements}{53}{appendix.A}%
+\contentsline {section}{\numberline {B}The score of Germany, validation levels and optimum}{55}{appendix.B}%
+\contentsline {subsection}{\numberline {B.1}Validation levels}{57}{subsection.B.1}%
+\contentsline {subsection}{\numberline {B.2}Existence and non-uniqueness}{57}{subsection.B.2}%
+\contentsline {section}{\numberline {C}Implementation}{58}{appendix.C}%
+\contentsline {paragraph}{One driver, four evaluators.}{58}{section*.53}%
+\contentsline {paragraph}{Parameters.}{58}{section*.54}%
+\contentsline {paragraph}{Calibration.}{58}{section*.55}%
+\contentsline {paragraph}{Randomness and reproducibility.}{59}{section*.56}%
+\contentsline {paragraph}{Cost and parallelism.}{59}{section*.57}%
+\contentsline {paragraph}{Readable progress.}{59}{section*.58}%
+\contentsline {paragraph}{Missing parts.}{59}{section*.59}%
+\contentsline {section}{\numberline {D}Definitions, examples and details}{59}{appendix.D}%
+\contentsline {section}{\numberline {E}Earlier experiments with the real game}{62}{appendix.E}%
+\contentsline {section}{\numberline {F}Figures}{63}{appendix.F}%
+\contentsline {paragraph}{How to read the figures.}{63}{section*.60}%
