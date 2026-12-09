@@ -8,13 +8,13 @@ import argparse, json, os, sys, time
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hoi.synthetic_game import Synthetic, KEYS
-from hoi.psi_update import affine_minimax
+from hoi.psi_update import affine_minimax, affine_ridge
 from hoi.loop_driver import Config, Loop
 from hoi.objective_ger import ObjectiveGer
 from hoi.seed_roles import SeedBook
 
 
-def run_one(D, nu, rep, iters, games, portfolio=6):
+def run_one(D, nu, rep, iters, games, portfolio=6, crit="minimax", sigma_prior=0.5, sd=0.15):
     g = Synthetic(D=D, nu=nu, seed=rep)
     star = dict(zip(KEYS, g.star))
     rng_test = np.random.default_rng(777 + rep)
@@ -32,7 +32,11 @@ def run_one(D, nu, rep, iters, games, portfolio=6):
         return [top], top
 
     def calibrate(audits, jh, psi):
-        new, info = affine_minimax(audits, jh, psi, ja_many, KEYS, bounds=(0.4, 2.2))
+        if crit == "ridge":
+            lam = (sd ** 2 / games) / sigma_prior ** 2          # λ = s²/σ_π² (Déf. « Penalized calibration »), s² = variance d'une moyenne de `games` parties
+            new, info = affine_ridge(audits, jh, psi, ja_many, KEYS, bounds=(0.4, 2.2), lam=lam)
+        else:
+            new, info = affine_minimax(audits, jh, psi, ja_many, KEYS, bounds=(0.4, 2.2))
         return new
 
     def explorers(k, rng):
@@ -62,6 +66,10 @@ def run_one(D, nu, rep, iters, games, portfolio=6):
     return dict(D=D, nu=nu, rep=rep, rows=rows, regret_nocal=reg_nocal, regret_direct=reg_direct, B=B)
 
 
+def _job(args):
+    return run_one(*args)
+
+
 def lp_theta(lp, e, g):
     """politique retenue à l'itération e['k'] : la première de son portefeuille (θ̂_k), enregistrée dans lp.audits."""
     k = e["k"]
@@ -72,16 +80,16 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--reps", type=int, default=20); ap.add_argument("--iters", type=int, default=8)
     ap.add_argument("--games", type=int, default=50); ap.add_argument("--dims", type=int, nargs="+", default=[3, 6, 12])
-    ap.add_argument("--nus", type=float, nargs="+", default=[0.0, 0.05]); ap.add_argument("--out", default="output/generic/results.json")
+    ap.add_argument("--nus", type=float, nargs="+", default=[0.0, 0.05]); ap.add_argument("--out", default="output/generic/results.json"); ap.add_argument("--crit", default="minimax"); ap.add_argument("--procs", type=int, default=1)
     a = ap.parse_args()
-    os.makedirs("output/generic", exist_ok=True)
+    os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     res, t0 = [], time.time()
-    for D in a.dims:
-        for nu in a.nus:
-            for rep in range(a.reps):
-                r = run_one(D, nu, rep, a.iters, a.games)
-                res.append(r)
-                last = r["rows"][-1]
-                print(f"D={D} nu={nu} rep={rep}  psi_err={last['psi_err']:.3f} sup_disc={last['sup_disc']:.3f} regret={last['regret']:.3f} "
-                      f"(sans calib {r['regret_nocal']:.3f}, direct {r['regret_direct']:.3f})  {time.time()-t0:.0f}s", flush=True)
-                json.dump(res, open(a.out, "w"))
+    jobs = [(D, nu, rep, a.iters, a.games, 6, a.crit) for D in a.dims for nu in a.nus for rep in range(a.reps)]
+    from multiprocessing import Pool
+    with Pool(a.procs) as pool:
+        for r in pool.starmap(run_one, jobs, chunksize=1) if False else pool.imap(_job, jobs):
+            res.append(r)
+            last = r["rows"][-1]
+            print(f"D={r['D']} nu={r['nu']} rep={r['rep']} crit={a.crit} psi_err={last['psi_err']:.3f} sup_disc={last['sup_disc']:.3f} regret={last['regret']:.3f} "
+                  f"(sans calib {r['regret_nocal']:.3f}, direct {r['regret_direct']:.3f})  {time.time()-t0:.0f}s", flush=True)
+            json.dump(res, open(a.out, "w"))

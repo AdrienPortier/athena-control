@@ -461,6 +461,21 @@ $L$ is a quadratic with Hessian $2H$. If $H\succ0$ it is strictly convex and has
 \end{proof}
 \noindent In a nonlinear model the same statement holds locally, with $S$ evaluated at $\hat\psi$ (first-order identifiability).
 
+\begin{example}[Sensitivity matrix of the planted engine]\label{ex:sens}
+Take the two active constants of the planted game, the construction speeds of civilian and military factories ($\psi=(\psi_{\mathrm{civ}},\psi_{\mathrm{mil}})$), the window 1936-01 to 1937-07, and the planted score of that window. For eight policies drawn from the decoder, one game each at seed $1$ (same seed at the five points), central differences with $h=0.15$ around $\psi=\mathbf1$ give the sensitivities $\partial J_{\mathrm A}/\partial\psi_{\mathrm{civ}}$ and $\partial J_{\mathrm A}/\partial\psi_{\mathrm{mil}}$:
+\begin{center}\small
+\begin{tabular}{ccccccccc}
+\toprule
+policy & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8\tabularnewline
+\midrule
+$\partial_{\mathrm{civ}}J_{\mathrm A}$ & $0.00$ & $0.04$ & $0.00$ & $0.07$ & $0.04$ & $0.04$ & $0.04$ & $0.06$\tabularnewline
+$\partial_{\mathrm{mil}}J_{\mathrm A}$ & $0.09$ & $0.09$ & $0.07$ & $0.07$ & $0.11$ & $0.07$ & $0.06$ & $0.05$\tabularnewline
+\bottomrule
+\end{tabular}
+\end{center}
+With $W=I$, the Gauss--Newton matrix of Definition~\ref{def:sens} is $H=S^{\top}S=\bigl(\begin{smallmatrix}0.0162&0.0225\\0.0225&0.0501\end{smallmatrix}\bigr)$, with eigenvalues $0.0050$ and $0.0613$: the matrix is invertible (Proposition~\ref{prop:ident} applies, the two constants are identifiable from these eight audits) but its condition number is $12.3$. The direction of the small eigenvalue mixes the two constants with opposite signs (a faster civilian and a slower military construction nearly compensate on this score), and by Proposition~\ref{prop:laplace} the variance of $\hat\psi$ along that direction is $12$ times the variance along the other: the constants are estimated to different accuracy, which is what the penalty of Definition~\ref{def:pen} would arbitrate if one became non-identifiable. The sensitivities are small ($\le0.11$ per unit of $\psi$) compared with the noise of one game, which is why audits must be repeated (Example~\ref{ex:budget}). The run took $16$~minutes of wall time on $12$ cores for $40$ games.
+\end{example}
+
 \begin{definition}[Penalized calibration]\label{def:pen}
 For $\lambda>0$, $\hat\psi_\lambda=\arg\min_{\psi\in\Psi_J}\|r(\psi)\|_W^2+\lambda\|\psi-\mathbf 1\|^2$, which pulls the scales toward their nominal value. It is the maximum a posteriori estimate under a Gaussian prior $\psi\sim\mathcal N(\mathbf 1,\sigma_\pi^2I)$ on the scales when $W=I/s^2$ with $s^2$ the residual variance, with $\lambda=s^2/\sigma_\pi^2$; this fixes $\lambda$ from the prior standard deviation $\sigma_\pi$ stored in each registry entry and the measured noise, instead of leaving it free. (Specified; the penalized estimate has not been exercised on the engine.)
 \end{definition}
@@ -1052,6 +1067,8 @@ The planted game of the previous subsection uses the full engine: it takes hours
 \item[(ii)] \emph{direct search}, $B/50$ random policies played in the game and the best estimate retained. Command: \texttt{tools/generic\_bench.py}; about $3$ minutes in total.
 \end{itemize}
 
+\paragraph{Worst-case or penalized criterion (experiment R2a).} Procedure~\ref{proc:psiupdate} can minimize the worst audited residual (a linear program) or the penalized least squares of Definition~\ref{def:pen} (a quadratic program, with $\lambda=s^2/\sigma_\pi^2$, $s^2=0.15^2/50$ the variance of an audit mean and $\sigma_\pi=0.5$). On this black box with $D=6$, $12$ iterations ($72$ audits of $50$ games, $3\,600$ games) and $10$ repetitions per case (Figure~\ref{fig:r2a}), the penalized criterion is better at every budget: for $\nu=0$ the final median parameter error is $0.07$ against $0.22$, the supremum discrepancy on $1\,500$ unaudited probes $0.018$ against $0.040$, and the regret $1.5\times10^{-4}$ against $1.0\times10^{-3}$; for $\nu=0.05$ the errors are $0.18$ against $0.31$ and $0.081$ against $0.092$, and the regrets are about equal ($0.028$ and $0.033$). The worst-case criterion follows the noise of the single worst audit and its parameter error stops decreasing and even grows with the number of audits, as anticipated; the penalized criterion averages the noise. The two criteria answer different questions (the worst-case one controls the $\delta_k$ of the theorem, the penalized one the estimate of $\psi$), so the recommended use is to estimate $\hat\psi$ by the penalized criterion and to \emph{report} $\delta_k$ from the measured discrepancy of the result. This is a result on the easy generic case; whether the ordering holds on the engine is the object of the planned refit (Section~\ref{sec:status}).
+
 \paragraph{Why these design choices, and what they leave out.}
 \begin{itemize}
 \item[(a)] \emph{A Gaussian-shaped value.} It is smooth, has one maximum and is closed-form, which is what makes the regret exact and the experiment fast; it is also the easiest case for the method.
@@ -1425,6 +1442,11 @@ The figures are collected here so that the text reads continuously; each is refe
 \caption{Fill distance of the audited set (relative to $N=2$) in the schema metric: 58 slots, mostly categorical (top two curves) against a 4-slot real subspace (bottom two). In the full space the distances concentrate near $0.5$ and neither rule reduces $h_N$ appreciably with at most $48$ audits; this is Remark~\ref{rem:convscope}(c).}\label{fig:fill}
 \end{figure}
 
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/r2a_penalized.png}
+\caption{Worst-case (red) against penalized (blue) calibration on the generic black box, $D=6$, $10$ repetitions per curve (median and quartiles; solid $\nu=0$, dashed $\nu=0.05$). Left: error on $\psi$; middle: supremum discrepancy on $1\,500$ unaudited policies; right: regret of the returned policy.}\label{fig:r2a}
+\end{figure}
 
 \clearpage
 \begin{thebibliography}{99}
