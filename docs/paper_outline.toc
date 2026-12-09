@@ -4,41 +4,41 @@
 \contentsline {paragraph}{Fixed objective.}{5}{section*.4}%
 \contentsline {paragraph}{Observation.}{5}{section*.5}%
 \contentsline {paragraph}{Running test case.}{5}{section*.6}%
-\contentsline {section}{\numberline {3}From the simulator to the game}{5}{section.3}%
-\contentsline {section}{\numberline {4}Adjusting the simulator}{8}{section.4}%
-\contentsline {section}{\numberline {5}Searching policies in Athena}{13}{section.5}%
-\contentsline {paragraph}{Random cut dates.}{15}{section*.16}%
-\contentsline {section}{\numberline {6}The two loops and their guarantee}{16}{section.6}%
-\contentsline {section}{\numberline {7}Opposing players}{21}{section.7}%
+\contentsline {section}{\numberline {3}From the simulator to the game}{6}{section.3}%
+\contentsline {section}{\numberline {4}Adjusting the simulator}{9}{section.4}%
+\contentsline {section}{\numberline {5}Searching policies in Athena}{14}{section.5}%
+\contentsline {paragraph}{Random cut dates.}{16}{section*.16}%
+\contentsline {section}{\numberline {6}The two loops and their guarantee}{17}{section.6}%
+\contentsline {section}{\numberline {7}Opposing players}{22}{section.7}%
 \contentsline {section}{\numberline {8}Experiments}{23}{section.8}%
 \contentsline {subsection}{\numberline {8.1}Synthetic control game}{23}{subsection.8.1}%
 \contentsline {subsection}{\numberline {8.2}Generic black box}{24}{subsection.8.2}%
-\contentsline {subsection}{\numberline {8.3}A small war game, started from neutral constants}{26}{subsection.8.3}%
-\contentsline {paragraph}{The game and the simulator, and why they are chosen so.}{27}{section*.23}%
+\contentsline {subsection}{\numberline {8.3}A small war game, started from neutral parameters}{27}{subsection.8.3}%
+\contentsline {paragraph}{The game and the simulator, and why they are chosen so.}{28}{section*.23}%
 \contentsline {paragraph}{A run, step by step.}{29}{section*.24}%
-\contentsline {paragraph}{Extending the domain of the constants.}{30}{section*.25}%
-\contentsline {paragraph}{Experiment 1: convergence from neutral constants.}{30}{section*.26}%
-\contentsline {paragraph}{Experiment 2: the three calibration criteria.}{30}{section*.27}%
-\contentsline {paragraph}{Experiment 3: the measured error against the bound.}{31}{section*.28}%
-\contentsline {paragraph}{Experiment 5: a missing mechanism.}{31}{section*.29}%
-\contentsline {paragraph}{Experiment 4: more games per audit.}{32}{section*.30}%
+\contentsline {paragraph}{Extending the domain of the parameters.}{29}{section*.25}%
+\contentsline {paragraph}{Experiment 1: convergence from neutral parameters.}{31}{section*.26}%
+\contentsline {paragraph}{Experiment 2: the three calibration criteria.}{31}{section*.27}%
+\contentsline {paragraph}{Experiment 3: the measured error against the bound.}{32}{section*.28}%
+\contentsline {paragraph}{Experiment 4: more games per audit.}{32}{section*.29}%
+\contentsline {paragraph}{Experiment 5: a missing mechanism.}{34}{section*.30}%
 \contentsline {paragraph}{Experiment 6: the loop against searching the game directly.}{34}{section*.31}%
-\contentsline {paragraph}{Experiment 7: audits cut at a shorter date.}{34}{section*.32}%
-\contentsline {paragraph}{Experiment 8: paired comparisons.}{35}{section*.33}%
-\contentsline {subsection}{\numberline {8.4}Checks of the code}{35}{subsection.8.4}%
-\contentsline {section}{\numberline {9}Discussion}{35}{section.9}%
-\contentsline {paragraph}{What is established and what is not.}{35}{section*.34}%
-\contentsline {subsection}{\numberline {9.1}Other war games}{37}{subsection.9.1}%
-\contentsline {paragraph}{The class of problems.}{37}{section*.35}%
+\contentsline {paragraph}{Experiment 7: audits cut at a shorter date.}{35}{section*.32}%
+\contentsline {paragraph}{Experiment 8: paired comparisons.}{36}{section*.33}%
+\contentsline {subsection}{\numberline {8.4}Checks of the code}{36}{subsection.8.4}%
+\contentsline {section}{\numberline {9}Discussion}{36}{section.9}%
+\contentsline {paragraph}{What is established and what is not.}{36}{section*.34}%
+\contentsline {subsection}{\numberline {9.1}Other war games}{38}{subsection.9.1}%
+\contentsline {paragraph}{The class of problems.}{38}{section*.35}%
 \contentsline {paragraph}{Candidates.}{38}{section*.36}%
-\contentsline {paragraph}{What is game-independent and what is not.}{38}{section*.37}%
-\contentsline {paragraph}{Real conflicts are not a case of the method.}{38}{section*.38}%
+\contentsline {paragraph}{What is game-independent and what is not.}{39}{section*.37}%
+\contentsline {paragraph}{Real conflicts are not a case of the method.}{39}{section*.38}%
 \contentsline {subsection}{\numberline {9.2}Directions}{39}{subsection.9.2}%
 \contentsline {paragraph}{1. Spend the audits on the ranking.}{39}{section*.39}%
-\contentsline {paragraph}{2. Audit what the simulator underestimates.}{39}{section*.40}%
-\contentsline {paragraph}{3. Human limits as a constraint on the policy.}{39}{section*.41}%
-\contentsline {paragraph}{4. Adaptive opponents and exploitability.}{39}{section*.42}%
-\contentsline {paragraph}{5. Value of information and reliance on the scripted AI.}{39}{section*.43}%
+\contentsline {paragraph}{2. Audit what the simulator underestimates.}{40}{section*.40}%
+\contentsline {paragraph}{3. Human limits as a constraint on the policy.}{40}{section*.41}%
+\contentsline {paragraph}{4. Adaptive opponents and exploitability.}{40}{section*.42}%
+\contentsline {paragraph}{5. Value of information and reliance on the scripted AI.}{40}{section*.43}%
 \contentsline {section}{\numberline {A}Statistical complements}{41}{appendix.A}%
 \contentsline {section}{\numberline {B}The score of Germany, validation levels and optimum}{43}{appendix.B}%
 \contentsline {subsection}{\numberline {B.1}Validation levels}{45}{subsection.B.1}%
