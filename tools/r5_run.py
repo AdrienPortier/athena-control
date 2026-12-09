@@ -27,7 +27,7 @@ ACTIVE = ["industry.speed_civ", "industry.speed_mil"]
 STAR = {"nu0": {"industry.speed_civ": 1.25, "industry.speed_mil": 1.15},
         "nupos": {"industry.speed_civ": 1.25, "industry.speed_mil": 1.15, "industry.efficiency_gain": 1.6}}   # le 3e secret n'est pas dans l'ensemble actif
 LO, HI, TRUST = 0.8, 1.5, 0.3
-SD = 0.15                                          # écart-type d'une partie (estimation ; mesuré plus tard par le lot Z2)
+SD = float(sys.argv[sys.argv.index('--sd') + 1]) if '--sd' in sys.argv else 0.15                                          # écart-type d'une partie (estimation ; mesuré plus tard par le lot Z2)
 N_AUDIT_GAMES = int(sys.argv[sys.argv.index('--games') + 1]) if '--games' in sys.argv else 3
 
 
@@ -65,7 +65,7 @@ def main():
     iters = int(sys.argv[sys.argv.index("--iters") + 1]) if "--iters" in sys.argv else 4
     end = sys.argv[sys.argv.index("--end") + 1] if "--end" in sys.argv else "1937-07-01"
     EXCITE = "--excite" in sys.argv
-    out = os.path.join("output", "h2", case + "_ridge" + ("_excite" if EXCITE else "") + ("_ja" + sys.argv[sys.argv.index("--ja-seeds") + 1] if "--ja-seeds" in sys.argv else ""))
+    out = os.path.join("output", "h2", case + "_ridge" + ("_excite" if EXCITE else "") + ("_ja" + sys.argv[sys.argv.index("--ja-seeds") + 1] if "--ja-seeds" in sys.argv else "") + ("_sd" + sys.argv[sys.argv.index("--sd") + 1] if "--sd" in sys.argv else ""))
     os.makedirs(out, exist_ok=True)
     star = STAR[case]
     t0 = time.time()
