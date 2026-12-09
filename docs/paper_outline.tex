@@ -108,24 +108,24 @@ Related work on build-order search in a commercial strategy game is \citet{churc
 \section{Setting}\label{sec:setting}
 
 \begin{definition}[Player objective]\label{def:omega}
-A player objective is a triple $\omega=(c,Z_\omega,T_\omega)$: a played country $c$, a deadline $T_\omega$, and a \emph{score} $Z_\omega$ that maps the trajectory of a game to $[0,1]$, with $Z_\omega=0$ if $c$ capitulates before $T_\omega$. A score may be an indicator (the game reaches a list of goals) or a composite. For Germany, the objective used in this work is the composite score defined in the next section.
+A player objective is a triple $\omega\triangleq(c,Z_\omega,T_\omega)$: a played country $c$, a deadline $T_\omega$, and a \emph{score} $Z_\omega$ that maps the trajectory of a game to $[0,1]$, with $Z_\omega=0$ if $c$ capitulates before $T_\omega$. A score may be an indicator (the game reaches a list of goals) or a composite. For Germany, the objective used in this work is the composite score defined in the next section.
 \end{definition}
 
 \begin{definition}[Policy, randomness, value]\label{def:value}
-A policy $\theta$ is the set of choices of the player (focuses, laws, production, templates, timings, rules of reaction). It belongs to a space $\Pi$. One game is determined by $\theta$ and a random element $\xi$ (an integer seed, which fixes all draws of the game and the behaviour of the other countries). Write $f_{\mathrm H}(\theta,\xi)$ for the trajectory played in the game and $f_{\mathrm A}(\theta,\xi;\psi)$ for the trajectory simulated by Athena with calibration parameter $\psi$. The \emph{score} of a game is $Z=Z_\omega(f(\theta,\xi))\in[0,1]$. For a risk weight $\eta\in[0,1]$ and a tail level $\alpha_{\mathrm c}\in(0,1]$, the \emph{value} of $\theta$ is
+A policy $\theta$ is the set of choices of the player (focuses, laws, production, templates, timings, rules of reaction). It belongs to a space $\Pi$. One game is determined by $\theta$ and a random element $\xi$ (an integer seed, which fixes all draws of the game and the behaviour of the other countries). Write $f_{\mathrm H}(\theta,\xi)$ for the trajectory played in the game and $f_{\mathrm A}(\theta,\xi;\psi)$ for the trajectory simulated by Athena with calibration parameter $\psi$. The \emph{score} of a game is $Z\triangleq Z_\omega(f(\theta,\xi))\in[0,1]$. For a risk weight $\eta\in[0,1]$ and a tail level $\alpha_{\mathrm c}\in(0,1]$, the \emph{value} of $\theta$ is
 \[
-J(\theta;\omega)=(1-\eta)\,\Ex_\xi[Z]+\eta\,\CVaR_{\alpha_{\mathrm c}}(Z)\in[0,1],
+J(\theta;\omega)\triangleq(1-\eta)\,\Ex_\xi[Z]+\eta\,\CVaR_{\alpha_{\mathrm c}}(Z)\in[0,1],
 \]
 denoted $\JH$ when $f=f_{\mathrm H}$ and $\JA(\cdot;\psi)$ when $f=f_{\mathrm A}(\cdot;\psi)$. The values used are $\eta=0.30$ and $\alpha_{\mathrm c}=0.25$. For an indicator score and $\eta=0$, $J$ is the probability of success.
 \end{definition}
 
 \begin{definition}[Registry of engine parameters]\label{def:registry}
-A \emph{registry} $\mathcal R$ is a finite set of entries $j=(m_j,v_j^0,[l_j,u_j],\pi_j)$: a mechanic module $m_j$ (for example land combat, supply, construction), a nominal value $v_j^0>0$ read from the game files (a game constant, the magnitude of a modifier, a threshold) or declared as an explicit assumption of Athena, bounds, and a prior $\pi_j$. The corresponding \emph{scale} is $\psi_j=v_j/v_j^0$, so the nominal engine is $\psi_0=\mathbf 1$ whatever the entry. For $J\subset\mathcal R$ the active set, $\Psi_J=\prod_{j\in J}[l_j/v_j^0,u_j/v_j^0]$.
+A \emph{registry} $\mathcal R$ is a finite set of entries $j\triangleq(m_j,v_j^0,[l_j,u_j],\pi_j)$: a mechanic module $m_j$ (for example land combat, supply, construction), a nominal value $v_j^0>0$ read from the game files (a game constant, the magnitude of a modifier, a threshold) or declared as an explicit assumption of Athena, bounds, and a prior $\pi_j$. The corresponding \emph{scale} is $\psi_j\triangleq v_j/v_j^0$, so the nominal engine is $\psi_0=\mathbf 1$ whatever the entry. For $J\subset\mathcal R$ the active set, $\Psi_J\triangleq\prod_{j\in J}[l_j/v_j^0,u_j/v_j^0]$.
 \end{definition}
 
 
 \begin{definition}[Calibration parameter]\label{def:psi}
-$\psi=(\psi_j)_{j\in J}\in\Psi_J\subset\mathbb{R}^{|J|}_{>0}$ collects the \emph{active} calibration scales, a subset $J$ of the registry of Definition~\ref{def:registry}; every inactive parameter is fixed at its neutral value $1$. The neutral point is $\psi_0=\mathbf 1$, and $f_{\mathrm A}(\cdot;\psi_0)$ is the simulator with no scale applied. The set $J$ is not fixed once for all: it grows by a stated rule, given with the method. In the present implementation $|J|=6$ (scales of land casualties, pocket losses, air losses, submarine raids, supply attrition and industrial speed).
+$\psi\triangleq(\psi_j)_{j\in J}\in\Psi_J\subset\mathbb{R}^{|J|}_{>0}$ collects the \emph{active} calibration scales, a subset $J$ of the registry of Definition~\ref{def:registry}; every inactive parameter is fixed at its neutral value $1$. The neutral point is $\psi_0=\mathbf 1$, and $f_{\mathrm A}(\cdot;\psi_0)$ is the simulator with no scale applied. The set $J$ is not fixed once for all: it grows by a stated rule, given with the method. In the present implementation $|J|=6$ (scales of land casualties, pocket losses, air losses, submarine raids, supply attrition and industrial speed).
 \end{definition}
 
 \begin{remark}[$\psi$ is not the model]\label{rem:psi}
@@ -133,7 +133,7 @@ Athena implements the mechanics of the game from its script files (industry and 
 \end{remark}
 
 \begin{definition}[$\varepsilon$-good set]\label{def:good}
-For $\varepsilon\ge0$ and $\Theta\subset\Pi$, $S^\star_\varepsilon(\Theta)=\{\theta\in\Theta:\ J(\theta)\ge\sup_{\Theta}J-\varepsilon\}$.
+For $\varepsilon\ge0$ and $\Theta\subset\Pi$, $S^\star_\varepsilon(\Theta)\triangleq\{\theta\in\Theta:\ J(\theta)\ge\sup_{\Theta}J-\varepsilon\}$.
 \end{definition}
 
 \begin{remark}[Why the score is fixed by the objective]\label{rem:shaping}
@@ -151,11 +151,11 @@ The game is a controlled stochastic process in which the player observes a filte
 
 \section{The objective for Germany}\label{sec:obj}
 \begin{definition}[Composite score $Z_{\mathrm{GER}}$]\label{def:zger}
-Let $x_T$ be the state at the end of the game ($T=T_\omega$). If Germany has capitulated, $Z_{\mathrm{GER}}=0$. Otherwise
+Let $x_T$ be the state at the end of the game ($T\triangleq T_\omega$). If Germany has capitulated, $Z_{\mathrm{GER}}=0$. Otherwise
 \[
 Z_{\mathrm{GER}}=0.10\,C_{\mathrm{tree}}(x_T)+0.45\,C_{\mathrm{maj}}(x_T)+\chi_{\mathrm{peace}}\bigl(0.20+0.10\,\varsigma\bigr)+0.15\,Q(x_T),
 \]
-with the following terms. $C_{\mathrm{tree}}\in[0,1]$ is the fraction of the territorial targets of the historical focus tree that are controlled or defeated. $C_{\mathrm{maj}}\in[0,1]$ weighs the major enemies of the focus tree: $\tfrac5{45}$ Poland, $\tfrac{10}{45}$ France, $\tfrac{15}{45}$ Britain, $\tfrac{15}{45}$ the Soviet Union, each by the larger of its capitulation indicator and its victory-point progress. $\chi_{\mathrm{peace}}$ is the indicator of total peace ($\chi_E=1$ if the event $E$ holds and $0$ otherwise): $\chi_{\mathrm{peace}}=1$ exactly when all required majors are defeated \emph{and} no enemy remains (including the United States if engaged), and $\varsigma\in[0,1]$ is the speed of that peace, $\varsigma=\min(1,\max(0,(T-\tau_{\mathrm{peace}})/(T-t_{\mathrm{war}})))$ with $\tau_{\mathrm{peace}}$ the date of total peace and $t_{\mathrm{war}}$ the start of the war. Without total peace the score is at most $0.70$. The quality term is $Q=0.40\,p_{\mathrm{ind}}+0.33\,p_{\mathrm{lives}}+0.15\,p_{\mathrm{core}}+0.12\,p_{\mathrm{health}}$: relative industry $p_{\mathrm{ind}}$, casualties relative to the national manpower and the exchange ratio $p_{\mathrm{lives}}$, territorial integrity $p_{\mathrm{core}}=\exp(-\text{core provinces lost}/10)$, and the logistical health $p_{\mathrm{health}}$ (equipment fill, supply, fuel).
+with the following terms. $C_{\mathrm{tree}}\in[0,1]$ is the fraction of the territorial targets of the historical focus tree that are controlled or defeated. $C_{\mathrm{maj}}\in[0,1]$ weighs the major enemies of the focus tree: $\tfrac5{45}$ Poland, $\tfrac{10}{45}$ France, $\tfrac{15}{45}$ Britain, $\tfrac{15}{45}$ the Soviet Union, each by the larger of its capitulation indicator and its victory-point progress. $\chi_{\mathrm{peace}}$ is the indicator of total peace ($\chi_E=1$ if the event $E$ holds and $0$ otherwise): $\chi_{\mathrm{peace}}=1$ exactly when all required majors are defeated \emph{and} no enemy remains (including the United States if engaged), and $\varsigma\in[0,1]$ is the speed of that peace, $\varsigma\triangleq\min(1,\max(0,(T-\tau_{\mathrm{peace}})/(T-t_{\mathrm{war}})))$ with $\tau_{\mathrm{peace}}$ the date of total peace and $t_{\mathrm{war}}$ the start of the war. Without total peace the score is at most $0.70$. The quality term is $Q\triangleq0.40\,p_{\mathrm{ind}}+0.33\,p_{\mathrm{lives}}+0.15\,p_{\mathrm{core}}+0.12\,p_{\mathrm{health}}$: relative industry $p_{\mathrm{ind}}$, casualties relative to the national manpower and the exchange ratio $p_{\mathrm{lives}}$, territorial integrity $p_{\mathrm{core}}\triangleq\exp(-\text{core provinces lost}/10)$, and the logistical health $p_{\mathrm{health}}$ (equipment fill, supply, fuel).
 \end{definition}
 
 \begin{proposition}[Properties of $Z_{\mathrm{GER}}$]\label{prop:zger}
@@ -179,7 +179,7 @@ The statements of this part concern the mean part $\Ex[Z]$ of $J$, since $Z\in[0
 \end{remark}
 
 \begin{definition}[Wilson interval]\label{def:wilson}
-For $z=z_{1-\alpha/2}$ the standard normal quantile, the Wilson interval of level $1-\alpha$ for $J=\Pj[X_i=1]$ is
+For $z\triangleq z_{1-\alpha/2}$ the standard normal quantile, the Wilson interval of level $1-\alpha$ for $J=\Pj[X_i=1]$ is
 \[
 \frac{\hat J+\frac{z^2}{2n}}{1+\frac{z^2}{n}}\ \pm\ \frac{z}{1+\frac{z^2}{n}}\sqrt{\frac{\hat J(1-\hat J)}{n}+\frac{z^2}{4n^2}}.
 \]
@@ -217,7 +217,7 @@ To distinguish policies at accuracy $t=0.05$ among $K=50$ candidates with confid
 
 
 \begin{proposition}[Selection accuracy]\label{prop:select}
-Let $\hat\theta\in\arg\max_k\hat J(\theta_k)$ and suppose $|\hat J(\theta_k)-J(\theta_k)|<t$ for all $k$ (an event of probability at least $1-\delta$ under the hypothesis of Proposition~\ref{prop:union}). Put $J^\star=\max_kJ(\theta_k)$ and $\hat S=\{k:\hat J(\theta_k)\ge\max_j\hat J(\theta_j)-2t\}$. Then
+Let $\hat\theta\in\arg\max_k\hat J(\theta_k)$ and suppose $|\hat J(\theta_k)-J(\theta_k)|<t$ for all $k$ (an event of probability at least $1-\delta$ under the hypothesis of Proposition~\ref{prop:union}). Put $J^\star\triangleq\max_kJ(\theta_k)$ and $\hat S\triangleq\{k:\hat J(\theta_k)\ge\max_j\hat J(\theta_j)-2t\}$. Then
 (i) $J(\hat\theta)\ge J^\star-2t$; (ii) $S^\star_0\subset\hat S\subset S^\star_{4t}$.
 \end{proposition}
 \begin{proof}
@@ -280,13 +280,13 @@ For $n$ items without ties and rank differences $d_i$, Spearman's coefficient is
 \end{definition}
 
 \begin{definition}[Change detection]\label{def:cusum}
-For residuals $r_t$ and a reference $c$, the cumulative sum is $S_t=\max(0,S_{t-1}+r_t-c)$, $S_0=0$; a drift is signalled when $S_t$ exceeds a threshold \citep{page1954}.
+For residuals $r_t$ and a reference $c$, the cumulative sum is $S_t\triangleq\max(0,S_{t-1}+r_t-c)$, $S_0=0$; a drift is signalled when $S_t$ exceeds a threshold \citep{page1954}.
 \end{definition}
 
 \begin{definition}[Conditional value at risk]\label{def:cvar}
 For a random variable $R$ (larger is better) and $\alpha_{\mathrm c}\in(0,1]$,
 \[
-\CVaR_{\alpha_{\mathrm c}}(R)=\max_{s\in\mathbb{R}}\Bigl\{s-\alpha_{\mathrm c}^{-1}\Ex[(s-R)^+]\Bigr\},
+\CVaR_{\alpha_{\mathrm c}}(R)\triangleq\max_{s\in\mathbb{R}}\Bigl\{s-\alpha_{\mathrm c}^{-1}\Ex[(s-R)^+]\Bigr\},
 \]
 the mean of the worst fraction $\alpha_{\mathrm c}$ of outcomes. It is the minimization formula of \citet{rockafellar2000} applied to the loss $-R$ \tbv{volume, issue and pages of the journal record differ between sources}, and is used for control in \citet{chow2015}.
 \end{definition}
@@ -304,7 +304,7 @@ The cross-entropy method resamples around elite candidates \citep{deboer2005}; M
 \section{Alignment between the simulator and the game}\label{sec:align}
 
 \begin{definition}[Discrepancy]\label{def:delta}
-For a finite set $\mathcal A\subset\Pi$ of policies audited in both systems, $\delta(\mathcal A;\psi)=\max_{\theta\in\mathcal A}|\JH(\theta)-\JA(\theta;\psi)|$. For a state variable $v$ and a game date $t$, the relative gap is $|v_{\mathrm A}(t)-v_{\mathrm H}(t)|/\max(|v_{\mathrm H}(t)|,\epsilon_0)$ with $\epsilon_0>0$ a fixed floor.
+For a finite set $\mathcal A\subset\Pi$ of policies audited in both systems, $\delta(\mathcal A;\psi)\triangleq\max_{\theta\in\mathcal A}|\JH(\theta)-\JA(\theta;\psi)|$. For a state variable $v$ and a game date $t$, the relative gap is $|v_{\mathrm A}(t)-v_{\mathrm H}(t)|/\max(|v_{\mathrm H}(t)|,\epsilon_0)$ with $\epsilon_0>0$ a fixed floor.
 \end{definition}
 
 \begin{definition}[Intrinsic noise]\label{def:noise}
@@ -337,11 +337,11 @@ Proposition~\ref{prop:select}(i) applied to $\JA$ gives $\JA(\hat\theta)\ge\max_
 
 \begin{definition}[Residual and calibration]\label{def:resid}
 For a scenario $k$ with control sequence $u^{(k)}_{0:T}$ played in both systems, the residual at date $t$ is
-$r^{(k)}_t(\psi)=x^{\mathrm A}_t(u^{(k)}_{0:t};\psi)-x^{\mathrm H}_t(u^{(k)}_{0:t})$. For a positive-definite weight $W$, the calibration estimator is
+$r^{(k)}_t(\psi)\triangleq x^{\mathrm A}_t(u^{(k)}_{0:t};\psi)-x^{\mathrm H}_t(u^{(k)}_{0:t})$. For a positive-definite weight $W$, the calibration estimator is
 \[
 \hat\psi=\arg\min_{\psi\in\Psi}\sum_{k=1}^{K}\sum_{t\in\mathcal T}\bigl\|r^{(k)}_t(\psi)\bigr\|_W^2 ,
 \]
-minimized without derivatives by Powell's method \citep{powell1964}. A residual that vanishes under $\hat\psi$ is \emph{parametric}; a residual that persists is a \emph{structural discrepancy} $\varsigma(x,u)=f_{\mathrm H}(x,u)-f_{\mathrm A}(x,u;\hat\psi)$, in the sense of \citet{kennedy2001}.
+minimized without derivatives by Powell's method \citep{powell1964}. A residual that vanishes under $\hat\psi$ is \emph{parametric}; a residual that persists is a \emph{structural discrepancy} $\varsigma(x,u)\triangleq f_{\mathrm H}(x,u)-f_{\mathrm A}(x,u;\hat\psi)$, in the sense of \citet{kennedy2001}.
 \end{definition}
 
 \begin{definition}[Metamorphic agreement]\label{def:meta}
@@ -354,7 +354,7 @@ Running one input in two implementations and comparing the outputs is differenti
 
 \begin{definition}[Randomized robust value]\label{def:rob}
 Let $P_\psi$ be a distribution on $\Psi$ centred at $\hat\psi$, as in domain randomization \citep{tobin2017}, adapted from real rollouts as in \citet{chebotar2019}. For $\alpha_{\mathrm c}\in(0,1]$ the robust value of $\theta$ is
-$J_{\mathrm{rob}}(\theta)=\CVaR_{\alpha_{\mathrm c}}\bigl(\JA(\theta;\Psi)\bigr)$ with $\Psi\sim P_\psi$.
+$J_{\mathrm{rob}}(\theta)\triangleq\CVaR_{\alpha_{\mathrm c}}\bigl(\JA(\theta;\Psi)\bigr)$ with $\Psi\sim P_\psi$.
 \end{definition}
 
 \begin{proposition}[Robust value bounds]\label{prop:rob}
@@ -438,7 +438,7 @@ The method has two sets of parameters of different nature that must both be gene
 \noindent Any numeric constant of the game files is a candidate entry; the registry is enlarged by adding entries, never by changing the meaning of existing ones.
 
 \begin{definition}[Sensitivity and information matrix]\label{def:sens}
-Let $r(\psi)\in\mathbb R^N$ stack the residuals of Definition~\ref{def:resid} over scenarios, dates and variables, $W\succ0$ a weight matrix, and $L(\psi)=\|r(\psi)\|_W^2$. The sensitivity is $S(\psi)=\partial r/\partial\psi\in\mathbb R^{N\times|J|}$ and the Gauss--Newton matrix is $H(\psi)=S^{\top}WS$.
+Let $r(\psi)\in\mathbb R^N$ stack the residuals of Definition~\ref{def:resid} over scenarios, dates and variables, $W\succ0$ a weight matrix, and $L(\psi)\triangleq\|r(\psi)\|_W^2$. The sensitivity is $S(\psi)\triangleq\partial r/\partial\psi\in\mathbb R^{N\times|J|}$ and the Gauss--Newton matrix is $H(\psi)\triangleq S^{\top}WS$.
 \end{definition}
 
 \begin{proposition}[Identifiability]\label{prop:ident}
@@ -490,11 +490,11 @@ A \emph{decision schema} $\mathcal S$ is a set of typed slots extracted from the
 \noindent A rule of reaction (a law that changes when a measured stress crosses a threshold) is a slot whose value is a threshold with a date-dependent availability, so closed-loop policies belong to $\Pi(\mathcal S)$.
 
 \begin{definition}[Historical policy and novelty]\label{def:novelty}
-The historical policy $\theta_{\mathrm{hist}}$ is the assignment recorded in the game's own history files. For a distance $d_s$ on each slot domain (discrete $0/1$, interval absolute difference rescaled to $[0,1]$), the \emph{novelty} of $\theta$ is $\nu(\theta)=\sum_{s}d_s(\theta_s,\theta_{\mathrm{hist},s})$. A policy is an \emph{innovation} if $\nu(\theta)>0$.
+The historical policy $\theta_{\mathrm{hist}}$ is the assignment recorded in the game's own history files. For a distance $d_s$ on each slot domain (discrete $0/1$, interval absolute difference rescaled to $[0,1]$), the \emph{novelty} of $\theta$ is $\nu(\theta)\triangleq\sum_{s}d_s(\theta_s,\theta_{\mathrm{hist},s})$. A policy is an \emph{innovation} if $\nu(\theta)>0$.
 \end{definition}
 
 \begin{definition}[Nested strategy spaces]\label{def:unfreeze}
-A chain $\mathcal S_0\subset\mathcal S_1\subset\cdots$ of sets of \emph{free} slots, all others fixed at their historical value, defines $\Pi_k=\{\theta:\theta_s=\theta_{\mathrm{hist},s}\ \forall s\notin\mathcal S_k\}$. Then $\Pi_0=\{\theta_{\mathrm{hist}}\}$ when $\mathcal S_0=\emptyset$, and $\Pi_k\subset\Pi_{k+1}$.
+A chain $\mathcal S_0\subset\mathcal S_1\subset\cdots$ of sets of \emph{free} slots, all others fixed at their historical value, defines $\Pi_k\triangleq\{\theta:\theta_s=\theta_{\mathrm{hist},s}\ \forall s\notin\mathcal S_k\}$. Then $\Pi_0=\{\theta_{\mathrm{hist}}\}$ when $\mathcal S_0=\emptyset$, and $\Pi_k\subset\Pi_{k+1}$.
 \end{definition}
 
 \begin{proposition}[Unfreezing slots]\label{prop:unfreeze}
@@ -637,7 +637,7 @@ Checkpoint equality requires that every source of randomness belongs to the save
 Let $\omega$ be fixed. Iterations $k=0,1,\dots$ perform:
 \begin{enumerate}
 \item \emph{Optimization} (loop B3). In Athena with parameter $\hat\psi_k$ and space $\Pi_{j(k)}$, produce a set $\mathcal C_k$ of candidates by a funnel (Definition~\ref{def:funnel}) or by a checkpointed tree (Remark~\ref{rem:treeplace}), which are interchangeable here, and the estimate $\hat\theta_k$.
-\item \emph{Audit} (loop B2). Choose a portfolio $\mathcal U_k$ containing $\hat\theta_k$ and candidates maximizing $\hat J_{\mathrm A}(\theta)+\hat\zeta(\theta)$ with $\hat\zeta(\theta)=\zeta_{\mathrm{scale}}\min_{\theta'\in\mathcal A_k}\|v(\theta)-v(\theta')\|_2$, where $v$ encodes a policy as a vector and $\mathcal A_k$ is the set already audited; play each element in the game and compute residuals (Definition~\ref{def:resid}).
+\item \emph{Audit} (loop B2). Choose a portfolio $\mathcal U_k$ containing $\hat\theta_k$ and candidates maximizing $\hat J_{\mathrm A}(\theta)+\hat\zeta(\theta)$ with $\hat\zeta(\theta)\triangleq\zeta_{\mathrm{scale}}\min_{\theta'\in\mathcal A_k}\|v(\theta)-v(\theta')\|_2$, where $v$ encodes a policy as a vector and $\mathcal A_k$ is the set already audited; play each element in the game and compute residuals (Definition~\ref{def:resid}).
 \item \emph{Repair} (loop B1). Fix in the code of Athena every structural residual larger than the noise $\sigma_{\mathrm H},\sigma_{\mathrm A}$ (Definition~\ref{def:noise}); only then re-estimate $\hat\psi_{k+1}$ and $P_\psi$ (Definition~\ref{def:resid}, \ref{def:rob}).
 \end{enumerate}
 \end{procedure}
@@ -890,7 +890,7 @@ Let $(\Theta,d)$ be a compact metric space of policies and $\Psi$ the parameter 
 \begin{itemize}
 \item[(R)] \emph{Realizability up to $\nu$.} There is $\psi^\star\in\Psi$ with $\sup_{\theta\in\Theta}|J_{\mathrm H}(\theta)-J_{\mathrm A}(\theta;\psi^\star)|\le\nu$, with $\nu\ge0$.
 \item[(L)] \emph{Regularity in the policy.} $J_{\mathrm H}$ is $L_{\mathrm H}$-Lipschitz on $(\Theta,d)$ and $J_{\mathrm A}(\cdot;\psi)$ is $L_{\mathrm A}$-Lipschitz for every $\psi\in\Psi$.
-\item[(A)] \emph{Audit coverage.} At iteration $k$ the audited set $\mathcal A_k\subset\Theta$ has $N_k$ elements and fill distance $h_k=\sup_{\theta\in\Theta}\min_{a\in\mathcal A_k}d(\theta,a)$.
+\item[(A)] \emph{Audit coverage.} At iteration $k$ the audited set $\mathcal A_k\subset\Theta$ has $N_k$ elements and fill distance $h_k\triangleq\sup_{\theta\in\Theta}\min_{a\in\mathcal A_k}d(\theta,a)$.
 \item[(E)] \emph{Audit accuracy.} Each $a\in\mathcal A_k$ is played $n_k\ge\ln(2N_k/\delta)/(2t_k^2)$ times in the game, giving an estimate $\hat J_{\mathrm H}(a)$ of the mean; $J_{\mathrm A}(\cdot;\psi)$ is treated as exactly known (its own Monte Carlo error is of the same form and is added to $t_k$ when it is not negligible).
 \end{itemize}
 \end{assumption}
@@ -904,7 +904,7 @@ J_{\mathrm A}(\hat\theta_k;\hat\psi_k)\ge\sup_{\Theta}J_{\mathrm A}(\cdot;\hat\p
 \]
 Then with probability at least $1-\delta$:
 \begin{enumerate}
-\item[(i)] $\displaystyle\sup_{\theta\in\Theta}\bigl|J_{\mathrm H}(\theta)-J_{\mathrm A}(\theta;\hat\psi_k)\bigr|\le\nu+2t_k+(L_{\mathrm H}+L_{\mathrm A})\,h_k=:\delta_k$;
+\item[(i)] $\displaystyle\sup_{\theta\in\Theta}\bigl|J_{\mathrm H}(\theta)-J_{\mathrm A}(\theta;\hat\psi_k)\bigr|\le\nu+2t_k+(L_{\mathrm H}+L_{\mathrm A})\,h_k\triangleq\delta_k$;
 \item[(ii)] $\displaystyle J_{\mathrm H}(\hat\theta_k)\ge\sup_{\Theta}J_{\mathrm H}-2\delta_k-\varepsilon_k$.
 \end{enumerate}
 If $t_k\to0$, $h_k\to0$ and $\varepsilon_k\to0$, then $\limsup_k\bigl(\sup_\Theta J_{\mathrm H}-J_{\mathrm H}(\hat\theta_k)\bigr)\le2\nu$; if $\nu=0$ the policy found in the simulator is optimal in the game in the limit.
@@ -926,7 +926,7 @@ which is at most $L_{\mathrm H}h_k+(\nu+2t_k)+L_{\mathrm A}h_k$ by (L). This is 
 \end{remark}
 
 \subsection{General properties of the black-box scheme: accuracy of each fit, rate, identifiability, certificate}\label{sec:blackbox}
-Nothing in Theorem~\ref{thm:conv} is specific to the game. Let $f_{\mathrm H}$ be \emph{any} black box that returns scores in $[0,1]$, $f_{\mathrm A}(\cdot;\psi)$ \emph{any} family of cheap models of it, and $(\Theta,d)$ any compact metric space of inputs; $J_{\mathrm H}$, $J_{\mathrm A}$ are the mean values of Section~\ref{sec:setting}. The three results below state, in this general setting, (1) how accurate the model is \emph{after each fit}, whatever the fitting criterion, (2) how fast that accuracy can improve with the number of black-box evaluations, and (3) when the fitted parameter itself converges. A fourth gives a computable certificate on the policy returned. Write $\Delta_\psi(\theta)=J_{\mathrm H}(\theta)-J_{\mathrm A}(\theta;\psi)$ for the \emph{discrepancy}, $L_\Delta(\psi)$ for its Lipschitz constant (so $L_\Delta\le L_{\mathrm H}+L_{\mathrm A}$ under (L), and often much less, since what $f_{\mathrm A}$ reproduces correctly cancels in $\Delta_\psi$), and $\rho_k(\psi)=\max_{a\in\mathcal A_k}|\hat J_{\mathrm H}(a)-J_{\mathrm A}(a;\psi)|$ for the \emph{audited residual} of a candidate $\psi$, which is observed.
+Nothing in Theorem~\ref{thm:conv} is specific to the game. Let $f_{\mathrm H}$ be \emph{any} black box that returns scores in $[0,1]$, $f_{\mathrm A}(\cdot;\psi)$ \emph{any} family of cheap models of it, and $(\Theta,d)$ any compact metric space of inputs; $J_{\mathrm H}$, $J_{\mathrm A}$ are the mean values of Section~\ref{sec:setting}. The three results below state, in this general setting, (1) how accurate the model is \emph{after each fit}, whatever the fitting criterion, (2) how fast that accuracy can improve with the number of black-box evaluations, and (3) when the fitted parameter itself converges. A fourth gives a computable certificate on the policy returned. Write $\Delta_\psi(\theta)\triangleq J_{\mathrm H}(\theta)-J_{\mathrm A}(\theta;\psi)$ for the \emph{discrepancy}, $L_\Delta(\psi)$ for its Lipschitz constant (so $L_\Delta\le L_{\mathrm H}+L_{\mathrm A}$ under (L), and often much less, since what $f_{\mathrm A}$ reproduces correctly cancels in $\Delta_\psi$), and $\rho_k(\psi)\triangleq\max_{a\in\mathcal A_k}|\hat J_{\mathrm H}(a)-J_{\mathrm A}(a;\psi)|$ for the \emph{audited residual} of a candidate $\psi$, which is observed.
 
 \begin{proposition}[Accuracy after each fit]\label{prop:fit}
 Let $\mathcal A_k$ satisfy (A) and (E) of Assumption~\ref{ass:conv}, and let $\hat\psi$ be \emph{any} parameter, however it was obtained (worst-case fit, least squares, penalized fit). With probability at least $1-\delta$,
@@ -965,7 +965,7 @@ As in the proof of Proposition~\ref{prop:fit}, $\rho_k(\hat\psi_k)\le\rho_k(\psi
 \begin{proposition}[Certificate on the returned policy]\label{prop:cert}
 Under the hypotheses of Theorem~\ref{thm:conv}, if the returned policy $\hat\theta_k$ is itself audited ($\hat\theta_k\in\mathcal A_k$), then with probability at least $1-\delta$
 \[
-\sup_\Theta J_{\mathrm H}-J_{\mathrm H}(\hat\theta_k)\ \le\ \varepsilon_k+\rho_k(\hat\psi_k)+t_k+\delta_k=:\mathrm{gap}_k .
+\sup_\Theta J_{\mathrm H}-J_{\mathrm H}(\hat\theta_k)\ \le\ \varepsilon_k+\rho_k(\hat\psi_k)+t_k+\delta_k\triangleq\mathrm{gap}_k .
 \]
 \end{proposition}
 \begin{proof}
