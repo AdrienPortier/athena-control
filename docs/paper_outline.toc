@@ -5,40 +5,40 @@
 \contentsline {paragraph}{Observation.}{5}{section*.5}%
 \contentsline {paragraph}{Running test case.}{5}{section*.6}%
 \contentsline {section}{\numberline {2}From the simulator to the game}{6}{section.2}%
-\contentsline {section}{\numberline {3}Adjusting the simulator}{9}{section.3}%
-\contentsline {section}{\numberline {4}Searching policies in Athena}{14}{section.4}%
-\contentsline {paragraph}{Random cut dates.}{16}{section*.16}%
-\contentsline {section}{\numberline {5}The two loops and their guarantee}{17}{section.5}%
-\contentsline {paragraph}{The loop in plain words.}{18}{section*.18}%
-\contentsline {section}{\numberline {6}Opposing players}{23}{section.6}%
+\contentsline {section}{\numberline {3}Adjusting the simulator}{10}{section.3}%
+\contentsline {section}{\numberline {4}Searching policies in Athena}{15}{section.4}%
+\contentsline {paragraph}{Random cut dates.}{17}{section*.16}%
+\contentsline {section}{\numberline {5}The two loops and their guarantee}{18}{section.5}%
+\contentsline {paragraph}{The loop in plain words.}{19}{section*.18}%
+\contentsline {section}{\numberline {6}Opposing players}{24}{section.6}%
 \contentsline {section}{\numberline {7}Experiments}{25}{section.7}%
 \contentsline {subsection}{\numberline {7.1}A small two-phase game, followed step by step}{25}{subsection.7.1}%
-\contentsline {paragraph}{The game and the simulator, and why they are chosen so.}{25}{section*.24}%
-\contentsline {paragraph}{A run, step by step.}{26}{section*.25}%
-\contentsline {paragraph}{Extending the domain of the parameters.}{26}{section*.26}%
-\contentsline {subsubsection}{\numberline {7.1.1}Calibration: convergence, criteria, bound and audits}{26}{subsubsection.7.1.1}%
-\contentsline {paragraph}{Experiment 1: convergence from neutral parameters.}{26}{section*.27}%
-\contentsline {paragraph}{Experiment 2: the three calibration criteria.}{28}{section*.28}%
+\contentsline {paragraph}{The game and the simulator, and why they are chosen so.}{26}{section*.24}%
+\contentsline {paragraph}{A run, step by step.}{27}{section*.25}%
+\contentsline {paragraph}{Extending the domain of the parameters.}{27}{section*.26}%
+\contentsline {subsubsection}{\numberline {7.1.1}Calibration: convergence, criteria, bound and audits}{27}{subsubsection.7.1.1}%
+\contentsline {paragraph}{Experiment 1: convergence from neutral parameters.}{27}{section*.27}%
+\contentsline {paragraph}{Experiment 2: the three calibration criteria.}{27}{section*.28}%
 \contentsline {paragraph}{Experiment 3: the measured error against the bound.}{29}{section*.29}%
-\contentsline {paragraph}{Experiment 4: more games per audit.}{29}{section*.30}%
-\contentsline {paragraph}{Experiment 5: the rate in the number of games.}{29}{section*.31}%
-\contentsline {paragraph}{Experiment 6: how to split the games of an iteration.}{31}{section*.32}%
+\contentsline {paragraph}{Experiment 4: more games per audit.}{31}{section*.30}%
+\contentsline {paragraph}{Experiment 5: the rate in the number of games.}{31}{section*.31}%
+\contentsline {paragraph}{Experiment 6: how to split the games of an iteration.}{32}{section*.32}%
 \contentsline {paragraph}{Experiment 7: audits cut at a shorter date.}{32}{section*.33}%
-\contentsline {paragraph}{Experiment 8: paired comparisons.}{32}{section*.34}%
+\contentsline {paragraph}{Experiment 8: paired comparisons.}{33}{section*.34}%
 \contentsline {paragraph}{Experiment 9: paired audits inside the loop.}{33}{section*.35}%
-\contentsline {paragraph}{Experiment 10: where to place the exploration audits.}{34}{section*.36}%
-\contentsline {paragraph}{Experiment 11: calibration by duels.}{35}{section*.37}%
-\contentsline {subsubsection}{\numberline {7.1.2}Extension: a mechanism missing from Athena}{36}{subsubsection.7.1.2}%
-\contentsline {paragraph}{Experiment 12: a missing mechanism.}{36}{section*.38}%
-\contentsline {paragraph}{Experiment 13: step 4 triggered by the loop itself.}{37}{section*.39}%
+\contentsline {paragraph}{Experiment 10: where to place the exploration audits.}{35}{section*.36}%
+\contentsline {paragraph}{Experiment 11: calibration by duels.}{36}{section*.37}%
+\contentsline {subsubsection}{\numberline {7.1.2}Extension: a mechanism missing from Athena}{37}{subsubsection.7.1.2}%
+\contentsline {paragraph}{Experiment 12: a missing mechanism.}{37}{section*.38}%
+\contentsline {paragraph}{Experiment 13: step 4 triggered by the loop itself.}{38}{section*.39}%
 \contentsline {subsubsection}{\numberline {7.1.3}Search: the loop against direct search, and the tree}{40}{subsubsection.7.1.3}%
 \contentsline {paragraph}{Experiment 14: the loop against searching the game directly.}{40}{section*.40}%
-\contentsline {paragraph}{Experiment 15: random cut dates of the tree.}{40}{section*.41}%
-\contentsline {subsubsection}{\numberline {7.1.4}Opponents}{42}{subsubsection.7.1.4}%
-\contentsline {paragraph}{Experiment 16: an opponent of uncertain behaviour.}{42}{section*.42}%
-\contentsline {subsection}{\numberline {7.2}Synthetic control game}{43}{subsection.7.2}%
+\contentsline {paragraph}{Experiment 15: random cut dates of the tree.}{41}{section*.41}%
+\contentsline {subsubsection}{\numberline {7.1.4}Opponents}{43}{subsubsection.7.1.4}%
+\contentsline {paragraph}{Experiment 16: an opponent of uncertain behaviour.}{43}{section*.42}%
+\contentsline {subsection}{\numberline {7.2}Synthetic control game}{44}{subsection.7.2}%
 \contentsline {subsection}{\numberline {7.3}Generic black box}{45}{subsection.7.3}%
-\contentsline {subsection}{\numberline {7.4}Checks of the code}{49}{subsection.7.4}%
+\contentsline {subsection}{\numberline {7.4}Checks of the code}{50}{subsection.7.4}%
 \contentsline {section}{\numberline {8}Discussion}{50}{section.8}%
 \contentsline {paragraph}{What is established and what is not.}{50}{section*.43}%
 \contentsline {subsection}{\numberline {8.1}Other war games}{52}{subsection.8.1}%
