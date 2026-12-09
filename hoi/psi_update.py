@@ -107,3 +107,61 @@ def rank_discrepancy(j_h, j_a):
         if m.any():
             best = max(best, float((h[i] - h[m]).max()))
     return max(best, 0.0) / 2.0
+
+
+def rank_loss(j_h, j_a, margin: float = 0.0) -> float:
+    """Substitut convexe de l'écart de rang : somme, sur les couples (a, b) dont le jeu classe a au-dessus de b de plus de `margin`,
+    de l'écart de valeur du jeu multiplié par le défaut de classement de Athena, max(0, J_A(b) - J_A(a))."""
+    h = np.asarray(j_h, float); a = np.asarray(j_a, float)
+    gap = h[:, None] - h[None, :]
+    inv = np.maximum(a[None, :] - a[:, None], 0.0)
+    return float(np.sum(np.where(gap > margin, gap * inv, 0.0)))
+
+
+def affine_rank(audits: Sequence[dict], jh: Sequence[float], psi: dict, ja_many: Callable, keys: Sequence[str],
+                bounds: tuple = (0.5, 2.0), h: float = 0.15, rho: float = 0.3, margin: float = 0.0, mu: float = 1e-4,
+                max_halvings: int = 4) -> tuple[dict, dict]:
+    """Calibration par le rang (critère de rang de la section « Adjusting the simulator ») : même procédure locale que affine_minimax,
+    mais on minimise le substitut convexe `rank_loss` du modèle affine, qui ne dépend que du classement des audits :
+    min_{d,s>=0}  Σ_p gap_p s_p + mu Σ|d|   sous  modèle_b(d) - modèle_a(d) <= s_p  pour chaque couple p = (a, b), gap_p = Ĵ_H(a) - Ĵ_H(b) > margin,
+    ‖d‖∞ <= rho et les bornes ; programme linéaire exact. Vérification par re-simulation : la perte de rang réelle doit baisser, sinon rho / 2."""
+    x0 = np.array([psi[k] for k in keys], float)
+    m = len(keys)
+    jh = np.asarray(jh, float)
+    design = [x0] + [x0 + s * h * np.eye(m)[j] for j in range(m) for s in (1.0, -1.0)]
+    vals = np.array([ja_many(audits, dict(zip(keys, x))) for x in design]).T
+    A = np.c_[np.ones(len(design)), np.array(design) - x0]
+    coef = np.linalg.lstsq(A, vals.T, rcond=None)[0].T          # (n_audits, 1 + m)
+    n_sim = len(design) * len(audits)
+    pairs = [(i, j) for i in range(len(jh)) for j in range(len(jh)) if jh[i] - jh[j] > margin]
+    before = rank_loss(jh, vals[:, 0], margin)
+    best, best_loss, r = x0, before, rho
+    if pairs:
+        P = len(pairs)
+        gaps = np.array([jh[i] - jh[j] for i, j in pairs])
+        G = np.array([coef[j, 1:] - coef[i, 1:] for i, j in pairs])            # pente de (modèle_b - modèle_a)
+        c0 = np.array([coef[j, 0] - coef[i, 0] for i, j in pairs])
+        for _ in range(max_halvings + 1):
+            lo = np.maximum(x0 - r, bounds[0]) - x0
+            hi = np.minimum(x0 + r, bounds[1]) - x0
+            # variables : d (m), t (m, >= |d|), s (P)
+            cost = np.r_[np.zeros(m), mu * np.ones(m), gaps]
+            Aub = np.r_[np.c_[G, np.zeros((P, m)), -np.eye(P)],
+                        np.c_[np.eye(m), -np.eye(m), np.zeros((m, P))],
+                        np.c_[-np.eye(m), -np.eye(m), np.zeros((m, P))]]
+            bub = np.r_[-c0, np.zeros(2 * m)]
+            res = linprog(cost, A_ub=Aub, b_ub=bub, bounds=[(lo[j], hi[j]) for j in range(m)] + [(0, None)] * (m + P), method="highs")
+            if not res.success:
+                r /= 2.0; continue
+            cand = x0 + res.x[:m]
+            ja_c = np.asarray(ja_many(audits, dict(zip(keys, cand))), float)
+            n_sim += len(audits)
+            loss = rank_loss(jh, ja_c, margin)
+            if loss < best_loss:
+                best, best_loss = cand, loss
+                break
+            r /= 2.0
+    ja_b = np.asarray(ja_many(audits, dict(zip(keys, best))), float)
+    info = dict(objective_before=before, objective_after=best_loss, radius=r, n_sim=n_sim,
+                residual_after=audited_residual(jh, ja_b), delta_rank_after=rank_discrepancy(jh, ja_b))
+    return dict(zip(keys, map(float, best))), info

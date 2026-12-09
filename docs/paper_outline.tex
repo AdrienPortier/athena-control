@@ -729,6 +729,8 @@ $D$ & $\nu$ & $\|\hat\psi-\psi^\star\|_\infty$ & sup discrepancy & regret & regr
 
 \emph{Harder black box.} A second mode, an interaction between coordinates, a sawtooth model error of amplitude $2\nu$, noise growing when the score is low, and a nonlinear dependence on $\psi$. With $D=6$ ($12$ iterations, $8$ repetitions, $3600$ games) the simulator cannot be calibrated (estimates reach the bounds, discrepancy $0.3$), yet the loop returns a policy with regret $0.063$ (worst case) and $0.020$ (penalized) against $0.200$ without calibration and $0.066$ for direct search: the audits correct the ranking where it matters, not the values, which is the situation of Theorem~\ref{thm:rank}. For $D=12$ the regrets are negative because the reference optimum is a local maximum of a multimodal function and not comparable with the smooth case. The certified quantities are vacuous there, so conclusions rest on direct audits of the policy.
 
+\emph{Calibration by rank.} The rank criterion of Section~\ref{sec:fit} (a linear program over the pairs of audits that the game orders, minimizing the ordering defect of Athena weighted by the game's gap) was run on both black boxes: $D=3$ and $6$, $\nu=0$ and $0.05$, $6$ iterations, $50$ games per audit, $10$ repetitions each, against the worst-case criterion on the same seeds. On the easy black box the regret is equal or slightly lower ($0.000$--$0.001$ against $0.002$--$0.004$ at $\nu=0$; $0.027$ against $0.030$--$0.032$ at $\nu=0.05$, means), while the sup discrepancy is about three times larger ($0.15$--$0.26$ against $0.04$--$0.12$), as expected from a criterion that ignores values. On the harder black box the rank criterion is worse on both quantities (regret $0.12$--$0.14$ against $0.06$--$0.11$; sup discrepancy $0.47$--$0.53$ against $0.30$--$0.38$). With $10$ repetitions the easy-case difference in regret is within the spread of the runs, so the data show no gain from calibrating by rank, and a loss on the harder box; they do not show it is useless.
+
 \subsection{Checks of the code}\label{sec:checks}
 \begin{table}[htbp]\centering\small
 \begin{tabular}{@{}p{3.3cm}p{5.2cm}p{6.2cm}@{}}
@@ -758,8 +760,9 @@ Loss $\le2\delta_{\mathrm{rank}}$, closed form, finite-sample certificate & prov
 Convergence to $2\nu$, bound at each finite $k$, accuracy of each fit & proved under H1--H4; H1--H4 not checked for the real game & Sec.~\ref{sec:loop}\tabularnewline
 Calibration recovers hidden constants; predicts unaudited policies $3$--$6\times$ better & observed on the synthetic control game ($\nu=0$) & Sec.~\ref{sec:planted}\tabularnewline
 Certificate is correct but vacuous at the budgets used & observed & Sec.~\ref{sec:generic}\tabularnewline
+Calibration by rank & run on both black boxes: no gain over the worst-case criterion on the easy one, worse on the harder one (10 repetitions) & Sec.~\ref{sec:generic}\tabularnewline
 Penalty scale explains the penalized runs & partly: with the measured noise, prediction error as in run 1, civilian speed $0.085$ off & Sec.~\ref{sec:planted}\tabularnewline
-Calibration by rank; random cut dates; tree against flat search; $\nu>0$ on the engine & specified, not run & Secs.~\ref{sec:fit}, \ref{sec:search}\tabularnewline
+Random cut dates; tree against flat search; $\nu>0$ on the engine & specified, not run & Secs.~\ref{sec:fit}, \ref{sec:search}\tabularnewline
 Athena resembles the real game & not established; needs audits in the game & Appendix~\ref{app:earlier}\tabularnewline
 \bottomrule
 \end{tabular}

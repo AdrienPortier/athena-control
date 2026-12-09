@@ -32,6 +32,10 @@ def run_one(D, nu, rep, iters, games, portfolio=6, crit="minimax", sigma_prior=0
         return [top], top
 
     def calibrate(audits, jh, psi):
+        if crit == "rank":
+            from hoi.psi_update import affine_rank
+            new, info = affine_rank(audits, jh, psi, ja_many, KEYS, bounds=(0.4, 2.2))
+            return new
         if crit == "ridge":
             lam = (sd ** 2 / games) / sigma_prior ** 2          # λ = s²/σ_π² (Déf. « Penalized calibration »), s² = variance d'une moyenne de `games` parties
             new, info = affine_ridge(audits, jh, psi, ja_many, KEYS, bounds=(0.4, 2.2), lam=lam)

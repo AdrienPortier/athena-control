@@ -73,3 +73,7 @@ Aucun calcul lourd ; le run en cours (écart type mesuré) peut finir pendant ce
 2. **Vidéo** : voix off sur animations (C1) ou face caméra (C2).
 3. **Ce qu'on montre du jeu** : rien du jeu lui-même (proposé), ou aussi des replays d'Athena étiquetés « simulateur ».
 4. **LinkedIn** : carrousel (proposé) ou vidéo courte.
+
+
+## Décision du 9 déc. : vidéo abandonnée
+V5 (animations restantes) et V6 (montage voix) sont abandonnés à la demande d'Adrien (trop compliqué). Les trois scènes déjà produites restent dans docs/social/video/ sans suite. Les visuels conservés : image d'en-tête, GIF, carrousel, résumé d'une page. Le travail se concentre sur le papier.
