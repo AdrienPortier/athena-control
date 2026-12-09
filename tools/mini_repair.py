@@ -11,7 +11,7 @@ STAR = np.array([1.8, 2.0, 1.8]); SD = 0.05; NG = 20; IT = 12; SH = SD / np.sqrt
 def game(u, kt): return float(_run(u, 0.6 * STAR[0], 0.2 * STAR[1], 2.0 * STAR[2], kappa=kt))
 def sim(u, p): return float(_run(np.asarray(u), 0.6 * p["p1"], 0.2 * p["p2"], 2.0 * p["p3"], kappa=0.2 * p.get("p4", 0.0), R=0.5 * p.get("p5", 1.0)))
 THR = None
-NAME = os.environ.get("NAME", "corr"); TRIG = os.environ.get("TRIG", "fit")
+NAME = os.environ.get("NAME", "corr"); TRIG = os.environ.get("TRIG", "fit"); TSTART = int(os.environ.get("TSTART", 3))
 def run(args):
     kt, mode, seed = args[:3]; thr = args[3] if len(args) > 3 else None
     r = np.random.default_rng(seed); psi = dict(p1=1.0, p2=1.0, p3=1.0, p4=0.0, p5=1.0); keys = ["p1", "p2", "p3"]
@@ -28,14 +28,14 @@ def run(args):
                 jh.append(game(u, kt) + SH * r.normal())
         new, _ = affine_minimax(aud, np.array(jh), psi, many, keys, bounds=(0.0, 2.2)); psi = {**psi, **new}
         res = np.array(jh) - np.array([sim(u, psi) for u in aud]); N = len(aud); ratio = float(np.mean(res ** 2) / SH ** 2)
-        if TRIG == "cv" and k >= 3:   # résidus hors échantillon (3 plis) rapportés à la variance observée d'une moyenne d'audit
+        if TRIG == "cv" and k >= TSTART:   # résidus hors échantillon (3 plis) rapportés à la variance observée d'une moyenne d'audit
             A_ = np.array(aud); J_ = np.array(jh); fold = np.arange(N) % 3; e = np.zeros(N)
             for f in range(3):
                 tr = fold != f
                 nw, _ = affine_minimax(list(A_[tr]), J_[tr], psi, many, keys, bounds=(0.0, 2.2)); q = {**psi, **nw}
                 e[~tr] = J_[~tr] - np.array([sim(u, q) for u in A_[~tr]])
             ratio = float(np.mean(e ** 2) / (np.mean(s2) / NG))
-        if mode == "auto" and freed is None and k >= 3:
+        if mode == "auto" and freed is None and k >= TSTART:
             hits = hits + 1 if ratio > (thr[k] if thr is not None else 1 + 2 * np.sqrt(2 / N)) else 0
             if hits >= 2:
                 sc = {}
@@ -67,7 +67,7 @@ if __name__ == "__main__" and os.environ.get("CAL") == "1":
         print(f"kt={kt}: freed {sum(f is not None for f in fr)}/{len(fr)}; psi4 {sum(f is not None and f[0]=='p4' for f in fr)}; when {[f[1] for f in fr if f]}; err last {np.median([x['rows'][-1]['err'] for x in A]):.4f}; regret {np.median([x['rows'][-1]['regret'] for x in A]):.4f}")
 elif __name__ == "__main__" and NAME == "holdout":
     with Pool(4) as P: R = P.map(run, [(kt, "auto", s) for kt in (0.2, 0.0) for s in range(40)])
-    json.dump(R, open(f"output/mini/repair_holdout_{TRIG}.json", "w"))
+    json.dump(R, open(f"output/mini/repair_holdout_{TRIG}_{TSTART}.json", "w"))
     for kt in (0.2, 0.0):
         A = [x for x in R if x["kt"] == kt]; fr = [x["freed"] for x in A]
         print(f"kt={kt}: freed {sum(f is not None for f in fr)}/{len(fr)}; psi4 {sum(f is not None and f[0]=='p4' for f in fr)}; err last {np.median([x['rows'][-1]['err'] for x in A]):.4f}; regret {np.median([x['rows'][-1]['regret'] for x in A]):.4f}")

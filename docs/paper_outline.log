@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  9 DEC 2026 23:22
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  9 DEC 2026 23:23
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1383,7 +1383,7 @@ File: figures/randcut.png Graphic file (type png)
 Package pdftex.def Info: figures/randcut.png  used on input line 764.
 (pdftex.def)             Requested size: 455.24411pt x 174.18066pt.
  [37 <./figures/randcut.png>]
-<figures/mini_split.png, id=798, 794.97pt x 303.534pt>
+<figures/mini_split.png, id=797, 794.97pt x 303.534pt>
 File: figures/mini_split.png Graphic file (type png)
 <use figures/mini_split.png>
 Package pdftex.def Info: figures/mini_split.png  used on input line 770.
@@ -1412,17 +1412,17 @@ File: figures/mini_active.png Graphic file (type png)
 Package pdftex.def Info: figures/mini_active.png  used on input line 794.
 (pdftex.def)             Requested size: 455.24411pt x 139.82692pt.
 
-[41 <./figures/mini_duels.png> <./figures/mini_active.png>]
 Overfull \hbox (11.6076pt too wide) in paragraph at lines 802--814
  [][] 
  []
 
-<figures/r5_runs.png, id=855, 939.51pt x 332.442pt>
+[41 <./figures/mini_duels.png>]
+<figures/r5_runs.png, id=854, 939.51pt x 332.442pt>
 File: figures/r5_runs.png Graphic file (type png)
 <use figures/r5_runs.png>
 Package pdftex.def Info: figures/r5_runs.png  used on input line 821.
 (pdftex.def)             Requested size: 455.24411pt x 161.08707pt.
-[42] [43 <./figures/r5_runs.png>]
+ [42 <./figures/mini_active.png>] [43 <./figures/r5_runs.png>]
 <figures/generic_convergence.png, id=875, 1011.78pt x 578.16pt>
 File: figures/generic_convergence.png Graphic file (type png)
 <use figures/generic_convergence.png>
@@ -1440,8 +1440,7 @@ File: figures/cert_compare.png Graphic file (type png)
 <use figures/cert_compare.png>
 Package pdftex.def Info: figures/cert_compare.png  used on input line 862.
 (pdftex.def)             Requested size: 432.48051pt x 214.26212pt.
-
-[45 <./figures/certificate.png>] [46 <./figures/cert_compare.png>]
+ [45 <./figures/certificate.png>] [46 <./figures/cert_compare.png>]
 <figures/alloc.png, id=923, 794.97pt x 303.534pt>
 File: figures/alloc.png Graphic file (type png)
 <use figures/alloc.png>
@@ -1734,11 +1733,11 @@ Package rerunfilecheck Info: File `paper_outline.out' has not changed.
 Here is how much of TeX's memory you used:
  36282 strings out of 467441
  841183 string characters out of 5407591
- 1566780 words of memory out of 5000000
+ 1568780 words of memory out of 5000000
  64653 multiletter control sequences out of 15000+600000
  651282 words of font info for 98 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 92i,19n,94p,5276b,2274s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 92i,19n,94p,5780b,2274s stack positions out of 10000i,1000n,20000p,200000b,200000s
  <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx
 0800.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi60
 0\ecti0800.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec
@@ -1781,7 +1780,7 @@ cmsy8.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsf
 onts/cm/cmsy9.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/pub
 lic/amsfonts/symbols/msam10.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/f
 onts/type1/public/amsfonts/symbols/msbm10.pfb>
-Output written on paper_outline.pdf (78 pages, 4655122 bytes).
+Output written on paper_outline.pdf (78 pages, 4655810 bytes).
 PDF statistics:
  2289 PDF objects out of 2487 (max. 8388607)
  378 named destinations out of 1000 (max. 500000)
