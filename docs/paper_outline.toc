@@ -10,23 +10,23 @@
 \contentsline {paragraph}{Random cut dates.}{14}{section*.16}%
 \contentsline {section}{\numberline {6}The two loops and their guarantee}{15}{section.6}%
 \contentsline {section}{\numberline {7}Opposing players}{20}{section.7}%
-\contentsline {section}{\numberline {8}Experiments}{21}{section.8}%
-\contentsline {subsection}{\numberline {8.1}Synthetic control game}{21}{subsection.8.1}%
-\contentsline {subsection}{\numberline {8.2}Generic black box}{22}{subsection.8.2}%
+\contentsline {section}{\numberline {8}Experiments}{22}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Synthetic control game}{22}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Generic black box}{23}{subsection.8.2}%
 \contentsline {subsection}{\numberline {8.3}Checks of the code}{25}{subsection.8.3}%
-\contentsline {section}{\numberline {9}Discussion}{26}{section.9}%
-\contentsline {paragraph}{What is established and what is not.}{26}{section*.23}%
+\contentsline {section}{\numberline {9}Discussion}{25}{section.9}%
+\contentsline {paragraph}{What is established and what is not.}{25}{section*.23}%
 \contentsline {subsection}{\numberline {9.1}Other war games}{27}{subsection.9.1}%
 \contentsline {paragraph}{The class of problems.}{27}{section*.24}%
 \contentsline {paragraph}{Candidates.}{27}{section*.25}%
-\contentsline {paragraph}{What is game-independent and what is not.}{27}{section*.26}%
-\contentsline {paragraph}{Real conflicts are not a case of the method.}{27}{section*.27}%
+\contentsline {paragraph}{What is game-independent and what is not.}{28}{section*.26}%
+\contentsline {paragraph}{Real conflicts are not a case of the method.}{28}{section*.27}%
 \contentsline {subsection}{\numberline {9.2}Directions}{28}{subsection.9.2}%
 \contentsline {paragraph}{1. Spend the audits on the ranking.}{28}{section*.28}%
-\contentsline {paragraph}{2. Audit what the simulator underestimates.}{28}{section*.29}%
-\contentsline {paragraph}{3. Human limits as a constraint on the policy.}{28}{section*.30}%
-\contentsline {paragraph}{4. Adaptive opponents and exploitability.}{28}{section*.31}%
-\contentsline {paragraph}{5. Value of information and reliance on the scripted AI.}{28}{section*.32}%
+\contentsline {paragraph}{2. Audit what the simulator underestimates.}{29}{section*.29}%
+\contentsline {paragraph}{3. Human limits as a constraint on the policy.}{29}{section*.30}%
+\contentsline {paragraph}{4. Adaptive opponents and exploitability.}{29}{section*.31}%
+\contentsline {paragraph}{5. Value of information and reliance on the scripted AI.}{29}{section*.32}%
 \contentsline {section}{\numberline {A}Statistical complements}{30}{appendix.A}%
 \contentsline {section}{\numberline {B}The score of Germany, validation levels and optimum}{32}{appendix.B}%
 \contentsline {subsection}{\numberline {B.1}Validation levels}{34}{subsection.B.1}%

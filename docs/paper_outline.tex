@@ -83,7 +83,7 @@ A policy for a closed-source stochastic game is searched in a fast simulator tha
 \emph{Main results.}
 \begin{enumerate}
 \item[\textbf{A.}] \emph{Rank-invariant transfer} (Theorem~\ref{thm:rank}). The loss of the policy optimal in Athena is at most $2\delta_{\mathrm{rank}}$, where $\delta_{\mathrm{rank}}$ is the discrepancy between game and simulator up to any increasing change of scale of the simulator. It has a closed form (half the largest inversion between the two rankings), is at most the value discrepancy $\delta$ of the classical bound $2\delta$, and can be much smaller: a simulator that is wrong by a constant loses nothing.
-\item[\textbf{B.}] \emph{Certificate from noisy audits} (Proposition~\ref{prop:cert}, Corollary~\ref{cor:finite}). With $n$ games per audited policy, the loss is bounded, with probability $1-\delta$, by a quantity computed from the audits, of the form $2\hat\delta+4t+{}$(a covering term), with $t=\sqrt{\ln(2N/\delta)/(2n)}$. Its price is explicit: it is informative only for $n$ of the order of $10^2$ games per audit.
+\item[\textbf{B.}] \emph{Certificate from noisy audits} (Proposition~\ref{prop:cert}, Corollary~\ref{cor:finite}). With $n$ games per audited policy, the loss is bounded, with probability $1-\gamma$, by a quantity computed from the audits, of the form $2\hat\delta+4t+{}$(a covering term), with $t=\sqrt{\ln(2N/\gamma)/(2n)}$. Its price is explicit: it is informative only for $n$ of the order of $10^2$ games per audit.
 \item[\textbf{C.}] \emph{Convergence and its limits} (Theorem~\ref{thm:conv}, Propositions~\ref{prop:fit}--\ref{prop:rate}). Under realizability up to $\nu$, Lipschitz regularity, audit coverage and audit accuracy, the loss falls to $2\nu$ plus the terms of B. The covering term cannot be made small in the metric of the decision schema, which is mostly categorical, so the guarantee is in practice local to the audited policies; the rate in the number of audits is not observable.
 \item[\textbf{D.}] \emph{Method} (Sections~\ref{sec:fit}--\ref{sec:loop}). A calibration criterion (worst case, penalized, by rank), two search methods that propose candidates without biasing the reported value (a multi-fidelity funnel and a rollout-scored tree with random cut dates), a rule by which both parameter sets grow, and a treatment of opposing players by a covering error (Section~\ref{sec:adv}).
 \end{enumerate}
@@ -153,7 +153,7 @@ $\theta\in\Pi$, $\xi$ & policy; seed (all randomness of one game)\tabularnewline
 $Z\in[0,1]$, $J(\theta)$ & score of one game; value (mean score, with a weight $\eta$ on the worst quarter)\tabularnewline
 $\JH$, $\JA$ & value in the game; value in Athena\tabularnewline
 $\delta$, $\delta_{\mathrm{rank}}$ & value discrepancy; rank discrepancy (Section~\ref{sec:transfer})\tabularnewline
-$t$, $n$, $\delta$ in probabilities & accuracy of an estimate; games per policy; failure probability\tabularnewline
+$t$, $n$, $\gamma$ in probabilities & accuracy of an estimate; games per policy; failure probability\tabularnewline
 $\mathcal C$, $\mathcal A\subset\mathcal C$ & candidate policies; audited candidates (played in the game)\tabularnewline
 \bottomrule
 \end{tabular}
@@ -169,16 +169,16 @@ Throughout, $X_1,\dots,X_n\in[0,1]$ are the scores of $n$ independent games of o
 For every $t>0$, $\Pj[\,|\hat J-J|\ge t\,]\le 2e^{-2nt^2}$.
 \end{lemma}
 \begin{proposition}[Simultaneous accuracy of $K$ estimates]\label{prop:union}
-Let $\theta_1,\dots,\theta_K$ be policies, each estimated on $n$ independent games, and $\delta\in(0,1)$. If $n\ge \dfrac{\ln(2K/\delta)}{2t^2}$, then with probability at least $1-\delta$ every $\hat J(\theta_k)$ satisfies $|\hat J(\theta_k)-J(\theta_k)|<t$.
+Let $\theta_1,\dots,\theta_K$ be policies, each estimated on $n$ independent games, and $\gamma\in(0,1)$. If $n\ge \dfrac{\ln(2K/\gamma)}{2t^2}$, then with probability at least $1-\gamma$ every $\hat J(\theta_k)$ satisfies $|\hat J(\theta_k)-J(\theta_k)|<t$.
 \end{proposition}
 \begin{proof}
-By Lemma~\ref{lem:hoeffding}, each estimate fails with probability at most $2e^{-2nt^2}\le\delta/K$. The union bound over $k=1,\dots,K$ gives a total failure probability at most $\delta$.
+By Lemma~\ref{lem:hoeffding}, each estimate fails with probability at most $2e^{-2nt^2}\le\gamma/K$. The union bound over $k=1,\dots,K$ gives a total failure probability at most $\gamma$.
 \end{proof}
 
-Hence $n=\lceil\ln(2K/\delta)/(2t^2)\rceil$ games per policy give accuracy $t$ on $K$ policies at level $1-\delta$: halving $t$ multiplies $n$ by four, while multiplying $K$ by ten adds only $\ln 10/(2t^2)$ games. At $\delta=0.05$, $K=10$, $t=0.12$ this is $209$ games per policy; one game costs about $35$ minutes on the real engine for a full campaign and about $100$~s on the 1936-1937 window (Section~\ref{sec:status}), so certified statements are made on short windows or on few policies.
+Hence $n=\lceil\ln(2K/\gamma)/(2t^2)\rceil$ games per policy give accuracy $t$ on $K$ policies at level $1-\gamma$: halving $t$ multiplies $n$ by four, while multiplying $K$ by ten adds only $\ln 10/(2t^2)$ games. At $\gamma=0.05$, $K=10$, $t=0.12$ this is $209$ games per policy; one game costs about $35$ minutes on the real engine for a full campaign and about $100$~s on the 1936-1937 window (Section~\ref{sec:status}), so certified statements are made on short windows or on few policies.
 
 \begin{proposition}[Selection accuracy]\label{prop:select}
-Let $\hat\theta\in\arg\max_k\hat J(\theta_k)$ and suppose $|\hat J(\theta_k)-J(\theta_k)|<t$ for all $k$ (an event of probability at least $1-\delta$ under the hypothesis of Proposition~\ref{prop:union}). Put $J^\star\triangleq\max_kJ(\theta_k)$ and $\hat S\triangleq\{k:\hat J(\theta_k)\ge\max_j\hat J(\theta_j)-2t\}$. Then
+Let $\hat\theta\in\arg\max_k\hat J(\theta_k)$ and suppose $|\hat J(\theta_k)-J(\theta_k)|<t$ for all $k$ (an event of probability at least $1-\gamma$ under the hypothesis of Proposition~\ref{prop:union}). Put $J^\star\triangleq\max_kJ(\theta_k)$ and $\hat S\triangleq\{k:\hat J(\theta_k)\ge\max_j\hat J(\theta_j)-2t\}$. Then
 \begin{itemize}
 \item[(i)] $J(\hat\theta)\ge J^\star-2t$;
 \item[(ii)] $S^\star_0\subset\hat S\subset S^\star_{4t}$.
@@ -251,10 +251,10 @@ Take the ten policies never audited in the first run of Section~\ref{sec:planted
 \end{example}
 
 \subsection*{Certificate from noisy audits}
-Audits give $\JH$ only through estimates, and $\JA$ is computed on enough seeds to be treated as exact for ranking purposes (its noise is handled by Theorem~\ref{thm:both} below).
+Audits give $\JH$ only through estimates. The scores of Athena may be noisy as well, and this does not matter for the certificate below: what is used is the ordering of the candidates by the scores that actually selected $\hat\theta$, whatever their noise.
 
 \begin{proposition}[Certificate on a finite set]\label{prop:certfinite}
-Let $\hat J_{\mathrm H}(\theta)$ be estimated on $n$ games for each $\theta\in\mathcal C$, with $|\hat J_{\mathrm H}-\JH|<t$ on $\mathcal C$ (probability at least $1-\delta$ if $n\ge\ln(2|\mathcal C|/\delta)/(2t^2)$, Proposition~\ref{prop:union}), and let $\hat\delta_{\mathrm{rank}}$ be the closed form of Proposition~\ref{prop:rankform} computed on the estimates. Then $|\hat\delta_{\mathrm{rank}}-\delta_{\mathrm{rank}}|\le t$, and the policy $\hat\theta$ preferred by Athena satisfies
+Let $\hat J_{\mathrm H}(\theta)$ be estimated on $n$ games for each $\theta\in\mathcal C$, with $|\hat J_{\mathrm H}-\JH|<t$ on $\mathcal C$ (probability at least $1-\gamma$ if $n\ge\ln(2|\mathcal C|/\gamma)/(2t^2)$, Proposition~\ref{prop:union}), and let $\hat\delta_{\mathrm{rank}}$ be the closed form of Proposition~\ref{prop:rankform} computed on the estimates. Then $|\hat\delta_{\mathrm{rank}}-\delta_{\mathrm{rank}}|\le t$, and the policy $\hat\theta$ preferred by Athena satisfies
 \[
 \JH(\hat\theta)\ \ge\ \max_{\mathcal C}\JH-2\bigl(\hat\delta_{\mathrm{rank}}+t\bigr).
 \]
@@ -262,6 +262,9 @@ Let $\hat J_{\mathrm H}(\theta)$ be estimated on $n$ games for each $\theta\in\m
 \begin{proof}
 An inversion $\JH(a)-\JH(b)$ with $\JA(a)\le\JA(b)$ moves by at most $2t$ when $\JH$ is replaced by its estimates, so half the largest inversion moves by at most $t$. Theorem~\ref{thm:rank} then gives the bound with $\delta_{\mathrm{rank}}\le\hat\delta_{\mathrm{rank}}+t$.
 \end{proof}
+\begin{remark}[Noisy scores of Athena]\label{rem:noisyA}
+Let $\tilde J_{\mathrm A}(\theta)$ be the scores of Athena actually obtained for the candidates (one realization, from any number of seeds), $\hat\theta$ their maximizer on $\mathcal C$, and compute $\hat\delta_{\mathrm{rank}}$ with the ordering by $\tilde J_{\mathrm A}$. The proof above applies unchanged with $\tilde J_{\mathrm A}$ in place of $\JA$: Theorem~\ref{thm:rank} is a statement about an arbitrary scoring of $\mathcal C$ and its maximizer, and uses no property of the noise. The certificate therefore bounds the loss of the policy returned by this realization of the search; no assumption on how $\tilde J_{\mathrm A}$ deviates from $\JA$ is needed. Such an assumption is needed only for statements about $\JA$ itself, such as the convergence of $\psi$ (Theorem~\ref{thm:conv}).
+\end{remark}
 The certificate costs $n$ games for each of the $|\mathcal C|$ policies it covers; on a subset $\mathcal A\subset\mathcal C$ it covers only $\mathcal A$, and the passage from $\mathcal A$ to $\mathcal C$ is the covering term of Section~\ref{sec:loop}. When $\JA$ is also estimated with accuracy $t$:
 
 \begin{theorem}[Selection from estimates]\label{thm:both}
@@ -288,7 +291,7 @@ A chain $\mathcal S_0\subset\mathcal S_1\subset\cdots$ of sets of \emph{free} sl
 \mbox{}
 \begin{itemize}
 \item[(i)] $\sup_{\Pi_k}J\le\sup_{\Pi_{k+1}}J$.
-\item[(ii)] Scoring $K$ candidates of $\Pi_{k+1}$ instead of $K'<K$ candidates of $\Pi_k$ to the same accuracy $t$ and confidence $1-\delta$ requires $\ln(2K/\delta)/(2t^2)$ games each instead of $\ln(2K'/\delta)/(2t^2)$, an increase of $\ln(K/K')/(2t^2)$ games per candidate.
+\item[(ii)] Scoring $K$ candidates of $\Pi_{k+1}$ instead of $K'<K$ candidates of $\Pi_k$ to the same accuracy $t$ and confidence $1-\gamma$ requires $\ln(2K/\gamma)/(2t^2)$ games each instead of $\ln(2K'/\gamma)/(2t^2)$, an increase of $\ln(K/K')/(2t^2)$ games per candidate.
 \end{itemize}
 \end{proposition}
 \begin{proof}
@@ -398,7 +401,7 @@ Every search method has the same job: produce candidate policies from Athena at 
 A funnel is a finite sequence of passes $p=1,\dots,P$ with horizons $H_1<\dots<H_P$ and candidate sets $C_1\supset\dots\supset C_P$. Pass $p$ evaluates each candidate in $C_p$ on the common seeds $\Xi_p$ up to date $H_p$, from saved checkpoints when available, keeps the best fraction by the estimated value, and, between passes, adds new candidates generated by cross-entropy resampling and MAP-Elites (Definition~\ref{def:heur}); a surrogate model (multilayer perceptrons and gradient-boosted trees) is a possible further generator that is \emph{not} implemented. The first pass is a Latin hypercube. In the synthetic-control-game runs the funnel is small for cost reasons: $12$ Latin-hypercube candidates, a first pass of $1$ seed keeping $4$, a second of $2$ seeds keeping $2$, then $2$ test seeds; the search it performs is correspondingly weak, and what is reported rests on the evaluation of the last pass. The last pass is evaluated on seeds disjoint from all others.
 \end{definition}
 \begin{proposition}[Statistical meaning of a funnel]\label{prop:funnel}
-Let the last pass evaluate $K_P$ candidates on $n$ fresh seeds with $n\ge\ln(2K_P/\delta)/(2t^2)$. The conclusions of Proposition~\ref{prop:select} then hold for the candidate set $C_P$ with probability $\ge1-\delta$, whatever the earlier passes did.
+Let the last pass evaluate $K_P$ candidates on $n$ fresh seeds with $n\ge\ln(2K_P/\gamma)/(2t^2)$. The conclusions of Proposition~\ref{prop:select} then hold for the candidate set $C_P$ with probability $\ge1-\gamma$, whatever the earlier passes did.
 \end{proposition}
 \begin{proof}
 The seeds of the last pass are independent of the selection of $C_P$, so, conditionally on $C_P$, Proposition~\ref{prop:union} applies to the $K_P$ candidates.
@@ -419,7 +422,7 @@ where $\xi'$ re-draws all randomness after $t_k$. It is estimated by the mean $\
 \mbox{}
 \begin{itemize}
 \item[(i)] $\hat V(\nu)$ is an unbiased estimator of $V(\nu)$.
-\item[(ii)] If $R\ge\ln(2K/\delta)/(2t^2)$ and $K$ nodes are scored at one step, then with probability at least $1-\delta$ the retained node satisfies $V\ge\max V-2t$ among the $K$ (for $B=1$).
+\item[(ii)] If $R\ge\ln(2K/\gamma)/(2t^2)$ and $K$ nodes are scored at one step, then with probability at least $1-\gamma$ the retained node satisfies $V\ge\max V-2t$ among the $K$ (for $B=1$).
 \item[(iii)] Simulating the shared prefix once, scoring $K_k$ nodes at depth $k$ costs $\sum_{k}K_k\bigl[(t_k-t_{k-1})+R\,(T-t_k)\bigr]$ years of game time, against $n\,(T-t_0)$ per candidate for a flat search on $n$ seeds.
 \item[(iv)] $V(\nu)$ is conditional on the prefix seed $\xi_0$; it is not $J(\theta^{(1:k)},\theta^{(k)},\dots)$, and it is a lower bound for the best continuation from $s_k$.
 \end{itemize}
@@ -485,7 +488,7 @@ Let $\omega$ be fixed. Iterations $k=0,1,\dots$ perform:
 \begin{definition}[Stopping criteria]\label{def:stop}
 Procedure~\ref{proc:loops} stops for the objective $\omega$ at iteration $k$ when the following hold.
 \begin{itemize}
-\item[C1] The $\varepsilon$-good set (Definition~\ref{def:good}) is estimated with the confidence of Proposition~\ref{prop:select}: the accuracy $t_k=\sqrt{\ln(2N_k/\delta)/(2n_k)}$ of the $N_k$ audit estimates is at most a target $t_{\mathrm{target}}$ (default $0.12$ with $\delta=0.05$). For instance $N_k=20$ audits need $n_k\ge\ln(800)/(2\cdot0.12^2)\approx232$ games each, which is why this test is demanding.
+\item[C1] The $\varepsilon$-good set (Definition~\ref{def:good}) is estimated with the confidence of Proposition~\ref{prop:select}: the accuracy $t_k=\sqrt{\ln(2N_k/\gamma)/(2n_k)}$ of the $N_k$ audit estimates is at most a target $t_{\mathrm{target}}$ (default $0.12$ with $\gamma=0.05$). For instance $N_k=20$ audits need $n_k\ge\ln(800)/(2\cdot0.12^2)\approx232$ games each, which is why this test is demanding.
 \item[C2] The best estimated value has not improved by more than $\varepsilon_{\mathrm{eq}}$ over the last $r$ iterations (plateau; default $r=3$): the best policies of iterations $i$ and $i-r$, re-estimated on fresh common seeds, are declared equivalent by the paired test of Definition~\ref{def:equiv}.
 \item[C3] Independent restarts return policies declared equivalent (Definition~\ref{def:equiv}).
 \item[C4] On problems with a known optimum known by construction, the procedure recovers it: the test is a Boolean supplied from outside, true once the synthetic-control-game check of Section~\ref{sec:planted} has been passed for this code, false otherwise (so that a stop cannot be declared before the check exists).
@@ -493,7 +496,7 @@ Procedure~\ref{proc:loops} stops for the objective $\omega$ at iteration $k$ whe
 \end{itemize}
 \end{definition}
 \begin{theorem}[Guarantee at stopping]\label{thm:stop}
-If C1 holds with accuracy $t$ and C5 holds with $\delta_{\max}$ on a set containing the candidates, then $\JH(\hat\theta)\ge\max_{\theta\in\mathcal C}\JH(\theta)-2\delta_{\max}-2t$ with probability at least $1-\delta$.
+If C1 holds with accuracy $t$ and C5 holds with $\delta_{\max}$ on a set containing the candidates, then $\JH(\hat\theta)\ge\max_{\theta\in\mathcal C}\JH(\theta)-2\delta_{\max}-2t$ with probability at least $1-\gamma$.
 \end{theorem}
 \begin{proof}
 Theorem~\ref{thm:both} with $\delta=\delta_{\max}$.
@@ -509,7 +512,7 @@ Let $(\Theta,d)$ be a compact metric space of policies and $\Psi$ the parameter 
 \item[(H1)] \emph{Realizability up to $\nu$.} There is $\psi^\star\in\Psi$ with $\sup_{\theta\in\Theta}|J_{\mathrm H}(\theta)-J_{\mathrm A}(\theta;\psi^\star)|\le\nu$, with $\nu\ge0$.
 \item[(H2)] \emph{Regularity in the policy.} $J_{\mathrm H}$ is $L_{\mathrm H}$-Lipschitz on $(\Theta,d)$ and $J_{\mathrm A}(\cdot;\psi)$ is $L_{\mathrm A}$-Lipschitz for every $\psi\in\Psi$.
 \item[(H3)] \emph{Audit coverage.} At iteration $k$ the audited set $\mathcal A_k\subset\Theta$ has $N_k$ elements and fill distance $h_k\triangleq\sup_{\theta\in\Theta}\min_{a\in\mathcal A_k}d(\theta,a)$.
-\item[(H4)] \emph{Audit accuracy.} Each $a\in\mathcal A_k$ is played $n_k\ge\ln(2N_k/\delta)/(2t_k^2)$ times in the game, giving an estimate $\hat J_{\mathrm H}(a)$ of the mean; $J_{\mathrm A}(\cdot;\psi)$ is treated as exactly known (its own Monte Carlo error is of the same form and is added to $t_k$ when it is not negligible).
+\item[(H4)] \emph{Audit accuracy.} Each $a\in\mathcal A_k$ is played $n_k\ge\ln(2N_k/\gamma)/(2t_k^2)$ times in the game, giving an estimate $\hat J_{\mathrm H}(a)$ of the mean; $J_{\mathrm A}(\cdot;\psi)$ is treated as exactly known (its own Monte Carlo error is of the same form and is added to $t_k$ when it is not negligible).
 \end{itemize}
 \end{assumption}
 \begin{theorem}[Convergence of the calibrated simulator and near-optimality; Lipschitz covering argument as in \citealp{kleinberg2019}]\label{thm:conv}
@@ -519,7 +522,7 @@ Under Assumption~\ref{ass:conv}, let
 \qquad
 J_{\mathrm A}(\hat\theta_k;\hat\psi_k)\ge\sup_{\Theta}J_{\mathrm A}(\cdot;\hat\psi_k)-\varepsilon_k .
 \]
-Then with probability at least $1-\delta$:
+Then with probability at least $1-\gamma$:
 \begin{enumerate}
 \item[(i)] $\displaystyle\sup_{\theta\in\Theta}\bigl|J_{\mathrm H}(\theta)-J_{\mathrm A}(\theta;\hat\psi_k)\bigr|\le\nu+2t_k+(L_{\mathrm H}+L_{\mathrm A})\,h_k\triangleq\delta_k$;
 \item[(ii)] $\displaystyle J_{\mathrm H}(\hat\theta_k)\ge\sup_{\Theta}J_{\mathrm H}-2\delta_k-\varepsilon_k$.
@@ -527,7 +530,7 @@ Then with probability at least $1-\delta$:
 If $t_k\to0$, $h_k\to0$ and $\varepsilon_k\to0$, then $\limsup_k\bigl(\sup_\Theta J_{\mathrm H}-J_{\mathrm H}(\hat\theta_k)\bigr)\le2\nu$; if $\nu=0$ the policy found in the simulator is optimal in the game in the limit.
 \end{theorem}
 \begin{proof}
-By Proposition~\ref{prop:union} applied to the $N_k$ audited policies, with probability at least $1-\delta$ we have $|\hat J_{\mathrm H}(a)-J_{\mathrm H}(a)|<t_k$ for all $a\in\mathcal A_k$; we work on this event. By (H1) and the definition of $\hat\psi_k$, for every $a\in\mathcal A_k$,
+By Proposition~\ref{prop:union} applied to the $N_k$ audited policies, with probability at least $1-\gamma$ we have $|\hat J_{\mathrm H}(a)-J_{\mathrm H}(a)|<t_k$ for all $a\in\mathcal A_k$; we work on this event. By (H1) and the definition of $\hat\psi_k$, for every $a\in\mathcal A_k$,
 \[
 |\hat J_{\mathrm H}(a)-J_{\mathrm A}(a;\hat\psi_k)|\le\max_{a'\in\mathcal A_k}|\hat J_{\mathrm H}(a')-J_{\mathrm A}(a';\psi^\star)|\le\nu+t_k ,
 \]
@@ -544,7 +547,7 @@ which is at most $L_{\mathrm H}h_k+(\nu+2t_k)+L_{\mathrm A}h_k$ by (H2). This is
 Nothing in Theorem~\ref{thm:conv} is specific to the game: $f_{\mathrm H}$ may be any black box with scores in $[0,1]$ and $f_{\mathrm A}(\cdot;\psi)$ any family of cheap models of it. Write $\Delta_\psi=\JH-\JA(\cdot;\psi)$, $L_\Delta(\psi)$ for its Lipschitz constant ($\le L_{\mathrm H}+L_{\mathrm A}$, and often much less since what Athena reproduces correctly cancels), and $\rho_k(\psi)=\max_{a\in\mathcal A_k}|\hat J_{\mathrm H}(a)-\JA(a;\psi)|$ for the audited residual, which is observed.
 
 \begin{proposition}[Accuracy after each fit]\label{prop:fit}
-Let $\mathcal A_k$ satisfy (H3) and (H4) of Assumption~\ref{ass:conv}, and let $\hat\psi$ be \emph{any} parameter, however it was obtained (worst-case fit, least squares, penalized fit). With probability at least $1-\delta$,
+Let $\mathcal A_k$ satisfy (H3) and (H4) of Assumption~\ref{ass:conv}, and let $\hat\psi$ be \emph{any} parameter, however it was obtained (worst-case fit, least squares, penalized fit). With probability at least $1-\gamma$,
 \[
 \sup_{\theta\in\Theta}\bigl|\Delta_{\hat\psi}(\theta)\bigr|\ \le\ \rho_k(\hat\psi)+t_k+L_\Delta(\hat\psi)\,h_k .
 \]
@@ -555,7 +558,7 @@ On the event of Proposition~\ref{prop:union}, $|J_{\mathrm H}(a)-\hat J_{\mathrm
 \end{proof}
 \noindent The first two terms are measured after the fit; only $L_\Delta h_k$ is not, and it is the term that audits must reduce. This is the sense in which the approximation is controlled at \emph{every} iteration and not only in the limit.
 \begin{proposition}[Certificate on the returned policy]\label{prop:cert}
-Under the hypotheses of Theorem~\ref{thm:conv}, if the returned policy $\hat\theta_k$ is itself audited ($\hat\theta_k\in\mathcal A_k$), then with probability at least $1-\delta$
+Under the hypotheses of Theorem~\ref{thm:conv}, if the returned policy $\hat\theta_k$ is itself audited ($\hat\theta_k\in\mathcal A_k$), then with probability at least $1-\gamma$
 \[
 \sup_\Theta J_{\mathrm H}-J_{\mathrm H}(\hat\theta_k)\ \le\ \varepsilon_k+\rho_k(\hat\psi_k)+t_k+\delta_k\triangleq\mathrm{gap}_k .
 \]
@@ -565,25 +568,25 @@ For $\theta^\star\in\Theta$: $J_{\mathrm H}(\theta^\star)\le J_{\mathrm A}(\thet
 \end{proof}
 \noindent In words: the \emph{certificate} is a number, computed from what was observed (the audited errors, the noise of the games and how densely the audited policies cover the space), such that with probability $0.95$ the returned policy is worth at most that number less than the best policy of the game. Since scores lie in $[0,1]$, a certificate above $1$ says nothing; Figure~\ref{fig:cert} compares it with the loss actually observed. Compared with Theorem~\ref{thm:conv}(ii), the loss of the \emph{chosen} point enters through its measured residual, not through $\delta_k$: $\mathrm{gap}_k\approx\delta_k+\rho_k$ instead of $2\delta_k$, and the gap is computed from quantities observed at iteration $k$ (all but $L_\Delta h_k$ inside $\delta_k$).
 \begin{corollary}[Finite-$k$ bound, simultaneous in $k$]\label{cor:finite}
-Under Assumption~\ref{ass:conv}, run the iterations $k=1,2,\dots$ with the audit accuracy of (H4) computed at confidence level $\delta_k'=\delta/(k(k+1))$, that is $n_k\ge\ln(2N_k/\delta_k')/(2t_k^2)$. Then with probability at least $1-\delta$ the following holds \emph{for all $k\ge1$ at once}:
+Under Assumption~\ref{ass:conv}, run the iterations $k=1,2,\dots$ with the audit accuracy of (H4) computed at confidence level $\gamma_k'=\gamma/(k(k+1))$, that is $n_k\ge\ln(2N_k/\gamma_k')/(2t_k^2)$. Then with probability at least $1-\gamma$ the following holds \emph{for all $k\ge1$ at once}:
 \[
 \sup_\Theta J_{\mathrm H}-J_{\mathrm H}(\hat\theta_k)\ \le\ 2\nu+4t_k+2(L_{\mathrm H}+L_{\mathrm A})\,h_k+\varepsilon_k ,
 \]
 and, with the farthest-point design of Proposition~\ref{prop:rate}, $h_k\le2c_0N_k^{-1/D}$, so every term on the right is explicit at each finite $k$ from $(N_k,n_k,\varepsilon_k)$.
 \end{corollary}
 \begin{proof}
-Theorem~\ref{thm:conv}(ii) at iteration $k$ fails with probability at most $\delta_k'$; $\sum_{k\ge1}\delta/(k(k+1))=\delta$, so a union bound over $k$ gives the simultaneous statement.
+Theorem~\ref{thm:conv}(ii) at iteration $k$ fails with probability at most $\gamma_k'$; $\sum_{k\ge1}\gamma/(k(k+1))=\gamma$, so a union bound over $k$ gives the simultaneous statement.
 \end{proof}
 \noindent The limit statement of Theorem~\ref{thm:conv} is the consequence $k\to\infty$ of this bound; the bound itself holds at every finite $k$, the price of simultaneity being the factor $\ln(k(k+1))$ inside $t_k$. Its terms are of two kinds: $2\nu$ cannot be reduced by more audits, and $4t_k+2(L_{\mathrm H}+L_{\mathrm A})h_k+\varepsilon_k$ decreases at the rate of Proposition~\ref{prop:rate} in the number of games.
 \begin{proposition}[Rate in the number of black-box evaluations; exponent of \citealp{stone1982}, design of \citealp{gonzalez1985}]\label{prop:rate}
-Assume that $(\Theta,d)$ has covering numbers $\mathcal N(h)\le(c_0/h)^D$ for $h>0$ (a space of dimension $D$), that the audits are chosen by farthest-point selection, and that a total of $B$ black-box evaluations is split equally over $N$ audited policies ($n_k=B/N$). Then with probability at least $1-\delta$,
+Assume that $(\Theta,d)$ has covering numbers $\mathcal N(h)\le(c_0/h)^D$ for $h>0$ (a space of dimension $D$), that the audits are chosen by farthest-point selection, and that a total of $B$ black-box evaluations is split equally over $N$ audited policies ($n_k=B/N$). Then with probability at least $1-\gamma$,
 \[
-\delta_k-\nu\ \le\ \sqrt{\frac{2N\ln(2N/\delta)}{B}}\ +\ 2\,(L_{\mathrm H}+L_{\mathrm A})\,c_0\,N^{-1/D},
+\delta_k-\nu\ \le\ \sqrt{\frac{2N\ln(2N/\gamma)}{B}}\ +\ 2\,(L_{\mathrm H}+L_{\mathrm A})\,c_0\,N^{-1/D},
 \]
 and with $N=\lceil B^{D/(D+2)}\rceil$ both terms are of order $B^{-1/(D+2)}$ up to a logarithm: $\delta_k-\nu=\tilde O\bigl(B^{-1/(D+2)}\bigr)$.
 \end{proposition}
 \begin{proof}
-With $n=B/N$ games per audit, $2t_k=2\sqrt{\ln(2N/\delta)/(2n)}=\sqrt{2N\ln(2N/\delta)/B}$. Farthest-point selection is within a factor $2$ of the optimal $N$-center radius, and $\mathcal N(h)\le(c_0/h)^D$ gives an $N$-center covering of radius $c_0N^{-1/D}$; hence $h_k\le2c_0N^{-1/D}$. Insert both in $\delta_k$.
+With $n=B/N$ games per audit, $2t_k=2\sqrt{\ln(2N/\gamma)/(2n)}=\sqrt{2N\ln(2N/\gamma)/B}$. Farthest-point selection is within a factor $2$ of the optimal $N$-center radius, and $\mathcal N(h)\le(c_0/h)^D$ gives an $N$-center covering of radius $c_0N^{-1/D}$; hence $h_k\le2c_0N^{-1/D}$. Insert both in $\delta_k$.
 \end{proof}
 \begin{remark}[The rate is slow and cannot be improved in general]\label{rem:rate}
 The exponent $1/(D+2)$ is the one of nonparametric regression of an $L$-Lipschitz function from noisy values in dimension $D$; no method that uses only the audited values can do better over the whole Lipschitz class. It is the quantitative form of the observation, made in Figure~\ref{fig:fill}, that $h_k$ barely decreases in the $58$-slot space: with $D=58$ and $B=10^4$ games, $B^{-1/60}\approx0.86$. Two ways out are available and are the ones used:
@@ -593,7 +596,7 @@ The exponent $1/(D+2)$ is the one of nonparametric regression of an $L$-Lipschit
 \end{itemize}
 \end{remark}
 \begin{proposition}[Convergence of the fitted parameter under identifiability; standard, \citealp{seber1989}]\label{prop:paramconv}
-Assume (H1) with $\psi^\star$, and that the parameter is identified on the audits: there is $s>0$ with $\max_{a\in\mathcal A_k}|J_{\mathrm A}(a;\psi)-J_{\mathrm A}(a;\psi')|\ge s\,\|\psi-\psi'\|$ for all $\psi,\psi'\in\Psi$. Let $\hat\psi_k$ minimize $\rho_k$. With probability at least $1-\delta$, $\ \|\hat\psi_k-\psi^\star\|\le 2(\nu+t_k)/s$. In particular, if $\nu=0$ and $t_k\to0$, then $\hat\psi_k\to\psi^\star$.
+Assume (H1) with $\psi^\star$, and that the parameter is identified on the audits: there is $s>0$ with $\max_{a\in\mathcal A_k}|J_{\mathrm A}(a;\psi)-J_{\mathrm A}(a;\psi')|\ge s\,\|\psi-\psi'\|$ for all $\psi,\psi'\in\Psi$. Let $\hat\psi_k$ minimize $\rho_k$. With probability at least $1-\gamma$, $\ \|\hat\psi_k-\psi^\star\|\le 2(\nu+t_k)/s$. In particular, if $\nu=0$ and $t_k\to0$, then $\hat\psi_k\to\psi^\star$.
 \end{proposition}
 \begin{proof}
 As in the proof of Proposition~\ref{prop:fit}, $\rho_k(\hat\psi_k)\le\rho_k(\psi^\star)\le\nu+t_k$, so for every $a\in\mathcal A_k$, $|J_{\mathrm A}(a;\hat\psi_k)-J_{\mathrm A}(a;\psi^\star)|\le|J_{\mathrm A}(a;\hat\psi_k)-\hat J_{\mathrm H}(a)|+|\hat J_{\mathrm H}(a)-J_{\mathrm A}(a;\psi^\star)|\le2(\nu+t_k)$. Identification gives $s\|\hat\psi_k-\psi^\star\|\le2(\nu+t_k)$.
@@ -604,7 +607,7 @@ As in the proof of Proposition~\ref{prop:fit}, $\rho_k(\hat\psi_k)\le\rho_k(\psi
 \begin{remark}[How the quantities of the theorem are estimated in practice]\label{rem:estimation}
 The bound $\delta_k$ contains quantities that cannot be known exactly; the implementation replaces each by a computable estimate, and the resulting bound is labelled \emph{not certified}.
 \begin{itemize}
-\item[(a)] $t_k=\sqrt{\ln(2N_k/\delta)/(2n_k)}$ is exact (Proposition~\ref{prop:union}).
+\item[(a)] $t_k=\sqrt{\ln(2N_k/\gamma)/(2n_k)}$ is exact (Proposition~\ref{prop:union}).
 \item[(b)] The audited discrepancy $\max_{a\in\mathcal A_k}|\hat J_{\mathrm H}(a)-J_{\mathrm A}(a;\hat\psi_k)|$ is measured; since $|\hat J_{\mathrm H}-J_{\mathrm A}(\hat\psi_k)|\le\nu+t_k$ on the audits (proof of Theorem~\ref{thm:conv}), $\hat\nu\triangleq\max(0,\text{discrepancy}-t_k)$ is a \emph{lower bound} of $\nu$ in the realizable case, not an estimate of it.
 \item[(c)] $h_k$ is estimated on $60$ random probe policies, as the largest distance from a probe to the nearest audit: a lower bound of the supremum over the whole space.
 \item[(d)] $L_{\mathrm H}$ and $L_{\mathrm A}$ are estimated as the largest slope $(|J(a)-J(a')|-2e)/d(a,a')$ over pairs of audits, with $e=t_k/2$ for the noisy game values (so that noise is subtracted from the numerator) and $e=0$ for $J_{\mathrm A}$: again lower bounds. Hence the reported $\hat\delta_k=\hat\nu+2t_k+(\hat L_{\mathrm H}+\hat L_{\mathrm A})\hat h_k$ is not an upper bound of the true $\delta_k$; it is the quantity on which the stopping tests act, and its status is stated in every report.
@@ -623,7 +626,7 @@ Prop.~\ref{prop:union}, \ref{prop:select} & all estimates, and the $\varepsilon$
 Thm.~\ref{thm:sim} & loss at most $2\delta$ when transferring the optimum & uniform discrepancy $\delta$\\
 Thm.~\ref{thm:conv} & $\delta_k\to\nu$ and loss at most $2\nu$ in the limit & (H1)--(H4)\\
 Prop.~\ref{prop:fit}, \ref{prop:cert} & accuracy after each fit, with an observed residual, and a computable optimality gap & (H2), (H3), (H4)\\
-Cor.~\ref{cor:finite} & loss bound explicit at every finite $k$, simultaneously in $k$ & (H1)--(H4) at level $\delta/(k(k+1))$\\
+Cor.~\ref{cor:finite} & loss bound explicit at every finite $k$, simultaneously in $k$ & (H1)--(H4) at level $\gamma/(k(k+1))$\\
 Prop.~\ref{prop:rate} & rate $B^{-1/(D+2)}$ in the number of games $B$ & covering dimension $D$\\
 Prop.~\ref{prop:paramconv} & convergence of $\hat\psi_k$ at the rate of $t_k$ & identification constant $s>0$\\
 Thm.~\ref{thm:growth} & monotone value, termination, error at most $\alpha$ in growth & tests on fresh data\\
@@ -646,7 +649,7 @@ J^{\mu}(\theta)\triangleq\Ex_{\beta\sim\mu}J(\theta,\beta),\qquad J^{\mathrm{rob
 Suppose $\sup_{\theta\in\Theta,\ \beta\in\mathcal B}\bigl|J_{\mathrm H}(\theta,\beta)-J_{\mathrm A}(\theta,\beta;\psi)\bigr|\le\delta$. Then for both criteria, $\bigl|J^{\bullet}_{\mathrm H}(\theta)-J^{\bullet}_{\mathrm A}(\theta;\psi)\bigr|\le\delta$ for all $\theta$, and the policy $\hat\theta$ maximizing the criterion in the simulator satisfies $J^{\bullet}_{\mathrm H}(\hat\theta)\ge\sup_\Theta J^{\bullet}_{\mathrm H}-2\delta-\varepsilon$.
 \end{proposition}
 \begin{proof}
-The mean over $\mu$ is linear and the minimum over $\mathcal B$ is $1$-Lipschitz for the sup norm, so the discrepancy of the criterion is at most $\delta$ in both cases; the rest is Theorem~\ref{thm:sim} applied to the criterion.
+The mean over $\mu$ is linear and the minimum over $\mathcal B$ is $1$-Lipschitz for the sup norm, so the discrepancy of the criterion is at most $\gamma$ in both cases; the rest is Theorem~\ref{thm:sim} applied to the criterion.
 \end{proof}
 \noindent What changes is the \emph{space on which the discrepancy must be controlled}: the audited points are now pairs $(a,\beta)$, the fill distance is measured in $\Theta\times\mathcal B$, and in the rate of Proposition~\ref{prop:rate} the dimension $D$ becomes $D+D_{\mathcal B}$. Opponent diversity is therefore paid for in audits: the calibration must hold across behaviours, not on one of them, which is a reason to keep $\mathcal B$ low-dimensional and to audit behaviours that differ most (the audit rule of Section~\ref{sec:loop} applied to $\Theta\times\mathcal B$).
 \begin{definition}[Coverage of a set of behaviours]\label{def:cover}
@@ -796,7 +799,7 @@ The last line is the closest to our setting and has a literature of its own: in 
 \subsection{Directions}\label{sec:directions}
 Each direction states a question, the result expected and the test that would settle it.
 
-\paragraph{1. Spend the audits on the ranking.} Question: how many games per audited policy are needed to rank the best $m$ candidates correctly with probability $1-\delta$? Theorem~\ref{thm:rank} says that only the ranking matters, so the budget should go where the ranking is uncertain, not be spread evenly. Expected result: an allocation rule of the type of optimal computing budget allocation \citep{chen2000}, which gives more games to the candidates close to the best and to the noisiest ones, together with a bound on the probability of selecting a policy more than $\varepsilon$ below the best. Test: replace the uniform allocation of the audits by this rule in the generic black box and compare the regret at equal games.
+\paragraph{1. Spend the audits on the ranking.} Question: how many games per audited policy are needed to rank the best $m$ candidates correctly with probability $1-\gamma$? Theorem~\ref{thm:rank} says that only the ranking matters, so the budget should go where the ranking is uncertain, not be spread evenly. Expected result: an allocation rule of the type of optimal computing budget allocation \citep{chen2000}, which gives more games to the candidates close to the best and to the noisiest ones, together with a bound on the probability of selecting a policy more than $\varepsilon$ below the best. Test: replace the uniform allocation of the audits by this rule in the generic black box and compare the regret at equal games.
 
 \paragraph{2. Audit what the simulator underestimates.} Question: can the certificate be made one-sided? The regret of the returned policy is $\sup\JH-\JH(\hat\theta)\le\sup_{\mathcal C}\Delta-\Delta(\hat\theta)$ with $\Delta=\JH-\JA$, because $\JA(\theta^\star)\le\JA(\hat\theta)$. The term $\Delta(\hat\theta)$ is measured when $\hat\theta$ is audited; only the \emph{underestimation} of the best policy by Athena, $\sup\Delta$, must be bounded. Expected result: audits chosen to maximize an upper confidence bound on $\Delta$ among the candidates, instead of the largest distance to what was audited, tighten the certificate with fewer audits. Test: compare the two audit rules on the generic black box and on the synthetic control game, using the certificate of Figure~\ref{fig:cert}.
 
@@ -860,7 +863,7 @@ For a random variable $R$ (larger is better) and $\alpha_{\mathrm c}\in(0,1]$,
 the mean of the worst fraction $\alpha_{\mathrm c}$ of outcomes. It is the minimization formula of \citet{rockafellar2000} applied to the loss $-R$, and is used for control in \citet{chow2015}.
 \end{definition}
 \begin{definition}[Best-arm identification]\label{def:halving}
-Among $K$ candidates with unknown means, an arm is $\varepsilon$-good if its mean is within $\varepsilon$ of the best. Procedures that eliminate arms by confidence intervals return an $\varepsilon$-optimal arm \citep{evendar2006} or all $\varepsilon$-good arms \citep{mason2020} with probability $\ge1-\delta$. \emph{Successive halving} evaluates all candidates on a small budget, keeps the better half, doubles the budget, and repeats (\citealp{karnin2013}, analysed for the selection of hyperparameters by \citealp{jamieson2016}). The upper-confidence rule chooses the arm maximizing $\bar x_i+\sqrt{2\ln N/n_i}$ \citep{auer2002}; its multi-fidelity form is in \citet{kandasamy2016}.
+Among $K$ candidates with unknown means, an arm is $\varepsilon$-good if its mean is within $\varepsilon$ of the best. Procedures that eliminate arms by confidence intervals return an $\varepsilon$-optimal arm \citep{evendar2006} or all $\varepsilon$-good arms \citep{mason2020} with probability $\ge1-\gamma$. \emph{Successive halving} evaluates all candidates on a small budget, keeps the better half, doubles the budget, and repeats (\citealp{karnin2013}, analysed for the selection of hyperparameters by \citealp{jamieson2016}). The upper-confidence rule chooses the arm maximizing $\bar x_i+\sqrt{2\ln N/n_i}$ \citep{auer2002}; its multi-fidelity form is in \citet{kandasamy2016}.
 \end{definition}
 \begin{definition}[Search heuristics]\label{def:heur}
 \emph{Latin hypercube} \citep{mckay1979}: for $n$ points in $[0,1]^d$, coordinate $j$ of point $i$ is $(\pi_j(i)+U_{ij})/n$ with $\pi_j$ an independent random permutation of $\{0,\dots,n-1\}$ and $U_{ij}$ uniform on $[0,1)$, so that every coordinate has exactly one point in each of $n$ equal strata. \emph{Cross-entropy method} \citep{deboer2005}: sample candidates from a Gaussian $\mathcal N(\mu,\sigma^2)$, keep the elite fraction $\rho_{\mathrm e}$ of best values, and update $\mu\leftarrow a\,\bar\mu_{\mathrm{elite}}+(1-a)\mu$, $\sigma\leftarrow a\,\bar\sigma_{\mathrm{elite}}+(1-a)\sigma$ with smoothing $a$ (implementation: $\rho_{\mathrm e}=0.25$, $a=0.7$, $\sigma_0=0.3$, floor $0.02$). \emph{MAP-Elites} \citep{mouret2015}: a grid over a few behaviour descriptors of a policy (implementation: $6$ cells per descriptor); each cell keeps its best policy, and new candidates are mutations of kept ones (Gaussian, standard deviation $0.12$). Space-filling designs for computer experiments are treated in \citet{sacks1989}. These generators only propose candidates; the validity of what is reported rests on the evaluation on fresh seeds (Proposition on the statistical meaning of a funnel, Part III), not on the generator.
@@ -944,7 +947,7 @@ $J$, baseline AI & $0.217$ & $0.212$ & $0.207$ & $0.201$\tabularnewline
 \bottomrule
 \end{tabular}
 \end{center}
-Here the four scores of the searched policy are tightly grouped ($0.332$--$0.343$), so the tail adds almost nothing and the choice of $\eta$ does not change the comparison; it would for a policy whose bad games are rare but severe, as the baseline's spread ($0.201$--$0.245$) begins to show. Four seeds give an accuracy $t=\sqrt{\ln(2K/\delta)/(2n)}$ of about $0.7$ for $K=1$, $\delta=0.05$ (Proposition~\ref{prop:union}), so these numbers illustrate the computation and are not a claim of superiority; the difference $0.12$ between the two means is far larger than the spread within each group, which is the kind of evidence a paired test on more seeds would turn into a statement.
+Here the four scores of the searched policy are tightly grouped ($0.332$--$0.343$), so the tail adds almost nothing and the choice of $\eta$ does not change the comparison; it would for a policy whose bad games are rare but severe, as the baseline's spread ($0.201$--$0.245$) begins to show. Four seeds give an accuracy $t=\sqrt{\ln(2K/\gamma)/(2n)}$ of about $0.7$ for $K=1$, $\gamma=0.05$ (Proposition~\ref{prop:union}), so these numbers illustrate the computation and are not a claim of superiority; the difference $0.12$ between the two means is far larger than the spread within each group, which is the kind of evidence a paired test on more seeds would turn into a statement.
 \end{example}
 
 
@@ -1037,7 +1040,7 @@ For nonlinear least squares with independent residuals of variance $s^2$, the co
 \end{proposition}
 \noindent The statement is the standard asymptotic result cited; it is not re-proved here.
 \begin{example}[Games needed, and their cost on the engine]\label{ex:budget}
-With $\delta=0.05$ the number of games per candidate $n=\lceil\ln(2K/\delta)/(2t^2)\rceil$ is:
+With $\gamma=0.05$ the number of games per candidate $n=\lceil\ln(2K/\gamma)/(2t^2)\rceil$ is:
 \begin{center}\small
 \begin{tabular}{rccc}
 \toprule
@@ -1083,7 +1086,7 @@ $3$ & $(1.24,\,1.13)$ & $0.014$ & $1.04$ & $0.51$ & $0.15$ & $2.15$\tabularnewli
 \bottomrule
 \end{tabular}
 \end{center}
-The secret values are $(1.25,1.15)$, so the parameter error falls from $(0.26,0.12)$ at $k=0$ to $(0.01,0.02)$ at $k=3$, and the audited discrepancy stays near $0.01$. Yet the bound $\hat\delta_k$ \emph{grows} from $1.90$ to $2.15$, and the loss bound $2\hat\delta_k\approx4$ exceeds $1$, the range of $Z$: it says nothing. The term $2t_k$ dominates, since $t_k=\sqrt{\ln(2N_k/\delta)/(2n_k)}\approx1$ for $n_k=3$ games, while the measured discrepancy ($0.01$) and the Lipschitz term $(\hat L_{\mathrm H}+\hat L_{\mathrm A})\hat h_k\approx0.06$ are negligible beside it. Two conclusions follow. First, the convergence of $\hat\psi$ is observable on the unaudited policies (error $0.0265\to0.0047$) even though the certificate is vacuous: the certificate is conservative where the experiment is informative. Second, a useful certificate needs $t_k\le0.12$ with $N=16$ audits, hence $n_k\ge\ln(2\cdot16/0.05)/(2\cdot0.12^2)\approx224$ games per audit, that is $\approx3\,600$ games; at the measured $15$~s of wall time per game on $12$ cores ($482$ games took $7\,330$~s) this is about $15$~hours, against the $2$ hours spent. This is the price of a certified statement, and it is why stopping test C1 does not hold in this run.
+The secret values are $(1.25,1.15)$, so the parameter error falls from $(0.26,0.12)$ at $k=0$ to $(0.01,0.02)$ at $k=3$, and the audited discrepancy stays near $0.01$. Yet the bound $\hat\delta_k$ \emph{grows} from $1.90$ to $2.15$, and the loss bound $2\hat\delta_k\approx4$ exceeds $1$, the range of $Z$: it says nothing. The term $2t_k$ dominates, since $t_k=\sqrt{\ln(2N_k/\gamma)/(2n_k)}\approx1$ for $n_k=3$ games, while the measured discrepancy ($0.01$) and the Lipschitz term $(\hat L_{\mathrm H}+\hat L_{\mathrm A})\hat h_k\approx0.06$ are negligible beside it. Two conclusions follow. First, the convergence of $\hat\psi$ is observable on the unaudited policies (error $0.0265\to0.0047$) even though the certificate is vacuous: the certificate is conservative where the experiment is informative. Second, a useful certificate needs $t_k\le0.12$ with $N=16$ audits, hence $n_k\ge\ln(2\cdot16/0.05)/(2\cdot0.12^2)\approx224$ games per audit, that is $\approx3\,600$ games; at the measured $15$~s of wall time per game on $12$ cores ($482$ games took $7\,330$~s) this is about $15$~hours, against the $2$ hours spent. This is the price of a certified statement, and it is why stopping test C1 does not hold in this run.
 \end{example}
 \begin{example}[Cost of the checkpointed tree against a flat search]\label{ex:treecost}
 For the checkpointed tree (Proposition~\ref{prop:rtree}(iii)), take phases at months $t_k=18,44,60,84$ after 1936-01 and the deadline $T=114$ (1945-06), a beam of $B=4$ with $4$ children per node (so $K_k=16$ nodes scored per depth) and $R=4$ rollouts. The cost $\sum_kK_k\bigl[(t_k-t_{k-1})+R(T-t_k)\bigr]$ is $16\,(402+306+232+144)=17\,344$ game-months, about $87$ core-hours at $18$~s per game-month, i.e.\ $7.2$~hours on $12$ cores. A flat search of the same $64$ candidates ($16$ per depth) on $n=4$ seeds over the full horizon costs $64\times4\times114=29\,184$ game-months, about $12.2$~hours: the tree saves about $40\%$ because the prefix is simulated once, at the price of the myopia discussed in Section~\ref{sec:search}. These are computed counts for an illustrative configuration, not measurements of a run.
@@ -1184,7 +1187,7 @@ The figures are collected here so that the text reads continuously; each is refe
 \legend{$K=10$,$K=100$,$K=1000$}
 \end{axis}
 \end{tikzpicture}
-\caption{Seeds needed so that all $K$ estimates are within $t$ with confidence $0.95$: $n=\ln(2K/\delta)/(2t^2)$ (Proposition~\ref{prop:union}), $\delta=0.05$. The cost is quadratic in $1/t$ and only logarithmic in $K$.}\label{fig:budget}
+\caption{Seeds needed so that all $K$ estimates are within $t$ with confidence $0.95$: $n=\ln(2K/\gamma)/(2t^2)$ (Proposition~\ref{prop:union}), $\gamma=0.05$. The cost is quadratic in $1/t$ and only logarithmic in $K$.}\label{fig:budget}
 \end{figure}
 
 \begin{figure}[htbp]\centering
@@ -1295,7 +1298,7 @@ The figures are collected here so that the text reads continuously; each is refe
 \begin{figure}[p]\centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[x=1cm,y=1cm]
-\node[bx, text width=15.0cm] (om) at (0,0) {\textbf{Fixed before any run:} objective $\omega=(c,Z_\omega,T_\omega)$ and value $J(\theta;\omega)=(1-\eta)\Ex[Z]+\eta\,\CVaR_{\alpha_{\mathrm c}}(Z)$; accuracy $t$, confidence $\delta$, equivalence margin $\varepsilon_{\mathrm{eq}}$, plateau length $r$, audit tolerance $\delta_{\max}$};
+\node[bx, text width=15.0cm] (om) at (0,0) {\textbf{Fixed before any run:} objective $\omega=(c,Z_\omega,T_\omega)$ and value $J(\theta;\omega)=(1-\eta)\Ex[Z]+\eta\,\CVaR_{\alpha_{\mathrm c}}(Z)$; accuracy $t$, confidence $\gamma$, equivalence margin $\varepsilon_{\mathrm{eq}}$, plateau length $r$, audit tolerance $\delta_{\max}$};
 \node[wb, text width=4.2cm] (psi) at (-5.3,-2.4) {\textbf{engine parameters} $\psi$\ registry $\mathcal R$\ $\Psi_{J_0}\subset\Psi_{J_1}\subset\cdots$};
 \node[bb, text width=3.2cm] (game) at (0,-2.4) {\textbf{game} $f_{\mathrm H}$\ hidden window,\ plain-text saves};
 \node[gr, text width=4.2cm] (th) at (5.3,-2.4) {\textbf{strategy} $\theta$\ slot schema\ $\Pi_0\subset\Pi_1\subset\cdots$};
@@ -1324,13 +1327,13 @@ The figures are collected here so that the text reads continuously; each is refe
 \node[lb, rotate=90] at (7.7,-7) {enlarges $\Pi$};
 \node[bx, draw=red!60!black, fill=red!4, text width=14.6cm] (stoplab) at (0,-14.3) {\textbf{stopping test} at the end of iteration $k$ ; all five must hold};
 \draw[ar] (g1.south)--++(0,-0.3)-|(-3.6,-14.3|-stoplab.north); \draw[ar] (g2.south)--++(0,-0.3)-|(3.6,-14.3|-stoplab.north);
-\foreach \i/\xx/\txt in {1/-6.0/{\textbf{C1} $\varepsilon$-good set at accuracy $t$: $n\ge\frac{\ln(2K/\delta)}{2t^2}$ games per candidate},2/-3.0/{\textbf{C2} plateau: no gain above $\varepsilon_{\mathrm{eq}}$ over $r$ iterations},3/0/{\textbf{C3} independent restarts return equivalent policies (TOST)},4/3.0/{\textbf{C4} optimum known by construction recovered on a control problem},5/6.0/{\textbf{C5} $\delta(\mathcal A_k;\hat\psi_k)\le\delta_{\max}$ or a written impasse}}
+\foreach \i/\xx/\txt in {1/-6.0/{\textbf{C1} $\varepsilon$-good set at accuracy $t$: $n\ge\frac{\ln(2K/\gamma)}{2t^2}$ games per candidate},2/-3.0/{\textbf{C2} plateau: no gain above $\varepsilon_{\mathrm{eq}}$ over $r$ iterations},3/0/{\textbf{C3} independent restarts return equivalent policies (TOST)},4/3.0/{\textbf{C4} optimum known by construction recovered on a control problem},5/6.0/{\textbf{C5} $\delta(\mathcal A_k;\hat\psi_k)\le\delta_{\max}$ or a written impasse}}
   \node[bx, draw=red!60!black, text width=2.55cm, minimum height=2.2cm, font=\scriptsize] (c\i) at (\xx,-16.4) {\txt};
 \foreach \i in {1,...,5} \draw[ar] (stoplab.south -| c\i)--(c\i.north);
 \node[bx, text width=3.6cm] (dec) at (0,-18.7) {\textbf{all of C1--C5 hold?}};
 \foreach \i in {1,...,5} \draw[-,thick,draw=red!60!black] (c\i.south)--++(0,-0.3)-|(dec.north);
 \draw[ar] (dec.east)--(8.5,-18.7)--node[lb,pos=0.5,right,rotate=90]{no: next iteration with a larger budget}(8.5,-4.5)--(7.0,-4.5);
-\node[ob, text width=6.2cm] (out) at (-3.7,-21.6) {\textbf{Yes: what is certified.} $\hat\theta$ with $\JH(\hat\theta)\ge\max_{\theta\in\mathcal C}\JH(\theta)-2\delta_{\max}-2t$ with probability $\ge1-\delta$ (Theorem~\ref{thm:stop}); the $\varepsilon$-good set $\hat S$ (the optimum is a set, not a point); the calibrated $\hat\psi$; the ledger of spent $\alpha$};
+\node[ob, text width=6.2cm] (out) at (-3.7,-21.6) {\textbf{Yes: what is certified.} $\hat\theta$ with $\JH(\hat\theta)\ge\max_{\theta\in\mathcal C}\JH(\theta)-2\delta_{\max}-2t$ with probability $\ge1-\gamma$ (Theorem~\ref{thm:stop}); the $\varepsilon$-good set $\hat S$ (the optimum is a set, not a point); the calibrated $\hat\psi$; the ledger of spent $\alpha$};
 \node[bx, text width=6.2cm, fill=black!4] (nc) at (3.7,-21.6) {\textbf{What is not claimed.} Optimality is relative to $\omega$, to the searched set $\mathcal C$ and to the spaces $\Psi,\Pi$ reached, nothing outside them. If a criterion fails for lack of budget, the run reports the gap, not an optimum};
 \draw[ar] (dec.south)--node[lb,right]{yes}(0,-19.9)-|(out.north);
 \end{tikzpicture}}

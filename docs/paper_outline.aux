@@ -63,7 +63,8 @@
 \newlabel{thm:rank}{{3.10}{7}{Rank-invariant simulation inequality}{theorem.3.10}{}}
 \newlabel{ex:rank}{{3.11}{7}{Value discrepancy and rank discrepancy on the synthetic control game}{example.3.11}{}}
 \newlabel{prop:certfinite}{{3.12}{8}{Certificate on a finite set}{proposition.3.12}{}}
-\newlabel{thm:both}{{3.13}{8}{Selection from estimates}{theorem.3.13}{}}
+\newlabel{rem:noisyA}{{3.13}{8}{Noisy scores of Athena}{remark.3.13}{}}
+\newlabel{thm:both}{{3.14}{8}{Selection from estimates}{theorem.3.14}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {4}Adjusting the simulator}{8}{section.4}\protected@file@percent }
 \newlabel{sec:fit}{{4}{8}{Adjusting the simulator}{section.4}{}}
 \newlabel{def:schema}{{4.1}{8}{Decision schema}{definition.4.1}{}}
@@ -71,14 +72,14 @@
 \newlabel{def:unfreeze}{{4.2}{9}{Nested strategy spaces}{definition.4.2}{}}
 \newlabel{prop:unfreeze}{{4.3}{9}{Unfreezing slots}{proposition.4.3}{}}
 \newlabel{def:pen}{{4.4}{9}{Penalized calibration}{definition.4.4}{}}
-\newlabel{prop:pen}{{4.5}{9}{Penalization restores uniqueness}{proposition.4.5}{}}
 \citation{chen2007}
 \citation{chaslot2008}
 \citation{li2018,jamieson2016}
+\newlabel{prop:pen}{{4.5}{10}{Penalization restores uniqueness}{proposition.4.5}{}}
 \newlabel{proc:psiupdate}{{4.6}{10}{Computation of $\hat \psi _{k+1}$}{procedure.4.6}{}}
-\newlabel{def:noise}{{4.7}{10}{Intrinsic noise}{definition.4.7}{}}
 \citation{morris1991}
 \citation{morris1991}
+\newlabel{def:noise}{{4.7}{11}{Intrinsic noise}{definition.4.7}{}}
 \newlabel{def:stagn}{{4.8}{11}{Stagnation}{definition.4.8}{}}
 \newlabel{prop:nest}{{4.9}{11}{Nested calibration is monotone}{proposition.4.9}{}}
 \newlabel{proc:expand}{{4.10}{11}{Model expansion}{procedure.4.10}{}}
@@ -87,7 +88,7 @@
 \newlabel{thm:growth}{{4.13}{12}{Properties of adaptive growth}{theorem.4.13}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {5}Searching policies in Athena}{12}{section.5}\protected@file@percent }
 \newlabel{sec:search}{{5}{12}{Searching policies in Athena}{section.5}{}}
-\newlabel{def:funnel}{{5.1}{12}{Internal multi-fidelity funnel}{definition.5.1}{}}
+\newlabel{def:funnel}{{5.1}{13}{Internal multi-fidelity funnel}{definition.5.1}{}}
 \newlabel{prop:funnel}{{5.2}{13}{Statistical meaning of a funnel}{proposition.5.2}{}}
 \newlabel{def:rtree}{{5.3}{13}{Rollout-scored checkpoint tree}{definition.5.3}{}}
 \newlabel{prop:rtree}{{5.4}{13}{Properties of the rollout-scored tree}{proposition.5.4}{}}
@@ -101,18 +102,18 @@
 \newlabel{def:bilevel}{{6.1}{15}{Bi-level procedure}{definition.6.1}{}}
 \newlabel{proc:loops}{{6.2}{15}{Two loops}{procedure.6.2}{}}
 \citation{kleinberg2019}
-\citation{kleinberg2019}
 \newlabel{def:stop}{{6.3}{16}{Stopping criteria}{definition.6.3}{}}
 \newlabel{thm:stop}{{6.4}{16}{Guarantee at stopping}{theorem.6.4}{}}
 \newlabel{ass:conv}{{6.5}{16}{Conditions for convergence; (H2)--(H3) are the assumptions of Lipschitz bandits, \citealp {kleinberg2019}}{assumption.6.5}{}}
+\citation{kleinberg2019}
 \newlabel{thm:conv}{{6.6}{17}{Convergence of the calibrated simulator and near-optimality; Lipschitz covering argument as in \citealp {kleinberg2019}}{theorem.6.6}{}}
-\newlabel{prop:fit}{{6.7}{17}{Accuracy after each fit}{proposition.6.7}{}}
 \citation{stone1982}
 \citation{gonzalez1985}
+\newlabel{prop:fit}{{6.7}{18}{Accuracy after each fit}{proposition.6.7}{}}
 \newlabel{prop:cert}{{6.8}{18}{Certificate on the returned policy}{proposition.6.8}{}}
 \newlabel{cor:finite}{{6.9}{18}{Finite-$k$ bound, simultaneous in $k$}{corollary.6.9}{}}
-\newlabel{prop:rate}{{6.10}{18}{Rate in the number of black-box evaluations; exponent of \citealp {stone1982}, design of \citealp {gonzalez1985}}{proposition.6.10}{}}
 \citation{seber1989}
+\newlabel{prop:rate}{{6.10}{19}{Rate in the number of black-box evaluations; exponent of \citealp {stone1982}, design of \citealp {gonzalez1985}}{proposition.6.10}{}}
 \newlabel{rem:rate}{{6.11}{19}{The rate is slow and cannot be improved in general}{remark.6.11}{}}
 \newlabel{prop:paramconv}{{6.12}{19}{Convergence of the fitted parameter under identifiability; standard, \citealp {seber1989}}{proposition.6.12}{}}
 \newlabel{rem:estimation}{{6.13}{19}{How the quantities of the theorem are estimated in practice}{remark.6.13}{}}
@@ -120,52 +121,52 @@
 \newlabel{tab:guar}{{1}{20}{The guarantees of the paper, with what each assumes. Only Theorem~\ref {thm:conv} relates convergence of the calibration to optimality; the others are one-shot (fixed $\delta $) or concern the growth rule}{table.1}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {7}Opposing players}{20}{section.7}\protected@file@percent }
 \newlabel{sec:adv}{{7}{20}{Opposing players}{section.7}{}}
-\newlabel{def:opp}{{7.1}{20}{Opponent behaviour and robust values}{definition.7.1}{}}
+\newlabel{def:opp}{{7.1}{21}{Opponent behaviour and robust values}{definition.7.1}{}}
 \newlabel{prop:opp}{{7.2}{21}{Transfer over opponent behaviours}{proposition.7.2}{}}
 \newlabel{def:cover}{{7.3}{21}{Coverage of a set of behaviours}{definition.7.3}{}}
 \newlabel{prop:human}{{7.4}{21}{Guarantee against an unmodelled human}{proposition.7.4}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {8}Experiments}{21}{section.8}\protected@file@percent }
-\newlabel{sec:experiments}{{8}{21}{Experiments}{section.8}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.1}Synthetic control game}{21}{subsection.8.1}\protected@file@percent }
-\newlabel{sec:planted}{{8.1}{21}{Synthetic control game}{subsection.8.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {8}Experiments}{22}{section.8}\protected@file@percent }
+\newlabel{sec:experiments}{{8}{22}{Experiments}{section.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.1}Synthetic control game}{22}{subsection.8.1}\protected@file@percent }
+\newlabel{sec:planted}{{8.1}{22}{Synthetic control game}{subsection.8.1}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Synthetic control game ($\nu =0$): estimate minus true value for each constant, mean absolute error of Athena on ten policies never audited, and the factor by which that error is below the one of the starting constants. The games column counts the games of the loop.}}{22}{table.2}\protected@file@percent }
 \newlabel{tab:r5runs}{{2}{22}{Synthetic control game ($\nu =0$): estimate minus true value for each constant, mean absolute error of Athena on ten policies never audited, and the factor by which that error is below the one of the starting constants. The games column counts the games of the loop}{table.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.2}Generic black box}{22}{subsection.8.2}\protected@file@percent }
-\newlabel{sec:generic}{{8.2}{22}{Generic black box}{subsection.8.2}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Five calibration runs on the synthetic control game with $\nu =0$ (a copy of Athena with two hidden constants, the civilian and military factory speeds, true values $1.25$ and $1.15$; four iterations of four audits each). Run 1: grid search, $3$ games per audit; run 2: penalized criterion, $10$ games per audit; run 3: audits restricted to the policies most sensitive to the civilian speed; run 4: the score of Athena averaged over $3$ seeds instead of one; run 5: penalty scaled with the measured noise of this engine ($0.0043$ instead of the generic value $0.15$). \emph  {Left:} estimate minus true value for each constant ($0$ is perfect). \emph  {Right:} mean absolute error of Athena on ten policies never played in the hidden engine, calibrated (green) and with the starting constants (grey); the number above each bar is the reduction factor. \emph  {Reading:} all runs predict unplayed policies three to six times better than without calibration, but only the first recovers the civilian speed closely (error $0.01$ against $0.085$ to $0.13$ for the others), and run 5, with the penalty scaled to the measured noise, is closest among the penalized runs; Section~\ref {sec:planted} discusses the explanations.}}{23}{figure.1}\protected@file@percent }
 \newlabel{fig:r5}{{1}{23}{Five calibration runs on the synthetic control game with $\nu =0$ (a copy of Athena with two hidden constants, the civilian and military factory speeds, true values $1.25$ and $1.15$; four iterations of four audits each). Run 1: grid search, $3$ games per audit; run 2: penalized criterion, $10$ games per audit; run 3: audits restricted to the policies most sensitive to the civilian speed; run 4: the score of Athena averaged over $3$ seeds instead of one; run 5: penalty scaled with the measured noise of this engine ($0.0043$ instead of the generic value $0.15$). \emph {Left:} estimate minus true value for each constant ($0$ is perfect). \emph {Right:} mean absolute error of Athena on ten policies never played in the hidden engine, calibrated (green) and with the starting constants (grey); the number above each bar is the reduction factor. \emph {Reading:} all runs predict unplayed policies three to six times better than without calibration, but only the first recovers the civilian speed closely (error $0.01$ against $0.085$ to $0.13$ for the others), and run 5, with the penalty scaled to the measured noise, is closest among the penalized runs; Section~\ref {sec:planted} discusses the explanations}{figure.1}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Generic black box, values after $8$ iterations ($2400$ games), medians over $20$ repetitions. ``sup discrepancy'' is the largest gap between the black box and Athena over $1500$ policies never audited; ``regret'' is the value lost with respect to the best policy of the black box.}}{23}{table.3}\protected@file@percent }
-\newlabel{tab:generic}{{3}{23}{Generic black box, values after $8$ iterations ($2400$ games), medians over $20$ repetitions. ``sup discrepancy'' is the largest gap between the black box and Athena over $1500$ policies never audited; ``regret'' is the value lost with respect to the best policy of the black box}{table.3}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Convergence of the method on the generic benchmark (a closed-form black box, Section~\ref {sec:loop}), for policies with $D=3$, $6$ and $12$ parameters. Horizontal axis: iteration of the two-loop procedure; one iteration adds $300$ games played in the black box. Each curve is the median of $20$ independent runs, the band is the interquartile range. Top row: the simulator can reproduce the black box exactly ($\nu =0$); bottom row: it cannot ($\nu =0.05$). \emph  {Left:} largest error on the engine constants. \emph  {Middle:} largest prediction error of Athena on $1\,500$ policies never played in the black box. \emph  {Right:} regret of the returned policy; the dashed line is the regret without any calibration (Athena left at its starting constants) and the dotted line the regret of a direct search in the black box with the same number of games. \emph  {Reading:} when $\nu =0$ the prediction error falls to about $0.04$, the noise level of the games, and the regret to $0.001$--$0.002$ within four iterations; the error on the constants stays near $0.2$ (they are not all identifiable); when $\nu =0.05$ the prediction error stays above the floor $0.05$ and the regret near $0.02$--$0.04$. Direct search is as good only for $D=3$; for $D=12$ the calibrated method is far better.}}{24}{figure.2}\protected@file@percent }
-\newlabel{fig:generic}{{2}{24}{Convergence of the method on the generic benchmark (a closed-form black box, Section~\ref {sec:loop}), for policies with $D=3$, $6$ and $12$ parameters. Horizontal axis: iteration of the two-loop procedure; one iteration adds $300$ games played in the black box. Each curve is the median of $20$ independent runs, the band is the interquartile range. Top row: the simulator can reproduce the black box exactly ($\nu =0$); bottom row: it cannot ($\nu =0.05$). \emph {Left:} largest error on the engine constants. \emph {Middle:} largest prediction error of Athena on $1\,500$ policies never played in the black box. \emph {Right:} regret of the returned policy; the dashed line is the regret without any calibration (Athena left at its starting constants) and the dotted line the regret of a direct search in the black box with the same number of games. \emph {Reading:} when $\nu =0$ the prediction error falls to about $0.04$, the noise level of the games, and the regret to $0.001$--$0.002$ within four iterations; the error on the constants stays near $0.2$ (they are not all identifiable); when $\nu =0.05$ the prediction error stays above the floor $0.05$ and the regret near $0.02$--$0.04$. Direct search is as good only for $D=3$; for $D=12$ the calibrated method is far better}{figure.2}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Certificate against the loss actually observed, on the generic benchmark, at the last iteration, for $D=3$ and $6$ policy parameters and $\nu =0$ and $0.05$ (medians over repeated runs). Red: the certificate, that is the loss bound $2\hat  \delta _k$ of Theorem~\ref {thm:conv}(ii), computed from the audited errors, the noise of the games and the spacing of the audits. Green: the regret actually measured, which can be computed here because the black box is a formula. The dashed line at $1$ is the whole range of scores. \emph  {Reading:} the bound is never violated, but at $1.5$ to $1.7$ it is above the range of scores and therefore says nothing, while the true loss is $0$ to $0.03$. The certificate is correct and uninformative at this number of games per audit; Section~\ref {sec:loop} computes how many games would make it informative.}}{25}{figure.3}\protected@file@percent }
-\newlabel{fig:cert}{{3}{25}{Certificate against the loss actually observed, on the generic benchmark, at the last iteration, for $D=3$ and $6$ policy parameters and $\nu =0$ and $0.05$ (medians over repeated runs). Red: the certificate, that is the loss bound $2\hat \delta _k$ of Theorem~\ref {thm:conv}(ii), computed from the audited errors, the noise of the games and the spacing of the audits. Green: the regret actually measured, which can be computed here because the black box is a formula. The dashed line at $1$ is the whole range of scores. \emph {Reading:} the bound is never violated, but at $1.5$ to $1.7$ it is above the range of scores and therefore says nothing, while the true loss is $0$ to $0.03$. The certificate is correct and uninformative at this number of games per audit; Section~\ref {sec:loop} computes how many games would make it informative}{figure.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.2}Generic black box}{23}{subsection.8.2}\protected@file@percent }
+\newlabel{sec:generic}{{8.2}{23}{Generic black box}{subsection.8.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Generic black box, values after $8$ iterations ($2400$ games), medians over $20$ repetitions. ``sup discrepancy'' is the largest gap between the black box and Athena over $1500$ policies never audited; ``regret'' is the value lost with respect to the best policy of the black box.}}{24}{table.3}\protected@file@percent }
+\newlabel{tab:generic}{{3}{24}{Generic black box, values after $8$ iterations ($2400$ games), medians over $20$ repetitions. ``sup discrepancy'' is the largest gap between the black box and Athena over $1500$ policies never audited; ``regret'' is the value lost with respect to the best policy of the black box}{table.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Convergence of the method on the generic benchmark (a closed-form black box, Section~\ref {sec:loop}), for policies with $D=3$, $6$ and $12$ parameters. Horizontal axis: iteration of the two-loop procedure; one iteration adds $300$ games played in the black box. Each curve is the median of $20$ independent runs, the band is the interquartile range. Top row: the simulator can reproduce the black box exactly ($\nu =0$); bottom row: it cannot ($\nu =0.05$). \emph  {Left:} largest error on the engine constants. \emph  {Middle:} largest prediction error of Athena on $1\,500$ policies never played in the black box. \emph  {Right:} regret of the returned policy; the dashed line is the regret without any calibration (Athena left at its starting constants) and the dotted line the regret of a direct search in the black box with the same number of games. \emph  {Reading:} when $\nu =0$ the prediction error falls to about $0.04$, the noise level of the games, and the regret to $0.001$--$0.002$ within four iterations; the error on the constants stays near $0.2$ (they are not all identifiable); when $\nu =0.05$ the prediction error stays above the floor $0.05$ and the regret near $0.02$--$0.04$. Direct search is as good only for $D=3$; for $D=12$ the calibrated method is far better.}}{25}{figure.2}\protected@file@percent }
+\newlabel{fig:generic}{{2}{25}{Convergence of the method on the generic benchmark (a closed-form black box, Section~\ref {sec:loop}), for policies with $D=3$, $6$ and $12$ parameters. Horizontal axis: iteration of the two-loop procedure; one iteration adds $300$ games played in the black box. Each curve is the median of $20$ independent runs, the band is the interquartile range. Top row: the simulator can reproduce the black box exactly ($\nu =0$); bottom row: it cannot ($\nu =0.05$). \emph {Left:} largest error on the engine constants. \emph {Middle:} largest prediction error of Athena on $1\,500$ policies never played in the black box. \emph {Right:} regret of the returned policy; the dashed line is the regret without any calibration (Athena left at its starting constants) and the dotted line the regret of a direct search in the black box with the same number of games. \emph {Reading:} when $\nu =0$ the prediction error falls to about $0.04$, the noise level of the games, and the regret to $0.001$--$0.002$ within four iterations; the error on the constants stays near $0.2$ (they are not all identifiable); when $\nu =0.05$ the prediction error stays above the floor $0.05$ and the regret near $0.02$--$0.04$. Direct search is as good only for $D=3$; for $D=12$ the calibrated method is far better}{figure.2}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {8.3}Checks of the code}{25}{subsection.8.3}\protected@file@percent }
 \newlabel{sec:checks}{{8.3}{25}{Checks of the code}{subsection.8.3}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Checks of the implemented machinery (all on toy or synthetic control data, except the engine fingerprint and the profile).}}{26}{table.4}\protected@file@percent }
-\newlabel{tab:checks}{{4}{26}{Checks of the implemented machinery (all on toy or synthetic control data, except the engine fingerprint and the profile)}{table.4}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {9}Discussion}{26}{section.9}\protected@file@percent }
-\newlabel{sec:discussion}{{9}{26}{Discussion}{section.9}{}}
-\@writefile{toc}{\contentsline {paragraph}{What is established and what is not.}{26}{section*.23}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {9}Discussion}{25}{section.9}\protected@file@percent }
+\newlabel{sec:discussion}{{9}{25}{Discussion}{section.9}{}}
+\@writefile{toc}{\contentsline {paragraph}{What is established and what is not.}{25}{section*.23}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Certificate against the loss actually observed, on the generic benchmark, at the last iteration, for $D=3$ and $6$ policy parameters and $\nu =0$ and $0.05$ (medians over repeated runs). Red: the certificate, that is the loss bound $2\hat  \delta _k$ of Theorem~\ref {thm:conv}(ii), computed from the audited errors, the noise of the games and the spacing of the audits. Green: the regret actually measured, which can be computed here because the black box is a formula. The dashed line at $1$ is the whole range of scores. \emph  {Reading:} the bound is never violated, but at $1.5$ to $1.7$ it is above the range of scores and therefore says nothing, while the true loss is $0$ to $0.03$. The certificate is correct and uninformative at this number of games per audit; Section~\ref {sec:loop} computes how many games would make it informative.}}{26}{figure.3}\protected@file@percent }
+\newlabel{fig:cert}{{3}{26}{Certificate against the loss actually observed, on the generic benchmark, at the last iteration, for $D=3$ and $6$ policy parameters and $\nu =0$ and $0.05$ (medians over repeated runs). Red: the certificate, that is the loss bound $2\hat \delta _k$ of Theorem~\ref {thm:conv}(ii), computed from the audited errors, the noise of the games and the spacing of the audits. Green: the regret actually measured, which can be computed here because the black box is a formula. The dashed line at $1$ is the whole range of scores. \emph {Reading:} the bound is never violated, but at $1.5$ to $1.7$ it is above the range of scores and therefore says nothing, while the true loss is $0$ to $0.03$. The certificate is correct and uninformative at this number of games per audit; Section~\ref {sec:loop} computes how many games would make it informative}{figure.3}{}}
 \citation{vinyals2019}
 \citation{perla1990,sabin2012}
-\citation{davis1998}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Checks of the implemented machinery (all on toy or synthetic control data, except the engine fingerprint and the profile).}}{27}{table.4}\protected@file@percent }
+\newlabel{tab:checks}{{4}{27}{Checks of the implemented machinery (all on toy or synthetic control data, except the engine fingerprint and the profile)}{table.4}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {9.1}Other war games}{27}{subsection.9.1}\protected@file@percent }
 \newlabel{sec:othergames}{{9.1}{27}{Other war games}{subsection.9.1}{}}
 \@writefile{toc}{\contentsline {paragraph}{The class of problems.}{27}{section*.24}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Candidates.}{27}{section*.25}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{What is game-independent and what is not.}{27}{section*.26}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Real conflicts are not a case of the method.}{27}{section*.27}\protected@file@percent }
+\citation{davis1998}
 \citation{chen2000}
-\citation{vinyals2019}
-\citation{lanctot2017}
+\@writefile{toc}{\contentsline {paragraph}{What is game-independent and what is not.}{28}{section*.26}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Real conflicts are not a case of the method.}{28}{section*.27}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {9.2}Directions}{28}{subsection.9.2}\protected@file@percent }
 \newlabel{sec:directions}{{9.2}{28}{Directions}{subsection.9.2}{}}
 \@writefile{toc}{\contentsline {paragraph}{1. Spend the audits on the ranking.}{28}{section*.28}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{2. Audit what the simulator underestimates.}{28}{section*.29}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{3. Human limits as a constraint on the policy.}{28}{section*.30}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{4. Adaptive opponents and exploitability.}{28}{section*.31}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{5. Value of information and reliance on the scripted AI.}{28}{section*.32}\protected@file@percent }
+\citation{vinyals2019}
+\citation{lanctot2017}
+\@writefile{toc}{\contentsline {paragraph}{2. Audit what the simulator underestimates.}{29}{section*.29}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{3. Human limits as a constraint on the policy.}{29}{section*.30}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{4. Adaptive opponents and exploitability.}{29}{section*.31}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{5. Value of information and reliance on the scripted AI.}{29}{section*.32}\protected@file@percent }
 \citation{wilson1927}
 \citation{dunn1961}
 \citation{schuirmann1987}
@@ -259,8 +260,8 @@
 \@writefile{toc}{\contentsline {paragraph}{How to read the figures.}{40}{section*.40}\protected@file@percent }
 \@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Objects and frameworks of the method. Two parameter families (engine, strategy), each a nested sequence of spaces extended by one growth rule; one audit against the game measures the discrepancy $\delta $ that enters the transfer guarantee.}}{41}{figure.4}\protected@file@percent }
 \newlabel{fig:overview}{{4}{41}{Objects and frameworks of the method. Two parameter families (engine, strategy), each a nested sequence of spaces extended by one growth rule; one audit against the game measures the discrepancy $\delta $ that enters the transfer guarantee}{figure.4}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Seeds needed so that all $K$ estimates are within $t$ with confidence $0.95$: $n=\ln (2K/\delta )/(2t^2)$ (Proposition~\ref {prop:union}), $\delta =0.05$. The cost is quadratic in $1/t$ and only logarithmic in $K$.}}{42}{figure.5}\protected@file@percent }
-\newlabel{fig:budget}{{5}{42}{Seeds needed so that all $K$ estimates are within $t$ with confidence $0.95$: $n=\ln (2K/\delta )/(2t^2)$ (Proposition~\ref {prop:union}), $\delta =0.05$. The cost is quadratic in $1/t$ and only logarithmic in $K$}{figure.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Seeds needed so that all $K$ estimates are within $t$ with confidence $0.95$: $n=\ln (2K/\gamma )/(2t^2)$ (Proposition~\ref {prop:union}), $\gamma =0.05$. The cost is quadratic in $1/t$ and only logarithmic in $K$.}}{42}{figure.5}\protected@file@percent }
+\newlabel{fig:budget}{{5}{42}{Seeds needed so that all $K$ estimates are within $t$ with confidence $0.95$: $n=\ln (2K/\gamma )/(2t^2)$ (Proposition~\ref {prop:union}), $\gamma =0.05$. The cost is quadratic in $1/t$ and only logarithmic in $K$}{figure.5}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Equivalence is shown, not assumed (Definition~\ref {def:equiv}, Proposition~\ref {prop:tost}). A wide interval around $0$ is inconclusive, not evidence of equivalence.}}{42}{figure.6}\protected@file@percent }
 \newlabel{fig:tost}{{6}{42}{Equivalence is shown, not assumed (Definition~\ref {def:equiv}, Proposition~\ref {prop:tost}). A wide interval around $0$ is inconclusive, not evidence of equivalence}{figure.6}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Validation levels (Table~\ref {tab:levels}) as gates. A level is passed only relative to the intrinsic noise (defined below); a failure sends the work back to a code repair, never to an absorbing multiplier.}}{42}{figure.7}\protected@file@percent }
