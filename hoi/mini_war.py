@@ -17,13 +17,13 @@ from .synthetic_game import Synthetic
 R_GROWTH = 0.5
 
 
-def _run(u, a, delta, E, kappa=0.0):
+def _run(u, a, delta, E, kappa=0.0, R=R_GROWTH):
     u = np.asarray(u, float)
     F = np.ones(u.shape[:-1]); S = np.zeros(u.shape[:-1])
     for t in range(u.shape[-1]):
         m = u[..., t]
         S = (1.0 - delta) * S + (m * F) ** a
-        F = F * (1.0 + R_GROWTH * (1.0 - m))
+        F = F * (1.0 + R * (1.0 - m))
     S = S / (1.0 + kappa * S / F)
     return 0.9 * S ** 2 / (S ** 2 + E ** 2)
 
