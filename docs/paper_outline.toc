@@ -23,38 +23,38 @@
 \contentsline {paragraph}{Status of the implementation.}{20}{section*.6}%
 \contentsline {subsection}{\numberline {10.2}Adaptive growth of both spaces}{20}{subsection.10.2}%
 \contentsline {section}{\numberline {11}Convergence of the calibrated simulator and near-optimality}{22}{section.11}%
-\contentsline {subsection}{\numberline {11.1}General properties of the black-box scheme: accuracy of each fit, rate, identifiability, certificate}{23}{subsection.11.1}%
+\contentsline {subsection}{\numberline {11.1}General properties of the black-box scheme: accuracy of each fit, rate, identifiability, certificate}{24}{subsection.11.1}%
 \contentsline {section}{\numberline {12}Implementation}{26}{section.12}%
 \contentsline {paragraph}{One driver, four evaluators.}{26}{section*.7}%
 \contentsline {paragraph}{Parameters.}{26}{section*.8}%
 \contentsline {paragraph}{Calibration.}{26}{section*.9}%
-\contentsline {paragraph}{Randomness and reproducibility.}{26}{section*.10}%
-\contentsline {paragraph}{Cost and parallelism.}{26}{section*.11}%
-\contentsline {paragraph}{Readable progress.}{26}{section*.12}%
+\contentsline {paragraph}{Randomness and reproducibility.}{27}{section*.10}%
+\contentsline {paragraph}{Cost and parallelism.}{27}{section*.11}%
+\contentsline {paragraph}{Readable progress.}{27}{section*.12}%
 \contentsline {paragraph}{What the implementation does not yet do.}{27}{section*.13}%
 \contentsline {section}{\numberline {13}Non-historical play and opposing players}{27}{section.13}%
 \contentsline {subsection}{\numberline {13.1}Variable adversary plans}{27}{subsection.13.1}%
-\contentsline {subsection}{\numberline {13.2}Human opponents}{27}{subsection.13.2}%
-\contentsline {paragraph}{The optimum is no longer an argmax over a fixed game.}{27}{section*.14}%
-\contentsline {paragraph}{Reactions are part of the policy.}{28}{section*.15}%
-\contentsline {paragraph}{What is calibrated.}{28}{section*.16}%
+\contentsline {subsection}{\numberline {13.2}Human opponents}{28}{subsection.13.2}%
+\contentsline {paragraph}{The optimum is no longer an argmax over a fixed game.}{28}{section*.14}%
+\contentsline {paragraph}{Reactions are part of the policy.}{29}{section*.15}%
+\contentsline {paragraph}{What is calibrated.}{29}{section*.16}%
 \contentsline {part}{V\hspace {1em}Evidence: earlier experiments, checks and the planted game}{29}{part.5}%
 \contentsline {section}{\numberline {14}Lessons from earlier experiments}{29}{section.14}%
-\contentsline {section}{\numberline {15}Checks of the machinery on toy and planted problems}{29}{section.15}%
+\contentsline {section}{\numberline {15}Checks of the machinery on toy and planted problems}{30}{section.15}%
 \contentsline {subsection}{\numberline {15.1}The planted game: a fake game to test the method}{30}{subsection.15.1}%
 \contentsline {paragraph}{Why it is needed.}{30}{section*.17}%
 \contentsline {paragraph}{What the fake game is.}{30}{section*.18}%
 \contentsline {paragraph}{The procedure.}{30}{section*.19}%
-\contentsline {paragraph}{Two cases.}{30}{section*.20}%
+\contentsline {paragraph}{Two cases.}{31}{section*.20}%
 \contentsline {paragraph}{Design choices of the planted game.}{31}{section*.21}%
-\contentsline {paragraph}{What it proves and what it does not.}{31}{section*.22}%
-\contentsline {paragraph}{Result, case $\nu =0$.}{31}{section*.23}%
+\contentsline {paragraph}{What it proves and what it does not.}{32}{section*.22}%
+\contentsline {paragraph}{Result, case $\nu =0$.}{32}{section*.23}%
 \contentsline {subsection}{\numberline {15.2}A generic black box that runs in seconds}{32}{subsection.15.2}%
 \contentsline {paragraph}{The synthetic game.}{32}{section*.24}%
-\contentsline {paragraph}{Protocol.}{32}{section*.25}%
-\contentsline {paragraph}{Worst-case or penalized criterion (experiment R2a).}{32}{section*.26}%
+\contentsline {paragraph}{Protocol.}{33}{section*.25}%
+\contentsline {paragraph}{Worst-case or penalized criterion (experiment R2a).}{33}{section*.26}%
 \contentsline {paragraph}{Rate and certificate (experiments R2b and R2c).}{33}{section*.27}%
 \contentsline {paragraph}{A harder black box (experiment R-hard).}{33}{section*.28}%
 \contentsline {paragraph}{Why these design choices, and what they leave out.}{34}{section*.29}%
-\contentsline {paragraph}{Reading.}{34}{section*.30}%
-\contentsline {section}{\numberline {A}Figures}{36}{appendix.A}%
+\contentsline {paragraph}{Reading.}{35}{section*.30}%
+\contentsline {section}{\numberline {A}Figures}{37}{appendix.A}%

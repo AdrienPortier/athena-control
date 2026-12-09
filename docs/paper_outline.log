@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  9 DEC 2026 05:31
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  9 DEC 2026 05:33
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1335,97 +1335,93 @@ Package mdframed Info: mdframed detected package amsthm
  [21]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 762.
+(mdframed)              on input line 766.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 772.
- [22]
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 822.
+(mdframed)              on input line 776.
 Package mdframed Info: Box was splittet wrong
  starting loop to iterate the splitting point
-(mdframed)              on input line 828.
- [23]
+(mdframed)              on input line 789.
+ [22] [23]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 834.
+(mdframed)              on input line 826.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 852.
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 860.
+(mdframed)              on input line 838.
  [24]
-Package mdframed Info: Not enough space on this page on input line 865.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 871.
+(mdframed)              on input line 856.
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 864.
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 875.
  [25] [26]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 929.
+(mdframed)              on input line 933.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 936.
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 949.
-Package mdframed Info: Not enough space on this page on input line 951.
+(mdframed)              on input line 940.
  [27]
-Package mdframed Info: Not enough space on this page on input line 951.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 953.
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 957.
  [28] [29] [30] [31] [32] [33]
 [34]
-Underfull \hbox (badness 3439) in paragraph at lines 1149--1150
+Underfull \hbox (badness 3439) in paragraph at lines 1153--1154
 []\T1/cmr/m/n/10 two lo-cal rewrites of hot func-tions
  []
 
-[35]
-Overfull \hbox (11.78001pt too wide) in paragraph at lines 1245--1246
+[35] [36]
+Overfull \hbox (11.78001pt too wide) in paragraph at lines 1249--1250
  [][] 
  []
 
 
-LaTeX Warning: Float too large for page by 15.80829pt on input line 1345.
+LaTeX Warning: Float too large for page by 15.80829pt on input line 1349.
 
 
-Overfull \hbox (25.87161pt too wide) in paragraph at lines 1360--1361
+Overfull \hbox (25.87161pt too wide) in paragraph at lines 1364--1365
  [][] 
  []
 
-<figures/calibration_progress.png, id=847, 975.645pt x 346.896pt>
+<figures/calibration_progress.png, id=854, 975.645pt x 346.896pt>
 File: figures/calibration_progress.png Graphic file (type png)
 <use figures/calibration_progress.png>
 Package pdftex.def Info: figures/calibration_progress.png  used on input line 1
-425.
+429.
 (pdftex.def)             Requested size: 418.82375pt x 148.91359pt.
-<generic_convergence.png, id=849, 1011.78pt x 542.025pt>
+<generic_convergence.png, id=856, 1011.78pt x 542.025pt>
 File: generic_convergence.png Graphic file (type png)
 <use generic_convergence.png>
-Package pdftex.def Info: generic_convergence.png  used on input line 1461.
+Package pdftex.def Info: generic_convergence.png  used on input line 1465.
 (pdftex.def)             Requested size: 455.24411pt x 243.88417pt.
-Package pgfplots info on input line 1467: Using 'lua backend=false' for axis: x
+Package pgfplots info on input line 1471: Using 'lua backend=false' for axis: x
 mode=log unsupported (yet).
-<figures/r2a_penalized.png, id=852, 939.51pt x 274.626pt>
+<figures/r2a_penalized.png, id=859, 939.51pt x 274.626pt>
 File: figures/r2a_penalized.png Graphic file (type png)
 <use figures/r2a_penalized.png>
-Package pdftex.def Info: figures/r2a_penalized.png  used on input line 1480.
+Package pdftex.def Info: figures/r2a_penalized.png  used on input line 1484.
 (pdftex.def)             Requested size: 455.24411pt x 133.07191pt.
-<figures/r2b_rate.png, id=853, 722.7pt x 274.626pt>
+<figures/r2b_rate.png, id=860, 722.7pt x 274.626pt>
 File: figures/r2b_rate.png Graphic file (type png)
 <use figures/r2b_rate.png>
-Package pdftex.def Info: figures/r2b_rate.png  used on input line 1485.
+Package pdftex.def Info: figures/r2b_rate.png  used on input line 1489.
 (pdftex.def)             Requested size: 409.71692pt x 155.69197pt.
-[36
+[37
 
-] [37] [38] [39] [40] [41 <./figures/calibration_progress.png>] [42]
-[43 <./generic_convergence.png>] [44 <./figures/r2a_penalized.png> <./figures/r
-2b_rate.png>] [45
+] [38] [39] [40] [41] [42 <./figures/calibration_progress.png>] [43]
+[44 <./generic_convergence.png>] [45 <./figures/r2a_penalized.png> <./figures/r
+2b_rate.png>] [46
 
-] [46] [47] (paper_outline.aux)
+] [47] [48] (paper_outline.aux)
  ***********
 LaTeX2e <2026-06-01>
 L3 programming layer <2026-08-10>
@@ -1434,10 +1430,10 @@ Package rerunfilecheck Info: File `paper_outline.out' has not changed.
 (rerunfilecheck)             Checksum: 44996CC3615C6686F31EC0196579BE86;4430.
  ) 
 Here is how much of TeX's memory you used:
- 35963 strings out of 467441
- 833887 string characters out of 5407591
- 1535121 words of memory out of 5000000
- 64419 multiletter control sequences out of 15000+600000
+ 35966 strings out of 467441
+ 833918 string characters out of 5407591
+ 1536196 words of memory out of 5000000
+ 64420 multiletter control sequences out of 15000+600000
  653912 words of font info for 106 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  92i,19n,94p,2443b,2274s stack positions out of 10000i,1000n,20000p,200000b,200000s
@@ -1485,9 +1481,9 @@ ic/amsfonts/cm/cmsy8.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/ty
 pe1/public/amsfonts/cm/cmsy9.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/
 fonts/type1/public/amsfonts/symbols/msam10.pfb><C:/Users/porti/AppData/Local/Pr
 ograms/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
-Output written on paper_outline.pdf (47 pages, 1421851 bytes).
+Output written on paper_outline.pdf (48 pages, 1425914 bytes).
 PDF statistics:
- 1855 PDF objects out of 2073 (max. 8388607)
- 289 named destinations out of 1000 (max. 500000)
+ 1863 PDF objects out of 2073 (max. 8388607)
+ 291 named destinations out of 1000 (max. 500000)
  201 words of extra memory for PDF output out of 10000 (max. 10000000)
 
