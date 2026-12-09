@@ -101,7 +101,7 @@ Registre ψ : petit puis étendu (règle de croissance). 42 créneaux d'abord, e
 ## 10. Points ouverts
 Z_GER pré-1939 insensible à ψ ; valeur aberrante Z_GER 0,19 ; six `\tbv` rouges du papier ; registre automatique de tous les defines (proposé, non décidé) ; remplacer la grille de H2 par le programme linéaire (fait dans `psi_update.py`, pas encore relancé sur le moteur).
 
-## 11. Les 5 prochains lots
+## 11. Les 5 prochains lots (détail de la succession : § 14)
 1. **R1b** figure des runs longs (échelle log) → papier : en cours, ≈ 10 min.
 2. **R2** critère pénalisé, vitesse, fréquence du certificat : 15 min de calcul.
 3. **R3** Morris et croissance sur banc générique : 15 min.
@@ -114,3 +114,27 @@ Travail restant sans jeu : R2–R4 ≈ 4 h, B3–B5 ≈ 3 h, NH1 3 h, A ≈ 6 h,
 ## 13. Mise à jour 2026-12-09 (soir)
 - **H2 ν>0 (`nupos`) arrêté** à l'itération 1/4 sur décision de l'utilisateur : le comparatif sur le moteur est vain pour l'instant, le banc générique couvre ν>0 de façon répétable. Reste à refaire sous R5 avec `psi_update.py` si utile. Aucun calcul en cours (sauf le tableau de bord).
 - **R1b fait** : runs longs (48 itérations, 14 400 parties, D = 3, 6, 12, 24, 10 répétitions) : plateau dès ≈ 2 400 parties pour tous les D ; le minimax se dégrade légèrement avec N sous bruit → motive R2.
+
+## 14. Succession prévue des lots (ordre d'exécution, dépendances, portes)
+Convention : → = « doit être fini avant » ; chaque phase se termine par une mise à jour du papier et de ce plan, un commit et un push. Aucun lancement du jeu HOI4 ; 🔒 = accord requis avant exécution.
+
+**Phase 0 — Relecture (en cours, bloquante pour le code).** Tu relis tout le papier (explications ajoutées le 9 décembre). Je ne code ni ne lance rien avant tes retours ; les corrections de ta relecture passent d'abord.
+
+**Phase 1 — Banc générique (sans jeu, ≈ 1 h de calcul au total).**
+1. R2a critère pénalisé contre pire cas sous bruit (λ = s²/σ_π²) → 2. R2b vitesse mesurée contre B^{−1/(D+2)} → 3. R2c fréquence du certificat gap_k et du Cor. fini-k (**porte GF**) → 4. R-dur : banc difficile (plusieurs maxima, interactions, ψ non linéaire, bruit non uniforme, ν grand) → 5. R3 expansion de J par Morris et croissance des politiques, fausses alarmes contre α → 6. R4 adversaires variables, critères J^μ et J^rob, couverture ε_ℬ, adversaire qui réagit → 7. mise à jour du papier (figures, tableaux, récapitulatif des garanties).
+Dépendances : R2a → B4 ; R3 → B5 ; R4 → lot A ; 4 (R-dur) doit passer ou être documenté avant la phase 2.
+
+**Phase 2 — Athena sans jeu réel (≈ 6 h de travail, ≈ 6 h de calcul).**
+8. NH1 état du drapeau `historical` dans chaque module (3 h, sans calcul) → 9. B3 branchement recherche ↔ pilote (30 min) → 10. B4 calibration pénalisée sur le moteur (40 min) → 11. B5 expansion de ψ par Morris (1 h) → 12. R5 H2 refait avec `psi_update.py`, 10 parties par audit : ν=0 puis ν>0 (≈ 2,5 h chacun, accord déjà donné pour H2) → 13. papier.
+Porte : GF doit être passée sur le banc générique avant R5.
+
+**Phase 3 — Arbre contre plat.** 14. S3 (≈ 1 h 30, 🔒) : **porte GD** → papier. Indépendante des phases 1–2 ; peut s'insérer dès que les accords sont donnés.
+
+**Phase 4 — Avec le jeu (🔒, seule étape qui mesure ν et σ_H sur le vrai jeu).** 15. E dans l'ordre : Z2 (σ_H, 3 parties identiques) → C1 compilation du pilote → C2 audit A0 → N1 paix à politique égale → N3 combat isolé → N4 calibration ψ avec le registre → N5 paires métamorphiques → N6 σ̂_ψ et CVaR → N7 enveloppe P10–P90 → itérations A_k pilotées par le pilote. ≈ 30 h de travail, 20–40 h de jeu. Chaque niveau de validation (G0–G6) est une porte : un échec renvoie à la réparation du code, pas à un multiplicateur. 16. NH2 audit non historique (4–6 h de jeu, 🔒) après E niveaux 0–3.
+
+**Phase 5 — Extensions (après GF et les niveaux 0–3 de E).** 17. A modèle d'adversaires d'Athena (modes d'IA, agressivité, cibles ; plans variables) après NH1 et R4 → 18. NH3 objectif non historique (décision avec toi) → 19. NH4 recherche robuste sur deux environnements = A + R4 sur le moteur → 20. X1–X3 autres objectifs puis autre pays → 21. J joueurs humains (bibliothèque de comportements, estimation de ε_ℬ sur parties enregistrées, 💤 dépend de données).
+
+**Phase 6 — Final.** 22. F1 rejeu complet avec le moteur reproductible → 23. F2 papier : remplacer « leçons » par les résultats mesurés, lever les six `\tbv`. P2 (machine distante) seulement si le budget de R5, S3 ou E l'exige.
+
+**Chemin critique.** Relecture → R2a–R2c (GF) → R-dur → B3–B5 → R5 → E → F1 → F2. S3, R3/R4, NH1 et les extensions s'insèrent en parallèle selon les accords.
+**Estimation totale restante** : travail ≈ 45 h hors jeu + ≈ 30 h pour E ; calcul sans jeu ≈ 8 h ; jeu 20–40 h (E) + 4–6 h (NH2).
