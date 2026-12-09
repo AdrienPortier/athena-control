@@ -29,10 +29,10 @@ def run(seed, kt, ext):
 o, gt = run(0, 0.0, None); ks = np.arange(1, IT + 1)
 fig, ax = plt.subplots(2, 2, figsize=(12, 8.5))
 a = ax[0][0]
-for i, (c, nm) in enumerate(zip(["#c0392b", "#2471a3", "#27ae60"], ["a (exponent, true 1.8)", "delta (decay, true 2.0)", "E (enemy strength, true 1.8)"])):
-    a.plot(ks, [x["psi"]["p%d" % (i + 1)] for x in o], "o-", color=c, label="psi%d = %s" % (i + 1, nm)); a.axhline(STAR[i], color=c, ls="--", lw=1)
+for i, (c, nm) in enumerate(zip(["#c0392b", "#2471a3", "#27ae60"], ["(true 1.8)", "(true 2.0)", "(true 1.8)"])):
+    a.plot(ks, [x["psi"]["p%d" % (i + 1)] for x in o], "o-", color=c, label="parameter %d %s" % (i + 1, nm)); a.axhline(STAR[i], color=c, ls="--", lw=1)
 a.axhline(1.0, color="gray", ls=":", lw=1); a.text(IT, 1.03, "neutral start = 1", ha="right", fontsize=7)
-a.set_title("(a) The constants move from the neutral start toward the true values\n(dashed = true value, hidden from the method)", fontsize=9); a.set_xlabel("iteration (6 audits of 20 games each)"); a.set_ylabel("value of the constant"); a.legend(fontsize=7); a.grid(alpha=.25)
+a.set_title("(a) The parameters move from the neutral start toward the true values\n(dashed = true value, hidden from the method)", fontsize=9); a.set_xlabel("iteration (6 audits of 20 games each)"); a.set_ylabel("value of the parameter"); a.legend(fontsize=7); a.grid(alpha=.25)
 a = ax[0][1]
 for it, c in ((0, "#c0392b"), (2, "#e67e22"), (IT - 1, "#27ae60")):
     a.scatter(gt, o[it]["pred"], s=5, color=c, alpha=0.5, label="after iteration %d" % (it + 1))
@@ -54,18 +54,18 @@ plt.tight_layout(rect=(0, 0.02, 1, 1)); plt.savefig("docs/figures/mini_method.pn
 # ---- figure 2 : extension du domaine, jeu avec coût de ravitaillement ----
 res_n = [run(s, 0.2, None)[0] for s in range(20)]; res_e = [run(s, 0.2, EXT)[0] for s in range(20)]
 fig, ax = plt.subplots(1, 3, figsize=(15, 4.8))
-for rs, c, nm in ((res_n, "#7f8c8d", "3 constants only"), (res_e, "#c0392b", "constant 4 (supply cost) freed at iteration %d" % (EXT + 1))):
+for rs, c, nm in ((res_n, "#7f8c8d", "3 constants only"), (res_e, "#c0392b", "parameter 4 freed at iteration %d" % (EXT + 1))):
     E = np.array([[x["err"] for x in o_] for o_ in rs]); ax[0].plot(ks, np.median(E, 0), "o-", color=c, label=nm); ax[0].fill_between(ks, np.percentile(E, 25, 0), np.percentile(E, 75, 0), color=c, alpha=.1)
     Rg = np.array([[x["regret"] for x in o_] for o_ in rs]); ax[1].plot(ks, np.median(Rg, 0), "o-", color=c, label=nm); ax[1].fill_between(ks, np.percentile(Rg, 25, 0), np.percentile(Rg, 75, 0), color=c, alpha=.1)
 ax[0].axhline(0.011, color="gray", ls=":", lw=1.2); ax[0].text(IT, 0.0125, "noise of one audit 0.011", ha="right", fontsize=7); ax[0].axvline(EXT + 0.5, color="k", ls="--", lw=0.8)
-ax[0].set_title("(a) Prediction error: without the mechanism it stalls,\nwith it the error falls (reference 0 = perfect)", fontsize=9); ax[0].set_ylabel("mean |game - Athena| on 400 policies"); ax[0].set_yscale("log")
+ax[0].set_title("(a) Prediction error: without parameter 4 it stalls,\nwith it the error falls (reference 0 = perfect)", fontsize=9); ax[0].set_ylabel("mean |game - Athena| on 400 policies"); ax[0].set_yscale("log")
 ax[1].axvline(EXT + 0.5, color="k", ls="--", lw=0.8); ax[1].set_title("(b) Regret of the policy preferred\n(reference 0 = optimal)", fontsize=9); ax[1].set_ylabel("regret")
 P = np.array([[x["psi"].get("p4", np.nan) for x in o_] for o_ in res_e]); ax[2].plot(ks, np.nanmedian(P, 0), "o-", color="#c0392b"); ax[2].fill_between(ks, np.nanpercentile(P, 25, 0), np.nanpercentile(P, 75, 0), color="#c0392b", alpha=.12)
-ax[2].axhline(1.0, color="#c0392b", ls="--", lw=1); ax[2].text(IT, 1.03, "true value 1 (supply cost 0.2)", ha="right", fontsize=7); ax[2].axhline(0, color="k", lw=0.8)
-ax[2].set_title("(c) The new constant, started at 0 when freed\n(dashed = true value)", fontsize=9); ax[2].set_ylabel("value of constant 4")
+ax[2].axhline(1.0, color="#c0392b", ls="--", lw=1); ax[2].text(IT, 1.03, "true value 1", ha="right", fontsize=7); ax[2].axhline(0, color="k", lw=0.8)
+ax[2].set_title("(c) Parameter 4, started at 0 when freed\n(dashed = true value)", fontsize=9); ax[2].set_ylabel("value of parameter 4")
 for a in ax: a.set_xlabel("iteration"); a.grid(alpha=.25)
 ax[0].legend(fontsize=7); ax[1].legend(fontsize=7)
-fig.text(0.5, 0.005, "Game with a supply cost that Athena lacks (nu = 0.05); 20 runs, medians, bands = quartiles. Here the mechanism to free is named in advance; Section on the missing mechanism shows that finding it automatically failed at 12 audits.", ha="center", fontsize=7)
+fig.text(0.5, 0.005, "Game with a mechanism that Athena lacks, carried by parameter 4 (nu = 0.05); 20 runs, medians, bands = quartiles. Here the mechanism to free is named in advance; Section on the missing mechanism shows that finding it automatically failed at 12 audits.", ha="center", fontsize=7)
 plt.tight_layout(rect=(0, 0.03, 1, 1)); plt.savefig("docs/figures/mini_extension_domain.png", dpi=120)
 print("psi final run0", {k: round(v, 2) for k, v in o[-1]["psi"].items()}, "err", [round(x["err"], 4) for x in o][::3])
 print("ext median err last", np.median([x[-1]["err"] for x in res_e]), "noext", np.median([x[-1]["err"] for x in res_n]), "p4", np.nanmedian(P, 0)[-1])
