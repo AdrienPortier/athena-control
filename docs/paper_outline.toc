@@ -27,7 +27,7 @@
 \contentsline {section}{\numberline {12}Implementation}{26}{section.12}%
 \contentsline {paragraph}{One driver, four evaluators.}{26}{section*.7}%
 \contentsline {paragraph}{Parameters.}{26}{section*.8}%
-\contentsline {paragraph}{Calibration.}{26}{section*.9}%
+\contentsline {paragraph}{Calibration.}{27}{section*.9}%
 \contentsline {paragraph}{Randomness and reproducibility.}{27}{section*.10}%
 \contentsline {paragraph}{Cost and parallelism.}{27}{section*.11}%
 \contentsline {paragraph}{Readable progress.}{27}{section*.12}%
@@ -44,7 +44,7 @@
 \contentsline {subsection}{\numberline {15.1}The synthetic control game: a game whose truth is known, to test the method}{30}{subsection.15.1}%
 \contentsline {paragraph}{Why it is needed.}{30}{section*.17}%
 \contentsline {paragraph}{What the synthetic control game is.}{30}{section*.18}%
-\contentsline {paragraph}{The procedure.}{30}{section*.19}%
+\contentsline {paragraph}{The procedure.}{31}{section*.19}%
 \contentsline {paragraph}{Two cases.}{31}{section*.20}%
 \contentsline {paragraph}{Second run with the procedure of the paper (experiment R5).}{31}{section*.21}%
 \contentsline {paragraph}{Design choices of the synthetic control game.}{32}{section*.22}%
@@ -59,3 +59,4 @@
 \contentsline {paragraph}{Why these design choices, and what they leave out.}{35}{section*.30}%
 \contentsline {paragraph}{Reading.}{36}{section*.31}%
 \contentsline {section}{\numberline {A}Figures}{38}{appendix.A}%
+\contentsline {paragraph}{How to read the figures.}{38}{section*.32}%
