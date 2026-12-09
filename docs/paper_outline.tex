@@ -695,10 +695,10 @@ This section answers one question: can the simulator be made to behave like the 
 \begin{assumption}[Conditions for convergence]\label{ass:conv}
 Let $(\Theta,d)$ be a compact metric space of policies and $\Psi$ the parameter space reached by the growth rule.
 \begin{itemize}
-\item[(R)] \emph{Realizability up to $\nu$.} There is $\psi^\star\in\Psi$ with $\sup_{\theta\in\Theta}|J_{\mathrm H}(\theta)-J_{\mathrm A}(\theta;\psi^\star)|\le\nu$, with $\nu\ge0$.
-\item[(L)] \emph{Regularity in the policy.} $J_{\mathrm H}$ is $L_{\mathrm H}$-Lipschitz on $(\Theta,d)$ and $J_{\mathrm A}(\cdot;\psi)$ is $L_{\mathrm A}$-Lipschitz for every $\psi\in\Psi$.
-\item[(A)] \emph{Audit coverage.} At iteration $k$ the audited set $\mathcal A_k\subset\Theta$ has $N_k$ elements and fill distance $h_k\triangleq\sup_{\theta\in\Theta}\min_{a\in\mathcal A_k}d(\theta,a)$.
-\item[(E)] \emph{Audit accuracy.} Each $a\in\mathcal A_k$ is played $n_k\ge\ln(2N_k/\delta)/(2t_k^2)$ times in the game, giving an estimate $\hat J_{\mathrm H}(a)$ of the mean; $J_{\mathrm A}(\cdot;\psi)$ is treated as exactly known (its own Monte Carlo error is of the same form and is added to $t_k$ when it is not negligible).
+\item[(H1)] \emph{Realizability up to $\nu$.} There is $\psi^\star\in\Psi$ with $\sup_{\theta\in\Theta}|J_{\mathrm H}(\theta)-J_{\mathrm A}(\theta;\psi^\star)|\le\nu$, with $\nu\ge0$.
+\item[(H2)] \emph{Regularity in the policy.} $J_{\mathrm H}$ is $L_{\mathrm H}$-Lipschitz on $(\Theta,d)$ and $J_{\mathrm A}(\cdot;\psi)$ is $L_{\mathrm A}$-Lipschitz for every $\psi\in\Psi$.
+\item[(H3)] \emph{Audit coverage.} At iteration $k$ the audited set $\mathcal A_k\subset\Theta$ has $N_k$ elements and fill distance $h_k\triangleq\sup_{\theta\in\Theta}\min_{a\in\mathcal A_k}d(\theta,a)$.
+\item[(H4)] \emph{Audit accuracy.} Each $a\in\mathcal A_k$ is played $n_k\ge\ln(2N_k/\delta)/(2t_k^2)$ times in the game, giving an estimate $\hat J_{\mathrm H}(a)$ of the mean; $J_{\mathrm A}(\cdot;\psi)$ is treated as exactly known (its own Monte Carlo error is of the same form and is added to $t_k$ when it is not negligible).
 \end{itemize}
 \end{assumption}
 
@@ -725,7 +725,7 @@ hence $|J_{\mathrm H}(a)-J_{\mathrm A}(a;\hat\psi_k)|\le\nu+2t_k$ on $\mathcal A
 \[
 |J_{\mathrm H}(\theta)-J_{\mathrm A}(\theta;\hat\psi_k)|\le|J_{\mathrm H}(\theta)-J_{\mathrm H}(a)|+|J_{\mathrm H}(a)-J_{\mathrm A}(a;\hat\psi_k)|+|J_{\mathrm A}(a;\hat\psi_k)-J_{\mathrm A}(\theta;\hat\psi_k)|,
 \]
-which is at most $L_{\mathrm H}h_k+(\nu+2t_k)+L_{\mathrm A}h_k$ by (L). This is (i). For (ii), for every $\theta^\star\in\Theta$, $J_{\mathrm H}(\hat\theta_k)\ge J_{\mathrm A}(\hat\theta_k;\hat\psi_k)-\delta_k\ge J_{\mathrm A}(\theta^\star;\hat\psi_k)-\varepsilon_k-\delta_k\ge J_{\mathrm H}(\theta^\star)-2\delta_k-\varepsilon_k$, which is Theorem~\ref{thm:sim} with the optimization tolerance $\varepsilon_k$. The limit statement follows from $\delta_k\to\nu$.
+which is at most $L_{\mathrm H}h_k+(\nu+2t_k)+L_{\mathrm A}h_k$ by (H2). This is (i). For (ii), for every $\theta^\star\in\Theta$, $J_{\mathrm H}(\hat\theta_k)\ge J_{\mathrm A}(\hat\theta_k;\hat\psi_k)-\delta_k\ge J_{\mathrm A}(\theta^\star;\hat\psi_k)-\varepsilon_k-\delta_k\ge J_{\mathrm H}(\theta^\star)-2\delta_k-\varepsilon_k$, which is Theorem~\ref{thm:sim} with the optimization tolerance $\varepsilon_k$. The limit statement follows from $\delta_k\to\nu$.
 \end{proof}
 \noindent \emph{Provenance.} Not original: the proof combines the simulation inequality of Theorem~\ref{thm:sim} (\citealp{kearns2002}) with a covering argument for Lipschitz interpolation (\citealp{wendland2005}) and Hoeffding's inequality; the dependence on the fill distance $h_k$ is that of Lipschitz optimization and Lipschitz bandits (\citealp{kleinberg2019}).
 
@@ -733,7 +733,7 @@ which is at most $L_{\mathrm H}h_k+(\nu+2t_k)+L_{\mathrm A}h_k$ by (L). This is 
 \mbox{}
 \begin{itemize}
 \item[(a)] The convergence is of \emph{values} $J_{\mathrm A}(\cdot;\hat\psi_k)\to J_{\mathrm H}$ uniformly on $\Theta$ (up to $\nu$), not of the parameters: $\hat\psi_k$ need not converge to anything, and no identifiability of $\psi$ is used.
-\item[(b)] Realizability (R) is not known to hold. If a mechanism of the game is missing from the registry or from the code, $\nu>0$ and the bound $2\nu$ cannot be reduced by calibrating more data; it is reduced only by repairing the code (loop B1) or by adding registry entries (Procedure~\ref{proc:expand}). The audited discrepancy $\delta(\mathcal A_k;\hat\psi_k)$ is the observable proxy for $\delta_k$.
+\item[(b)] Realizability (H1) is not known to hold. If a mechanism of the game is missing from the registry or from the code, $\nu>0$ and the bound $2\nu$ cannot be reduced by calibrating more data; it is reduced only by repairing the code (loop B1) or by adding registry entries (Procedure~\ref{proc:expand}). The audited discrepancy $\delta(\mathcal A_k;\hat\psi_k)$ is the observable proxy for $\delta_k$.
 \item[(c)] Assumption (L) is not known to hold either, and the fill distance $h_k$ decreases like $N_k^{-1/D}$ in dimension $D$, so with the few audits that a one-hour game permits the supremum in (i) cannot be certified over the whole space; this is why the audit rule of Procedure~\ref{proc:loops} adds an exploration term, and why Theorem~\ref{thm:stop} is stated on a set of audited candidates.
 \item[(d)] The result holds for each fixed $\omega$; the constants $\nu,L_{\mathrm H},L_{\mathrm A}$ depend on $\omega$.
 \end{itemize}
@@ -758,10 +758,10 @@ Let $\mathcal A_k$ satisfy (A) and (E) of Assumption~\ref{ass:conv}, and let $\h
 \[
 \sup_{\theta\in\Theta}\bigl|\Delta_{\hat\psi}(\theta)\bigr|\ \le\ \rho_k(\hat\psi)+t_k+L_\Delta(\hat\psi)\,h_k .
 \]
-If (R) holds and $\hat\psi$ minimizes $\rho_k$, then $\rho_k(\hat\psi)\le\nu+t_k$ and the right-hand side is at most $\nu+2t_k+(L_{\mathrm H}+L_{\mathrm A})h_k=\delta_k$.
+If (H1) holds and $\hat\psi$ minimizes $\rho_k$, then $\rho_k(\hat\psi)\le\nu+t_k$ and the right-hand side is at most $\nu+2t_k+(L_{\mathrm H}+L_{\mathrm A})h_k=\delta_k$.
 \end{proposition}
 \begin{proof}
-On the event of Proposition~\ref{prop:union}, $|J_{\mathrm H}(a)-\hat J_{\mathrm H}(a)|<t_k$ for $a\in\mathcal A_k$, so $|\Delta_{\hat\psi}(a)|\le\rho_k(\hat\psi)+t_k$. For $\theta\in\Theta$ pick $a$ with $d(\theta,a)\le h_k$: $|\Delta_{\hat\psi}(\theta)|\le|\Delta_{\hat\psi}(a)|+L_\Delta h_k$. If (R) holds, $\rho_k(\psi^\star)\le\nu+t_k$ and the minimizer is no worse.
+On the event of Proposition~\ref{prop:union}, $|J_{\mathrm H}(a)-\hat J_{\mathrm H}(a)|<t_k$ for $a\in\mathcal A_k$, so $|\Delta_{\hat\psi}(a)|\le\rho_k(\hat\psi)+t_k$. For $\theta\in\Theta$ pick $a$ with $d(\theta,a)\le h_k$: $|\Delta_{\hat\psi}(\theta)|\le|\Delta_{\hat\psi}(a)|+L_\Delta h_k$. If (H1) holds, $\rho_k(\psi^\star)\le\nu+t_k$ and the minimizer is no worse.
 \end{proof}
 \noindent The first two terms are measured after the fit; only $L_\Delta h_k$ is not, and it is the term that audits must reduce. This is the sense in which the approximation is controlled at \emph{every} iteration and not only in the limit.
 
@@ -785,7 +785,7 @@ The exponent $1/(D+2)$ is the one of nonparametric regression of an $L$-Lipschit
 \end{remark}
 
 \begin{proposition}[Convergence of the fitted parameter under identifiability]\label{prop:paramconv}
-Assume (R) with $\psi^\star$, and that the parameter is identified on the audits: there is $s>0$ with $\max_{a\in\mathcal A_k}|J_{\mathrm A}(a;\psi)-J_{\mathrm A}(a;\psi')|\ge s\,\|\psi-\psi'\|$ for all $\psi,\psi'\in\Psi$. Let $\hat\psi_k$ minimize $\rho_k$. With probability at least $1-\delta$, $\ \|\hat\psi_k-\psi^\star\|\le 2(\nu+t_k)/s$. In particular, if $\nu=0$ and $t_k\to0$, then $\hat\psi_k\to\psi^\star$.
+Assume (H1) with $\psi^\star$, and that the parameter is identified on the audits: there is $s>0$ with $\max_{a\in\mathcal A_k}|J_{\mathrm A}(a;\psi)-J_{\mathrm A}(a;\psi')|\ge s\,\|\psi-\psi'\|$ for all $\psi,\psi'\in\Psi$. Let $\hat\psi_k$ minimize $\rho_k$. With probability at least $1-\delta$, $\ \|\hat\psi_k-\psi^\star\|\le 2(\nu+t_k)/s$. In particular, if $\nu=0$ and $t_k\to0$, then $\hat\psi_k\to\psi^\star$.
 \end{proposition}
 \begin{proof}
 As in the proof of Proposition~\ref{prop:fit}, $\rho_k(\hat\psi_k)\le\rho_k(\psi^\star)\le\nu+t_k$, so for every $a\in\mathcal A_k$, $|J_{\mathrm A}(a;\hat\psi_k)-J_{\mathrm A}(a;\psi^\star)|\le|J_{\mathrm A}(a;\hat\psi_k)-\hat J_{\mathrm H}(a)|+|\hat J_{\mathrm H}(a)-J_{\mathrm A}(a;\psi^\star)|\le2(\nu+t_k)$. Identification gives $s\|\hat\psi_k-\psi^\star\|\le2(\nu+t_k)$.
@@ -825,9 +825,9 @@ Result & What it guarantees & What it assumes\\
 \hline
 Prop.~\ref{prop:union}, \ref{prop:select} & all estimates, and the $\varepsilon$-good set, accurate to $t$ & independent games\\
 Thm.~\ref{thm:sim} & loss at most $2\delta$ when transferring the optimum & uniform discrepancy $\delta$\\
-Thm.~\ref{thm:conv} & $\delta_k\to\nu$ and loss at most $2\nu$ in the limit & (R), (L), (A), (E)\\
+Thm.~\ref{thm:conv} & $\delta_k\to\nu$ and loss at most $2\nu$ in the limit & (H1)--(H4)\\
 Prop.~\ref{prop:fit}, \ref{prop:cert} & accuracy after each fit, with an observed residual, and a computable optimality gap & (L), (A), (E)\\
-Cor.~\ref{cor:finite} & loss bound explicit at every finite $k$, simultaneously in $k$ & (R), (L), (A), (E) at level $\delta/(k(k+1))$\\
+Cor.~\ref{cor:finite} & loss bound explicit at every finite $k$, simultaneously in $k$ & (H1)--(H4) at level $\delta/(k(k+1))$\\
 Prop.~\ref{prop:rate} & rate $B^{-1/(D+2)}$ in the number of games $B$ & covering dimension $D$\\
 Prop.~\ref{prop:paramconv} & convergence of $\hat\psi_k$ at the rate of $t_k$ & identification constant $s>0$\\
 Thm.~\ref{thm:growth} & monotone value, termination, error at most $\alpha$ in growth & tests on fresh data\\
@@ -949,7 +949,7 @@ At the end we open the hidden engine and compare with the truth: how far $\hat\p
 
 \paragraph{Design choices of the planted game.}
 \begin{itemize}
-\item[(a)] \emph{The hidden game is the same program as the simulator} with secret constants. This is deliberate: when only constants differ, realizability (R) holds by construction for $\nu=0$ and the experiment isolates the calibration and the loop from the question whether Athena is the game. The price is that it says nothing about that question.
+\item[(a)] \emph{The hidden game is the same program as the simulator} with secret constants. This is deliberate: when only constants differ, realizability (H1) holds by construction for $\nu=0$ and the experiment isolates the calibration and the loop from the question whether Athena is the game. The price is that it says nothing about that question.
 \item[(b)] \emph{Window and objective.} A campaign of $1936$-$01$ to $1937$-$07$ costs about $100$\,s; a full campaign costs about $35$ minutes (Section~\ref{sec:status}), too much for hundreds of games. On this window the composite score $Z_{\mathrm{GER}}$ is insensitive to the industrial constants (it equals $0.0897$ in $1937$ and $1938$ for every $\psi$ tested), so no calibration could be seen. The planted objective is therefore $\omega_{\mathrm{pl}}$: $Z=0.5\min(1,F/160)+0.25\min(1,P/3000)+0.25\min(1,D/100)$ with $F$ the number of factories, $P$ of aircraft, $D$ of divisions at the end date; it is sensitive to the speed of construction.
 \item[(c)] \emph{Parameters.} The active set has two entries, the construction speeds of civilian and of military factories, scaled in $[0.8,1.5]$; the secrets $1.25$ and $1.15$ are $25\%$ and $15\%$ from the nominal value and inside the bounds, so that the starting point $\psi=\mathbf 1$ is wrong by a visible amount but the truth is reachable. For $\nu>0$ a third secret (efficiency gain, set to $1.6$) is outside the active set, so the best $\hat\psi$ cannot remove it.
 \item[(d)] \emph{Sampling budget.} $3$ games per audit, $4$ audited policies per iteration and $4$ iterations ($16$ audits, $608$ games in total) are the largest budget compatible with a run of a few hours on $12$ cores; with $3$ games the accuracy $t_k$ is about $1$ and the stopping test C1 cannot hold, which is reported as such.

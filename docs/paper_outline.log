@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  9 DEC 2026 04:01
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  9 DEC 2026 04:04
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1394,7 +1394,7 @@ Package rerunfilecheck Info: File `paper_outline.out' has not changed.
 Here is how much of TeX's memory you used:
  35924 strings out of 467441
  833177 string characters out of 5407591
- 1533773 words of memory out of 5000000
+ 1534773 words of memory out of 5000000
  64395 multiletter control sequences out of 15000+600000
  653912 words of font info for 106 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
@@ -1443,7 +1443,7 @@ ic/amsfonts/cm/cmsy8.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/ty
 pe1/public/amsfonts/cm/cmsy9.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/
 fonts/type1/public/amsfonts/symbols/msam10.pfb><C:/Users/porti/AppData/Local/Pr
 ograms/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
-Output written on paper_outline.pdf (43 pages, 1168138 bytes).
+Output written on paper_outline.pdf (43 pages, 1168100 bytes).
 PDF statistics:
  1804 PDF objects out of 2073 (max. 8388607)
  274 named destinations out of 1000 (max. 500000)
