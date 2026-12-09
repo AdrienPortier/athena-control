@@ -10,6 +10,6 @@ for a, kt, tt in zip(ax, (0.0, 0.2), ("nu = 0: Athena can match the game", "nu =
     a.axhline(0, color="k", lw=1); a.set_xscale("log"); a.set_xticks(NA); a.set_xticklabels([f"{n} x {120 // n}" for n in NA]); a.minorticks_off()
     a.set_xlabel("audits per iteration x games per audit (120 games per iteration)"); a.set_title(tt, fontsize=10); a.grid(alpha=0.3)
 ax[0].set_ylabel("prediction error on 400 unplayed policies\nafter 10 iterations (mean |game - Athena|, 0 = exact)"); ax[0].legend(fontsize=8)
-fig.suptitle("Experiment 12: few long audits or many short ones, at the same number of games", fontsize=11)
+fig.suptitle("Few long audits or many short ones, at the same number of games", fontsize=11)
 fig.text(0.5, 0.005, "Small game, neutral start, 20 runs per point: medians and quartiles. Half of the audits are Athena's best policies, half are random.", ha="center", fontsize=7)
 fig.tight_layout(rect=(0, 0.03, 1, 1)); fig.savefig("docs/figures/mini_split.png", dpi=150)

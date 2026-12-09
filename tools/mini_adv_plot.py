@@ -10,5 +10,5 @@ for i, (lab, j) in enumerate(pols.items()):
     for k in range(4): ax.text(x[k] + (i - 1) * w, H[j, k] + 0.01, f"{H[j, k]:.2f}", ha="center", fontsize=7)
 ax.set_xticks(x); ax.set_xticklabels(["passive", "raid at period 3", "build-up", "raid at period 2\n(unmodelled behaviour)"]); ax.axhline(0, color="k", lw=1)
 ax.set_ylabel("value in the game (0 = lost)"); ax.set_ylim(0, 0.75); ax.legend(fontsize=7.5, loc="upper right"); ax.grid(alpha=0.3, axis="y")
-ax.set_title("Experiment 13: mean against robust criterion, small game, 3125 policies valued exactly", fontsize=10)
+ax.set_title("Mean against robust criterion, small game, 3125 policies valued exactly", fontsize=10)
 fig.tight_layout(); fig.savefig("docs/figures/mini_adv.png", dpi=150)
