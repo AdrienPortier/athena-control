@@ -64,7 +64,8 @@ def main():
     case = sys.argv[1]
     iters = int(sys.argv[sys.argv.index("--iters") + 1]) if "--iters" in sys.argv else 4
     end = sys.argv[sys.argv.index("--end") + 1] if "--end" in sys.argv else "1937-07-01"
-    out = os.path.join("output", "h2", case + "_ridge")
+    EXCITE = "--excite" in sys.argv
+    out = os.path.join("output", "h2", case + "_ridge" + ("_excite" if EXCITE else ""))
     os.makedirs(out, exist_ok=True)
     star = STAR[case]
     t0 = time.time()
@@ -103,7 +104,19 @@ def main():
             new, info = affine_ridge(audits, jh, psi, lambda pols, q: j_a_many(pols, q), ACTIVE, bounds=(LO, HI), h=0.15, rho=TRUST, lam=lam)
             return new
 
+        pool_ex = []
+        if EXCITE:
+            # pré-sélection : 40 politiques, pente de J_A en ψ_civ (±0.15) ; on ne garde que les 20 de plus forte sensibilité civile
+            r0 = np.random.default_rng(31337)
+            cand = [SS.sample_pi0(r0) for _ in range(40)]
+            up = j_a_many(cand, {"industry.speed_civ": 1.15, "industry.speed_mil": 1.0})
+            dn = j_a_many(cand, {"industry.speed_civ": 0.85, "industry.speed_mil": 1.0})
+            order = np.argsort(-np.abs(np.array(up) - np.array(dn)))
+            pool_ex = [cand[i] for i in order[:20]]
+
         def explorers(k, rng):
+            if EXCITE:
+                return [pool_ex[i] for i in rng.permutation(len(pool_ex))[:12]]
             return [SS.sample_pi0(rng) for _ in range(12)]
 
         def interim(e):
