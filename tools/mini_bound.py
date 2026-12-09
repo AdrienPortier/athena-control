@@ -8,7 +8,7 @@ fig, ax = plt.subplots(2, 2, figsize=(12, 8), sharex=True)
 for j, nu in enumerate(nus):
     rs = [r for r in R if r["nu"] == nu]; ks = np.arange(1, len(rs[0]["rows"]) + 1)
     for i, (meas, bnd, ml, bl, tt) in enumerate((("sup_disc", "delta_k", "largest error measured on 1500 unplayed policies", "theoretical bound delta_k = nu_hat + 2t + (L_H+L_A) h", "Largest gap between the game and Athena"),
-                                                  ("regret", None, "regret measured", "theoretical bound 2 delta_k", "Loss of the policy returned"))):
+                                                  ("regret", None, "gap to the optimum measured", "theoretical bound 2 delta_k", "Loss of the policy returned"))):
         a = ax[i][j]; M = np.array([[x[meas] for x in r["rows"]] for r in rs]); B = np.array([[x["delta_k"] * (1 if bnd else 2) for x in r["rows"]] for r in rs])
         a.plot(ks, np.median(M, 0), color="#2471a3", lw=2, label=ml); a.fill_between(ks, M.min(0), M.max(0), color="#2471a3", alpha=0.18)
         a.plot(ks, np.median(B, 0), color="#c0392b", lw=2, label=bl); a.fill_between(ks, B.min(0), B.max(0), color="#c0392b", alpha=0.12)

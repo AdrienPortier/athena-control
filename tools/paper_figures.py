@@ -15,7 +15,7 @@ def generic_convergence():
     fig, ax = plt.subplots(2, 3, figsize=(14, 8), sharex=True)
     heads = (("psi_err", "Error on the engine constants\n(largest |estimate - true value|; lower is better)"),
              ("sup_disc", "Prediction error of Athena\non 1500 policies never played in the game\n(largest |game value - Athena value|)"),
-             ("regret", "Regret of the policy returned\n(best value in the game - value of the returned policy;\n0 = optimal)"))
+             ("regret", "Gap to the optimum G* of the policy returned\n(best value in the game - value of the returned policy;\n0 = optimal)"))
     for j, (key, title) in enumerate(heads):
         for i, nu in enumerate(nus):
             a = ax[i][j]
@@ -36,7 +36,7 @@ def generic_convergence():
         ax[1][j].set_ylabel("nu = 0.05: simulator off by 0.05 whatever its constants" if j == 0 else "")
     from matplotlib.lines import Line2D
     fig.legend(handles=[Line2D([], [], color="k", ls="--", lw=1), Line2D([], [], color="k", ls=":", lw=1.6), Line2D([], [], color="k", lw=1)],
-               labels=["regret with NO calibration (Athena left at its starting constants)", "regret of a direct search in the game with the same number of games",
+               labels=["gap to the optimum with NO calibration (Athena left at its starting constants)", "gap to the optimum of a direct search in the game with the same number of games",
                        "solid: the method; band = quartiles over 20 repetitions"], loc="lower center", ncol=3, fontsize=8)
     plt.tight_layout(rect=(0, 0.04, 1, 1)); plt.savefig(f"{OUT}/generic_convergence.png", dpi=110); plt.close()
 
@@ -55,15 +55,15 @@ def r2a():
                 ax[j].plot(g, np.median(M, 0), ls, color=col[c], label=f"{nm[c]}, nu={nu}")
                 ax[j].fill_between(g, np.percentile(M, 25, 0), np.percentile(M, 75, 0), color=col[c], alpha=0.10)
     for a, t in zip(ax, ("Error on the engine constants\n(largest |estimate - true value|)", "Prediction error of Athena on 1500 unplayed policies\n(largest |game value - Athena value|)",
-                         "Regret of the policy returned\n(best value in the game - value of the returned policy)")):
+                         "Gap to the optimum G* of the policy returned\n(best value in the game - value of the returned policy)")):
         a.set_xlabel("games played in the black box so far"); a.set_title(t); a.grid(alpha=.3)
     ax[0].axhline(0, color="k", lw=0.8); ax[0].text(3550, 0.012, "0 = constants recovered exactly", ha="right", fontsize=7)
     ax[1].axhline(0.05, color="k", ls=":", lw=1.2); ax[1].text(3550, 0.057, "floor for nu = 0.05: unavoidable even with perfect constants", ha="right", fontsize=7)
     ax[1].axhline(0, color="k", lw=0.8); ax[1].text(3550, 0.008, "floor for nu = 0: perfect prediction", ha="right", fontsize=7)
     dr = float(np.median([r["regret_direct"] for res in R.values() for r in res if abs(r["nu"]) < 1e-9]))
-    ax[2].axhline(0, color="k", lw=0.8); ax[2].axhline(dr, color="k", ls=":", lw=1.2); ax[2].text(3550, dr + 0.004, "regret of a direct search in the game, same games", ha="right", fontsize=7)
+    ax[2].axhline(0, color="k", lw=0.8); ax[2].axhline(dr, color="k", ls=":", lw=1.2); ax[2].text(3550, dr + 0.004, "gap to the optimum of a direct search in the game, same games", ha="right", fontsize=7)
     ax[2].text(3550, 0.008, "0 = optimal policy found", ha="right", fontsize=7)
-    ax[0].legend(); fig.text(0.5, 0.005, "Lower is better in all three panels; black lines are the reference. Median over 10 repetitions; bands: quartiles. nu = unavoidable model error of the simulator (0 or 0.05)." + chr(10) + "Prediction error = largest gap between the game value and the Athena value over 1500 policies never played. Regret = best game value minus game value of the returned policy.", ha="center", fontsize=7)
+    ax[0].legend(); fig.text(0.5, 0.005, "Lower is better in all three panels; black lines are the reference. Median over 10 repetitions; bands: quartiles. nu = unavoidable model error of the simulator (0 or 0.05)." + chr(10) + "Prediction error = largest gap between the game value and the Athena value over 1500 policies never played. Gap to the optimum G* = best game value minus game value of the returned policy.", ha="center", fontsize=7)
     plt.tight_layout(rect=(0, 0.08, 1, 1)); plt.savefig(f"{OUT}/r2a_penalized.png", dpi=125); plt.close()
 
 # ---------- 3. R2b : vitesse ----------
@@ -79,10 +79,10 @@ def r2b():
         R = np.array([[x["regret"] for x in r["rows"]] for r in rr]); ax[1].semilogx(g, np.median(R, 0), color=col, label=f"{D} policy parameters")
     ax[0].set_title("Prediction error of Athena on unplayed policies,\nabove the unavoidable floor nu = 0.05 (log-log)")
     ax[0].set_xlabel("games played in the black box so far (log scale)"); ax[0].set_ylabel("largest |game value - Athena value| minus 0.05")
-    ax[1].set_title("Regret of the policy returned\n(best value in the game - value of the returned policy)"); ax[1].set_xlabel("games played in the black box so far (log scale)")
+    ax[1].set_title("Gap to the optimum G* of the policy returned\n(best value in the game - value of the returned policy)"); ax[1].set_xlabel("games played in the black box so far (log scale)")
     for a in ax: a.grid(alpha=.3, which="both"); a.legend()
     fig.text(0.5, 0.005, "Median over 6 repetitions, nu = 0.05, penalized criterion. Solid: measured. Dotted (same colour): reference, the decrease B^(-1/(D+2)) predicted by the theory, started at the first measured point.\n"
-                         "Prediction error = largest gap between game value and Athena value over unplayed policies; regret = best game value minus game value of the returned policy. The solid curves flatten after about 1500 games.", ha="center", fontsize=7)
+                         "Prediction error = largest gap between game value and Athena value over unplayed policies; gap to the optimum = best game value minus game value of the returned policy. The solid curves flatten after about 1500 games.", ha="center", fontsize=7)
     plt.tight_layout(rect=(0, 0.08, 1, 1)); plt.savefig(f"{OUT}/r2b_rate.png", dpi=125); plt.close()
 
 # ---------- 4. R5 : les runs sur le jeu synthétique de contrôle ----------
@@ -114,18 +114,18 @@ def identif():
     ax.set_title("Is parameter 1 detectable? Yes: the score changes by 0.005 to 0.012\nbetween 1.12 and 1.25, for a noise of only 0.0013 (mean of 10 games)")
     ax.legend(fontsize=7, ncol=2); ax.grid(alpha=.3); plt.tight_layout(); plt.savefig(f"{OUT}/identif_sweep.png", dpi=125); plt.close()
 
-# ---------- 6. certificat contre regret ----------
+# ---------- 6. certificat contre gap to the optimum ----------
 def cert():
     c = json.load(open("output/generic_r2b/summary.json"))["r2c"]; ks = list(c); x = np.arange(len(ks))
     lab = [f"{k.split('_')[0].replace('D', '')} policy parameters,\nnu = {k.split('nu')[1]}" for k in ks]
     fig, ax = plt.subplots(figsize=(8, 4.6))
     ax.bar(x - 0.2, [c[k]["cert_median"] for k in ks], 0.4, color=RED, label="certificate: bound announced by the method (median)")
-    ax.bar(x + 0.2, [c[k]["regret_median"] for k in ks], 0.4, color=GREEN, label="regret actually measured (median)")
+    ax.bar(x + 0.2, [c[k]["regret_median"] for k in ks], 0.4, color=GREEN, label="gap to the optimum actually measured (median)")
     ax.axhline(1, color="k", ls="--"); ax.text(len(ks) - 0.5, 1.03, "1 = the whole range of possible scores: a bound above it says nothing", ha="right", fontsize=8)
     ax.set_xticks(x); ax.set_xticklabels(lab, fontsize=8); ax.set_ylabel("loss with respect to the best policy of the game")
     ax.set_title("The certificate is correct but empty: it announces a loss above 1.5,\nwhile the loss actually observed is below 0.03"); ax.legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.17)); ax.grid(alpha=.25, axis="y")
     for xi, k in zip(x, ks): ax.text(xi + 0.2, c[k]["regret_median"] + 0.02, f"{c[k]['regret_median']:.3f}", ha="center", fontsize=8); ax.text(xi - 0.2, c[k]["cert_median"] + 0.02, f"{c[k]['cert_median']:.2f}", ha="center", fontsize=8)
-    fig.text(0.5, 0.005, "Certificate = 2 x (largest audited gap game / Athena + statistical margin): guaranteed upper bound on the loss." + chr(10) + "Regret = best game value minus game value of the policy returned. Reference: dashed line at 1 (whole range of scores);" + chr(10) + "a useful certificate would sit close to the green bars.", ha="center", fontsize=7)
+    fig.text(0.5, 0.005, "Certificate = 2 x (largest audited gap game / Athena + statistical margin): guaranteed upper bound on the loss." + chr(10) + "Gap to the optimum G* = best game value minus game value of the policy returned. Reference: dashed line at 1 (whole range of scores);" + chr(10) + "a useful certificate would sit close to the green bars.", ha="center", fontsize=7)
     plt.tight_layout(rect=(0, 0.1, 1, 1)); plt.savefig(f"{OUT}/certificate.png", dpi=125); plt.close()
 
 # ---------- 7. adversaires ----------

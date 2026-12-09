@@ -18,5 +18,5 @@ arrow((3.4, 3.85), (3.9, 3.85), "policies", (0, 0.18)); arrow((7.1, 3.85), (7.6,
 arrow((9.2, 2.9), (7.1, 1.4), "residual stays\nabove noise", (0.55, -0.15), rad=-0.15)
 arrow((3.9, 1.2), (1.8, 2.9), "", rad=-0.15)
 arrow((9.2, 4.8), (1.8, 4.8), "", rad=0.2); ax.text(5.5, 5.35, "next iteration k+1 with the new psi", ha="center", fontsize=8.6, style="italic")
-fig.text(0.5, 0.01, "One iteration = steps 1 to 3. Budget = number of games played in the game (step 2 only). Result = the policy Athena prefers at the end; regret = best game value minus its game value.", ha="center", fontsize=8)
+fig.text(0.5, 0.01, "One iteration = steps 1 to 3. Budget = number of games played in the game (step 2 only). Result = the policy Athena prefers at the end; gap to the optimum = best game value minus its game value.", ha="center", fontsize=8)
 plt.tight_layout(rect=(0, 0.04, 1, 1)); plt.savefig("docs/figures/loop_diagram.png", dpi=130)

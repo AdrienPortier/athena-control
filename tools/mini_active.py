@@ -4,6 +4,7 @@ import os, sys, json
 import numpy as np
 from multiprocessing import Pool
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from tools.mini_opt import true_best, pick
 from hoi.mini_war import _run
 from hoi.psi_update import affine_ridge, rank_discrepancy
 STAR = np.array([1.8, 2.0, 1.8]); SD = 0.05; IT = 10; REPS = 20; NG = 20
@@ -17,11 +18,11 @@ def simv(U, p): return _run(np.asarray(U), 0.6 * p[0], 0.2 * p[1], 2.0 * p[2])
 def run(args):
     kt, rule, seed = args
     r = np.random.default_rng(seed); x = np.ones(3); keys = ["p1", "p2", "p3"]
-    pool = r.uniform(size=(1500, 5)); gp = np.array([game(u, kt) for u in pool]); VB = gp.max(); test, gt = pool[:300], gp[:300]
+    pool = r.uniform(size=(1500, 5)); gp = np.array([game(u, kt) for u in pool]); VB = true_best(lambda u: game(u, kt)); test, gt = pool[:300], gp[:300]
     aud, jh, out = [], [], []
     many = lambda ps, q: list(simv(ps, [q["p1"], q["p2"], q["p3"]]))
     for k in range(IT):
-        S = simv(pool, x); cand = list(pool[np.argsort(-S)[:3]])
+        S = simv(pool, x); cand = [pick(lambda u: float(simv(u[None], x)[0]), pool)] + list(pool[np.argsort(-S)[:2]])
         C = r.uniform(size=(500, 5))                       # candidats d'exploration
         for _ in range(3):
             if rule == "random":
@@ -38,9 +39,9 @@ def run(args):
             cand.append(u)
         for u in cand: aud.append(u); jh.append(float(np.mean(np.clip(game(u, kt) + SD * r.normal(size=NG), 0, 1))))
         new, _ = affine_ridge(aud, np.array(jh), dict(zip(keys, x)), many, keys, bounds=(0.0, 2.2)); x = np.array([new[q] for q in keys])
-        Pt = simv(test, x); best = int(np.argmax(simv(pool, x)))
+        Pt = simv(test, x); ub = pick(lambda u: float(simv(u[None], x)[0]), pool)
         A = np.array(aud); h = float(np.max(np.min(np.linalg.norm(test[:, None, :] - A[None, :, :], axis=2), axis=1)))
-        out.append(dict(err=float(np.mean(np.abs(gt - Pt))), drank=float(rank_discrepancy(gt, Pt)), regret=float(VB - gp[best]), h=h, perr=float(np.max(np.abs(x - STAR)))))
+        out.append(dict(err=float(np.mean(np.abs(gt - Pt))), drank=float(rank_discrepancy(gt, Pt)), regret=float(VB - game(ub, kt)), h=h, perr=float(np.max(np.abs(x - STAR)))))
     return dict(kt=kt, rule=rule, seed=seed, rows=out)
 
 

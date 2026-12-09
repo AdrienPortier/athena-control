@@ -24,6 +24,6 @@ ax.set_title("Making the certificate informative: bound on the loss for 36 audit
 ax.legend(fontsize=8, loc="upper right", ncol=2); ax.grid(alpha=.25, axis="y")
 ok = np.mean([r["extra"]["cert_rank_sg"] >= r["extra"]["loss_C"] for r in R]); okh = np.mean([r["extra"]["ok_sg"] for r in R])
 fig.text(0.5, 0.005, f"Certificate = 2 x (rank discrepancy of the audits + statistical margin). The sub-Gaussian margin assumes scores with spread sigma (here estimated at about 0.14 from 3 audits); it is an assumption, not a theorem." + chr(10) +
-         f"Bound kept in {ok * 100:.0f}% of the {len(R)} runs; all audited estimates fell within the margin in {okh * 100:.0f}% of runs." + chr(10) + "The bound covers the best AUDITED policy, not the global optimum (global regret about 0.03).", ha="center", fontsize=7)
+         f"Bound kept in {ok * 100:.0f}% of the {len(R)} runs; all audited estimates fell within the margin in {okh * 100:.0f}% of runs." + chr(10) + "The bound covers the best AUDITED policy, not the global optimum (global gap to the optimum about 0.03).", ha="center", fontsize=7)
 plt.tight_layout(rect=(0, 0.1, 1, 1)); os.makedirs("docs/figures", exist_ok=True); plt.savefig("docs/figures/cert_compare.png", dpi=125)
 print("ok", ok, okh)

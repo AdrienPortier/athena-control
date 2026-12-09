@@ -5,6 +5,7 @@ from multiprocessing import Pool
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from tools.mini_opt import true_best, pick
 from hoi.mini_war import _run
 from hoi.psi_update import affine_minimax, affine_ridge
 STAR = np.array([1.8, 2.0, 1.8]); SD = 0.05; NG = 20; IT = 12; SH = SD / np.sqrt(NG); REPS = 20
@@ -15,11 +16,11 @@ NAME = os.environ.get("NAME", "corr"); TRIG = os.environ.get("TRIG", "fit"); TST
 def run(args):
     kt, mode, seed = args[:3]; thr = args[3] if len(args) > 3 else None
     r = np.random.default_rng(seed); psi = dict(p1=1.0, p2=1.0, p3=1.0, p4=0.0, p5=1.0); keys = ["p1", "p2", "p3"]
-    pool = r.uniform(size=(1500, 5)); gp = np.array([game(u, kt) for u in pool]); VB = gp.max(); test, gt = pool[:400], gp[:400]
+    pool = r.uniform(size=(1500, 5)); gp = np.array([game(u, kt) for u in pool]); VB = true_best(lambda u: game(u, kt)); test, gt = pool[:400], gp[:400]
     aud, jh, out, hits, freed = [], [], [], 0, None; s2 = []; psi_ls = dict(p1=1.0, p2=1.0, p3=1.0, p4=0.0, p5=1.0)
     many = lambda ps, q: [sim(u, q) for u in ps]
     for k in range(IT):
-        S = np.array([sim(u, psi) for u in pool]); cand = list(pool[np.argsort(-S)[:3]]) + [r.uniform(size=5) for _ in range(3)]
+        S = np.array([sim(u, psi) for u in pool]); cand = [pick(lambda u: sim(u, psi), pool)] + list(pool[np.argsort(-S)[:2]]) + [r.uniform(size=5) for _ in range(3)]
         for u in cand:
             aud.append(u)
             if TRIG == "cv":   # 20 parties tirées : la moyenne et la variance d'échantillon sont observées, sans version complète du jeu
@@ -56,8 +57,8 @@ def run(args):
                         sc[key] = -float(np.mean(e))
                 freed = (max(sc, key=sc.get), k + 1); keys = keys + [freed[0]]
                 new, _ = affine_minimax(aud, np.array(jh), psi, many, keys, bounds=(0.0, 2.2)); psi = {**psi, **new}
-        P = np.array([sim(u, psi) for u in test]); best = int(np.argmax([sim(u, psi) for u in pool]))
-        out.append(dict(err=float(np.mean(np.abs(gt - P))), regret=float(VB - gp[best]), ratio=ratio))
+        P = np.array([sim(u, psi) for u in test]); ub = pick(lambda u: sim(u, psi), pool)
+        out.append(dict(err=float(np.mean(np.abs(gt - P))), regret=float(VB - game(ub, kt)), ratio=ratio))
     return dict(kt=kt, mode=mode, seed=seed, rows=out, freed=freed)
 if __name__ == "__main__" and os.environ.get("CAL") == "1":
     with Pool(4) as P: C = P.map(run, [(0.0, "none", 1000 + s) for s in range(40)])
@@ -67,13 +68,13 @@ if __name__ == "__main__" and os.environ.get("CAL") == "1":
     json.dump(dict(thr=thr, R=R), open("output/mini/repair_cal.json", "w"))
     for kt in (0.2, 0.0):
         A = [x for x in R if x["kt"] == kt]; fr = [x["freed"] for x in A]
-        print(f"kt={kt}: freed {sum(f is not None for f in fr)}/{len(fr)}; psi4 {sum(f is not None and f[0]=='p4' for f in fr)}; when {[f[1] for f in fr if f]}; err last {np.median([x['rows'][-1]['err'] for x in A]):.4f}; regret {np.median([x['rows'][-1]['regret'] for x in A]):.4f}")
+        print(f"kt={kt}: freed {sum(f is not None for f in fr)}/{len(fr)}; psi4 {sum(f is not None and f[0]=='p4' for f in fr)}; when {[f[1] for f in fr if f]}; err last {np.median([x['rows'][-1]['err'] for x in A]):.4f}; gap to the optimum {np.median([x['rows'][-1]['regret'] for x in A]):.4f}")
 elif __name__ == "__main__" and NAME == "holdout":
     with Pool(4) as P: R = P.map(run, [(kt, "auto", s) for kt in (0.2, 0.0) for s in range(40)])
     json.dump(R, open(f"output/mini/repair_holdout_{TRIG}_{TSTART}.json", "w"))
     for kt in (0.2, 0.0):
         A = [x for x in R if x["kt"] == kt]; fr = [x["freed"] for x in A]
-        print(f"kt={kt}: freed {sum(f is not None for f in fr)}/{len(fr)}; psi4 {sum(f is not None and f[0]=='p4' for f in fr)}; err last {np.median([x['rows'][-1]['err'] for x in A]):.4f}; regret {np.median([x['rows'][-1]['regret'] for x in A]):.4f}")
+        print(f"kt={kt}: freed {sum(f is not None for f in fr)}/{len(fr)}; psi4 {sum(f is not None and f[0]=='p4' for f in fr)}; err last {np.median([x['rows'][-1]['err'] for x in A]):.4f}; gap to the optimum {np.median([x['rows'][-1]['regret'] for x in A]):.4f}")
 elif __name__ == "__main__":
     jobs = [(kt, m, s) for kt in (0.2, 0.0) for m in ("none", "auto") for s in range(REPS)]
     with Pool(4) as P: R = P.map(run, jobs)
@@ -82,7 +83,7 @@ elif __name__ == "__main__":
         A = [x for x in R if x["kt"] == kt and x["mode"] == "auto"]; Nn = [x for x in R if x["kt"] == kt and x["mode"] == "none"]
         fr = [x["freed"] for x in A]
         print(f"kt={kt}: freed {sum(f is not None for f in fr)}/{len(fr)}; psi4 {sum(f is not None and f[0]=='p4' for f in fr)}; when {[f[1] for f in fr if f]}; "
-              f"err last auto {np.median([x['rows'][-1]['err'] for x in A]):.4f} none {np.median([x['rows'][-1]['err'] for x in Nn]):.4f}; regret auto {np.median([x['rows'][-1]['regret'] for x in A]):.4f} none {np.median([x['rows'][-1]['regret'] for x in Nn]):.4f}")
+              f"err last auto {np.median([x['rows'][-1]['err'] for x in A]):.4f} none {np.median([x['rows'][-1]['err'] for x in Nn]):.4f}; gap to the optimum auto {np.median([x['rows'][-1]['regret'] for x in A]):.4f} none {np.median([x['rows'][-1]['regret'] for x in Nn]):.4f}")
     ks = np.arange(1, IT + 1); fig, ax = plt.subplots(1, 3, figsize=(15, 4.8))
     for kt, ls in ((0.2, "-"), (0.0, "--")):
         for m, col in (("none", "#7f8c8d"), ("auto", "#c0392b")):
@@ -90,7 +91,7 @@ elif __name__ == "__main__":
             for a, key in zip(ax[:2], ("err", "regret")):
                 M = np.array([[y[key] for y in x["rows"]] for x in rs]); a.plot(ks, np.median(M, 0), ls, color=col, marker="o", ms=3.5, label=nm); a.fill_between(ks, np.percentile(M, 25, 0), np.percentile(M, 75, 0), color=col, alpha=0.07)
     ax[0].axhline(SH, color="gray", ls=":", lw=1.2); ax[0].text(IT, SH * 1.07, "noise of one audit 0.011", ha="right", fontsize=7); ax[0].set_yscale("log")
-    ax[0].set_title("Prediction error on 400 unplayed policies\n(mean |game - Athena|, reference 0)", fontsize=9); ax[1].set_title("Regret of the policy preferred\n(reference 0 = optimal)", fontsize=9); ax[1].axhline(0, color="k", lw=0.8)
+    ax[0].set_title("Prediction error on 400 unplayed policies\n(mean |game - Athena|, reference 0)", fontsize=9); ax[1].set_title("Gap to the optimum G* of the policy preferred\n(0 = best policy of the game)", fontsize=9); ax[1].axhline(0, color="k", lw=0.8)
     for i, (kt, lab) in enumerate(((0.2, "psi_4 matters"), (0.0, "nothing missing"))):
         A = [x for x in R if x["kt"] == kt and x["mode"] == "auto"]; c4 = sum(1 for x in A if x["freed"] and x["freed"][0] == "p4"); c5 = sum(1 for x in A if x["freed"] and x["freed"][0] == "p5")
         ax[2].bar([i - 0.2, i + 0.2], [c4 / len(A), c5 / len(A)], 0.38, color=["#c0392b", "#2471a3"], label=["psi_4 freed", "psi_5 (decoy) freed"] if i == 0 else None)

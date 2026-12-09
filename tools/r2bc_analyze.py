@@ -19,7 +19,7 @@ for D, col in ((3, "#1f77b4"), (6, "#2ca02c"), (12, "#d62728")):
 ax[0].set_title("median of sup gap minus nu, against games B"); ax[0].set_xlabel("games B"); ax[0].legend(); ax[0].grid(alpha=.3, which="both")
 ax[1].set_title("median regret"); ax[1].set_xlabel("games B"); ax[1].grid(alpha=.3)
 plt.tight_layout(); plt.savefig("output/generic_r2b/r2b.png", dpi=130)
-# R2c : certificat 2*delta_k contre regret réel, au dernier itéré
+# R2c : certificat 2*delta_k contre gap to the optimum réel, au dernier itéré
 for D in (3, 6):
     for nu in (0.0, 0.05):
         rr = [r for r in c if r["D"] == D and abs(r["nu"] - nu) < 1e-9]

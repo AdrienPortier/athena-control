@@ -1,7 +1,7 @@
 """Lot c : dates de coupe aléatoires de l'arbre à rollouts (Déf. randcut) sur le petit jeu en temps quasi continu (hoi/mini_cont.py).
 Arbre (Déf. rtree) : profondeur = nombre de phases ; K enfants par étape, faisceau B, R rollouts bruités (sd 0,05) pour scorer
 la valeur de continuation (politique de la phase tenue jusqu'à T). Dates nominales fixes ; fenêtre w : la date de coupe de chaque enfant
-est tirée uniformément dans [t_k - w, t_k + w] (après la date du parent). Sortie : valeur exacte du chemin retenu, regret contre l'optimum.
+est tirée uniformément dans [t_k - w, t_k + w] (après la date du parent). Sortie : valeur exacte du chemin retenu, gap to the optimum contre l'optimum.
     python tools/randcut_bench.py  -> output/randcut/randcut.json"""
 import json, os, sys
 import numpy as np
@@ -54,5 +54,5 @@ if __name__ == "__main__":
     for n in SETTINGS:
         for w in W:
             A = [x for x in Rs if x["setting"] == n and x["w"] == w]
-            print(f"{n} w={w}: regret mean {np.mean([x['regret'] for x in A]):.4f} median {np.median([x['regret'] for x in A]):.4f} "
+            print(f"{n} w={w}: gap to the optimum mean {np.mean([x['regret'] for x in A]):.4f} median {np.median([x['regret'] for x in A]):.4f} "
                   f"cost {np.mean([x['cost'] for x in A]):.0f}  last cut median {np.median([x['taus'][-1] for x in A]):.2f}")

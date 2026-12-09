@@ -37,4 +37,4 @@ if __name__ == "__main__":
     for n in SETTINGS:
         for K in (24, 96, 384):
             A = [x for x in R if x["setting"] == n and x["K"] == K]
-            print(f"{n} K={K}: budget {np.mean([x['cost'] for x in A]):.0f} (flat {np.mean([x['n_flat'] for x in A]):.0f} paths); regret tree {np.mean([x['tree'] for x in A]):.4f} flat {np.mean([x['flat'] for x in A]):.4f}; tree better in {np.mean([x['tree'] < x['flat'] for x in A]):.2f}")
+            print(f"{n} K={K}: budget {np.mean([x['cost'] for x in A]):.0f} (flat {np.mean([x['n_flat'] for x in A]):.0f} paths); gap to the optimum tree {np.mean([x['tree'] for x in A]):.4f} flat {np.mean([x['flat'] for x in A]):.4f}; tree better in {np.mean([x['tree'] < x['flat'] for x in A]):.2f}")

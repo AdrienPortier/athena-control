@@ -12,7 +12,7 @@ THR = 0.022                                              # 2 x bruit d'une moyen
 heads = (("psi_err", "Error on the 3 hidden parameters\n(largest |estimate - true value|)"),
          ("mean_disc", "Prediction error of Athena\n(mean |game value - Athena value| on 1500 unplayed policies)"),
          ("drank_test", "Rank discrepancy on 400 unplayed policies\n(half the largest ranking inversion)"),
-         ("regret", "Regret of the policy returned\n(best game value - game value of the pick)"))
+         ("regret", "Gap to the optimum G* of the policy returned\n(best game value - game value of the pick)"))
 fig, ax = plt.subplots(len(nus), 4, figsize=(15, 3.6 * len(nus)), sharex=True)
 for i, nu in enumerate(nus):
     rs = [r for r in R if r["nu"] == nu]; ks = np.arange(1, len(rs[0]["rows"]) + 1)
@@ -30,5 +30,5 @@ for i, nu in enumerate(nus):
         if i == len(nus) - 1: a.set_xlabel("iteration (each = 120 games in the game)")
     ax[i][0].set_ylabel(("nu = 0 (realizable)" if nu == 0 else "nu = %.2f (psi_4 missing\nin Athena)" % nu), fontsize=9)
 fig.text(0.5, 0.005, "Start: all parameters at the neutral value 1 (the true values are 1.8, 2.0, 1.8). Black line = 0 = perfect. Medians over 20 runs, bands = quartiles. Parameter error: not exact even when prediction is, because the parameters partly compensate each other." + chr(10) +
-         "Success = mean prediction error below the threshold; reached after 3 to 4 iterations at nu = 0 and 4 to 5 at nu = 0.05 (see the text). Regret = best value in the game minus value in the game of the policy Athena prefers.", ha="center", fontsize=7)
+         "Success = mean prediction error below the threshold; reached after 3 to 4 iterations at nu = 0 and 4 to 5 at nu = 0.05 (see the text). Gap to the optimum G* = best value in the game minus value in the game of the policy Athena prefers.", ha="center", fontsize=7)
 plt.tight_layout(rect=(0, 0.06, 1, 1)); os.makedirs(os.path.dirname(out), exist_ok=True); plt.savefig(out, dpi=120)

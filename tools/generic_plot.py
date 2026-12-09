@@ -5,7 +5,7 @@ dims=sorted({r["D"] for r in R}); nus=sorted({r["nu"] for r in R})
 fig,ax=plt.subplots(2,3,figsize=(14,7.5),sharex=True)
 col={3:"tab:blue",6:"tab:orange",12:"tab:green"}
 summ=[]
-for j,(key,title) in enumerate((("psi_err","max |ψ̂_k − ψ*|"),("sup_disc","sup discrepancy |J_H − J_A(ψ̂_k)| (1500 test policies)"),("regret","regret J_H* − J_H(θ̂_k)"))):
+for j,(key,title) in enumerate((("psi_err","max |ψ̂_k − ψ*|"),("sup_disc","sup discrepancy |J_H − J_A(ψ̂_k)| (1500 test policies)"),("regret","gap to the optimum J_H* − J_H(θ̂_k)"))):
     for i,nu in enumerate(nus):
         a=ax[i][j]
         for D in dims:
@@ -17,7 +17,7 @@ for j,(key,title) in enumerate((("psi_err","max |ψ̂_k − ψ*|"),("sup_disc","
                 a.axhline(np.median([r["regret_direct"] for r in rs]),color=col[D],ls=":",lw=1.5)
         if key=="sup_disc" and nu>0: a.axhline(nu,color="k",ls="--",lw=1,label="ν")
         a.set_title(f"{title}\nν={nu}",fontsize=9); a.set_xlabel("iteration k"); a.legend(fontsize=7)
-fig.suptitle("Generic benchmark (median and quartiles over %d repetitions; regret panels: dashed = no calibration, dotted = direct search in the game, same budget)"%len(rs),fontsize=10)
+fig.suptitle("Generic benchmark (median and quartiles over %d repetitions; gap to the optimum panels: dashed = no calibration, dotted = direct search in the game, same budget)"%len(rs),fontsize=10)
 plt.tight_layout(); plt.savefig("output/generic/convergence.png",dpi=110)
 for D in dims:
     for nu in nus:

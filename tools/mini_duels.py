@@ -5,6 +5,7 @@ from multiprocessing import Pool
 from scipy.optimize import minimize
 from scipy.stats import norm
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from tools.mini_opt import true_best, pick
 from hoi.mini_war import _run
 from hoi.psi_update import affine_ridge, rank_discrepancy
 STAR = np.array([1.8, 2.0, 1.8]); SD = 0.05; IT = 10; REPS = 20; NA = 6; NG = 20; DPP = 4
@@ -28,11 +29,11 @@ def fit_duels(A, D, x0):
 def run(args):
     kt, mode, seed = args
     r = np.random.default_rng(seed); x = np.ones(3); keys = ["p1", "p2", "p3"]
-    pool = r.uniform(size=(1500, 5)); gp = np.array([game(u, kt) for u in pool]); VB = gp.max(); test, gt = pool[:300], gp[:300]
+    pool = r.uniform(size=(1500, 5)); gp = np.array([game(u, kt) for u in pool]); VB = true_best(lambda u: game(u, kt)); test, gt = pool[:300], gp[:300]
     aud, jh, duels, out = [], [], [], []
     many = lambda ps, q: list(simv(ps, [q["p1"], q["p2"], q["p3"]]))
     for k in range(IT):
-        S = simv(pool, x); cand = list(pool[np.argsort(-S)[:3]]) + [r.uniform(size=5) for _ in range(3)]
+        S = simv(pool, x); cand = [pick(lambda u: float(simv(u[None], x)[0]), pool)] + list(pool[np.argsort(-S)[:2]]) + [r.uniform(size=5) for _ in range(3)]
         base = len(aud)
         for u in cand: aud.append(u)
         if mode == "scores":
@@ -44,8 +45,8 @@ def run(args):
                 for _ in range(DPP):
                     duels.append((base + i, base + j, int(np.clip(gi + SD * r.normal(), 0, 1) > np.clip(gj + SD * r.normal(), 0, 1))))
             x = fit_duels(np.array(aud), duels, x)
-        P = simv(test, x); best = int(np.argmax(simv(pool, x)))
-        out.append(dict(err=float(np.mean(np.abs(gt - P))), drank=float(rank_discrepancy(gt, P)), regret=float(VB - gp[best]), psi=x.tolist()))
+        P = simv(test, x); ub = pick(lambda u: float(simv(u[None], x)[0]), pool)
+        out.append(dict(err=float(np.mean(np.abs(gt - P))), drank=float(rank_discrepancy(gt, P)), regret=float(VB - game(ub, kt)), psi=x.tolist()))
     return dict(kt=kt, mode=mode, seed=seed, rows=out)
 
 
@@ -68,7 +69,7 @@ if __name__ == "__main__":
                 a.fill_between(ks, np.percentile(M, 25, 0), np.percentile(M, 75, 0), color=c, alpha=0.08)
     ax[0].set_title("Rank discrepancy on 300 unplayed policies\n(reference 0 = perfectly ordered)", fontsize=9)
     ax[1].set_title("Prediction error of the levels\n(mean |game - Athena|, log scale, reference 0)", fontsize=9); ax[1].set_yscale("log")
-    ax[2].set_title("Regret of the policy preferred\n(reference 0 = optimal)", fontsize=9)
+    ax[2].set_title("Gap to the optimum G* of the policy preferred\n(0 = best policy of the game)", fontsize=9)
     for a in ax: a.axhline(0, color="k", lw=0.8); a.set_xlabel("iteration (120 games each)"); a.grid(alpha=0.3)
     ax[0].legend(fontsize=7)
     fig.text(0.5, 0.005, "Small game, neutral start, 20 runs, medians and quartiles. Scores: 6 audits x 20 games, least squares. Duels: 6 audits, 15 pairs x 4 duels, probit likelihood with the noise 0.05 known.", ha="center", fontsize=7)

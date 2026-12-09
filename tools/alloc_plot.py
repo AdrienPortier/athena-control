@@ -11,7 +11,7 @@ for a, nu, tt in zip(ax, (0.0, 0.05), ("nu = 0: Athena can match the game", "nu 
     ath = np.mean([x["athena"] for x in A]); a.axhline(ath, color="k", ls="--", lw=1.5, label="Athena's own choice (0 games)")
     a.axhline(0, color="k", lw=1); a.set_xscale("log"); a.set_xticks(BU); a.set_xticklabels(BU); a.set_title(tt, fontsize=10)
     a.set_xlabel("games B in the game (log scale)"); a.grid(alpha=0.3)
-ax[0].set_ylabel("mean regret against the best candidate\n(0 = best candidate chosen)"); ax[1].legend(fontsize=8, loc="upper right")
+ax[0].set_ylabel("mean gap to the optimum against the best candidate\n(0 = best candidate chosen)"); ax[1].legend(fontsize=8, loc="upper right")
 fig.suptitle("Allocating the games of the final choice (generic black box, D = 6, noise 0.15 per game)", fontsize=11)
 fig.text(0.5, 0.005, "200 repetitions; error bars: standard error of the mean. Candidates: the 16 best of 200 perturbations of Athena's optimum, according to Athena.", ha="center", fontsize=7)
 fig.tight_layout(rect=(0, 0.03, 1, 1)); fig.savefig("docs/figures/alloc.png", dpi=150)

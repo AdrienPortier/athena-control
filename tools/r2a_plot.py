@@ -16,7 +16,7 @@ for c, res in R.items():
             ax[j].plot(g, np.median(M, 0), ls, color=col[c], label=f"{c}, ν={nu}")
             ax[j].fill_between(g, np.percentile(M, 25, 0), np.percentile(M, 75, 0), color=col[c], alpha=0.10)
         summ[f"{c}_nu{nu}"] = {k: float(np.median([r["rows"][-1][k] for r in rr])) for k in ("psi_err", "sup_disc", "regret")} | {"n": len(rr), "games": int(g[-1])}
-for a, t in zip(ax, ("error on $psi$ (sup)", "sup gap $J_H-J_A(hatpsi)$ (1500 probes)", "regret of the returned policy")):
+for a, t in zip(ax, ("error on $psi$ (sup)", "sup gap $J_H-J_A(hatpsi)$ (1500 probes)", "gap to the optimum of the returned policy")):
     a.set_xlabel("games played in the game"); a.set_title(t); a.grid(alpha=.3)
 ax[0].legend(fontsize=7)
 plt.tight_layout(); plt.savefig("output/generic_r2a/r2a.png", dpi=130)

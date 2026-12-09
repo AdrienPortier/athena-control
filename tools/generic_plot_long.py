@@ -5,7 +5,7 @@ for f in glob.glob("output/generic_long/*.json"): R+=json.load(open(f))
 dims=sorted({r["D"] for r in R}); nus=sorted({r["nu"] for r in R})
 col=dict(zip(dims,["tab:blue","tab:orange","tab:green","tab:red"]))
 fig,ax=plt.subplots(2,3,figsize=(15,8),sharex=True)
-for j,(key,title,logy) in enumerate((("psi_err","max |ψ̂_k − ψ*|",False),("sup_disc","sup discrepancy |J_H − J_A(ψ̂_k)|",True),("regret","regret J_H* − J_H(θ̂_k)",True))):
+for j,(key,title,logy) in enumerate((("psi_err","max |ψ̂_k − ψ*|",False),("sup_disc","sup discrepancy |J_H − J_A(ψ̂_k)|",True),("regret","gap to the optimum J_H* − J_H(θ̂_k)",True))):
     for i,nu in enumerate(nus):
         a=ax[i][j]
         for D in dims:
