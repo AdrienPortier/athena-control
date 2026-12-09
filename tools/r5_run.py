@@ -65,7 +65,7 @@ def main():
     iters = int(sys.argv[sys.argv.index("--iters") + 1]) if "--iters" in sys.argv else 4
     end = sys.argv[sys.argv.index("--end") + 1] if "--end" in sys.argv else "1937-07-01"
     EXCITE = "--excite" in sys.argv
-    out = os.path.join("output", "h2", case + "_ridge" + ("_excite" if EXCITE else ""))
+    out = os.path.join("output", "h2", case + "_ridge" + ("_excite" if EXCITE else "") + ("_ja" + sys.argv[sys.argv.index("--ja-seeds") + 1] if "--ja-seeds" in sys.argv else ""))
     os.makedirs(out, exist_ok=True)
     star = STAR[case]
     t0 = time.time()
@@ -87,8 +87,12 @@ def main():
             top = [pol_of(cands[i]) for i in res.history[-1]["kept"]]
             return top, top[0]
 
+        JA_SEEDS = int(sys.argv[sys.argv.index('--ja-seeds') + 1]) if '--ja-seeds' in sys.argv else 1
+
         def j_a_many(pols, psi):
-            return G.run([(strat(p), 1, fac(psi)) for p in pols])
+            """J_A moyenné sur JA_SEEDS graines communes (H4 : J_A supposé connu exactement ; l'erreur d'échantillonnage de J_A est celle d'une moyenne)."""
+            flat = G.run([(strat(p), sd_, fac(psi)) for p in pols for sd_ in range(1, JA_SEEDS + 1)])
+            return [float(np.mean(flat[i * JA_SEEDS:(i + 1) * JA_SEEDS])) for i in range(len(pols))]
 
         def play_many(plays):
             flat = G.run([(strat(p), s, fac(star)) for p, seeds in plays for s in seeds])
