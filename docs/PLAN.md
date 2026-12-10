@@ -3,7 +3,7 @@
 Mis à jour le 10 déc. 2026. Le détail des lots J à M est dans `PLAN_V11.md`. HOI4 ne fait pas partie de ce plan.
 Ordre : **R → J → K, avec L et M en parallèle de K**.
 
-## R. Restructurer le papier en article mathématique avec expériences, à faire maintenant
+## R. Restructurer le papier en article mathématique avec expériences. Fait
 
 Règle de rédaction pour tout le papier : **une notion n'est jamais utilisée avant d'avoir été introduite**. Chaque section et chaque notion importante s'ouvrent sur un court bloc fixe :
 1. **Pourquoi** : le besoin, dit en une ou deux phrases.
@@ -34,15 +34,17 @@ Expériences (§8) :
 - **8.3 Démonstration** : un run pas à pas, puis l'extension du domaine.
 - **8.4 Calibration**, **8.5 Extension**, **8.6 Recherche**, **8.7 Adversaires**, **8.8 Bancs génériques**, **8.9 Vérification du code**.
 
-Tâches :
-- [ ] Définir en LaTeX le modèle d'expérience (rubriques fixes) et la table des expériences.
-- [ ] Réécrire chaque expérience au modèle. Plus de pavés : une rubrique fait au plus un paragraphe.
-- [ ] Ajouter le paragraphe « plan du papier » et le §8.1.
-- [ ] Ajouter les blocs d'ouverture (pourquoi, origine, ce qu'on fait, ce qu'on attend) aux sections 3 à 7.
-- [ ] Vérifier qu'aucune notion ni aucun renvoi n'est utilisé avant d'être introduit (`tools/paper_order.py`).
-- [ ] Compiler, relire les pages, pousser.
+Réalisé : le cadre est resté au §1.1 et les expériences sont au §7 (et non au §8). On compte 28 expériences numérotées, chacune une sous-sous-section au modèle, et une table au §7.1. Les sections 2 à 6 ont chacune un bloc d'ouverture, et chaque définition du §1.1 a son « pourquoi ». Les attentes des expériences lancées avant ce format sont marquées *reconstructed*. Dans la suite du plan, §8.x se lit §7.x.
 
-## J. Banc complet, après R
+Tâches :
+- [x] Définir en LaTeX le modèle d'expérience (rubriques fixes) et la table des expériences.
+- [x] Réécrire chaque expérience au modèle. Plus de pavés : une rubrique fait au plus un paragraphe.
+- [x] Ajouter le paragraphe « plan du papier » et le §8.1.
+- [x] Ajouter les blocs d'ouverture (pourquoi, origine, ce qu'on fait, ce qu'on attend) aux sections 3 à 7.
+- [x] Vérifier qu'aucune notion ni aucun renvoi n'est utilisé avant d'être introduit (`tools/paper_order.py`).
+- [x] Compiler, relire les pages, pousser.
+
+## J. Banc complet, à faire maintenant
 - [ ] Coder le jeu de contrôle complet et son Athena (`hoi/control_game.py`) : 8 périodes, répartition continue, 3 choix discrets avec prérequis, règle de réaction, délai, saturation, adversaire, bruit non gaussien.
 - [ ] Calculer son optimum vrai.
 - [ ] Vérifier les 6 critères (`tools/control_check.py`) : optimum intérieur ; hasard à G\* ≥ 0,05 ; coins et coordonnées à G\* ≥ 0,03 ; Athena imparfaite pour tout ψ ; candidat utile −30 %, leurre −10 % au plus ; moins de 100 µs par partie.
