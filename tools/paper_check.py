@@ -1,0 +1,109 @@
+r"""Vérifications du papier (docs/paper_outline.tex et docs/sections/*.tex).
+
+    python tools/paper_check.py           # tout, compilation comprise (environ 1 min)
+    python tools/paper_check.py --fast    # sans compiler (utilisé par le hook de commit)
+
+Les règles vérifiées sont celles de docs/CLAUDE.md :
+  1. numbers.tex à jour (tools/paper_numbers.py --check) ;
+  2. le corps ne cite aucune définition, proposition, etc. placée en annexe ;
+  3. mots interdits ;
+  4. notations en collision ;
+  5. chaque expérience a ses quatre parties et sa ligne dans la table des expériences ;
+  6. (sans --fast) compilation sans erreur ni référence indéfinie.
+Sort avec le code 1 au premier groupe d'erreurs, sinon affiche les avertissements et 0.
+"""
+import os, re, subprocess, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DOCS = os.path.join(ROOT, 'docs')
+MASTER = os.path.join(DOCS, 'paper_outline.tex')
+BS = '\\'
+
+
+def expand(path):
+    src = open(path, encoding='utf-8').read()
+    def sub(m):
+        p = os.path.join(DOCS, m.group(1) + ('' if m.group(1).endswith('.tex') else '.tex'))
+        return expand(p) if os.path.exists(p) else m.group(0)
+    return re.sub(re.escape(BS) + r'input\{([^}]+)\}', sub, src)
+
+
+def strip_comments(s):
+    return re.sub(r'(?<!\\)%.*', '', s)
+
+
+errors, warnings = [], []
+tex = strip_comments(expand(MASTER))
+body_end = tex.index(BS + 'appendix') if BS + 'appendix' in tex else len(tex)
+body, appendix = tex[:body_end], tex[body_end:]
+
+# 1. numbers
+r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'paper_numbers.py'), '--check'], capture_output=True, text=True)
+if r.returncode:
+    errors.append('numbers: ' + r.stdout.strip())
+
+# 2. body citing statements of the appendix
+labels = {}
+for m in re.finditer(re.escape(BS) + r'label\{([^}]+)\}', tex):
+    labels[m.group(1)] = m.start()
+for m in re.finditer(re.escape(BS) + r'exper\{[^}]*\}\{([^}]+)\}', tex):
+    labels[m.group(1)] = m.start()
+STATEMENT = ('def:', 'prop:', 'thm:', 'lem:', 'cor:', 'ass:', 'proc:', 'rem:')
+for m in re.finditer(re.escape(BS) + r'(?:ref|eqref)\{([^}]+)\}', body):
+    for key in m.group(1).split(','):
+        if key not in labels:
+            errors.append('undefined label: ' + key)
+        elif labels[key] >= body_end and key.startswith(STATEMENT):
+            ctx = body[max(0, m.start() - 70):m.start() + 30].replace('\n', ' ')
+            errors.append('body cites a statement of the appendix (%s): ...%s...' % (key, ctx))
+        elif labels[key] > m.start() and key.startswith(('def:',)):
+            ctx = body[max(0, m.start() - 50):m.start() + 30].replace('\n', ' ')
+            warnings.append('definition used before it is given (%s): ...%s...' % (key, ctx))
+
+# 3. forbidden words
+for pat, why in [(r'(?i)\bregret', 'say "gap to the optimum", G^\\star'),
+                 (r'\\Delta\^\\star|\\Delta\^\*', 'the gap is G^\\star; Delta is J_H - J_A'),
+                 (r'(?i)\breconstructed\b', 'mark expectations written after the run with $^\\dagger$')]:
+    for m in re.finditer(pat, tex):
+        errors.append('forbidden (%s): ...%s...' % (why, tex[max(0, m.start() - 40):m.start() + 30].replace('\n', ' ')))
+
+# 4. notation collisions (see the table in docs/CLAUDE.md)
+for pat, why in [(r'V\(\\nu\)|node \$\\nu', 'a node of the tree is \\chi; \\nu is the model error'),
+                 (r'\\Psi_J\b|\\Psi_\{J', 'the active set is \\mathcal J'),
+                 (r'\|J\|', 'the active set is \\mathcal J'),
+                 (r'(?<!\\mathcal )(?<![\\A-Za-z_{])L\(\\psi', 'the calibration loss is \\mathcal L'),
+                 (r'\\nu\(\\theta\)', 'novelty is \\mathrm{nov}')]:
+    for m in re.finditer(pat, tex):
+        errors.append('notation (%s): ...%s...' % (why, tex[max(0, m.start() - 40):m.start() + 30].replace('\n', ' ')))
+
+# 5. experiments
+exps = list(re.finditer(re.escape(BS) + r'exper\{([^}]*)\}\{([^}]+)\}', tex))
+tab = tex[tex.index('label{tab:explist}') - 6000:tex.index('label{tab:explist}')] if 'label{tab:explist}' in tex else ''
+for i, m in enumerate(exps):
+    end = exps[i + 1].start() if i + 1 < len(exps) else tex.index(BS + 'subsection', m.end())
+    block = tex[m.end():end]
+    for part in (r'\emph{Question.}', r'\emph{Setting.}', r'\emph{Expectation', r'\emph{Result'):
+        if part not in block:
+            errors.append('experiment %s lacks %s' % (m.group(2), part))
+    if r'\ref{%s}' % m.group(2) not in tab:
+        errors.append('experiment %s is missing from tab:explist' % m.group(2))
+
+# 6. compilation
+if '--fast' not in sys.argv:
+    for _ in range(2):
+        subprocess.run(['pdflatex', '-interaction=nonstopmode', 'paper_outline.tex'], cwd=DOCS, capture_output=True)
+    log = open(os.path.join(DOCS, 'paper_outline.log'), encoding='latin-1').read()
+    for line in log.splitlines():
+        if line.startswith('!') or 'undefined' in line:
+            errors.append('latex: ' + line.strip())
+    pages = re.search(r'Output written on paper_outline.pdf \((\d+) pages', log)
+    print('compiled:', pages.group(1) + ' pages' if pages else 'NO OUTPUT')
+    if not pages:
+        errors.append('latex: no PDF written')
+
+for w in warnings:
+    print('warning:', w)
+for e in errors:
+    print('ERROR:', e)
+print('%d experiments, %d labels, %d errors, %d warnings' % (len(exps), len(labels), len(errors), len(warnings)))
+sys.exit(1 if errors else 0)

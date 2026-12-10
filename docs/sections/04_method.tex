@@ -1,0 +1,27 @@
+\section{The method}\label{sec:method}
+\begin{opening}
+\item[Why.] Section~\ref{sec:transfer} says what a policy chosen in Athena loses, given how far Athena is from the game. The method has to make that distance small where it matters, with few games.
+\item[Where it comes from.] Re-fitting a cheap model so that it reproduces the expensive one at the current design, re-optimizing in it, and repeating is the loop of space mapping \citep{bandler2004} and of trust-region model management \citep{alexandrov1998}.
+\item[What is done here.] The loop is stated once, as four steps, with the rule that chooses the audits.
+\item[What to expect.] Each step is detailed in a later section; the steps are the units in which the experiments are grouped.
+\end{opening}
+The method alternates a search in Athena with audits in the game, the only contact with the truth. This section states it in full; Sections~\ref{sec:search} and~\ref{sec:fit} detail its steps and Section~\ref{sec:loop} gives its guarantees.
+
+\begin{definition}[Bi-level procedure]\label{def:bilevel}
+At iteration $k$, with audited set $\mathcal A_k\subset\Pi_{j(k)}$: the engine is calibrated, $\hat\psi_k=\arg\min_{\psi\in\Psi_{\mathcal J_k}}\mathcal L(\psi;\mathcal A_k)$ for one of the criteria of Section~\ref{sec:fit}; the strategy is optimized, $\hat\theta_k\in\arg\max_{\theta\in\Pi_{j(k)}}J_{\mathrm A}(\theta;\hat\psi_k)$; and the audit set is extended by $\hat\theta_k$ and explorers (step~2 below).
+\end{definition}
+\begin{procedure}[Two loops]\label{proc:loops}
+Fix the objective $\omega$. Iteration $k=0,1,\dots$ performs four steps. Step~1 is the inner loop, inside Athena; steps~2 to~4 are the outer loop, in contact with the game.
+\begin{enumerate}
+\item \emph{Search} (Section~\ref{sec:search}). In Athena with parameter $\hat\psi_k$ and space $\Pi_{j(k)}$, produce a set $\mathcal C_k$ of candidates by a funnel or a checkpointed tree, which are interchangeable here, and the policy $\hat\theta_k$ that Athena prefers.
+\item \emph{Audit}. Choose a portfolio $\mathcal U_k$ containing $\hat\theta_k$ and candidates maximizing $\hat J_{\mathrm A}(\theta)+\hat\zeta(\theta)$ with $\hat\zeta(\theta)\triangleq\zeta_{\mathrm{scale}}\min_{\theta'\in\mathcal A_k}d(\theta,\theta')$, where $d$ is the schema distance (the mean over slots of $0/1$ for a categorical slot and of the rescaled absolute difference for a real one, a number in $[0,1]$), $\hat J_{\mathrm A}$ is rescaled to $[0,1]$ over the candidate pool so that the two terms are comparable, and $\zeta_{\mathrm{scale}}=0.3$; the portfolio is built one policy at a time, each new one maximizing the sum, so that the audits spread out while still favouring policies the simulator likes. Play each element $n_k$ times in the game and compute its residual (Definition~\ref{def:audit}).
+\item \emph{Calibrate} (Section~\ref{sec:fit}). Compute $\hat\psi_{k+1}$ from all audits made so far, by Procedure~\ref{proc:psiupdate}.
+\item \emph{Extend, when the audits demand it} (Section~\ref{sec:extend}). If the residuals stay above the noise however $\psi$ is chosen (the test of Procedure~\ref{proc:expand}), repair the code of Athena where a residual can be traced to a mechanic it does not reproduce, and otherwise free a frozen constant; if the search stagnates, free strategy slots (Procedure~\ref{proc:growth}).
+\end{enumerate}
+\end{procedure}
+\noindent The audit rule combines exploitation ($\hat\theta_k$ eliminates false positives, i.e.\ policies exploiting artifacts of Athena) with exploration (the bias-adjusted bound reduces false negatives), following multi-fidelity bandit optimization \citep{kandasamy2016} and space-filling designs \citep{sacks1989}.
+
+\paragraph{The loop in plain words.} Figure~\ref{fig:loopdiag} draws the procedure. An \emph{iteration} is one pass through steps 1 to 3: Athena, with its current constants $\hat\psi_k$, searches the best policy and a few others, at no cost in games; a few of them are audited; $\hat\psi_{k+1}$ is chosen so that Athena reproduces all the audits made so far. The \emph{budget} is the number of games played in the game, the only expensive operation. The \emph{result} is the policy Athena prefers at the end, judged by its gap to the optimum $G^\star$. Step~4 is rare: it is taken only when the residuals stay above the noise of an audit, and it changes the model rather than its constants. A run therefore has two possible outcomes, both visible on the residuals: either Athena reproduces the audits within the noise, and the search in Athena can be trusted on the audited region, or it does not, and the model must grow.
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.9\textwidth]{figures/loop_diagram.png}
+\caption{The two-loop procedure. Steps 1 to 3 form one iteration and are repeated with the new constants; step 4 is taken only when the residuals stay above the noise. Only step 2 plays games in the black box; the budget counts these games.}\label{fig:loopdiag}\end{figure}

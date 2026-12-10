@@ -1,0 +1,34 @@
+\section{Opposing players}\label{sec:adv}
+\begin{opening}
+\item[Why.] In a non-historical game, and against human players, the opponents' behaviour is something the value depends on, not noise to average away.
+\item[Where it comes from.] Choosing the policy whose worst value over a set of scenarios is largest is robust optimization \citep{bental2009}; in games, approaches that train against a growing population of opponent policies \citep{lanctot2017} follow the same idea of a finite set of behaviours.
+\item[What is done here.] A finite set of opponent behaviours, the mean and worst-case values over it, the transfer bound when Athena is wrong (Proposition~\ref{prop:opp}), and a bound against a behaviour outside the set, through a covering error (Proposition~\ref{prop:human}).
+\item[What to expect.] The robust policy pays a price on average for its protection in the worst case; the guarantee against a human is only as good as the coverage of the set of behaviours, which no audit on scripted behaviours can check. Experiment~\ref{exp:adv} measures both.
+\end{opening}
+Up to here the opponents of the player were part of the random element $\xi$: their decisions come from the scripted behaviour of the game, the seed fixing the draws. In a non-historical game, and against human players, the behaviour of the opponents is an object the value depends on, not noise to average away without a model.
+
+\begin{definition}[Opponent behaviour and robust values]\label{def:opp}
+Let $\mathcal B$ be a set of \emph{opponent behaviours}: each $\beta\in\mathcal B$ fixes the decision rules of the other countries (for the scripted game, a mode of the game's own artificial intelligence and the parameters of its aggressiveness and target choice; for human players, see below). The game is $f_{\mathrm H}(\theta,\beta,\xi)$ and the value $J(\theta,\beta)\triangleq\Ex_\xi[Z]$. For a law $\mu$ on $\mathcal B$ and an objective $\omega$ the two criteria are
+\[
+J^{\mu}(\theta)\triangleq\Ex_{\beta\sim\mu}J(\theta,\beta),\qquad J^{\mathrm{rob}}(\theta)\triangleq\min_{\beta\in\mathcal B}J(\theta,\beta).
+\]
+\end{definition}
+\begin{proposition}[Transfer over opponent behaviours]\label{prop:opp}
+Suppose $\sup_{\theta\in\Theta,\ \beta\in\mathcal B}\bigl|J_{\mathrm H}(\theta,\beta)-J_{\mathrm A}(\theta,\beta;\psi)\bigr|\le\delta$. Then for both criteria, $\bigl|J^{\bullet}_{\mathrm H}(\theta)-J^{\bullet}_{\mathrm A}(\theta;\psi)\bigr|\le\delta$ for all $\theta$, and the policy $\hat\theta$ maximizing the criterion in the simulator satisfies $J^{\bullet}_{\mathrm H}(\hat\theta)\ge\sup_\Theta J^{\bullet}_{\mathrm H}-2\delta-\varepsilon$.
+\end{proposition}
+\begin{proof}
+The mean over $\mu$ is linear and the minimum over $\mathcal B$ is $1$-Lipschitz for the sup norm, so the discrepancy of the criterion is at most $\delta$ in both cases; the rest is Theorem~\ref{thm:sim} applied to the criterion.
+\end{proof}
+\noindent What changes is the \emph{space on which the discrepancy must be controlled}: the audited points are now pairs $(a,\beta)$, the fill distance is measured in $\Theta\times\mathcal B$, and in the rate of Proposition~\ref{prop:rate} the dimension $D$ becomes $D+D_{\mathcal B}$. Opponent diversity is therefore paid for in audits: the calibration must hold across behaviours, not on one of them, which is a reason to keep $\mathcal B$ low-dimensional and to audit behaviours that differ most (the audit rule of Section~\ref{sec:method} applied to $\Theta\times\mathcal B$).
+\begin{definition}[Coverage of a set of behaviours]\label{def:cover}
+For a behaviour $\beta_{\mathrm h}$ not in $\mathcal B$, its \emph{coverage error} is $\varepsilon_{\mathcal B}(\beta_{\mathrm h})\triangleq\min_{\beta\in\mathcal B}\sup_{\theta\in\Theta}|J_{\mathrm H}(\theta,\beta_{\mathrm h})-J_{\mathrm H}(\theta,\beta)|$: how far the value function against $\beta_{\mathrm h}$ is from the one against the closest behaviour of $\mathcal B$.
+\end{definition}
+\begin{proposition}[Guarantee against an unmodelled human]\label{prop:human}
+For every $\beta_{\mathrm h}$ and every $\theta$, $J_{\mathrm H}(\theta,\beta_{\mathrm h})\ge J^{\mathrm{rob}}_{\mathrm H}(\theta)-\varepsilon_{\mathcal B}(\beta_{\mathrm h})$. Hence the policy of Proposition~\ref{prop:opp} for $J^{\mathrm{rob}}$ obtains against $\beta_{\mathrm h}$ at least $\sup_\Theta J^{\mathrm{rob}}_{\mathrm H}-2\delta-\varepsilon-\varepsilon_{\mathcal B}(\beta_{\mathrm h})$.
+\end{proposition}
+\begin{proof}
+Let $\beta^\circ$ attain the minimum in the definition of $\varepsilon_{\mathcal B}(\beta_{\mathrm h})$. Then $J_{\mathrm H}(\theta,\beta_{\mathrm h})\ge J_{\mathrm H}(\theta,\beta^\circ)-\varepsilon_{\mathcal B}\ge J^{\mathrm{rob}}_{\mathrm H}(\theta)-\varepsilon_{\mathcal B}$; apply Proposition~\ref{prop:opp} for the second statement.
+\end{proof}
+\noindent The guarantee is a robust, defensive one: it is the price of ignorance of the human, and it is conservative whenever the human is weaker than the worst behaviour of $\mathcal B$. $\varepsilon_{\mathcal B}$ is not observable without games against humans; it is the quantity that recorded human games would estimate.
+
+Reactions are part of the policy: the choices are functions $\pi_\theta(o_t)$ of the filtered observation, for example a rule that changes the production mix when the opponent's observed forces change, so the optimum is a strategy in the game-theoretic sense and not a fixed build order. The engine constants $\psi$ describe mechanics that do not depend on who plays and are calibrated once on scripted behaviours; the behaviour of a human is not a constant of the code and enters through $\mathcal B$ and through audits of pairs $(a,\beta)$. A worked example on a black box, and the state of the non-historical mode in the code, are in Appendix~\ref{app:examples}.

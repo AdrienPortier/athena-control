@@ -1,0 +1,143 @@
+\section{Setting}\label{sec:setting}
+This section fixes the objects every later statement uses: the objective, the policy and its value, the simulator and its parameters, the audits, and the statistics of noisy scores.
+
+\noindent\emph{Why an objective.} The best policy depends on what the player wants: which country, by which date, judged by which score. The method is run once per objective, so the objective comes first.
+\begin{definition}[Player objective]\label{def:omega}
+A player objective is a triple $\omega\triangleq(c,Z_\omega,T_\omega)$: a played country $c$, a deadline $T_\omega$, and a \emph{score} $Z_\omega$ that maps the trajectory of a game to $[0,1]$, with $Z_\omega=0$ if $c$ capitulates before $T_\omega$. A score may be an indicator (the game reaches a list of goals) or a composite. For Germany, the objective used in this work is the composite score defined in the next section.
+\end{definition}
+\begin{definition}[Conditional value at risk]\label{def:cvar}
+For a random variable $R$ (larger is better) and $\alpha_{\mathrm c}\in(0,1]$,
+\[
+\CVaR_{\alpha_{\mathrm c}}(R)\triangleq\max_{s\in\mathbb{R}}\Bigl\{s-\alpha_{\mathrm c}^{-1}\Ex[(s-R)^+]\Bigr\},
+\]
+the mean of the worst fraction $\alpha_{\mathrm c}$ of outcomes. It is the minimization formula of \citet{rockafellar2000} applied to the loss $-R$, and is used for control in \citet{chow2015}.
+\end{definition}
+\noindent\emph{Why a value.} One game is random. A policy is judged by one number that summarizes its games, defined in the same way in the game and in Athena, so that the two can be compared.
+\begin{definition}[Policy, randomness, value]\label{def:value}
+A policy $\theta$ is the set of choices of the player (focuses, laws, production, templates, timings, rules of reaction). It belongs to a space $\Pi$. One game is determined by $\theta$ and a random element $\xi$ (an integer seed, which fixes all draws of the game and the behaviour of the other countries). Write $f_{\mathrm H}(\theta,\xi)$ for the trajectory played in the game and $f_{\mathrm A}(\theta,\xi;\psi)$ for the trajectory simulated by Athena with calibration parameter $\psi$. The \emph{score} of a game is $Z\triangleq Z_\omega(f(\theta,\xi))\in[0,1]$. For a risk weight $\eta\in[0,1]$ and a tail level $\alpha_{\mathrm c}\in(0,1]$, the \emph{value} of $\theta$ is
+\[
+J(\theta;\omega)\triangleq(1-\eta)\,\Ex_\xi[Z]+\eta\,\CVaR_{\alpha_{\mathrm c}}(Z)\in[0,1],
+\]
+denoted $\JH$ when $f=f_{\mathrm H}$ and $\JA(\cdot;\psi)$ when $f=f_{\mathrm A}(\cdot;\psi)$. The values used are $\eta=0.30$ and $\alpha_{\mathrm c}=0.25$: a player who cares about the bad games, not only about the average, puts $30\%$ of the weight on the mean score of the worst quarter of the outcomes. They are conventions, not estimated; $\eta=0$ gives the plain mean. For an indicator score and $\eta=0$, $J$ is the probability of success.
+\end{definition}
+\noindent\emph{Why a registry.} Athena reproduces the mechanics of the game from its files, but some constants are not in the files. They are listed once, each with a nominal value and bounds, so that calibration acts on a known, finite set.
+\begin{definition}[Registry of engine parameters]\label{def:registry}
+A \emph{registry} $\mathcal R$ is a finite set of entries $j\triangleq(m_j,v_j^0,[l_j,u_j],\pi_j)$: a mechanic module $m_j$ (for example land combat, supply, construction), a nominal value $v_j^0>0$ read from the game files (a game constant, the magnitude of a modifier, a threshold) or declared as an explicit assumption of Athena, bounds, and a prior $\pi_j$. The corresponding \emph{scale} is $\psi_j\triangleq v_j/v_j^0$, so the nominal engine is $\psi_0=\mathbf 1$ whatever the entry. For $\mathcal J\subset\mathcal R$ the active set, $\Psi_{\mathcal J}\triangleq\prod_{j\in\mathcal J}[l_j/v_j^0,u_j/v_j^0]$.
+\end{definition}
+\noindent\emph{Why active parameters.} Calibrating every entry at once is hopeless with a few audits; only a subset is free at a time, and step~4 frees more when the audits show that something is missing.
+\begin{definition}[Calibration parameter]\label{def:psi}
+$\psi\triangleq(\psi_j)_{j\in\mathcal J}\in\Psi_{\mathcal J}\subset\mathbb{R}^{|\mathcal J|}_{>0}$ collects the \emph{active} calibration scales, a subset $\mathcal J$ of the registry of Definition~\ref{def:registry}; every inactive parameter is fixed at its neutral value $1$. The neutral point is $\psi_0=\mathbf 1$, and $f_{\mathrm A}(\cdot;\psi_0)$ is the simulator with no scale applied. The set $\mathcal J$ is not fixed once for all: it grows by a stated rule, given with the method. In the present implementation $|\mathcal J|=6$ (scales of land casualties, pocket losses, air losses, submarine raids, supply attrition and industrial speed).
+\end{definition}
+
+Athena implements the mechanics of the game from its script files (industry, construction, laws, focus trees, research, production, divisions, land combat, supply, air and naval war, diplomacy, peace conferences, the rules of the other countries). These mechanics are not parameters of the calibration: $\psi$ contains only the constants that the data files do not determine, or that the game computes in a way not reproduced exactly. $|\mathcal J|=6$ is a starting point; the policy $\theta$ is a separate object of much larger dimension, described in Section~\ref{sec:fit}.
+
+\noindent\emph{Why a good set.} The method returns one policy, but noise makes the exact best policy impossible to single out; the statements are therefore about the policies within $\varepsilon$ of the best.
+\begin{definition}[$\varepsilon$-good set]\label{def:good}
+For $\varepsilon\ge0$ and $\Theta\subset\Pi$, $S^\star_\varepsilon(\Theta)\triangleq\{\theta\in\Theta:\ J(\theta)\ge\sup_{\Theta}J-\varepsilon\}$.
+\end{definition}
+
+\noindent\emph{Why audits.} The game is the only authority on values, and it is expensive; every contact with it is an audit, and everything the method learns comes from audits.
+\begin{definition}[Audit, residual, noise]\label{def:audit}
+An \emph{audit} is a policy $a$ played $n$ times in the game; $\hat J_{\mathrm H}(a)$ is the mean of its $n$ scores and $\mathcal A_k$ the set of audits made up to iteration $k$. Its \emph{residual} is $r_a(\psi)\triangleq\hat J_{\mathrm H}(a)-\JA(a;\psi)$: what the game gave minus what Athena predicts. The \emph{noise of one game} $\sigma_{\mathrm H}$ (resp.\ $\sigma_{\mathrm A}$) is the standard deviation of one score across repetitions of the same policy in the game (resp.\ in Athena), and the \emph{noise of an audit} is $\sigma_{\mathrm H}/\sqrt n$: a residual below it cannot be told from zero.
+\end{definition}
+\begin{definition}[Intrinsic noise]\label{def:noise}
+$\sigma_{\mathrm H}(v,t)$ (resp.\ $\sigma_{\mathrm A}(v,t)$) is the standard deviation of the variable $v$ at date $t$ across independent repetitions of the same policy in the game (resp.\ in Athena). It is the smallest discrepancy that can be attributed to a defect rather than to chance.
+\end{definition}
+\noindent\emph{Why a gap to the optimum.} What the player loses by following Athena is measured in the game, against the best policy of the game.
+\begin{definition}[Gap to the optimum]\label{def:gstar}
+For a policy $\hat\theta$ and a finite set $\mathcal C$ of policies,
+\[G^\star(\hat\theta)\;\triangleq\;\sup_{\theta\in\Pi}\JH(\theta)-\JH(\hat\theta)\;\ge0,\qquad G^\star_{\mathcal C}(\hat\theta)\;\triangleq\;\max_{\theta\in\mathcal C}\JH(\theta)-\JH(\hat\theta).\]
+\end{definition}
+\noindent $G^\star=0$ means that $\hat\theta$ is the best policy of the game. $G^\star_{\mathcal C}$ compares only with the policies of $\mathcal C$ and is at most $G^\star$; when an experiment uses it, it says so and names $\mathcal C$. $G^\star$ can be computed only when the game is known, which is what the test benches of Section~\ref{sec:experiments} provide; on the real game it is bounded by the certificates of Section~\ref{sec:transfer}.
+
+\paragraph{Fixed objective.} The score $Z_\omega$ is evaluated at the end of the game, at the deadline, and never replaced by an intermediate indicator when policies are ranked: an intermediate reward added to a final objective changes the optimum in general, and potential-based shaping is the only additive form that preserves it \citep{ng1999}. For Germany, $Z_\omega$ is a composite of victory, capitulation avoided, territory, industry and army, in $[0,1]$, defined in Appendix~\ref{app:zger}.
+
+\begin{definition}[Observation model]\label{def:pomdp}
+The game is a controlled stochastic process in which the player observes a filtered snapshot $o_t$ of the state $s_t$ and chooses $u_t=\pi_\theta(o_t)$. This is the standard partially observable decision process of \citet{kaelbling1998}; a policy $\theta$ fixes the map $\pi_\theta$.
+\end{definition}
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Symbol & Meaning\tabularnewline
+\midrule
+$f_{\mathrm H}$, $f_{\mathrm A}(\cdot;\psi)$ & the game; Athena with engine scales $\psi$\tabularnewline
+$\theta\in\Pi$, $\xi$ & policy; seed (all randomness of one game)\tabularnewline
+$Z\in[0,1]$, $J(\theta)$ & score of one game; value (mean score, with a weight $\eta$ on the worst quarter)\tabularnewline
+$\JH$, $\JA$ & value in the game; value in Athena\tabularnewline
+$\delta$, $\delta_{\mathrm{rank}}$ & value discrepancy; rank discrepancy (Section~\ref{sec:transfer})\tabularnewline
+$G^\star(\theta)$, $G^\star_{\mathcal C}(\theta)$ & gap to the optimum: $\sup_\Pi\JH-\JH(\theta)$; the same with the maximum over a finite set $\mathcal C$\tabularnewline
+$t$, $n$, $\gamma$ in probabilities & accuracy of an estimate; games per policy; failure probability\tabularnewline
+$\mathcal C$, $\mathcal A\subset\mathcal C$ & candidate policies; audited candidates (played in the game)\tabularnewline
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Estimating values from games}\label{sec:estimate}
+Every statement of the paper rests on a few facts about means of bounded scores; they are gathered here.
+Throughout, $X_1,\dots,X_n\in[0,1]$ are the scores of $n$ independent games of one policy and $\hat J=\frac1n\sum_iX_i$ estimates the mean part of $J$; the tail part ($\eta>0$) is estimated on held-out seeds and reported with its sample size, since a concentration bound for the empirical $\CVaR$ is not proved here.
+
+\begin{lemma}[Hoeffding bound]\label{lem:hoeffding}
+For every $t>0$, $\Pj[\,|\hat J-J|\ge t\,]\le 2e^{-2nt^2}$.
+\end{lemma}
+\begin{proposition}[Simultaneous accuracy of $K$ estimates]\label{prop:union}
+Let $\theta_1,\dots,\theta_K$ be policies, each estimated on $n$ independent games, and $\gamma\in(0,1)$. If $n\ge \dfrac{\ln(2K/\gamma)}{2t^2}$, then with probability at least $1-\gamma$ every $\hat J(\theta_k)$ satisfies $|\hat J(\theta_k)-J(\theta_k)|<t$.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:hoeffding}, each estimate fails with probability at most $2e^{-2nt^2}\le\gamma/K$. The union bound over $k=1,\dots,K$ gives a total failure probability at most $\gamma$.
+\end{proof}
+
+Hence $n=\lceil\ln(2K/\gamma)/(2t^2)\rceil$ games per policy give accuracy $t$ on $K$ policies at level $1-\gamma$: halving $t$ multiplies $n$ by four, while multiplying $K$ by ten adds only $\ln 10/(2t^2)$ games. At $\gamma=0.05$, $K=10$, $t=0.12$ this is $209$ games per policy; one game costs about $35$ minutes on the real engine for a full campaign and about $100$~s on the 1936-1937 window (Section~\ref{sec:status}), so certified statements are made on short windows or on few policies.
+
+\begin{proposition}[Selection accuracy]\label{prop:select}
+Let $\hat\theta\in\arg\max_k\hat J(\theta_k)$ and suppose $|\hat J(\theta_k)-J(\theta_k)|<t$ for all $k$ (an event of probability at least $1-\gamma$ under the hypothesis of Proposition~\ref{prop:union}). Put $J^\star\triangleq\max_kJ(\theta_k)$ and $\hat S\triangleq\{k:\hat J(\theta_k)\ge\max_j\hat J(\theta_j)-2t\}$. Then
+\begin{itemize}
+\item[(i)] $J(\hat\theta)\ge J^\star-2t$;
+\item[(ii)] $S^\star_0\subset\hat S\subset S^\star_{4t}$.
+\end{itemize}
+\end{proposition}
+\begin{proof}
+\mbox{}
+\begin{itemize}
+\item[(i)] $J(\hat\theta)>\hat J(\hat\theta)-t\ge\hat J(\theta^\star)-t>J(\theta^\star)-2t$ for a maximizer $\theta^\star$ of $J$.
+\item[(ii)] For a maximizer $\theta^\star$,  $\theta^\star\in\hat S$. Indeed $\max_j\hat J(\theta_j)=\hat J(\hat\theta)<J(\hat\theta)+t\le J^\star+t$, hence $\hat J(\theta^\star)>J^\star-t>\max_j\hat J(\theta_j)-2t$. If $\theta\in\hat S$ then $J(\theta)>\hat J(\theta)-t\ge\max_j\hat J(\theta_j)-3t\ge\hat J(\theta^\star)-3t>J^\star-4t$.
+\end{itemize}
+\end{proof}
+\begin{proposition}[Winner's curse]\label{prop:curse}
+For random variables $X_1,\dots,X_K$ with finite means, $\Ex[\max_iX_i]\ge\max_i\Ex[X_i]$.
+\end{proposition}
+\begin{proof}
+For each $j$, $\max_iX_i\ge X_j$ pointwise; take expectations and then the maximum over $j$.
+\end{proof}
+\noindent Hence the best of $K$ unbiased estimates is optimistic in expectation, the optimizer's curse of \citet{smith2006}. A selected policy is therefore always re-evaluated on seeds that did not serve to select it.
+
+\noindent The following tools compare policies, combine tests and report proportions.
+\begin{definition}[Wilson interval]\label{def:wilson}
+For $z\triangleq z_{1-\alpha/2}$ the standard normal quantile, the Wilson interval of level $1-\alpha$ for $J=\Pj[X_i=1]$ is
+\[
+\frac{\hat J+\frac{z^2}{2n}}{1+\frac{z^2}{n}}\ \pm\ \frac{z}{1+\frac{z^2}{n}}\sqrt{\frac{\hat J(1-\hat J)}{n}+\frac{z^2}{4n^2}}.
+\]
+\end{definition}
+\noindent The interval is due to \citet{wilson1927}; for $n=50$ games of which $s=40$ are won ($\hat J=0.8$), $\alpha=0.05$ it is about $[0.67,0.89]$.
+\begin{proposition}[Paired differences]\label{prop:paired}
+If two policies are played on the same seeds with scores $A_i,B_i$, then $\Var(A_i-B_i)=\Var A_i+\Var B_i-2\Cov(A_i,B_i)$; for positive covariance this is smaller than the independent-seed value $\Var A_i+\Var B_i$.
+\end{proposition}
+\begin{proof}
+Expansion of the variance of a difference.
+\end{proof}
+\begin{proposition}[Bonferroni]\label{prop:bonf}
+For $m$ events $E_1,\dots,E_m$ each of probability at most $\alpha/m$, $\Pj[\bigcup_iE_i]\le\alpha$. In particular, $m$ intervals of level $1-\alpha/m$ cover their $m$ targets simultaneously with probability at least $1-\alpha$.
+\end{proposition}
+\begin{proof}
+Subadditivity of $\Pj$. The attribution of the multiple-comparison use is to \citet{dunn1961}.
+\end{proof}
+\begin{definition}[Equivalence]\label{def:equiv}
+Fix $\varepsilon_{\mathrm{eq}}>0$ \emph{before} observing data. Two policies are declared \emph{equivalent} if an equal-tailed confidence interval $[L,U]$ of level $1-2\alpha$ for the difference $J(\theta)-J(\theta')$ satisfies $-\varepsilon_{\mathrm{eq}}<L$ and $U<\varepsilon_{\mathrm{eq}}$.
+\end{definition}
+\begin{proposition}[Error control of equivalence]\label{prop:tost}
+If $|J(\theta)-J(\theta')|\ge\varepsilon_{\mathrm{eq}}$, the probability of declaring equivalence is at most $\alpha$.
+\end{proposition}
+\begin{proof}
+Write $g=J(\theta)-J(\theta')$ and suppose $g\ge\varepsilon_{\mathrm{eq}}$ (the case $g\le-\varepsilon_{\mathrm{eq}}$ is symmetric). Declaring equivalence requires $U<\varepsilon_{\mathrm{eq}}\le g$, i.e.\ the interval misses $g$ from above, which has probability at most $\alpha$ for an equal-tailed interval.
+\end{proof}
+\noindent This is the two one-sided tests procedure of \citet{schuirmann1987}. A non-significant difference does not imply equivalence: the interval may simply be wide. The margin used below is $\varepsilon_{\mathrm{eq}}=0.10$ during search and $0.05$ for final claims.
