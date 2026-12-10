@@ -1,0 +1,219 @@
+"""Banc complet (lot J) : un jeu de contrôle non trivial, rapide, que le simulateur ne contient pas.
+
+Aucune notion propre à un jeu existant : des ressources, deux usages productifs A et B, un adversaire.
+
+Politique θ = (u, c) :
+  u ∈ [0,1]^19, coordonnées continues
+    u[2t], u[2t+1], t = 0..7 : répartition de la période t entre investir, produire A et produire B, sur le simplexe
+                               par découpage du bâton : i = u0, a = (1-u0) u1, b = (1-u0)(1-u1)
+    u[16]                    : seuil τ de la règle de réaction, τ' = -4 + 6 u[16] (écart en log)
+    u[17], u[18]             : répartition de repli e, appliquée à partir de la période 4 avec le poids
+                               w = σ((τ' - g)/0.15), g étant l'écart observé avec l'adversaire à la fin de la période 3
+  c = (c1, c2, c3) ∈ {0..3}^3, trois choix discrets aux périodes 0, 2 et 5, avec prérequis (VALID : 23 combinaisons).
+
+Jeu (f_H) : capital à saturation ; production à rendement décroissant ; A et B arrivent avec un délai de 2 périodes
+(1 avec l'option c2 = 3) et se déprécient ; efficacité croisée contre le mélange de l'adversaire et bonus de mélange A–B ;
+un choc de productivité partagé par toutes les périodes ; trois types d'adversaire, dont un qui adapte son mélange au nôtre ;
+score d'une partie σ(κ m + s(θ) ε), ε de Student à 3 degrés (queues épaisses), s(θ) dépend du mélange joué.
+J_H est calculé par quadrature (types × Gauss–Hermite × quantiles de ε), sans tirage.
+
+Athena (f_A(·;ψ)) : même structure, sans délai, sans bonus de mélange, sans adaptation, sans bruit, sans raids.
+Six paramètres actifs ψ1..ψ6 (1 = valeur neutre) et deux candidats gelés pour l'étape 4 :
+ψ7 (bonus de mélange, gelé à 0 ; la valeur du jeu correspond à ψ7 = 1 : répare une partie de l'écart) et
+ψ8 (leurre : surcoût des options, gelé à 0 ; le jeu n'en a pas). Le délai, l'adaptation, les raids et le bruit ne sont
+réparables par aucun paramètre.
+"""
+from __future__ import annotations
+
+import itertools
+
+import numpy as np
+from scipy.optimize import minimize
+from scipy.stats import t as student_t
+
+T = 8
+D = 19
+NPSI = 8
+PSI0 = np.array([1, 1, 1, 1, 1, 1, 0, 0], float)
+ACTIVE = list(range(6))
+
+# --- adversaires ------------------------------------------------------------------------------------------------------
+P_TYPE = np.array([0.35, 0.35, 0.30])
+O0 = np.array([3.0, 0.5, 1.2])
+R_O = np.array([0.0, 0.24, 0.12])
+QX = np.array([0.8, 0.25, 0.5])
+ADAPT = np.array([0.0, 0.0, 1.0])
+
+# --- constantes du jeu --------------------------------------------------------------------------------------------------
+ALPHA, GROW, KMAX, RHO, DEP, SYN, CROSS, KAPPA, SD_ETA, SD_EPS, COST = 0.7, 0.9, 12.0, 0.8, 0.12, 0.3, 0.6, 7.0, 0.15, 0.4, 0.15
+IEXP = 0.6       # rendement de l'investissement
+RAID = 0.15      # érosion du capital par l'adversaire, par période
+OSC, LAM, PEND = 4.0, 1.0, 0.5     # échelle de l'adversaire, poids du capital final, poids des unités en route
+
+_gh_x, _gh_w = np.polynomial.hermite_e.hermegauss(9)
+ETA_Q = SD_ETA * _gh_x
+W_ETA = _gh_w / _gh_w.sum()
+EPS_Q = student_t.ppf((np.arange(32) + 0.5) / 32, 3) / np.sqrt(3.0)
+
+
+def _valid(c1, c2, c3):
+    if c2 == 2 and c1 not in (2, 3):
+        return False
+    if c2 == 3 and c1 != 1:
+        return False
+    if c3 == 1 and c2 == 0:
+        return False
+    if c3 == 2 and c2 != 2:
+        return False
+    if c3 == 3 and c1 != 1:
+        return False
+    return True
+
+
+VALID = np.array([c for c in itertools.product(range(4), repeat=3) if _valid(*c)], int)
+
+
+_DBG = {}
+
+
+def _stick(u0, u1):
+    return u0, (1 - u0) * u1, (1 - u0) * (1 - u1)
+
+
+def _sim(U, C, typ, eta, game=True, psi=PSI0):
+    """U (P,19), C (P,3), typ et eta de forme diffusable vers (P,S). Renvoie (m, s) de forme (P,S)."""
+    U = np.atleast_2d(np.asarray(U, float)); C = np.atleast_2d(np.asarray(C, int))
+    P = U.shape[0]
+    typ = np.broadcast_to(np.asarray(typ), np.broadcast_shapes(np.shape(typ), np.shape(eta), (P, 1)))
+    eta = np.broadcast_to(np.asarray(eta, float), typ.shape)
+    shp = typ.shape
+    c1, c2, c3 = (C[:, k:k + 1] for k in range(3))
+    i_pl, a_pl, b_pl = _stick(U[:, 0:16:2], U[:, 1:16:2])            # (P,8)
+    tau = -4.0 + 6.0 * U[:, 16:17]
+    ie, ae, be = _stick(U[:, 17:18], U[:, 18:19])
+    effA = 1 + 0.25 * (c1 == 2); effB = 1 + 0.25 * (c1 == 3)
+    if game:
+        alpha, grow, dep, cross, kappa = ALPHA, GROW * (1 + 0.3 * (c1 == 1)), DEP * (1 - 0.5 * (c2 == 1)), CROSS, KAPPA
+        syn = SYN * (1 + (c2 == 2)); lag = 2 - (c2 == 3); oscale = 1.0; cost = COST; delayed = 1.0
+    else:
+        alpha, grow = 0.6 * psi[0], 0.8 * psi[1] * (1 + 0.3 * (c1 == 1))
+        dep, cross, oscale, kappa = 0.1 * psi[2] * (1 - 0.5 * (c2 == 1)), min(0.4 * psi[3], 0.95), psi[4], 5.0 * psi[5]
+        syn = 0.3 * psi[6] * (1 + (c2 == 2)); lag = np.full_like(c1, 2); cost = COST * (1 + psi[7])
+        delayed = 0.0
+    K = np.ones(shp); A = np.zeros(shp); B = np.zeros(shp)
+    arrA = np.zeros((T + 3,) + shp); arrB = np.zeros((T + 3,) + shp)
+    w = np.zeros(shp); g_obs = np.zeros(shp)
+    shock = np.exp(eta) if game else 1.0
+    for t in range(T):
+        i, a, b = i_pl[:, t:t + 1], a_pl[:, t:t + 1], b_pl[:, t:t + 1]
+        if t >= 4:
+            i, a, b = (1 - w) * i + w * ie, (1 - w) * a + w * ae, (1 - w) * b + w * be
+        Y = K ** alpha * shock
+        paid = (t == 0) * (c1 > 0) + (t == 2) * (c2 > 0) + (t == 5) * (c3 > 0)
+        Yn = Y * (1 - cost * paid)
+        pa = (a * Yn) ** RHO * effA; pb = (b * Yn) ** RHO * effB
+        if game:
+            K = K + grow * (i * Yn) ** IEXP * (1 - K / KMAX)
+            K = np.maximum(K, 1e-6)
+            for L in (1, 2):
+                sel = (lag == L)
+                arrA[t + L] += np.where(sel, pa, 0.0); arrB[t + L] += np.where(sel, pb, 0.0)
+        else:
+            K = K + grow * (i * Yn) ** IEXP * (1 - K / KMAX)
+            K = np.maximum(K, 1e-6)
+            arrA[t] += (1 - delayed) * pa; arrB[t] += (1 - delayed) * pb
+            arrA[t + 2] += delayed * pa; arrB[t + 2] += delayed * pb
+        A = (1 - dep) * A + arrA[t]; B = (1 - dep) * B + arrB[t]
+        raid = RAID if game else 0.0                                   # raids : l'adversaire érode le capital, moins si l'on a des unités
+        Ot = OSC * O0[typ] * np.exp(R_O[typ] * t) * oscale
+        K = K * (1 - raid * Ot / (Ot + A + B))
+        if t == 5:
+            conv = 0.3 * K * (c3 == 3)
+            tot = A + B + 1e-9
+            A = A + 0.5 * conv * A / tot; B = B + 0.5 * conv * B / tot; K = K - conv
+        if t == 3:
+            O3 = OSC * O0[typ] * np.exp(R_O[typ] * 4) * oscale
+            g_obs = np.log((A + B + LAM * K) / O3)
+            w = 1.0 / (1.0 + np.exp(-(tau - g_obs) / 0.15))
+            _DBG['g'] = g_obs
+    if game:
+        A = A + arrA[T] + PEND * arrA[T + 1]; B = B + arrB[T] + PEND * arrB[T + 1]
+    surge = 0.2 * (c3 == 1)
+    A = A + surge * np.where(A >= B, A, 0.0); B = B + surge * np.where(B > A, B, 0.0)
+    OT = OSC * O0[typ] * np.exp(R_O[typ] * T) * oscale
+    qx = QX[typ] * np.ones(shp)
+    if game:
+        adapt = ADAPT[typ] * (c3 != 2)
+        qx = np.where(adapt > 0, 0.5 - 0.3 * np.tanh(3 * (A - B) / (A + B + 1e-9)), qx)
+    E = A * ((1 + cross) * qx + (1 - cross) * (1 - qx)) + B * ((1 - cross) * qx + (1 + cross) * (1 - qx))
+    E = E * (1 + syn * 2 * np.sqrt(A * B) / (A + B + 1e-9)) + LAM * K
+    m = kappa * (np.log(np.maximum(E, 0.0) + 1e-6) - np.log(OT))
+    s = SD_EPS * (1 + 0.5 * np.abs(A - B) / (A + B + 1e-9))
+    return m, s
+
+
+def _sig(x):
+    return 1.0 / (1.0 + np.exp(-x))
+
+
+# --- valeurs exactes --------------------------------------------------------------------------------------------------
+_TYP_H = np.repeat(np.arange(3), len(ETA_Q))[None, :]
+_ETA_H = np.tile(ETA_Q, 3)[None, :]
+_W_H = (P_TYPE[:, None] * W_ETA[None, :]).ravel()
+
+
+def jh(U, C):
+    """J_H exact (quadrature) pour un lot de politiques : (P,)."""
+    m, s = _sim(U, C, _TYP_H, _ETA_H, game=True)
+    z = _sig(m[..., None] + s[..., None] * EPS_Q).mean(-1)
+    return z @ _W_H
+
+
+def ja(U, C, psi=PSI0):
+    """J_A(θ;ψ) : Athena déterministe, espérance sur les seuls types d'adversaire : (P,)."""
+    m, _ = _sim(U, C, np.arange(3)[None, :], 0.0, game=False, psi=np.asarray(psi, float))
+    return _sig(m) @ P_TYPE
+
+
+def play(U, C, n, rng):
+    """n parties dans le jeu pour chaque politique : (P,n)."""
+    U = np.atleast_2d(U); P = U.shape[0]
+    typ = rng.choice(3, size=(P, n), p=P_TYPE)
+    eta = SD_ETA * rng.normal(size=(P, n))
+    m, s = _sim(U, C, typ, eta, game=True)
+    eps = rng.standard_t(3, size=(P, n)) / np.sqrt(3.0)
+    return _sig(m + s * eps)
+
+
+def random_policies(P, rng):
+    return rng.uniform(size=(P, D)), VALID[rng.integers(len(VALID), size=P)]
+
+
+# --- optimum ----------------------------------------------------------------------------------------------------------
+def _grad_fun(f, c, h=1e-5):
+    eye = np.eye(D) * h
+
+    def fg(u):
+        X = np.vstack([u[None, :], u[None, :] + eye])
+        Cc = np.repeat(c[None, :], D + 1, 0)
+        v = f(X, Cc)
+        return -v[0], -(v[1:] - v[0]) / h
+    return fg
+
+
+def optimum(f, starts=6, seed=0, combos=None, lo=1e-4):
+    """max de f(U, C) : énumération des combinaisons discrètes, puis L-BFGS-B multi-départs. Renvoie (valeur, u, c, table)."""
+    rng = np.random.default_rng(seed)
+    combos = VALID if combos is None else combos
+    best = (-np.inf, None, None); table = []
+    for c in combos:
+        fg = _grad_fun(f, c)
+        bc = (-np.inf, None)
+        for u0 in rng.uniform(0.1, 0.9, size=(starts, D)):
+            o = minimize(fg, u0, jac=True, bounds=[(lo, 1 - lo)] * D, method="L-BFGS-B")
+            if -o.fun > bc[0]:
+                bc = (-o.fun, o.x)
+        table.append((tuple(c), bc[0]))
+        if bc[0] > best[0]:
+            best = (bc[0], bc[1], np.array(c))
+    return best[0], best[1], best[2], table

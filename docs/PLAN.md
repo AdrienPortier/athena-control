@@ -46,34 +46,28 @@ Tâches :
 
 Relecture appliquée ensuite (`docs/RELECTURE.md`) : nouvelle section « La méthode » (§4), cadre en section propre avec toute la boîte à outils statistique (§2), étape 4 énoncée telle que validée, notations dédoublées ($\chi$, $\mathcal J$, $\mathcal L$, $b$), plus aucune définition du corps en annexe. Les expériences sont désormais au §9.
 
-## J. Banc complet, à faire maintenant
-- [ ] Coder le jeu de contrôle complet et son Athena (`hoi/control_game.py`) : 8 périodes, répartition continue, 3 choix discrets avec prérequis, règle de réaction, délai, saturation, adversaire, bruit non gaussien.
-- [ ] Calculer son optimum vrai.
-- [ ] Vérifier les 6 critères (`tools/control_check.py`) : optimum intérieur ; hasard à G\* ≥ 0,05 ; coins et coordonnées à G\* ≥ 0,03 ; Athena imparfaite pour tout ψ ; candidat utile −30 %, leurre −10 % au plus ; moins de 100 µs par partie.
-- [ ] Le présenter au §8.2 : une figure et un paragraphe au modèle.
+## C. Version courte, à faire maintenant
+Le papier sera posté sur LinkedIn comme projet personnel. Il doit se lire comme un vrai papier, en une vingtaine de pages. La structure cible et le budget de pages sont dans `SPEC_PAPIER.md`.
+- [ ] Introduction réécrite autour de l'enjeu : une partie de HOI4 prend des heures. On reconstruit le jeu dans un simulateur rapide (Athena) en retrouvant la stratégie et les constantes du moteur à partir de quelques parties.
+- [ ] Cadre et méthode ramenés à l'essentiel : la boucle en 4 étapes et une figure. La recherche dans Athena tient en un paragraphe.
+- [ ] Garanties regroupées en une section : transfert ($2\delta$, par le rang), convergence jusqu'à $2\nu$ et vitesse, extension. Les preuves passent en annexe.
+- [ ] Expériences sur **un seul banc**, le petit jeu à deux phases, en 4 à 5 pages :
+  - [ ] comportement asymptotique : vitesse mesurée contre la théorie ;
+  - [ ] analyse de l'erreur : $G^\star$ contre la borne ;
+  - [ ] extension vue graphiquement, sur une coupe à une dimension : le jeu, Athena avant extension, Athena après.
+- [ ] Une section « Application à HOI4 » : ce qui est reconstruit, le coût d'une partie, ce qui a été fait et ce qui reste.
+- [ ] Coupé :
+  - les adversaires ;
+  - les autres bancs ;
+  - les 28 expériences ;
+  - la boîte à outils statistique ;
+  - les détails de recherche.
 
-## K. Expériences sur le banc complet, après J
-- [ ] Ajouter deux comparateurs à budget égal : CMA-ES et une optimisation bayésienne simple.
-- [ ] Rejouer six expériences au modèle du §8.1 :
-  - [ ] convergence ;
-  - [ ] trois critères de calibration ;
-  - [ ] étape 4 automatique ;
-  - [ ] boucle contre recherche directe ;
-  - [ ] couverture du certificat sur 1000 runs ;
-  - [ ] adversaire incertain.
-- [ ] Le banc complet porte les résultats. Le petit jeu reste au §8.3 comme démonstration, et ses expériences secondaires (découpage, placement, duels, appariement) passent en annexe.
+  Tout cela reste disponible dans l'historique git (version longue : commit 4a4c38e).
 
-## L. Théorie, en parallèle de K
-- [ ] Comparer le Théorème 5.6 à la règle « garder le meilleur audité », et dire quand le simulateur apporte quelque chose.
-- [ ] Comparer la Prop. 2.12 au certificat direct.
-- [ ] Prop. 2.15 : utiliser un σ estimé, et corriger l'étiquette de la figure.
-- [ ] Remplacer « certificate correct » par ce qui est vraiment montré.
-- [ ] Citer la régression isotone pour la forme close de δ_rank.
-
-## M. Statistiques, en parallèle de K
-- [ ] Ajouter un intervalle de Wilson sur chaque proportion citée.
-- [ ] Faire au moins 20 runs par comparaison citée, et 5 runs par variante sur la copie secrète du moteur.
-- [ ] Choisir les variantes de l'étape 4 sur des graines de mise au point, puis les rapporter sur des graines neuves.
+## Mis de côté
+- J (banc complet) : le code est écrit et passe ses 6 critères (`hoi/control_game.py`, `tools/control_check.py`), mais il n'entre pas dans le papier, qui garde un seul banc simple.
+- K, L et M : abandonnés avec la version longue.
 
 ## Fait
 - [x] Lot 0 : G\* est mesuré contre le vrai optimum et « regret » a disparu (`CORRECTION_GAP.md`).

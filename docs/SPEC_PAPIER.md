@@ -1,52 +1,51 @@
-# Spécification du papier
+# Spécification du papier (version courte)
 
 La référence de `paper_outline.tex`. Toute modification qui s'en écarte commence par mettre ce fichier à jour.
 
-## Thèse
-On cherche une politique pour un jeu fermé et coûteux (Hearts of Iron IV) en optimisant dans un simulateur rapide (Athena), corrigé par quelques parties jouées dans le jeu (les audits). La perte de la politique transférée se mesure par le *gap to the optimum* $G^\star$. Ce qui compte, c'est l'**ordre** qu'Athena donne aux politiques, pas leurs niveaux. Cet ordre peut être certifié à partir des audits, avec un prix explicite en nombre de parties.
+## Public et but
+Un projet personnel posté sur LinkedIn. Il doit ressembler à un vrai papier et se lire d'une traite, en une vingtaine de pages annexes comprises. On ne garde que ce qui sert l'histoire. La version longue reste dans l'historique git (commit 4a4c38e).
+
+## L'histoire en une phrase
+Une partie de Hearts of Iron IV prend des heures. On reconstruit le jeu dans un simulateur rapide, Athena, en retrouvant ses constantes de moteur et la meilleure stratégie à partir de quelques parties seulement, et on borne ce que l'on perd à jouer la stratégie trouvée dans Athena.
 
 ## Résultats
-| | Énoncé | Étiquettes | Testé par |
-|---|---|---|---|
-| A | Transfert par le rang : perte au plus $2\delta_{\mathrm{rank}}$, avec une forme close | `thm:rank`, `prop:rankform` | exp. `crit`, `genrank`, `duels` |
-| B | Certificats à partir des audits, ou des seuls duels | `prop:certfinite`, `prop:duelcert`, `prop:cert` | exp. `duelcert`, `certaud`, `genrate` |
-| C | Convergence jusqu'à $2\nu$ ; certificat à chaque itération ; vitesse ; garantie locale | `thm:conv`, `prop:fit`, `cor:finite`, `prop:rate`, `prop:paramconv` | exp. `conv`, `bound`, `tight`, `rate`, `genconv` |
-| D | La méthode : une boucle en 4 étapes ; extension validée (déclencheur aux moindres carrés, nommage hors échantillon) | `proc:loops`, `proc:expand` | exp. `morris` à `falsealarm`, `search` |
-
-## Structure
-| § | Fichier | Contenu |
+| | Énoncé | Montré par |
 |---|---|---|
-| 1 | `sections/01_intro.tex` | problème, approche, résultats A–D, figure `fig:abc`, travaux liés et leur table, table des garanties `tab:guar`, plan |
-| 2 | `sections/02_setting.tex` | objectif, valeur (CVaR), registre, $\mathcal J$, audit, résidu, bruit, $G^\star$, ensemble ε-bon, observation, notations ; §2.1 estimer des valeurs (Hoeffding, union, sélection, malédiction du vainqueur, Wilson, appariement, Bonferroni, équivalence) |
-| 3 | `sections/03_transfer.tex` | inégalité de simulation, sélection à partir d'estimations, écart de rang, certificats |
-| 4 | `sections/04_method.tex` | la boucle en 4 étapes (`proc:loops`), la règle d'audit, la figure de la boucle |
-| 5 | `sections/05_search.tex` | étape 1 : entonnoir, arbre évalué par rollouts, dates de coupe aléatoires |
-| 6 | `sections/06_fit.tex` | étapes 3–4 : paramètres de stratégie, critères, identifiabilité, calcul de $\hat\psi$, extension |
-| 7 | `sections/07_guarantees.tex` | arrêt, convergence, précision à chaque itération, certificat, vitesse, garantie locale |
-| 8 | `sections/08_opponents.tex` | adversaires, valeur robuste, couverture |
-| 9 | `sections/09_experiments.tex` | protocole et liste des expériences, bancs, démonstration, groupes par étape, vérifications du code |
-| 10 | `sections/10_discussion.tex` | établi / pas établi, autres jeux, directions |
-| A–F | `sections/11_appendix.tex` | outils statistiques non utilisés par le corps, score de l'Allemagne et niveaux de validation, implémentation, exemples, campagnes antérieures, figures |
-| — | `sections/12_bibliography.tex` | bibliographie |
+| A | Ce qu'on perd à transférer une politique d'Athena au jeu : au plus $2\delta$, et $2\delta_{\mathrm{rank}}$ si seul l'ordre compte | figure d'analyse de l'erreur |
+| B | La boucle converge jusqu'à $2\nu$, à une vitesse en nombre de parties | figure asymptotique |
+| C | Quand Athena manque un mécanisme, les résidus le signalent, et l'extension le répare | figure de l'extension en une dimension |
+
+## Structure et budget
+| § | Fichier | Contenu | Pages |
+|---|---|---|---|
+| — | résumé | 6 lignes | — |
+| 1 | `sections/01_intro.tex` | l'enjeu (heures par partie), l'idée, une figure d'ensemble, les résultats A–C, les travaux liés en un paragraphe | 1,5 |
+| 2 | `sections/02_setting.tex` | jeu, politique, valeur, Athena et $\psi$, audit et résidu, $G^\star$ | 1,5 |
+| 3 | `sections/04_method.tex` | la boucle en 4 étapes et sa figure ; la recherche dans Athena en un paragraphe | 1,5 |
+| 4 | `sections/07_guarantees.tex` | transfert, convergence et vitesse, extension ; preuves en annexe | 3 |
+| 5 | `sections/09_experiments.tex` | un seul banc (le petit jeu à deux phases) ; asymptotique ; erreur ; extension en une dimension | 4–5 |
+| 6 | `sections/10_hoi.tex` | application à HOI4 : ce qui est reconstruit, coûts, ce qui a été fait et ce qui reste | 1,5–2 |
+| 7 | `sections/10_discussion.tex` | limites et suite, une demi-page | 0,5 |
+| A | `sections/11_appendix.tex` | preuves, implémentation | ≤ 5 |
+
+Les fichiers `03_transfer`, `05_search`, `06_fit` et `08_opponents` sont fondus dans les sections ci-dessus, ou supprimés.
+
+## Règles propres à la version courte
+- Un seul banc d'essai, défini en cinq lignes. Pas de second banc.
+- Au plus quatre figures dans la section des expériences. Chaque figure dit ce qu'elle montre dans son titre.
+- Aucune expérience qui ne serve pas A, B ou C.
+- Une notion n'entre que si un résultat ou une figure l'utilise.
 
 ## Notations
 | Symbole | Sens |
 |---|---|
 | $f_{\mathrm H}$, $f_{\mathrm A}(\cdot;\psi)$ | le jeu ; Athena |
-| $\theta\in\Pi$, $\xi$ | politique ; graine |
-| $Z$, $J$, $\JH$, $\JA$ | score d'une partie ; valeur ; valeur dans le jeu ; valeur dans Athena |
-| $\mathcal R$, $\mathcal J$, $\psi$, $\Psi_{\mathcal J}$ | registre ; ensemble actif ; échelles ; leur domaine |
-| $a$, $\mathcal A_k$, $n$, $r_a(\psi)$ | audit ; audits jusqu'à l'itération $k$ ; parties par audit ; résidu |
-| $\sigma_{\mathrm H}$, $\sigma_{\mathrm A}$ | bruit d'une partie |
-| $\delta$, $\delta_{\mathrm{rank}}$, $\Delta_\psi$ | écart en valeur ; écart de rang ; $\JH-\JA(\cdot;\psi)$ |
-| $G^\star$, $G^\star_{\mathcal C}$ | gap to the optimum ; même chose contre un ensemble fini |
-| $\nu$ | erreur de modèle (H1) |
-| $t$, $t_k$, $\gamma$ | précision d'une estimation ; sa valeur à l'itération $k$ ; risque |
-| $h_k$, $L_{\mathrm H}$, $L_{\mathrm A}$ | distance de remplissage ; constantes de Lipschitz |
+| $\theta\in\Pi$ | politique |
+| $J$, $\JH$, $\JA$ | valeur ; dans le jeu ; dans Athena |
+| $\psi$, $\mathcal J$ | constantes d'Athena ; ensemble des constantes libres |
+| $a$, $n$, $r_a(\psi)$, $\sigma_{\mathrm H}$ | audit ; parties par audit ; résidu ; bruit d'une partie |
+| $\delta$, $\delta_{\mathrm{rank}}$ | écart en valeur ; écart de rang |
+| $G^\star$ | gap to the optimum |
+| $\nu$ | erreur de modèle |
+| $B$ | budget en parties |
 | $\mathcal L$ | perte de calibration |
-| $B$, $N$, $D$ | budget en parties ; nombre d'audits ; dimension |
-| $\chi$, $b$, $R$ | nœud de l'arbre ; largeur du faisceau ; nombre de rollouts |
-| $\mathcal B$, $\beta$, $\varepsilon_{\mathcal B}$ | comportements adverses ; un comportement ; erreur de couverture |
-
-## Expériences
-28 expériences numérotées par `\exper`, regroupées par étape : calibration (1–12), extension (13–16), recherche (17–19), adversaires (20), autres bancs (21–28). La liste complète est la table `tab:explist`.
