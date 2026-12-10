@@ -3,6 +3,7 @@
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
+\usepackage{placeins}
 \usepackage{graphicx}
 \usepackage[authoryear,round]{natbib}
 \usepackage{xcolor}
@@ -66,7 +67,7 @@
 \newcommand{\JA}{J_{\mathrm A}}
 \newcommand{\CVaR}{\mathrm{CVaR}}
 
-\title{Choosing a Strategy Through an Audited Simulator:\\ a Rank-Invariant Guarantee, with Application to a Closed-Source War Game}
+\title{Rebuilding a Strategy Game to Play It Better:\\ an Audited Simulator for \emph{Hearts of Iron IV}}
 \author{Adrien Portier}
 \date{\today}
 
@@ -74,25 +75,19 @@
 \maketitle
 
 \begin{abstract}
-A policy for a closed-source stochastic game is searched in a fast simulator that is corrected by a few audits, that is, a few games played in the real game. We ask how much value the returned policy loses with respect to the best policy of the game, and how this loss can be certified. We show that the loss is at most twice the \emph{rank discrepancy} between simulator and game, a quantity that is unchanged by any increasing change of scale of the simulator and is never larger than the value discrepancy of the usual simulation lemma. We give its closed form, its estimation from noisy audits, a calibration criterion adapted to it, search methods that propose candidates without biasing the reported value, and a two-loop procedure with stopping tests and a convergence theorem. The method is tested where the truth is known: on a copy of the engine with secret constants, on a closed-form black box and on a small two-phase game. It predicts unplayed policies three to six times better than the uncalibrated simulator; on the small game, started from neutral parameters, it predicts the game within three to five iterations although the parameters themselves are not recovered, it detects that a parameter is missing and repairs the prediction, and names it in about four runs of five when each candidate is judged by its held-out error, with no false alarm in $40$ runs when the test of residuals is computed on a least-squares fit. On that game it beats direct searches that know nothing of the game, but not a direct search over the vertices of the policy cube, where the optimum lies, as soon as a mechanism is missing from the simulator. The certificate it computes is correct but vacuous at the budgets used. The application is \emph{Hearts of Iron IV}.
+A campaign of \emph{Hearts of Iron IV} takes about an hour, its code is closed and its outcome is random, so the best strategy cannot be searched by playing it. We rebuild the game in a fast simulator, Athena, and recover at once its engine constants and a good strategy: the loop searches in Athena, plays a few strategies in the game, and recalibrates Athena on them. We show that the value lost by playing Athena's choice is at most twice the largest \emph{inversion} between the orders that Athena and the game give to the candidate strategies, a quantity blind to any increasing distortion of Athena's scores; that the loop converges down to twice the part of the game no calibration can reproduce, at a rate bounded in the number of games; and that when Athena misses a mechanism, its residuals say so and freeing the right constant repairs it. A reference game of $19$ continuous and $3$ discrete choices, whose best strategy is known and which the simulator cannot reproduce exactly, shows the three results at work. We describe where the application to \emph{Hearts of Iron IV} stands.
 \end{abstract}
 
-\setcounter{tocdepth}{2}
-{\small\tableofcontents}
-\vspace{0.6em}
 
 \input{sections/numbers}
-\input{sections/01_intro}
-\input{sections/02_setting}
-\input{sections/03_transfer}
-\input{sections/04_method}
-\input{sections/05_search}
-\input{sections/06_fit}
-\input{sections/07_guarantees}
-\input{sections/08_opponents}
-\input{sections/09_experiments}
-\input{sections/10_discussion}
-\input{sections/11_appendix}
+\input{sections/s1_intro}
+\input{sections/s2_setting}
+\input{sections/s3_method}
+\input{sections/s4_guarantees}
+\input{sections/s5_experiments}
+\input{sections/s6_hoi}
+\input{sections/s7_discussion}
+\input{sections/s8_appendix}
 \input{sections/12_bibliography}
 
 \end{document}

@@ -1,0 +1,43 @@
+\section{Experiments on a reference game}\label{sec:experiments}
+\paragraph{Why a reference game.} On \emph{Hearts of Iron IV} neither the best strategy nor the error of Athena can be measured, and one run of the loop takes weeks. The three answers of the introduction are therefore checked on a game built for the purpose, whose best strategy is computed exactly and whose games take microseconds.
+
+\paragraph{The reference game.} Two kinds of units A and B, a capital that produces them, and an opponent of one of three types, one of which adapts to the player. A strategy has $19$ continuous choices (how to split output between investing, A and B in each of eight periods, plus a reaction rule triggered by how the war is going) and $3$ discrete choices among $23$ valid combinations. Units arrive with a delay, the opponent raids the capital, a balanced mix of A and B earns a bonus, and the score of a game has heavy-tailed noise. The simulator has the same structure but none of these four features; it has six free constants, and two frozen ones: $\psi_7$ turns the mix bonus on, $\psi_8$ is a decoy. No choice of constants makes it exact. The best strategy has value \numOptValue, and the game was accepted only after six tests fixed in advance (Appendix~\ref{app:refgame}): for instance, the best of $1\,000$ random strategies loses \numChkRandGap, so the optimum is not easy to stumble upon.
+
+\paragraph{Protocol.} Each run is the loop of Procedure~\ref{proc:loops} from $\psi=\mathbf1$: $15$ iterations, $4$ audits of $40$ games per iteration ($8$ at the first), \numBudget\ games in all. Three variants, $20$ runs each: the loop with step 4 (\emph{extension}); the loop with the six constants only (\emph{no extension}); and a \emph{reference} in which $\psi_7$ is free from the start, as if the mechanism had been written into Athena beforehand. Expectations marked $^\dagger$ were written after the runs.
+
+\exper{Convergence and its floor}{exp:conv}
+\noindent\emph{Question.} Does the loop converge, how fast, and to what (Theorem~\ref{thm:conv}, Proposition~\ref{prop:rate})?
+
+\emph{Setting.} The error of the calibrated Athena near the optimum (the mean of $|\JH-\JA|$ over $200$ strategies around the best one, never audited) and the gap to the optimum $G^\star$ of the strategy it chooses, against the budget, for the three variants.
+
+\emph{Expectation}$^\dagger$. With the right mechanism, the error should fall roughly like $B^{-1/2}$ (a parametric fit), then stop at the floor set by the delay, the raids, the adaptation and the noise, which no constant reproduces; $G^\star$ should stop near $2\nu$. Without the mechanism, it should stop much higher.
+
+\emph{Result} (Figure~\ref{fig:rate}). In the reference variant, the error falls from \numPredStart\ to \numPredEndSeven, close to the slope $-1/2$ over the first thousand games, then flattens; $G^\star$ falls from \numGapStart\ to \numGapEndSeven, most of it within $500$ games. Without extension, the loop does \emph{not} converge to anything useful: the error ends at \numPredEndNone, worse than the uncalibrated simulator, and $G^\star$ at \numGapEndNone. The six constants are bent to fit audits that they cannot fit, and Athena's choice gets worse, not better. With extension, the loop follows the second curve until $\psi_7$ is freed, then joins the reference: final error \numPredEndAuto, final $G^\star$ \numGapEndAuto. As expected: convergence is fast once the model has the right mechanisms, and its floor is that of the model, not of the budget.
+\begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{figures/ref_rate.png}
+\caption{Convergence on the reference game. (a) Mean error of the calibrated simulator on $200$ unaudited strategies near the optimum, against the number of games played (log scales); dotted lines: the best that $6$ or $7$ constants can do on this region, fitted with the exact values (an oracle, not reachable by the loop). (b) Gap to the optimum of the strategy Athena chooses ($0$: the best strategy of the game). Medians and quartiles of $20$ runs per variant.}\label{fig:rate}
+\end{figure}
+
+\exper{Analysis of the error}{exp:error}
+\noindent\emph{Question.} Do the bounds of Theorems~\ref{thm:sim} and~\ref{thm:rank} hold, and how tight are they?
+
+\emph{Setting.} At every iteration of every run, the candidates are Athena's best strategy in each of the $23$ discrete combinations. On them we compute exactly the loss of Athena's choice (the value of the best candidate minus that of the chosen one), $2\delta$ and $2\delta_{\mathrm{rank}}$.
+
+\emph{Expectation}$^\dagger$. Both bounds must hold, since they are theorems; the rank bound should be several times smaller, since Athena's errors are largely a shift of level.
+
+\emph{Result} (Figure~\ref{fig:error}). Both bounds hold at every point. The median ratio of the bound to the loss is \numRatioValue\ for $2\delta$ and \numRatioRank\ for $2\delta_{\mathrm{rank}}$: the rank bound is about $2.5$ times tighter. Both fall along the loop, the rank bound from $0.25$ to $0.10$ and $2\delta$ from $0.65$ to $0.23$, which stays larger because Athena's levels remain off even when its order is right. The loss among candidates reaches $0$ after about seven iterations: Athena then ranks its own candidates correctly, and what remains of $G^\star$ comes from the candidates themselves, which are optimal for Athena and not for the game. As expected; the bounds are valid but remain loose, by a factor of several.
+\begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{figures/ref_error.png}
+\caption{Analysis of the error. (a) For every iteration of every run, the loss of Athena's choice among its candidates against the two bounds; the diagonal is where a bound would be exact. (b) The two bounds and the loss along the loop with extension (medians and quartiles).}\label{fig:error}
+\end{figure}
+
+\exper{Extension seen on one slice}{exp:extension}
+\noindent\emph{Question.} When Athena misses a mechanism, do the residuals show it, and does the loop free the right constant and only it (Section~\ref{sec:extension})?
+
+\emph{Setting.} The loop with extension and the loop without, $20$ runs each. The ratio $R_k$ of the mean squared residual to the squared noise of an audit, the iteration at which a constant is freed, and, for one run, the value along a line through the best strategy (the share of A in production in the last four periods) in the game and in Athena before and after the extension.
+
+\emph{Expectation}$^\dagger$. $R_k$ should stay above the threshold without extension, and fall after it, though not to $1$, since the delay, the raids and the noise remain; $\psi_7$ should be freed in most runs and the decoy in none.
+
+\emph{Result} (Figure~\ref{fig:extension}). Without extension, $R_k$ climbs to about $6$, far above the threshold: the residuals say clearly that something is missing. With extension, $\psi_7$ is freed in \numNamedSeven\ runs of $20$ (median iteration \numIterFreed) and the decoy $\psi_8$ in \numFreedDecoy; after that, $R_k$ falls to about $2.5$. On the slice, Athena before the extension misses the level of the game by $0.3$ and its shape is too flat; after, it follows the game within $0.04$ along the whole line. $R_k$ stays above the threshold: the test keeps saying that something is still missing, which is true (the delay, the raids, the adaptation), and that no frozen constant can supply; at that point the code itself must change. As expected.
+\begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{figures/ref_extension.png}
+\caption{Extension. (a) The value of strategies along one line through the best strategy (dotted): game, Athena before freeing $\psi_7$, Athena after (one run). (b) $R_k$, the mean squared residual over the squared noise of an audit ($1$: residuals are pure noise), with the alarm threshold. (c) Iteration at which $\psi_7$ is freed, over $20$ runs.}\label{fig:extension}
+\end{figure}
+\FloatBarrier

@@ -80,12 +80,13 @@ for pat, why in [(r'V\(\\nu\)|node \$\\nu', 'a node of the tree is \\chi; \\nu i
 exps = list(re.finditer(re.escape(BS) + r'exper\{([^}]*)\}\{([^}]+)\}', tex))
 tab = tex[tex.index('label{tab:explist}') - 6000:tex.index('label{tab:explist}')] if 'label{tab:explist}' in tex else ''
 for i, m in enumerate(exps):
-    end = exps[i + 1].start() if i + 1 < len(exps) else tex.index(BS + 'subsection', m.end())
+    nxt = [tex.find(BS + x, m.end()) for x in ('subsection', 'section')]
+    end = exps[i + 1].start() if i + 1 < len(exps) else min(x for x in nxt if x > 0)
     block = tex[m.end():end]
     for part in (r'\emph{Question.}', r'\emph{Setting.}', r'\emph{Expectation', r'\emph{Result'):
         if part not in block:
             errors.append('experiment %s lacks %s' % (m.group(2), part))
-    if r'\ref{%s}' % m.group(2) not in tab:
+    if tab and r'\ref{%s}' % m.group(2) not in tab:
         errors.append('experiment %s is missing from tab:explist' % m.group(2))
 
 # 6. compilation

@@ -46,7 +46,9 @@ Tâches :
 
 Relecture appliquée ensuite (`docs/RELECTURE.md`) : nouvelle section « La méthode » (§4), cadre en section propre avec toute la boîte à outils statistique (§2), étape 4 énoncée telle que validée, notations dédoublées ($\chi$, $\mathcal J$, $\mathcal L$, $b$), plus aucune définition du corps en annexe. Les expériences sont désormais au §9.
 
-## C. Version courte, à faire maintenant
+## C. Version courte. Fait (12 pages)
+Réalisé : papier réécrit en 7 sections. Le banc unique est le banc de référence (ex-lot J), avec 3 expériences (convergence, erreur, extension), 60 runs et 3 figures ; la section HOI4 est honnête sur ce qui reste.
+
 Le papier sera posté sur LinkedIn comme projet personnel. Il doit se lire comme un vrai papier, en une vingtaine de pages. La structure cible et le budget de pages sont dans `SPEC_PAPIER.md`.
 - [ ] Introduction réécrite autour de l'enjeu : une partie de HOI4 prend des heures. On reconstruit le jeu dans un simulateur rapide (Athena) en retrouvant la stratégie et les constantes du moteur à partir de quelques parties.
 - [ ] Cadre et méthode ramenés à l'essentiel : la boucle en 4 étapes et une figure. La recherche dans Athena tient en un paragraphe.
@@ -66,7 +68,7 @@ Le papier sera posté sur LinkedIn comme projet personnel. Il doit se lire comme
   Tout cela reste disponible dans l'historique git (version longue : commit 4a4c38e).
 
 ## Mis de côté
-- J (banc complet) : le code est écrit et passe ses 6 critères (`hoi/control_game.py`, `tools/control_check.py`), mais il n'entre pas dans le papier, qui garde un seul banc simple.
+- J (banc complet) : finalement retenu comme banc unique du papier (voir C).
 - K, L et M : abandonnés avec la version longue.
 
 ## Fait

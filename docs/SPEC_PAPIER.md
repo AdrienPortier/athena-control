@@ -11,27 +11,27 @@ Une partie de Hearts of Iron IV prend des heures. On reconstruit le jeu dans un 
 ## Résultats
 | | Énoncé | Montré par |
 |---|---|---|
-| A | Ce qu'on perd à transférer une politique d'Athena au jeu : au plus $2\delta$, et $2\delta_{\mathrm{rank}}$ si seul l'ordre compte | figure d'analyse de l'erreur |
+| A | Ce qu'on perd à transférer une politique d'Athena au jeu : au plus $2\delta$, et $2\delta_{\mathrm{rank}}$ si seul l'ordre compte | exp. `error` |
 | B | La boucle converge jusqu'à $2\nu$, à une vitesse en nombre de parties | figure asymptotique |
 | C | Quand Athena manque un mécanisme, les résidus le signalent, et l'extension le répare | figure de l'extension en une dimension |
 
 ## Structure et budget
 | § | Fichier | Contenu | Pages |
 |---|---|---|---|
-| — | résumé | 6 lignes | — |
-| 1 | `sections/01_intro.tex` | l'enjeu (heures par partie), l'idée, une figure d'ensemble, les résultats A–C, les travaux liés en un paragraphe | 1,5 |
-| 2 | `sections/02_setting.tex` | jeu, politique, valeur, Athena et $\psi$, audit et résidu, $G^\star$ | 1,5 |
-| 3 | `sections/04_method.tex` | la boucle en 4 étapes et sa figure ; la recherche dans Athena en un paragraphe | 1,5 |
-| 4 | `sections/07_guarantees.tex` | transfert, convergence et vitesse, extension ; preuves en annexe | 3 |
-| 5 | `sections/09_experiments.tex` | un seul banc (le petit jeu à deux phases) ; asymptotique ; erreur ; extension en une dimension | 4–5 |
-| 6 | `sections/10_hoi.tex` | application à HOI4 : ce qui est reconstruit, coûts, ce qui a été fait et ce qui reste | 1,5–2 |
-| 7 | `sections/10_discussion.tex` | limites et suite, une demi-page | 0,5 |
-| A | `sections/11_appendix.tex` | preuves, implémentation | ≤ 5 |
+| — | résumé | 8 lignes | — |
+| 1 | `sections/s1_intro.tex` | l'enjeu (une heure par partie), l'idée, les résultats A–C, les travaux liés en un paragraphe | 1,5 |
+| 2 | `sections/s2_setting.tex` | jeu, stratégie, valeur, Athena et $\psi$, audit et résidu, $G^\star$, $\delta$, $\nu$ | 1 |
+| 3 | `sections/s3_method.tex` | la boucle en 4 étapes, sa figure, pourquoi cette forme | 1,5 |
+| 4 | `sections/s4_guarantees.tex` | A transfert (2δ, rang), B convergence et vitesse, C extension | 2,5 |
+| 5 | `sections/s5_experiments.tex` | le banc de référence, 3 expériences (convergence, erreur, extension) | 4 |
+| 6 | `sections/s6_hoi.tex` | HOI4 : ce qui est reconstruit, coûts, ce qui est fait, ce qui reste | 1,5 |
+| 7 | `sections/s7_discussion.tex` | limites et suite | 0,5 |
+| A–C | `sections/s8_appendix.tex`, `sections/refgame.tex` | preuves, banc de référence et ses tests, score de l'Allemagne | ≤ 3 |
 
-Les fichiers `03_transfer`, `05_search`, `06_fit` et `08_opponents` sont fondus dans les sections ci-dessus, ou supprimés.
+Le banc unique est le **banc de référence** (`hoi/control_game.py`) : assez riche pour que les résultats ne soient pas triviaux, et rapide. Chaîne : `tools/control_check.py` (6 tests d'acceptation), `tools/control_loop.py` (3 variantes × 20 runs), `tools/control_figures.py` (3 figures), puis `tools/paper_numbers.py`.
 
 ## Règles propres à la version courte
-- Un seul banc d'essai, défini en cinq lignes. Pas de second banc.
+- Un seul banc d'essai, présenté en cinq lignes dans le corps, en détail en annexe. Pas de second banc.
 - Au plus quatre figures dans la section des expériences. Chaque figure dit ce qu'elle montre dans son titre.
 - Aucune expérience qui ne serve pas A, B ou C.
 - Une notion n'entre que si un résultat ou une figure l'utilise.

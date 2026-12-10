@@ -1,0 +1,16 @@
+\section{The method}\label{sec:method}
+The method repeats four steps (Figure~\ref{fig:loopdiag}). Only step~2 plays games in the real game.
+\begin{procedure}[The loop]\label{proc:loops}
+Start from $\hat\psi_0=\mathbf1$. At iteration $k=0,1,\dots$:
+\begin{enumerate}
+\item \emph{Search in Athena.} With the constants $\hat\psi_k$, find good strategies: a set $\mathcal C_k$ of candidates and the one Athena prefers, $\hat\theta_k$. This costs no game.
+\item \emph{Audit.} Play $\hat\theta_k$ and a few other strategies $n$ times each in the game. The others are taken among Athena's candidates and strategies drawn at random, each maximizing the sum of its value in Athena (rescaled to $[0,1]$) and of its distance to the strategies already audited, so that the audits spread out.
+\item \emph{Calibrate.} Choose $\hat\psi_{k+1}$ so that Athena reproduces all the audits made so far: least squares on the residuals, $\hat\psi_{k+1}\in\arg\min_{\psi}\sum_a r_a(\psi)^2+\lambda\|\log\psi\|^2$, the small penalty keeping the constants near their defaults when the audits do not determine them.
+\item \emph{Extend, if needed.} If the residuals stay above the noise of an audit at two consecutive iterations, Athena misses something: free one frozen constant, the one that best predicts audits left out of the fit (Section~\ref{sec:extension}).
+\end{enumerate}
+The answer is the last $\hat\theta_k$.
+\end{procedure}
+\begin{figure}[htbp]\centering\includegraphics[width=0.85\textwidth]{figures/loop_diagram.png}
+\caption{The loop. Steps 1 to 3 form one iteration; step 4 is taken only when the residuals stay above the noise. Only step~2 plays games in the real game, and the budget counts these games.}\label{fig:loopdiag}\end{figure}
+
+\paragraph{Why this shape.} Each step answers a failure of the simpler options. Searching directly in the game costs too many games. Searching in an uncalibrated Athena finds strategies that exploit Athena's errors: playing $\hat\theta_k$ in the game exposes them, which is why it is always audited. Calibrating only where Athena's favourite strategies lie is worse than it seems: with wrong constants, those favourites are precisely where Athena errs most, and fitting them alone distorts the constants everywhere else. And calibration cannot fix a missing mechanism, which is what step 4 is for. The search of step~1 is any optimizer: on the reference game, an enumeration of the discrete choices with a gradient method on the continuous ones; on \emph{Hearts of Iron IV}, a tree of partial strategies scored by simulated continuations (Section~\ref{sec:hoi}).

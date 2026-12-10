@@ -24,12 +24,33 @@ def load(rel):
 
 # macro, fichier, extraction, format
 NUMBERS = [
-    # Expérience « opponent of uncertain behaviour » (exp:adv), tools/mini_adv.py
-    ('numAdvDelta', 'output/mini/adv.json', lambda d: d['delta'], '{:.3f}'),
-    ('numAdvTwoDelta', 'output/mini/adv.json', lambda d: 2 * d['delta'], '{:.2f}'),
-    ('numAdvEpsB', 'output/mini/adv.json', lambda d: d['epsB'], '{:.2f}'),
-    ('numAdvSupMu', 'output/mini/adv.json', lambda d: d['sup_mu'], '{:.4f}'),
-    ('numAdvSupHuman', 'output/mini/adv.json', lambda d: d['sup_human'], '{:.2f}'),
+    # Banc de référence : critères d'acceptation, tools/control_check.py
+    ('numOptValue', 'output/control/check.json', lambda d: d['opt']['value'], '{:.3f}'),
+    ('numChkMargin', 'output/control/check.json', lambda d: d['c1']['min_margin'], '{:.3f}'),
+    ('numChkRandGap', 'output/control/check.json', lambda d: d['c2']['gap'], '{:.3f}'),
+    ('numChkVertexGap', 'output/control/check.json', lambda d: d['c3']['gap_vertex'], '{:.2f}'),
+    ('numChkCoordGap', 'output/control/check.json', lambda d: d['c3']['gap_coord'], '{:.2f}'),
+    ('numChkRmsSix', 'output/control/check.json', lambda d: d['c4']['rms_best'], '{:.3f}'),
+    ('numChkGapSix', 'output/control/check.json', lambda d: d['c4']['gap_athena'], '{:.2f}'),
+    ('numChkGapSeven', 'output/control/check.json', lambda d: d['c4']['gap_athena_useful'], '{:.3f}'),
+    ('numChkRedUseful', 'output/control/check.json', lambda d: 100 * d['c5']['reduction_useful'], '{:.0f}'),
+    ('numChkRedDecoy', 'output/control/check.json', lambda d: round(100 * d['c5']['reduction_decoy']), '{:d}'),
+    ('numChkUs', 'output/control/check.json', lambda d: d['c6']['us_per_game'], '{:.0f}'),
+    # Boucle sur le banc de référence, tools/control_loop.py puis tools/control_figures.py
+    ('numGapStart', 'output/control/figures_summary.json', lambda d: d['gap_start'], '{:.2f}'),
+    ('numGapEndAuto', 'output/control/figures_summary.json', lambda d: d['gap_end']['auto'], '{:.3f}'),
+    ('numGapEndNone', 'output/control/figures_summary.json', lambda d: d['gap_end']['none'], '{:.2f}'),
+    ('numGapEndSeven', 'output/control/figures_summary.json', lambda d: d['gap_end']['seven'], '{:.3f}'),
+    ('numPredStart', 'output/control/figures_summary.json', lambda d: d['pred_start'], '{:.3f}'),
+    ('numPredEndAuto', 'output/control/figures_summary.json', lambda d: d['pred_end']['auto'], '{:.3f}'),
+    ('numPredEndNone', 'output/control/figures_summary.json', lambda d: d['pred_end']['none'], '{:.2f}'),
+    ('numPredEndSeven', 'output/control/figures_summary.json', lambda d: d['pred_end']['seven'], '{:.3f}'),
+    ('numNamedSeven', 'output/control/figures_summary.json', lambda d: d['named7'], '{:d}'),
+    ('numFreedDecoy', 'output/control/figures_summary.json', lambda d: d['freed8'], '{:d}'),
+    ('numIterFreed', 'output/control/figures_summary.json', lambda d: d['iter_freed_median'], '{:.0f}'),
+    ('numRatioValue', 'output/control/figures_summary.json', lambda d: d['ratio_value'], '{:.0f}'),
+    ('numRatioRank', 'output/control/figures_summary.json', lambda d: d['ratio_rank'], '{:.1f}'),
+    ('numBudget', 'output/control/loop.json', lambda d: d['runs'][0]['hist'][-1]['games'] + 4 * d['n_games'], '{:d}'),
 ]
 
 

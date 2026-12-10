@@ -1,0 +1,31 @@
+\appendix
+\section{Proofs}\label{app:proofs}
+\begin{proof}[Proof of Theorem~\ref{thm:rank}]
+\emph{Bound.} Take $g$ nondecreasing with error $\varepsilon$ on $\mathcal C$. For any $\theta\in\mathcal C$, $\JA(\hat\theta)\ge\JA(\theta)$ gives $g(\JA(\hat\theta))\ge g(\JA(\theta))$, hence $\JH(\hat\theta)\ge g(\JA(\hat\theta))-\varepsilon\ge g(\JA(\theta))-\varepsilon\ge\JH(\theta)-2\varepsilon$. Taking $g(x)=x$ gives $\delta_{\mathrm{rank}}\le\delta$.
+\emph{Closed form.} ($\ge$) If $g$ is nondecreasing with error $\varepsilon$ and $\JA(a)\le\JA(b)$, then $\JH(a)\le g(\JA(a))+\varepsilon\le g(\JA(b))+\varepsilon\le\JH(b)+2\varepsilon$. ($\le$) Let $\varepsilon^\star$ be the right-hand side, $u(x)=\max_{\JA(a)\le x}\JH(a)$ and $l(x)=\min_{\JA(b)\ge x}\JH(b)$, both nondecreasing. For $c\in\mathcal C$, $l(\JA(c))\le\JH(c)\le u(\JA(c))$ and $u-l\le2\varepsilon^\star$ at the points of $\mathcal C$, so $g=(u+l)/2$ is nondecreasing with error at most $\varepsilon^\star$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:conv}]
+By (H4), with probability at least $1-\gamma$, $|\hat J_{\mathrm H}(a)-\JH(a)|<t_k$ for all audited $a$; we work on this event. By (H1) and the definition of $\hat\psi_k$, for every audited $a$,
+\[|\hat J_{\mathrm H}(a)-\JA(a;\hat\psi_k)|\le\max_{a'}|\hat J_{\mathrm H}(a')-\JA(a';\psi^\star)|\le\nu+t_k,\]
+hence $|\JH(a)-\JA(a;\hat\psi_k)|\le\nu+2t_k$ on the audits. For any $\theta$ choose an audit $a$ with $d(\theta,a)\le h_k$ (H3); by (H2),
+\[|\JH(\theta)-\JA(\theta;\hat\psi_k)|\le L_{\mathrm H}h_k+(\nu+2t_k)+L_{\mathrm A}h_k=\delta_k.\]
+Theorem~\ref{thm:sim} on the whole space with this $\delta_k$ gives $G^\star(\hat\theta_k)\le2\delta_k$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:rate}]
+Assume the strategies have covering numbers $(c_0/h)^D$ and the audits are chosen by farthest-point selection. With $n=B/N$ games per audit, $2t_k=\sqrt{2N\ln(2N/\gamma)/B}$. Farthest-point selection is within a factor $2$ of the best covering by $N$ points \citep{gonzalez1985}, whose radius is at most $c_0N^{-1/D}$; hence $h_k\le2c_0N^{-1/D}$. With $N=B^{D/(D+2)}$ both terms are of order $B^{-1/(D+2)}$ up to a logarithm.
+\end{proof}
+
+\section{The reference game}\label{app:refgame}
+\input{sections/refgame}
+
+\section{The score of Germany}\label{app:zger}
+\begin{definition}[Composite score $Z_{\mathrm{GER}}$]\label{def:zger}
+Let $x_T$ be the state at the end of the game ($T$ the end date of the campaign). If Germany has capitulated, $Z_{\mathrm{GER}}=0$. Otherwise
+\[
+Z_{\mathrm{GER}}=0.10\,C_{\mathrm{tree}}(x_T)+0.45\,C_{\mathrm{maj}}(x_T)+\chi_{\mathrm{peace}}\bigl(0.20+0.10\,\varsigma\bigr)+0.15\,Q(x_T),
+\]
+with the following terms. $C_{\mathrm{tree}}\in[0,1]$ is the fraction of the nine territorial targets of the historical focus tree (Austria, Czechoslovakia, the Netherlands, Belgium, Luxembourg, Denmark, Norway, Yugoslavia, Greece) that no longer exist as independent countries at $T$, because they were conquered or capitulated. $C_{\mathrm{maj}}\in[0,1]$ weighs the major enemies of the focus tree: $\tfrac5{45}$ Poland, $\tfrac{10}{45}$ France, $\tfrac{15}{45}$ Britain, $\tfrac{15}{45}$ the Soviet Union, each by the larger of its capitulation indicator ($1$ if the country has capitulated or no longer exists, $0$ otherwise) and its victory-point progress (the share of its victory points that the player controls, a number in $[0,1]$ that rises as the country is conquered); the weights are the numbers of points of the focus tree attached to each enemy, divided by their sum $45$. $\chi_{\mathrm{peace}}$ is the indicator of total peace ($\chi_E=1$ if the event $E$ holds and $0$ otherwise): $\chi_{\mathrm{peace}}=1$ exactly when all required majors are defeated \emph{and} no enemy remains (including the United States if engaged), and $\varsigma\in[0,1]$ is the speed of that peace, $\varsigma\triangleq\min\bigl(1,\max\bigl(0,(T-\tau_{\mathrm{peace}})/\max(12,\,T-t_{\mathrm{war}})\bigr)\bigr)$ with $\tau_{\mathrm{peace}}$ the date of total peace and $t_{\mathrm{war}}$ the start of the war (September 1939), all in months; the floor of $12$ months keeps the denominator away from $0$ for short horizons. Without total peace the score is at most $0.70$. The quality term is $Q\triangleq0.40\,p_{\mathrm{ind}}+0.33\,p_{\mathrm{lives}}+0.15\,p_{\mathrm{core}}+0.12\,p_{\mathrm{health}}$: relative industry $p_{\mathrm{ind}}\triangleq\bigl(1+(F_{\mathrm{enemy}}/F_{\mathrm{GER}})^{3}\bigr)^{-1}$, with $F$ the number of factories of Germany and of the sum of its remaining belligerents (a logistic function of the log-ratio, equal to $1/2$ at parity and to $1$ if no enemy remains); casualties $p_{\mathrm{lives}}\triangleq\exp(-\text{casualties}/1.5\cdot10^{6})$; territorial integrity $p_{\mathrm{core}}\triangleq\exp(-\text{core provinces lost}/10)$; and the logistical health $p_{\mathrm{health}}\triangleq0.40\,\bar s+0.30\,(1-\bar\ell)+0.30\,\phi$, with $\bar s$ the mean strength of the divisions, $\bar\ell$ their mean equipment shortage and $\phi$ the fuel stock ratio, all in $[0,1]$.
+\end{definition}
+\noindent In particular, defeating one major alone gives about $0.22$, a one-front victory about $0.48$--$0.55$, a two-front victory about $0.68$--$0.70$, and a rapid total peace $0.85$--$1.00$, as measured on archived games. This score was chosen by the author; it is the objective, not a surrogate for another one. Its structure follows one rule: the weights $0.10+0.45+0.30+0.15=1$ give the largest share ($0.45$) to the defeat of the four major enemies, the second ($0.30$) to ending the war completely, rewarded more when it is early, and small shares to the minor conquests ($0.10$) and to the state in which the country ends ($0.15$). The numbers themselves are conventions: they encode the author's ordering of goals and are not estimated from data; another player would choose other weights.
