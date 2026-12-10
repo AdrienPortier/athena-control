@@ -44,6 +44,8 @@ Tâches :
 - [x] Vérifier qu'aucune notion ni aucun renvoi n'est utilisé avant d'être introduit (`tools/paper_order.py`).
 - [x] Compiler, relire les pages, pousser.
 
+Relecture appliquée ensuite (`docs/RELECTURE.md`) : nouvelle section « La méthode » (§4), cadre en section propre avec toute la boîte à outils statistique (§2), étape 4 énoncée telle que validée, notations dédoublées ($\chi$, $\mathcal J$, $\mathcal L$, $b$), plus aucune définition du corps en annexe. Les expériences sont désormais au §9.
+
 ## J. Banc complet, à faire maintenant
 - [ ] Coder le jeu de contrôle complet et son Athena (`hoi/control_game.py`) : 8 périodes, répartition continue, 3 choix discrets avec prérequis, règle de réaction, délai, saturation, adversaire, bruit non gaussien.
 - [ ] Calculer son optimum vrai.
