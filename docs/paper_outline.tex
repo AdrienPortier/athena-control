@@ -77,7 +77,7 @@
 A policy for a closed-source stochastic game is searched in a fast simulator that is corrected by a few audits, that is, a few games played in the real game. We ask how much value the returned policy loses with respect to the best policy of the game, and how this loss can be certified. We show that the loss is at most twice the \emph{rank discrepancy} between simulator and game, a quantity that is unchanged by any increasing change of scale of the simulator and is never larger than the value discrepancy of the usual simulation lemma. We give its closed form, its estimation from noisy audits, a calibration criterion adapted to it, search methods that propose candidates without biasing the reported value, and a two-loop procedure with stopping tests and a convergence theorem. The method is tested where the truth is known: on a copy of the engine with secret constants, on a closed-form black box and on a small two-phase game. It predicts unplayed policies three to six times better than the uncalibrated simulator; on the small game, started from neutral parameters, it predicts the game within three to five iterations although the parameters themselves are not recovered, it detects that a parameter is missing and repairs the prediction, and names it in about four runs of five when each candidate is judged by its held-out error, with no false alarm in $40$ runs when the test of residuals is computed on a least-squares fit. On that game it beats direct searches that know nothing of the game, but not a direct search over the vertices of the policy cube, where the optimum lies, as soon as a mechanism is missing from the simulator. The certificate it computes is correct but vacuous at the budgets used. The application is \emph{Hearts of Iron IV}.
 \end{abstract}
 
-\setcounter{tocdepth}{3}
+\setcounter{tocdepth}{2}
 {\small\tableofcontents}
 \vspace{0.6em}
 
@@ -748,17 +748,8 @@ Reactions are part of the policy: the choices are functions $\pi_\theta(o_t)$ of
 \section{Experiments}\label{sec:experiments}
 The results of Sections~\ref{sec:transfer}--\ref{sec:adv} are statements about any game and any simulator; this section tests them where the truth is known by construction, so that every quantity, including the gap to the optimum, can be computed exactly. The experiments concern the method and its implementation. They say nothing about whether Athena resembles the real game, and they do not establish that Assumption~\ref{ass:conv} holds for it; the earlier campaigns on the real game are in Appendix~\ref{app:earlier}.
 
-\subsection{How the experiments are reported}\label{sec:protocol}
-\paragraph{One experiment, one question.} Each experiment is a numbered subsection of its own (it appears in the table of contents) and answers one question about one step of the loop. It is always written with the same headings, in this order:
-\begin{expt}
-\item[Question.] what is asked, in one or two sentences;
-\item[Statement tested.] the result of Sections~\ref{sec:transfer}--\ref{sec:adv} that the experiment confronts, or ``none'' when the question is practical;
-\item[Setting.] the test bench, the variant of the loop, the numbers of games, iterations and runs;
-\item[Expected, by hand.] what should happen and why, computed or argued before the result is read. When the run predates this way of writing, the expectation is marked \emph{reconstructed};
-\item[Reference.] the line a reader should compare the result with on the figure ($0$, the noise of one audit, a bound);
-\item[Result.] the numbers, with the figure or table;
-\item[Conclusion.] what the result says, whether the expectation was right, and what it does not say.
-\end{expt}
+\subsection[How the experiments are reported, and the list of experiments]{How the experiments are reported}\label{sec:protocol}
+\paragraph{One experiment, one question.} Each experiment is a numbered subsection and answers one question about one step of the loop. It reads in four short parts: the \emph{question}, with the result of Sections~\ref{sec:transfer}--\ref{sec:adv} it confronts when there is one; the \emph{setting} (bench, variant of the loop, numbers of games, iterations and runs); the \emph{expectation}, what should happen and why, argued by hand before the result is read; and the \emph{result}, followed by what it says and whether the expectation was right. The line a result should be compared with ($0$, the noise of one audit, a bound) is given in each figure caption. Some experiments were run before this way of writing; their expectation was written after the run and is marked $^\dagger$.
 
 \paragraph{Quantities measured.} All experiments use the same few quantities, defined once here.
 \begin{itemize}\itemsep1pt
@@ -778,10 +769,10 @@ Medians over runs are reported, with quartiles as bands; a proportion is reporte
 Exp. & Question & Bench & Shown in & Expectation\\
 \midrule
 \multicolumn{5}{@{}l}{\emph{Calibration (Section~\ref{sec:expCal})}}\\
-\ref{exp:conv} & Does the loop, from neutral parameters, end with an Athena that predicts the game? & small & Fig.~\ref{fig:mini} & right\\
-\ref{exp:crit} & Do the three calibration criteria differ? & small & Fig.~\ref{fig:miniCrit} & partly\\
-\ref{exp:bound} & Is the bound of Theorem~\ref{thm:conv} informative? & small & Fig.~\ref{fig:miniBound} & holds, vacuous\\
-\ref{exp:tight} & Do more games per audit tighten it? & small & Fig.~\ref{fig:miniTight} & wrong\\
+\ref{exp:conv}$^\dagger$ & Does the loop, from neutral parameters, end with an Athena that predicts the game? & small & Fig.~\ref{fig:mini} & right\\
+\ref{exp:crit}$^\dagger$ & Do the three calibration criteria differ? & small & Fig.~\ref{fig:miniCrit} & partly\\
+\ref{exp:bound}$^\dagger$ & Is the bound of Theorem~\ref{thm:conv} informative? & small & Fig.~\ref{fig:miniBound} & holds, vacuous\\
+\ref{exp:tight}$^\dagger$ & Do more games per audit tighten it? & small & Fig.~\ref{fig:miniTight} & wrong\\
 \ref{exp:rate} & How fast does the error fall with the games? & small & Fig.~\ref{fig:miniRate} & faster\\
 \ref{exp:split} & Few long audits or many short ones? & small & Fig.~\ref{fig:miniSplit} & partly\\
 \ref{exp:cut} & Audits cut at a shorter date? & small & Fig.~\ref{fig:miniCut} & right\\
@@ -802,20 +793,20 @@ Exp. & Question & Bench & Shown in & Expectation\\
 \multicolumn{5}{@{}l}{\emph{Opponents (Section~\ref{sec:expAdv})}}\\
 \ref{exp:adv} & What does robustness to the opponent cost and protect? & small & Fig.~\ref{fig:miniAdv} & partly\\
 \multicolumn{5}{@{}l}{\emph{Other benches (Section~\ref{sec:expOther})}}\\
-\ref{exp:planted} & Does the loop recover hidden constants of the engine? & synth. & Tab.~\ref{tab:r5runs} & partly\\
-\ref{exp:genconv} & Does the simulator pay off as the policy dimension grows? & box & Fig.~\ref{fig:generic} & right\\
-\ref{exp:penal} & Worst-case or penalized criterion? & box & text & right\\
-\ref{exp:genrate} & Rate and global certificate with a model error & box & Fig.~\ref{fig:cert} & holds, vacuous\\
-\ref{exp:certaud} & Is the certificate on the audited policies informative? & box & Fig.~\ref{fig:certcmp} & right\\
-\ref{exp:hard} & What happens when the simulator cannot be calibrated? & hard box & text & partly\\
-\ref{exp:genrank} & Does calibrating by rank help on the black boxes? & both boxes & text & wrong\\
+\ref{exp:planted}$^\dagger$ & Does the loop recover hidden constants of the engine? & synth. & Tab.~\ref{tab:r5runs} & partly\\
+\ref{exp:genconv}$^\dagger$ & Does the simulator pay off as the policy dimension grows? & box & Fig.~\ref{fig:generic} & right\\
+\ref{exp:penal}$^\dagger$ & Worst-case or penalized criterion? & box & text & right\\
+\ref{exp:genrate}$^\dagger$ & Rate and global certificate with a model error & box & Fig.~\ref{fig:cert} & holds, vacuous\\
+\ref{exp:certaud}$^\dagger$ & Is the certificate on the audited policies informative? & box & Fig.~\ref{fig:certcmp} & right\\
+\ref{exp:hard}$^\dagger$ & What happens when the simulator cannot be calibrated? & hard box & text & partly\\
+\ref{exp:genrank}$^\dagger$ & Does calibrating by rank help on the black boxes? & both boxes & text & wrong\\
 \ref{exp:alloc} & How to spend the games of the final choice? & box & Fig.~\ref{fig:alloc} & partly\\
 \bottomrule
 \end{tabular}
-\caption{The experiments. Bench: \emph{small}, the small two-phase game (Section~\ref{sec:mini}); \emph{cont.}, its quasi-continuous version; \emph{synth.}, the synthetic control game (Section~\ref{sec:planted}); \emph{box}, the closed-form black box (Section~\ref{sec:generic}). Expectation: whether the result agreed with the expectation written by hand; ``partly'' means that some of the predictions held and others did not, which the conclusion of the experiment details.}\label{tab:explist}
+\caption{The experiments. Bench: \emph{small}, the small two-phase game (Section~\ref{sec:mini}); \emph{cont.}, its quasi-continuous version; \emph{synth.}, the synthetic control game (Section~\ref{sec:planted}); \emph{box}, the closed-form black box (Section~\ref{sec:generic}). Expectation: whether the result agreed with the expectation written by hand ($^\dagger$: written after the run); ``partly'' means that some of the predictions held and others did not, which the conclusion of the experiment details.}\label{tab:explist}
 \end{table}
 
-\subsection{Test benches}\label{sec:benches}
+\subsection[Test benches: the small game, the synthetic control game, the black box]{Test benches}\label{sec:benches}
 \paragraph{Why test benches.} A real game gives neither its optimum nor the truth about the simulator, so neither $G^\star$ nor the discrepancy can be measured on it. Each bench below is a game whose formula or hidden constants are known to the experimenter and hidden from the method: the method sees only the scores of the games it chooses to play, as it would in the real game. The benches differ in what they make easy to see.
 
 \subsubsection{The small two-phase game}\label{sec:mini}
@@ -856,229 +847,229 @@ The simulator has three parameters, $a=0.6\psi_1$, $\delta=0.2\psi_2$, $E=2\psi_
 \begin{figure}[htbp]\centering\includegraphics[width=0.99\textwidth]{figures/mini_extension_domain.png}
 \caption{Extending the parameters of Athena on the game with a fourth mechanism ($20$ runs, medians, bands are quartiles). (a)~Prediction error, with three parameters only (grey) and with $\psi_4$ freed at iteration $7$ (red); dotted: noise of one audit; reference $0$ is perfect. (b)~Gap to the optimum $G^\star$ of the policy preferred (reference $0$). (c)~Value of $\psi_4$ after it is freed (dashed: true value $1$). \emph{Reading:} without $\psi_4$ the error stalls above the noise and Athena keeps choosing a policy $0.028$ below the optimum; with it, the error falls under the noise and Athena's choice becomes the best policy of the game.}\label{fig:miniExtDomain}\end{figure}
 
-\subsection{Calibration (step 3)}\label{sec:expCal}
+\subsection[\texorpdfstring{Calibration (step 3): Experiments~\ref{exp:conv}--\ref{exp:duelcert}}{Calibration (step 3)}]{Calibration (step 3)}\label{sec:expCal}
 \paragraph{What this group asks.} Step~3 turns the audits into new parameters. The experiments of this group ask whether it converges, with which criterion, how fast, how its bound behaves, and how the games of an iteration should be spent: on few or many policies, on full or shortened games, on common or independent draws, on policies chosen how, and on scores or on duels.
 
 \exper{Convergence from neutral parameters}{exp:conv}
-\begin{expt}
-\item[Question.] Started at neutral parameters, does the loop end with an Athena that predicts the game, and after how many iterations?
-\item[Statement tested.] Theorem~\ref{thm:conv}: convergence of the values to within $2\nu$, not of the parameters.
-\item[Setting.] Small game, $\nu\in\{0,0.05\}$, worst-case criterion, $6$ audits of $20$ games per iteration, $8$ iterations, $20$ runs; prediction error on $1\,500$ unplayed policies.
-\item[Expected, by hand] (reconstructed). The farthest parameter is at distance $1.0$ from the start and moves by at most $0.3$ per iteration, so at least four iterations are needed; with three unknowns and $36$ audits by then, the error should reach the noise when $\nu=0$ and stop near the size of the missing term when $\nu=0.05$. The parameters need not be recovered, since they compensate each other.
-\item[Reference.] Success threshold fixed beforehand at $0.022$ (twice the noise of one audit); $0$ for $G^\star$.
-\item[Result] (Figure~\ref{fig:mini}). The prediction error falls from $0.19$ to $0.004$ for $\nu=0$ and from $0.25$ to $0.015$ for $\nu=0.05$; the threshold is reached after $3$ to $4$ iterations ($360$ to $480$ games) for $\nu=0$ and $4$ to $5$ for $\nu=0.05$. $G^\star$ falls from $0.072$ (Athena at the neutral parameters) to $0$ for $\nu=0$, and from $0.12$ to $0.028$ for $\nu=0.05$, against $0.12$ and $0.13$ for a direct search in the game with the same games. The parameter error stays near $0.12$ ($\nu=0$) and $0.26$ ($\nu=0.05$).
-\item[Conclusion.] As expected: values converge, parameters do not, which is what Theorem~\ref{thm:conv} states.
-\end{expt}
+\noindent\emph{Question.} Started at neutral parameters, does the loop end with an Athena that predicts the game, and after how many iterations? It tests Theorem~\ref{thm:conv}, which promises convergence of the values to within $2\nu$, not of the parameters.
+
+\emph{Setting.} Small game, $\nu\in\{0,0.05\}$, worst-case criterion, $6$ audits of $20$ games per iteration, $8$ iterations, $20$ runs; prediction error on $1\,500$ unplayed policies. Success means a prediction error below $0.022$, twice the noise of one audit, fixed beforehand.
+
+\emph{Expectation}$^\dagger$. The farthest parameter is at distance $1.0$ from the start and moves by at most $0.3$ per iteration, so at least four iterations are needed; with three unknowns and $36$ audits by then, the error should reach the noise when $\nu=0$ and stop near the size of the missing term when $\nu=0.05$. The parameters need not be recovered, since they compensate each other.
+
+\emph{Result} (Figure~\ref{fig:mini}). The prediction error falls from $0.19$ to $0.004$ for $\nu=0$ and from $0.25$ to $0.015$ for $\nu=0.05$; the threshold is reached after $3$ to $4$ iterations ($360$ to $480$ games) for $\nu=0$ and $4$ to $5$ for $\nu=0.05$. $G^\star$ falls from $0.072$ (Athena at the neutral parameters) to $0$ for $\nu=0$, and from $0.12$ to $0.028$ for $\nu=0.05$, against $0.12$ and $0.13$ for a direct search in the game with the same games. The parameter error stays near $0.12$ ($\nu=0$) and $0.26$ ($\nu=0.05$).
+
+As expected: values converge, parameters do not, which is what Theorem~\ref{thm:conv} states.
 
 \begin{figure}[htbp]\centering\includegraphics[width=0.99\textwidth]{figures/mini_neutral.png}
 \caption{Experiment~\ref{exp:conv}. Calibration of Athena on the small game, started at neutral parameters $(1,1,1)$ (true values $(1.8,2.0,1.8)$). Top row: $\nu=0$, Athena can reproduce the game; bottom row: $\nu=0.05$, the game has an ingredient Athena lacks. Columns: parameter error (reference $0$); mean prediction error on $1500$ policies never played (dotted: success threshold $0.022$); rank discrepancy on $400$ unplayed policies (reference $0$); gap to the optimum $G^\star$ of the policy Athena prefers (dashed: no calibration; dotted: direct search in the game with the same games). Medians over $20$ runs, bands are quartiles. \emph{Reading:} prediction, ranking and decision converge in three to five iterations while the parameters stay off by $0.12$ to $0.26$.}\label{fig:mini}\end{figure}
 
 \exper{The three calibration criteria}{exp:crit}
-\begin{expt}
-\item[Question.] Do the worst-case, penalized and rank criteria of Section~\ref{sec:fit} give different simulators and different decisions?
-\item[Statement tested.] Theorem~\ref{thm:rank}: only the order matters for the decision, so a criterion that fits only the order should decide as well as one that fits the levels.
-\item[Setting.] As Experiment~\ref{exp:conv}, same $20$ runs, one arm per criterion.
-\item[Expected, by hand] (reconstructed). The worst-case and penalized criteria should behave alike. The rank criterion should predict the levels badly, since it never uses them, and decide about as well.
-\item[Reference.] $0$ for every quantity; success threshold $0.022$ for the prediction error.
-\item[Result] (Figure~\ref{fig:miniCrit}). Penalized: parameter error $0.10$ and prediction error $0.002$ at $\nu=0$, $0.24$ and $0.015$ at $\nu=0.05$, as the worst case. Rank: prediction error $0.51$ and $0.55$, no run under the threshold, parameters at their bounds; rank discrepancy $0.008$ against $0.004$--$0.007$ at $\nu=0$ and $0.029$ against $0.036$ at $\nu=0.05$; $G^\star=0$ at $\nu=0.05$ against $0.028$ for the other two.
-\item[Conclusion.] Partly as expected: the rank criterion fails the levels and orders as well. Its better decision at $\nu=0.05$ was not expected; with $20$ runs it is plausible but not established. It is free to bend the parameters to order the audited policies correctly, a freedom the value criteria do not have. Prediction error is the wrong yardstick for it.
-\end{expt}
+\noindent\emph{Question.} Do the worst-case, penalized and rank criteria of Section~\ref{sec:fit} give different simulators and different decisions? By Theorem~\ref{thm:rank} only the order matters for the decision, so a criterion that fits only the order should decide as well as one that fits the levels.
+
+\emph{Setting.} As Experiment~\ref{exp:conv}, same $20$ runs, one arm per criterion.
+
+\emph{Expectation}$^\dagger$. The worst-case and penalized criteria should behave alike. The rank criterion should predict the levels badly, since it never uses them, and decide about as well.
+
+\emph{Result} (Figure~\ref{fig:miniCrit}). Penalized: parameter error $0.10$ and prediction error $0.002$ at $\nu=0$, $0.24$ and $0.015$ at $\nu=0.05$, as the worst case. Rank: prediction error $0.51$ and $0.55$, no run under the threshold, parameters at their bounds; rank discrepancy $0.008$ against $0.004$--$0.007$ at $\nu=0$ and $0.029$ against $0.036$ at $\nu=0.05$; $G^\star=0$ at $\nu=0.05$ against $0.028$ for the other two.
+
+Partly as expected: the rank criterion fails the levels and orders as well. Its better decision at $\nu=0.05$ was not expected; with $20$ runs it is plausible but not established. It is free to bend the parameters to order the audited policies correctly, a freedom the value criteria do not have. Prediction error is the wrong yardstick for it.
 
 \begin{figure}[htbp]\centering\includegraphics[width=0.99\textwidth]{figures/mini_criteria.png}
 \caption{Experiment~\ref{exp:crit}. Three calibration criteria on the small game, same runs and neutral start as Figure~\ref{fig:mini}. Columns: parameter error (reference $0$); prediction error of the levels (log scale; dotted: success threshold $0.022$); rank discrepancy on $400$ unplayed policies (reference $0$), blind to levels; gap to the optimum (reference $0$; dashed: no calibration). Medians over $20$ runs, bands are quartiles. \emph{Reading:} the rank criterion fails the level yardstick by construction but orders the policies as well and, for $\nu=0.05$, picks the best policy.}\label{fig:miniCrit}\end{figure}
 
 \exper{The measured error against the bound}{exp:bound}
-\begin{expt}
-\item[Question.] Over many iterations, how does the bound $\delta_k$ of Theorem~\ref{thm:conv}(i) compare with the error actually measured?
-\item[Statement tested.] Theorem~\ref{thm:conv}(i) and (ii): $\delta_k$ bounds the discrepancy, $2\delta_k$ the loss.
-\item[Setting.] Small game, $40$ iterations ($4\,800$ games, $240$ audits), $8$ runs per value of $\nu$; supremum discrepancy on $1\,500$ unplayed policies.
-\item[Expected, by hand] (reconstructed). The bound is a proved inequality, so it should hold. Its accuracy term $t_k$ is a union bound over all audits with $20$ games each, so it should not shrink, and the covering term depends on empirical Lipschitz constants estimated from noisy pairs; the bound is likely to stay large.
-\item[Reference.] The measured error (the bound must stay above it); the line $1$, the whole range of scores (a bound above it says nothing).
-\item[Result] (Figure~\ref{fig:miniBound}). The measured error stops falling after about ten iterations, at the noise ($0.01$) for $\nu=0$ and at the floor $0.05$ for $\nu=0.05$. The bound starts at $0.9$ and \emph{rises} to $1.3$, because $t_k$ rises from $0.37$ to $0.48$ as audits accumulate. It is never below the measured error and always above $1$, about $100$ times the measured error at $\nu=0$.
-\item[Conclusion.] The bound holds and is vacuous. Making it informative requires the games per audit to grow with the number of audits, the condition $t_k\to0$ of the theorem; Experiment~\ref{exp:tight} tests this.
-\end{expt}
+\noindent\emph{Question.} Over many iterations, how does the bound $\delta_k$ of Theorem~\ref{thm:conv}(i) compare with the error actually measured? In that theorem $\delta_k$ bounds the discrepancy and $2\delta_k$ the loss.
+
+\emph{Setting.} Small game, $40$ iterations ($4\,800$ games, $240$ audits), $8$ runs per value of $\nu$; supremum discrepancy on $1\,500$ unplayed policies.
+
+\emph{Expectation}$^\dagger$. The bound is a proved inequality, so it should hold. Its accuracy term $t_k$ is a union bound over all audits with $20$ games each, so it should not shrink, and the covering term depends on empirical Lipschitz constants estimated from noisy pairs; the bound is likely to stay large.
+
+\emph{Result} (Figure~\ref{fig:miniBound}). The measured error stops falling after about ten iterations, at the noise ($0.01$) for $\nu=0$ and at the floor $0.05$ for $\nu=0.05$. The bound starts at $0.9$ and \emph{rises} to $1.3$, because $t_k$ rises from $0.37$ to $0.48$ as audits accumulate. It is never below the measured error and always above $1$, about $100$ times the measured error at $\nu=0$.
+
+The bound holds and is vacuous. Making it informative requires the games per audit to grow with the number of audits, the condition $t_k\to0$ of the theorem; Experiment~\ref{exp:tight} tests this.
 
 \begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{figures/mini_bound.png}
 \caption{Experiment~\ref{exp:bound}. Measured error against the theoretical bound over $40$ iterations on the small game (worst-case criterion, neutral start). Top: largest gap between the game and Athena on $1500$ unplayed policies (blue) against the bound $\delta_k$ of Theorem~\ref{thm:conv}(i) (red); dotted: the floor $\nu$. Bottom: gap to the optimum (blue) against $2\delta_k$ (red). Dashed line at $1$: the whole range of scores. Medians over $8$ runs, bands are the minimum and the maximum. \emph{Reading:} the bound holds at every iteration but stays above $1$ while the error falls below $0.05$.}\label{fig:miniBound}\end{figure}
 
 \exper{More games per audit}{exp:tight}
-\begin{expt}
-\item[Question.] With the number of audits fixed, does raising the games per audit make the bound informative?
-\item[Statement tested.] Theorem~\ref{thm:conv}(i): $\delta_k$ falls when $t_k$ falls.
-\item[Setting.] Small game, $12$, $36$ or $120$ audits, $20$ to $20\,000$ games per audit, $6$ runs per point.
-\item[Expected, by hand] (reconstructed). $t_k$ falls like $1/\sqrt n$, so the bound should fall with $n$ until the covering term dominates; the measured error should fall like $1/\sqrt n$ to the floor $\nu$.
-\item[Reference.] As in Experiment~\ref{exp:bound}.
-\item[Result] (Figure~\ref{fig:miniTight}). The measured error falls from $0.02$ to $0.001$ at $\nu=0$, at the rate $1/\sqrt n$, and stops at $0.05$ for $\nu=0.05$. The bound falls only from about $1.2$ to $0.75$ ($0.6$ for $\nu=0.05$) and stops: $t_k$ falls from $0.39$ to $0.012$, but the covering term $(L_H+L_A)h$ does not depend on $n$ and alone is about $0.75$, $700$ times the measured error at $\nu=0$.
-\item[Conclusion.] Against the expectation for the bound: games per audit are not enough. An informative bound needs a smaller covering radius (many more audits) or smaller empirical Lipschitz constants, neither tried. In this game the measured error and $G^\star$ are the usable evidence.
-\end{expt}
+\noindent\emph{Question.} With the number of audits fixed, does raising the games per audit make the bound informative? In Theorem~\ref{thm:conv}(i), $\delta_k$ falls when the accuracy $t_k$ falls.
+
+\emph{Setting.} Small game, $12$, $36$ or $120$ audits, $20$ to $20\,000$ games per audit, $6$ runs per point.
+
+\emph{Expectation}$^\dagger$. $t_k$ falls like $1/\sqrt n$, so the bound should fall with $n$ until the covering term dominates; the measured error should fall like $1/\sqrt n$ to the floor $\nu$.
+
+\emph{Result} (Figure~\ref{fig:miniTight}). The measured error falls from $0.02$ to $0.001$ at $\nu=0$, at the rate $1/\sqrt n$, and stops at $0.05$ for $\nu=0.05$. The bound falls only from about $1.2$ to $0.75$ ($0.6$ for $\nu=0.05$) and stops: $t_k$ falls from $0.39$ to $0.012$, but the covering term $(L_H+L_A)h$ does not depend on $n$ and alone is about $0.75$, $700$ times the measured error at $\nu=0$.
+
+Against the expectation for the bound: games per audit are not enough. An informative bound needs a smaller covering radius (many more audits) or smaller empirical Lipschitz constants, neither tried. In this game the measured error and $G^\star$ are the usable evidence.
 
 \begin{figure}[htbp]\centering\includegraphics[width=0.99\textwidth]{figures/mini_tight.png}
 \caption{Experiment~\ref{exp:tight}. Does the bound tighten when the games per audit grow? Small game, neutral start, $12$, $36$ and $120$ audits. Solid: largest gap between the game and Athena on $1500$ unplayed policies. Dashed: bound $\delta_k$ of Theorem~\ref{thm:conv}(i). Dashed line at $1$: whole range of scores; dotted: floor $\nu$. Medians over $6$ runs. \emph{Reading:} the measured error falls by a factor $20$ to the floor, the bound stays near $0.7$ because of its covering term.}\label{fig:miniTight}\end{figure}
 
 \exper{The rate in the number of games}{exp:rate}
-\begin{expt}
-\item[Question.] How fast does the prediction error fall with the total number of games $B$?
-\item[Statement tested.] Proposition~\ref{prop:rate}, rate $B^{-1/(D+2)}$ for an arbitrary Lipschitz discrepancy, here $B^{-1/7}$; and Proposition~\ref{prop:paramconv}, rate of a parametric fit, of order $B^{-1/2}$.
-\item[Setting.] Small game, $\nu=0$, least-squares criterion, $6$ audits of $20$ games, $40$ iterations ($B$ up to $4\,800$), $20$ runs; slope fitted on iterations $5$ to $40$.
-\item[Expected, by hand.] The simulator family contains the game, so calibration is a parametric problem with three unknowns and the error should fall like $B^{-1/2}$, much faster than $B^{-1/7}$, which is the price of making no assumption on the discrepancy.
-\item[Reference.] Slopes $-1/2$ and $-1/7$ drawn through the median at $B=600$.
-\item[Result] (Figure~\ref{fig:miniRate}). After a transient of four iterations, the median error falls from $0.0042$ at $B=600$ to $0.0009$ at $B=4\,800$, a slope of $-0.72$.
-\item[Conclusion.] Faster than $-1/7$, as expected, and faster than the expected $-1/2$; one possible reason, not tested, is that the error is not yet in its asymptotic regime at $40$ iterations. The worst-case rate says nothing about a family that contains the game.
-\end{expt}
+\noindent\emph{Question.} How fast does the prediction error fall with the total number of games $B$? Proposition~\ref{prop:rate} gives $B^{-1/(D+2)}$, here $B^{-1/7}$, for an arbitrary Lipschitz discrepancy; Proposition~\ref{prop:paramconv} gives the rate of a parametric fit, of order $B^{-1/2}$.
+
+\emph{Setting.} Small game, $\nu=0$, least-squares criterion, $6$ audits of $20$ games, $40$ iterations ($B$ up to $4\,800$), $20$ runs; slope fitted on iterations $5$ to $40$.
+
+\emph{Expectation.} The simulator family contains the game, so calibration is a parametric problem with three unknowns and the error should fall like $B^{-1/2}$, much faster than $B^{-1/7}$, which is the price of making no assumption on the discrepancy.
+
+\emph{Result} (Figure~\ref{fig:miniRate}). After a transient of four iterations, the median error falls from $0.0042$ at $B=600$ to $0.0009$ at $B=4\,800$, a slope of $-0.72$.
+
+Faster than $-1/7$, as expected, and faster than the expected $-1/2$; one possible reason, not tested, is that the error is not yet in its asymptotic regime at $40$ iterations. The worst-case rate says nothing about a family that contains the game.
 
 \begin{figure}[htbp]\centering\includegraphics[width=0.75\linewidth]{figures/mini_rate.png}
 \caption{Experiment~\ref{exp:rate}. Prediction error on $400$ unplayed policies against the total number of games (log-log), small game, $\nu=0$, least squares, $6$ audits of $20$ games per iteration; median and quartiles over $20$ runs. Dashed: slopes $-1/2$ (black, parametric fit) and $-1/7$ (red, Proposition~\ref{prop:rate} with $D=5$), through the median at $B=600$. \emph{Reading:} the error falls at least at the parametric rate, far faster than the worst-case rate.}\label{fig:miniRate}\end{figure}
 
 \exper{Few long audits or many short ones}{exp:split}
-\begin{expt}
-\item[Question.] With the same $120$ games per iteration, should the loop audit $3$ policies $40$ times, $6$ policies $20$ times, $12$ policies $10$ times or $24$ policies $5$ times?
-\item[Statement tested.] None; a practical choice of the loop.
-\item[Setting.] Small game, $\nu\in\{0,0.05\}$, worst-case and least-squares criteria, $10$ iterations, half of the audits Athena's best policies and half random, $20$ runs per arm.
-\item[Expected, by hand.] The information on $\psi$ is roughly that of $1\,200$ games whatever the split. Least squares should gain from more audits, which spread it over more policies. The worst-case criterion follows the largest residual, and with $5$ games per audit the noise of one audit is $0.022$, so it should lose with many small audits. Three audits should be worst for both.
-\item[Reference.] $0$.
-\item[Result] (Figure~\ref{fig:miniSplit}). At $\nu=0$ the least-squares error falls from $0.0028$ ($3\times40$) to $0.0018$ ($24\times5$); the worst-case error is lowest with few long audits ($0.0044$ for $3\times40$, $0.0045$ for $6\times20$) and rises to $0.006$ with $12$ or $24$. At $\nu=0.05$ the error stays at $0.012$--$0.015$ whatever the split. $G^\star$ is at most $6\times10^{-4}$ at $\nu=0$ and $0.028$ at $\nu=0.05$ in every arm.
-\item[Conclusion.] As expected for both criteria, except that $3\times40$ is the best split for the worst-case criterion, not the worst. The split changes the prediction, not the decision: many short audits with least squares, $3$ to $6$ long ones with the worst case.
-\end{expt}
+\noindent\emph{Question.} With the same $120$ games per iteration, should the loop audit $3$ policies $40$ times, $6$ policies $20$ times, $12$ policies $10$ times or $24$ policies $5$ times?
+
+\emph{Setting.} Small game, $\nu\in\{0,0.05\}$, worst-case and least-squares criteria, $10$ iterations, half of the audits Athena's best policies and half random, $20$ runs per arm.
+
+\emph{Expectation.} The information on $\psi$ is roughly that of $1\,200$ games whatever the split. Least squares should gain from more audits, which spread it over more policies. The worst-case criterion follows the largest residual, and with $5$ games per audit the noise of one audit is $0.022$, so it should lose with many small audits. Three audits should be worst for both.
+
+\emph{Result} (Figure~\ref{fig:miniSplit}). At $\nu=0$ the least-squares error falls from $0.0028$ ($3\times40$) to $0.0018$ ($24\times5$); the worst-case error is lowest with few long audits ($0.0044$ for $3\times40$, $0.0045$ for $6\times20$) and rises to $0.006$ with $12$ or $24$. At $\nu=0.05$ the error stays at $0.012$--$0.015$ whatever the split. $G^\star$ is at most $6\times10^{-4}$ at $\nu=0$ and $0.028$ at $\nu=0.05$ in every arm.
+
+As expected for both criteria, except that $3\times40$ is the best split for the worst-case criterion, not the worst. The split changes the prediction, not the decision: many short audits with least squares, $3$ to $6$ long ones with the worst case.
 
 \begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{figures/mini_split.png}
 \caption{Experiment~\ref{exp:split}. The $120$ games of an iteration split into $3$ to $24$ audits. Vertical axis: prediction error on $400$ unplayed policies after $10$ iterations (reference $0$); medians and quartiles over $20$ runs. Red: worst-case criterion; blue: least squares. Left: $\nu=0$; right: $\psi_4$ missing ($\nu=0.05$). \emph{Reading:} least squares gains from many short audits, the worst-case criterion loses from them; when a mechanism is missing, the split does not matter.}\label{fig:miniSplit}\end{figure}
 
 \exper{Audits cut at a shorter date}{exp:cut}
-\begin{expt}
-\item[Question.] If an audit is stopped at an earlier date $T$ of the game (cheaper, scored at $T$), is calibration still good?
-\item[Statement tested.] None; a practical choice of the audits. The random cut dates of the search tree are a different question (Experiment~\ref{exp:randcut}).
-\item[Setting.] Small game, $\nu=0$, random policies calibrated once (not the loop); an audit cut at $T$ costs $T$ periods; budgets $15$ to $120$ periods, horizons $2$, $3$, $4$, $5$ or random in $2$--$5$; $20$ games per audit, $40$ runs; error always measured on the full game.
-\item[Expected, by hand.] Short horizons give more audits for the same cost but say little about the late periods, so they should plateau above the noise.
-\item[Reference.] The noise of one audit; $0$.
-\item[Result] (Figure~\ref{fig:miniCut}). At a budget of $120$: horizon $2$ gives $0.029$ (between $0.029$ and $0.034$ at every budget), horizon $3$ $0.014$, horizon $4$ $0.007$, the full horizon $0.0044$, a random horizon $0.0064$.
-\item[Conclusion.] As expected: cutting early is harmful, the full horizon is best, the random horizon close. The conclusion depends on the cost model, proportional to $T$ here.
-\end{expt}
+\noindent\emph{Question.} If an audit is stopped at an earlier date $T$ of the game (cheaper, scored at $T$), is calibration still good? The question is about the audits; the random cut dates of the search tree are another matter (Experiment~\ref{exp:randcut}).
+
+\emph{Setting.} Small game, $\nu=0$, random policies calibrated once (not the loop); an audit cut at $T$ costs $T$ periods; budgets $15$ to $120$ periods, horizons $2$, $3$, $4$, $5$ or random in $2$--$5$; $20$ games per audit, $40$ runs; error always measured on the full game.
+
+\emph{Expectation.} Short horizons give more audits for the same cost but say little about the late periods, so they should plateau above the noise.
+
+\emph{Result} (Figure~\ref{fig:miniCut}). At a budget of $120$: horizon $2$ gives $0.029$ (between $0.029$ and $0.034$ at every budget), horizon $3$ $0.014$, horizon $4$ $0.007$, the full horizon $0.0044$, a random horizon $0.0064$.
+
+As expected: cutting early is harmful, the full horizon is best, the random horizon close. The conclusion depends on the cost model, proportional to $T$ here.
 
 \begin{figure}[htbp]\centering\includegraphics[width=0.85\textwidth]{figures/mini_cut.png}
 \caption{Experiment~\ref{exp:cut}. Calibration from audits cut at a shorter date, same budget (sum of the audit horizons). Error on the full game against the budget (log scales); dotted: noise of one audit; reference $0$ is perfect. Medians over $40$ runs, bands are quartiles. \emph{Reading:} short horizons plateau well above the noise; the full horizon is best, the random horizon close.}\label{fig:miniCut}\end{figure}
 
 \exper{Common draws for a comparison}{exp:paired}
-\begin{expt}
-\item[Question.] How much does playing two policies on the same random draws help to rank them?
-\item[Statement tested.] Proposition~\ref{prop:paired}: the variance of a paired difference is $2\sigma^2(1-\rho)/n$ instead of $2\sigma^2/n$.
-\item[Setting.] Small game with two shared shocks, one on $E$ and one, non-monotone, on $a$ (a single shock on $E$ gives $\rho=0.9997$ and a trivially perfect comparison, so that version was discarded); $100$ pairs of random policies whose true gap is between $0.005$ and $0.08$; $1$ to $20$ games per policy.
-\item[Expected, by hand.] $\rho=0.9$ divides the variance by $5$; the probability of ranking correctly should follow $\Phi(g\sqrt n/s_{\mathrm{diff}})$.
-\item[Reference.] $1$ (always right) and $0.5$ (a coin toss).
-\item[Result] (Figure~\ref{fig:miniPaired}). Median $\rho=0.98$. Unpaired, the probability of ranking correctly is $0.64$ with one game per policy and $0.88$ with $20$; paired, $0.89$ and $0.99$. Both follow the Gaussian prediction.
-\item[Conclusion.] As expected; one paired game does better than about twenty unpaired ones here. The gain depends entirely on the correlation $\rho$, which in the real game is unknown and is the first quantity to measure.
-\end{expt}
+\noindent\emph{Question.} How much does playing two policies on the same random draws help to rank them? By Proposition~\ref{prop:paired}, common draws turn the variance of a difference from $2\sigma^2/n$ into $2\sigma^2(1-\rho)/n$.
+
+\emph{Setting.} Small game with two shared shocks, one on $E$ and one, non-monotone, on $a$ (a single shock on $E$ gives $\rho=0.9997$ and a trivially perfect comparison, so that version was discarded); $100$ pairs of random policies whose true gap is between $0.005$ and $0.08$; $1$ to $20$ games per policy.
+
+\emph{Expectation.} $\rho=0.9$ divides the variance by $5$; the probability of ranking correctly should follow $\Phi(g\sqrt n/s_{\mathrm{diff}})$.
+
+\emph{Result} (Figure~\ref{fig:miniPaired}). Median $\rho=0.98$. Unpaired, the probability of ranking correctly is $0.64$ with one game per policy and $0.88$ with $20$; paired, $0.89$ and $0.99$. Both follow the Gaussian prediction.
+
+As expected; one paired game does better than about twenty unpaired ones here. The gain depends entirely on the correlation $\rho$, which in the real game is unknown and is the first quantity to measure.
 
 \begin{figure}[htbp]\centering\includegraphics[width=0.85\textwidth]{figures/mini_paired.png}
 \caption{Experiment~\ref{exp:paired}. Probability of ranking two policies correctly against the games per policy (log scale; reference $1$ is always right, dotted line $0.5$ is a coin toss), with independent draws (grey) and the same draws (blue). Solid: measured on $100$ random pairs; dashed: Gaussian prediction. Median correlation of the paired scores $\rho=0.98$. \emph{Reading:} one paired game does better than about twenty unpaired games.}\label{fig:miniPaired}\end{figure}
 
 \exper{Common draws inside the loop}{exp:pairedloop}
-\begin{expt}
-\item[Question.] Does playing the audits of an iteration on the same draws help the loop itself?
-\item[Statement tested.] None directly; it extends Experiment~\ref{exp:paired} from one comparison to the calibration.
-\item[Setting.] The game of Experiment~\ref{exp:paired}; Athena simulates the mean over its own $200$ draws of the same shocks, so $\nu=0$. Worst-case and rank criteria, independent or common draws, $10$ iterations of $6$ audits of $20$ games, $20$ runs.
-\item[Expected, by hand.] Two effects in opposite directions. Common draws make the \emph{order} of the audits more precise, which should help the rank criterion. They also give all audits of an iteration the same error in level, which does not average out, so the value criteria should gain nothing and could lose.
-\item[Reference.] $0$; for $G^\star$, the dotted line of no calibration.
-\item[Result] (Figure~\ref{fig:miniPairedLoop}). Worst case: rank discrepancy $0.011$ with common draws against $0.016$ independent, prediction error $0.011$ against $0.023$. Rank criterion: $0.033$ against $0.039$, worse than the worst case in both cases. The worst-case arms reach $G^\star\le10^{-4}$ from iteration $4$; the rank arms reach it only at iteration $10$ in median and keep a mean of $0.006$--$0.008$, because a few runs stop on a wrong vertex.
-\item[Conclusion.] Both expectations are wrong: common draws help the worst-case criterion and do little for the rank criterion. A possible reading, not tested: the shared error acts like a change of one parameter and is absorbed by it. The decision depends on the criterion, not on the draws.
-\end{expt}
+\noindent\emph{Question.} Does playing the audits of an iteration on the same draws help the loop itself? It carries Experiment~\ref{exp:paired} over from one comparison to the calibration.
+
+\emph{Setting.} The game of Experiment~\ref{exp:paired}; Athena simulates the mean over its own $200$ draws of the same shocks, so $\nu=0$. Worst-case and rank criteria, independent or common draws, $10$ iterations of $6$ audits of $20$ games, $20$ runs.
+
+\emph{Expectation.} Two effects in opposite directions. Common draws make the \emph{order} of the audits more precise, which should help the rank criterion. They also give all audits of an iteration the same error in level, which does not average out, so the value criteria should gain nothing and could lose.
+
+\emph{Result} (Figure~\ref{fig:miniPairedLoop}). Worst case: rank discrepancy $0.011$ with common draws against $0.016$ independent, prediction error $0.011$ against $0.023$. Rank criterion: $0.033$ against $0.039$, worse than the worst case in both cases. The worst-case arms reach $G^\star\le10^{-4}$ from iteration $4$; the rank arms reach it only at iteration $10$ in median and keep a mean of $0.006$--$0.008$, because a few runs stop on a wrong vertex.
+
+Both expectations are wrong: common draws help the worst-case criterion and do little for the rank criterion. A possible reading, not tested: the shared error acts like a change of one parameter and is absorbed by it. The decision depends on the criterion, not on the draws.
 
 \begin{figure}[htbp]\centering\includegraphics[width=0.99\textwidth]{figures/mini_paired_loop.png}
 \caption{Experiment~\ref{exp:pairedloop}. Common draws inside the loop, on the game with shared shocks ($\nu=0$). Solid: independent draws; dashed: the $6$ audits of an iteration use the same $20$ draws. Red: worst-case criterion; green: rank criterion. Left: gap to the optimum of the policy preferred (reference $0$; dotted: no calibration). Middle: rank discrepancy on $300$ unplayed policies (reference $0$). Right: prediction error of the levels (log scale). Medians over $20$ runs, bands are quartiles. \emph{Reading:} common draws lower the rank discrepancy of the worst-case criterion by a third and halve its prediction error; they do little for the rank criterion, which also decides worse.}\label{fig:miniPairedLoop}\end{figure}
 
 \exper{Where to place the exploration audits}{exp:active}
-\begin{expt}
-\item[Question.] Do exploration audits placed by a rule do better than random ones, at the same number of games?
-\item[Statement tested.] Theorem~\ref{thm:conv}: the covering radius $h_k$ enters the bound, and the audit rule of Section~\ref{sec:loop} lowers it.
-\item[Setting.] Small game, $\nu\in\{0,0.05\}$, least squares, $6$ audits of $20$ games (Athena's preferred policy, its next two, and three exploration audits), $10$ iterations, $20$ runs. Three rules for the exploration audits, each choosing among $500$ random candidates: random; the \emph{farthest point} from all past audits; the point where Athena is \emph{most sensitive to} $\psi$ (largest gradient, discounted near past audits).
-\item[Expected, by hand.] The farthest point should lower $h_k$ most but, in a parametric fit, $h_k$ does not limit the error (Experiment~\ref{exp:rate}), so it should not help the prediction. The sensitivity rule should give the best parameters when $\nu=0$. At $\nu=0.05$ the floor should dominate every rule.
-\item[Reference.] $0$.
-\item[Result] (Figure~\ref{fig:miniActive}). Farthest point: $h_k=0.60$ against $0.74$ for random audits, final prediction error $0.0012$ against $0.0015$, but $0.0023$ against $0.0056$ at iteration $4$. Sensitivity rule: prediction error $0.0038$, parameter error $0.095$ against $0.035$, $h_k=0.92$, and $0.017$ at $\nu=0.05$ against the floor $0.012$ of the other rules. $G^\star$ is $0$ at $\nu=0$ and $0.028$ at $\nu=0.05$ in every arm.
-\item[Conclusion.] Partly as expected. The farthest point speeds up the start without changing the end. The sensitivity rule is the worst, against the expectation: its audits cluster where the gradient is large and the fit is poor elsewhere. Spreading the audits matters more than aiming them.
-\end{expt}
+\noindent\emph{Question.} Do exploration audits placed by a rule do better than random ones, at the same number of games? The covering radius $h_k$ enters the bound of Theorem~\ref{thm:conv}, and the audit rule of Section~\ref{sec:loop} is designed to lower it.
+
+\emph{Setting.} Small game, $\nu\in\{0,0.05\}$, least squares, $6$ audits of $20$ games (Athena's preferred policy, its next two, and three exploration audits), $10$ iterations, $20$ runs. Three rules for the exploration audits, each choosing among $500$ random candidates: random; the \emph{farthest point} from all past audits; the point where Athena is \emph{most sensitive to} $\psi$ (largest gradient, discounted near past audits).
+
+\emph{Expectation.} The farthest point should lower $h_k$ most but, in a parametric fit, $h_k$ does not limit the error (Experiment~\ref{exp:rate}), so it should not help the prediction. The sensitivity rule should give the best parameters when $\nu=0$. At $\nu=0.05$ the floor should dominate every rule.
+
+\emph{Result} (Figure~\ref{fig:miniActive}). Farthest point: $h_k=0.60$ against $0.74$ for random audits, final prediction error $0.0012$ against $0.0015$, but $0.0023$ against $0.0056$ at iteration $4$. Sensitivity rule: prediction error $0.0038$, parameter error $0.095$ against $0.035$, $h_k=0.92$, and $0.017$ at $\nu=0.05$ against the floor $0.012$ of the other rules. $G^\star$ is $0$ at $\nu=0$ and $0.028$ at $\nu=0.05$ in every arm.
+
+Partly as expected. The farthest point speeds up the start without changing the end. The sensitivity rule is the worst, against the expectation: its audits cluster where the gradient is large and the fit is poor elsewhere. Spreading the audits matters more than aiming them.
 
 \begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{figures/mini_active.png}
 \caption{Experiment~\ref{exp:active}. Three rules for the $3$ exploration audits of each iteration (grey: random; green: farthest point from past audits; orange: largest sensitivity of Athena to $\psi$), solid $\nu=0$, dashed $\nu=0.05$. Left: prediction error on $300$ unplayed policies (log scale, reference $0$). Middle: fill distance $h_k$ (reference $0$). Right: parameter error (reference $0$). Medians over $20$ runs. \emph{Reading:} spreading the audits speeds up the start; aiming them where Athena depends most on $\psi$ concentrates them and fits worse.}\label{fig:miniActive}\end{figure}
 
 \exper{Calibration by duels}{exp:duels}
-\begin{expt}
-\item[Question.] If the game reports only which of two policies scored more, can Athena still be calibrated, and what is lost compared with scores, at the same number of games?
-\item[Statement tested.] Theorem~\ref{thm:rank}: the decision needs only the order, which duels give.
-\item[Setting.] Small game, $\nu\in\{0,0.05\}$, $10$ iterations, $20$ runs. Each iteration audits $6$ policies and spends $120$ games: either $20$ scored games per policy (least squares), or $60$ duels, $4$ for each of the $15$ pairs. The duel calibration maximizes the probit likelihood $\Pr[a\text{ beats }b]=\Phi\bigl((\JA(a;\psi)-\JA(b;\psi))/(\sqrt2\,\sigma)\bigr)$ over all duels so far, with $\sigma=0.05$ taken as known and the step limit $0.3$.
-\item[Expected, by hand.] A duel carries at most one bit, and only differences enter the likelihood, so the levels are fixed only through the known noise scale: duels should order almost as well as scores, predict levels worse, and decide as well.
-\item[Reference.] $0$.
-\item[Result] (Figure~\ref{fig:miniDuels}). At $\nu=0$ after $10$ iterations: rank discrepancy $0.009$ against $0.002$ for scores, level error $0.029$ against $0.0021$, $G^\star=0$ for both. The duels order \emph{better} in the first three iterations ($0.03$ against $0.07$ at iteration $2$) and reach $G^\star=0$ one iteration earlier. At $\nu=0.05$ both stop at $G^\star=0.028$, the duels from iteration $2$ and the scores from iteration $5$.
-\item[Conclusion.] As expected for order, levels and decision; the faster start was not expected (a possible reading, not tested: the $15$ pairs compare every audited policy with every other one). Duels are enough to decide; they are not enough for the levels, hence not for the certificate of Proposition~\ref{prop:certfinite}.
-\end{expt}
+\noindent\emph{Question.} If the game reports only which of two policies scored more, can Athena still be calibrated, and what is lost compared with scores, at the same number of games? By Theorem~\ref{thm:rank} the decision needs only the order, which duels give.
+
+\emph{Setting.} Small game, $\nu\in\{0,0.05\}$, $10$ iterations, $20$ runs. Each iteration audits $6$ policies and spends $120$ games: either $20$ scored games per policy (least squares), or $60$ duels, $4$ for each of the $15$ pairs. The duel calibration maximizes the probit likelihood $\Pr[a\text{ beats }b]=\Phi\bigl((\JA(a;\psi)-\JA(b;\psi))/(\sqrt2\,\sigma)\bigr)$ over all duels so far, with $\sigma=0.05$ taken as known and the step limit $0.3$.
+
+\emph{Expectation.} A duel carries at most one bit, and only differences enter the likelihood, so the levels are fixed only through the known noise scale: duels should order almost as well as scores, predict levels worse, and decide as well.
+
+\emph{Result} (Figure~\ref{fig:miniDuels}). At $\nu=0$ after $10$ iterations: rank discrepancy $0.009$ against $0.002$ for scores, level error $0.029$ against $0.0021$, $G^\star=0$ for both. The duels order \emph{better} in the first three iterations ($0.03$ against $0.07$ at iteration $2$) and reach $G^\star=0$ one iteration earlier. At $\nu=0.05$ both stop at $G^\star=0.028$, the duels from iteration $2$ and the scores from iteration $5$.
+
+As expected for order, levels and decision; the faster start was not expected (a possible reading, not tested: the $15$ pairs compare every audited policy with every other one). Duels are enough to decide; they are not enough for the levels, hence not for the certificate of Proposition~\ref{prop:certfinite}.
 
 \begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{figures/mini_duels.png}
 \caption{Experiment~\ref{exp:duels}. Calibration from scores (blue, $6$ audits of $20$ games, least squares) or from duels only (orange, the same $6$ audits, $4$ duels per pair, probit likelihood), $120$ games per iteration; solid $\nu=0$, dashed $\nu=0.05$. Left: rank discrepancy on $300$ unplayed policies (reference $0$). Middle: prediction error of the levels (log scale, reference $0$). Right: gap to the optimum (reference $0$). Medians and quartiles over $20$ runs. \emph{Reading:} duels order the policies and choose as well as scores, and faster at first; they do not give the levels.}\label{fig:miniDuels}\end{figure}
 
 \exper{A certificate from duels}{exp:duelcert}
-\begin{expt}
-\item[Question.] Is the certificate from duels of Proposition~\ref{prop:duelcert} correct, and how much larger is it than the certificate from scores at the same number of games?
-\item[Statement tested.] Proposition~\ref{prop:duelcert}, against Proposition~\ref{prop:certfinite} with the sub-Gaussian margin of Remark~\ref{rem:subg}.
-\item[Setting.] Small game; $6$ candidates proposed by Athena (the $6$ best of $300$ perturbations of its optimum, with $\hat\psi$ within $0.2$ of $\psi^\star$); $100$, $400$ or $1\,600$ games per candidate; $\sigma$ taken as known; $200$ runs per budget.
-\item[Expected, by hand.] Near $p=1/2$ the map $p\mapsto\sqrt2\sigma\Phi^{-1}(p)$ has slope $\sqrt{2}\sigma\sqrt{2\pi}\approx3.5\sigma$, so a margin $t_{\mathrm d}$ on probabilities becomes about $3.5\sigma t_{\mathrm d}$ on values: the duel certificate should be two to three times larger than the score one, and much larger at small budgets, where $\hat p+t_{\mathrm d}$ approaches $1$.
-\item[Reference.] The loss actually incurred among the $6$ candidates, $G^\star_{\mathcal C}$ (a bound must stay above it).
-\item[Result] (Figure~\ref{fig:miniDuelCert}). Both certificates hold in every run; the loss is $0.0003$ on average and at most $0.008$. Medians: duel certificate $0.26$, $0.042$, $0.020$; score certificate $0.036$, $0.017$, $0.008$; a factor $2.4$ to $2.5$ at the larger budgets and $7$ at the smallest.
-\item[Conclusion.] As expected. A certificate from winners alone is possible and informative, at the price of a noise model and about twice the games. That every run held tests little here, since the loss is tiny; Section~\ref{sec:expOther} returns to certificates where the loss is larger.
-\end{expt}
+\noindent\emph{Question.} Is the certificate from duels of Proposition~\ref{prop:duelcert} correct, and how much larger is it than the certificate from scores at the same number of games? The score certificate is that of Proposition~\ref{prop:certfinite} with the sub-Gaussian margin of Remark~\ref{rem:subg}.
+
+\emph{Setting.} Small game; $6$ candidates proposed by Athena (the $6$ best of $300$ perturbations of its optimum, with $\hat\psi$ within $0.2$ of $\psi^\star$); $100$, $400$ or $1\,600$ games per candidate; $\sigma$ taken as known; $200$ runs per budget.
+
+\emph{Expectation.} Near $p=1/2$ the map $p\mapsto\sqrt2\sigma\Phi^{-1}(p)$ has slope $\sqrt{2}\sigma\sqrt{2\pi}\approx3.5\sigma$, so a margin $t_{\mathrm d}$ on probabilities becomes about $3.5\sigma t_{\mathrm d}$ on values: the duel certificate should be two to three times larger than the score one, and much larger at small budgets, where $\hat p+t_{\mathrm d}$ approaches $1$.
+
+\emph{Result} (Figure~\ref{fig:miniDuelCert}). Both certificates hold in every run; the loss is $0.0003$ on average and at most $0.008$. Medians: duel certificate $0.26$, $0.042$, $0.020$; score certificate $0.036$, $0.017$, $0.008$; a factor $2.4$ to $2.5$ at the larger budgets and $7$ at the smallest.
+
+As expected. A certificate from winners alone is possible and informative, at the price of a noise model and about twice the games. That every run held tests little here, since the loss is tiny; Section~\ref{sec:expOther} returns to certificates where the loss is larger.
 
 \begin{figure}[htbp]\centering\includegraphics[width=0.75\linewidth]{figures/mini_duel_cert.png}
 \caption{Experiment~\ref{exp:duelcert}. Bound on the loss of Athena's choice among $6$ candidates, from duels only (orange, Proposition~\ref{prop:duelcert}) and from scores (blue, Proposition~\ref{prop:certfinite} with the sub-Gaussian margin), against the games played per candidate (log scale); black: largest (dashed) and mean (dotted) loss actually incurred, the reference a bound must stay above. Medians over $200$ runs; both bounds held in every run. \emph{Reading:} duels give a correct certificate about two and a half times larger than scores.}\label{fig:miniDuelCert}\end{figure}
 
-\subsection{Extension of the simulator (step 4)}\label{sec:expExt}
+\subsection[\texorpdfstring{Extension of the simulator (step 4): Experiments~\ref{exp:morris}--\ref{exp:falsealarm}}{Extension of the simulator (step 4)}]{Extension of the simulator (step 4)}\label{sec:expExt}
 \paragraph{What this group asks.} Step~4 frees a frozen parameter when the audits show that something is missing (Procedure~\ref{proc:expand}). It must answer two questions: \emph{whether} something is missing, and \emph{which} parameter to free. The demonstration of Section~\ref{sec:demo} named $\psi_4$ in advance; here the method has to find it, with the decoy $\psi_5$ as the alternative. The four experiments follow one another: each was designed after the previous one failed.
 
 \exper{Can a ranking of the frozen parameters find a missing mechanism?}{exp:morris}
-\begin{expt}
-\item[Question.] Ranking the frozen parameters $\psi_4$ (it matters) and $\psi_5$ (decoy), by the Morris sensitivity statistic or by the correlation of the residuals with the derivative of the score in each parameter, is $\psi_4$ ranked first?
-\item[Statement tested.] Procedure~\ref{proc:expand}: rank the candidates, free the first, accept if the held-out error falls by more than the noise.
-\item[Setting.] Small game, calibration only (not the loop), $\nu=0.05$ (something is missing) or $\nu=0$ (nothing is); $N=12$, $36$ or $120$ audits of $20$ games and as many held-out policies; acceptance if the held-out error falls by more than $0.011$; $30$ runs per case.
-\item[Expected, by hand.] At $N=12$ (reconstructed): both statistics should rank first the parameter that matters. For $N=36$ and $120$ (written before the run): the correlation has a sampling error of order $1/\sqrt N$ and the residual is about $1.6$ times the noise, so it should name $\psi_4$ for $N$ of the order of $100$; the Morris statistic should keep failing at any $N$, since it does not measure whether a parameter is wrong.
-\item[Reference.] Share of runs ranking $\psi_4$ first: $1$ when it matters, $1/2$ for a coin toss. Share of extensions accepted: $1$ when something is missing, $0$ when nothing is.
-\item[Result] (Figure~\ref{fig:miniExt}). At $N=12$ the Morris statistic ranks $\psi_4$ first in $0$ of $30$ runs: the decoy always wins. The extension is accepted in $7\%$ of the runs where $\psi_4$ matters (never with the right parameter) and in none otherwise; the held-out error when $\psi_4$ matters is $0.0175$, only $1.6$ times the noise. The correlation ranks $\psi_4$ first in $33\%$ of the runs where it matters and in $37\%$ where nothing is missing. At $N=36$ and $120$ the correlation ranks it first in $40\%$ and $20\%$ (against $63\%$ and $33\%$ when nothing is missing), the Morris statistic in none; no extension is ever accepted. Freeing the decoy instead of $\psi_4$ lowers the held-out error from $0.0156$ to $0.0121$ at $N=120$.
-\item[Conclusion.] Wrong for both rankings. The Morris statistic measures how much the loss \emph{moves} with a parameter, not whether the parameter is wrong, and the decoy moves it more. The decoy can partly stand in for the missing ingredient, so the scores do not single out $\psi_4$ by correlation: ``is something missing'' is answerable here, ``which parameter'' is not, with these rules. A second finding: the acceptance rule compares the fall of a mean over $N$ held-out policies with the noise of one audit, $0.011$, instead of $0.011/\sqrt N$, and is far too strict for large $N$. The next experiments use a test stated for the mean.
-\end{expt}
+\noindent\emph{Question.} Ranking the frozen parameters $\psi_4$ (it matters) and $\psi_5$ (decoy), by the Morris sensitivity statistic or by the correlation of the residuals with the derivative of the score in each parameter, is $\psi_4$ ranked first? This is the ranking step of Procedure~\ref{proc:expand}: rank the candidates, free the first, accept if the held-out error falls by more than the noise.
+
+\emph{Setting.} Small game, calibration only (not the loop), $\nu=0.05$ (something is missing) or $\nu=0$ (nothing is); $N=12$, $36$ or $120$ audits of $20$ games and as many held-out policies; acceptance if the held-out error falls by more than $0.011$; $30$ runs per case.
+
+\emph{Expectation.} At $N=12$ (written after the run): both statistics should rank first the parameter that matters. For $N=36$ and $120$ (written before the run): the correlation has a sampling error of order $1/\sqrt N$ and the residual is about $1.6$ times the noise, so it should name $\psi_4$ for $N$ of the order of $100$; the Morris statistic should keep failing at any $N$, since it does not measure whether a parameter is wrong.
+
+\emph{Result} (Figure~\ref{fig:miniExt}). At $N=12$ the Morris statistic ranks $\psi_4$ first in $0$ of $30$ runs: the decoy always wins. The extension is accepted in $7\%$ of the runs where $\psi_4$ matters (never with the right parameter) and in none otherwise; the held-out error when $\psi_4$ matters is $0.0175$, only $1.6$ times the noise. The correlation ranks $\psi_4$ first in $33\%$ of the runs where it matters and in $37\%$ where nothing is missing. At $N=36$ and $120$ the correlation ranks it first in $40\%$ and $20\%$ (against $63\%$ and $33\%$ when nothing is missing), the Morris statistic in none; no extension is ever accepted. Freeing the decoy instead of $\psi_4$ lowers the held-out error from $0.0156$ to $0.0121$ at $N=120$.
+
+Wrong for both rankings. The Morris statistic measures how much the loss \emph{moves} with a parameter, not whether the parameter is wrong, and the decoy moves it more. The decoy can partly stand in for the missing ingredient, so the scores do not single out $\psi_4$ by correlation: ``is something missing'' is answerable here, ``which parameter'' is not, with these rules. A second finding: the acceptance rule compares the fall of a mean over $N$ held-out policies with the noise of one audit, $0.011$, instead of $0.011/\sqrt N$, and is far too strict for large $N$. The next experiments use a test stated for the mean.
 
 \begin{figure}[htbp]\centering\includegraphics[width=0.99\textwidth]{figures/mini_extension.png}
 \caption{Experiment~\ref{exp:morris}, $N=12$ audits. Left: Morris statistic of the two frozen parameters $\psi_4$ (matters) and $\psi_5$ (decoy) when the game has the extra ingredient ($\psi_4$ should rank first). Middle: mean error on $12$ held-out policies before and after freeing the top-ranked parameter; dotted: noise of one audit. Right: share of runs in which the extension is accepted; reference $1$ when something is missing and $0$ when nothing is. $30$ runs per case. \emph{Reading:} the decoy is always ranked first, and the extension is almost never accepted.}\label{fig:miniExt}\end{figure}
 
 \exper{Step 4 triggered by the loop}{exp:trigger}
-\begin{expt}
-\item[Question.] Can the loop decide by itself when to free a parameter, and which one?
-\item[Statement tested.] Procedure~\ref{proc:loops} with step~4 automatic.
-\item[Setting.] Small game, $12$ iterations, $20$ runs per case. After each iteration from the fourth on, the loop compares the mean squared residual of all audits with the squared noise of one audit ($0.011^2$). If the ratio exceeds $1+2\sqrt{2/N}$ ($N$ audits so far, a two-standard-deviation test for a chi-square mean) at two consecutive iterations, it frees the frozen parameter whose derivative is the most correlated with the residuals, and recalibrates. Compared with the loop without step~4.
-\item[Expected, by hand.] At $\nu=0.05$ the residual after calibration is about $0.016$, a ratio of squares of about $2$, above the threshold $1.58$ at $24$ audits, so the test should trigger early. Naming is the question of Experiment~\ref{exp:morris}, with $24$ to $60$ audits instead of $12$. At $\nu=0$ the test should trigger in about $5\%$ of the tests.
-\item[Reference.] Noise of one audit ($0.011$); $G^\star=0$; share of runs freeing $\psi_4$: $1$, freeing the decoy: $0$.
-\item[Result] (Figure~\ref{fig:miniRepair}). When $\psi_4$ matters the test triggers in $20$ of $20$ runs, at iteration $5$ ($18$ runs) or $6$ ($2$). It frees $\psi_4$ in $10$ runs and the decoy in $10$; either way the prediction error after $12$ iterations is $0.0066$ against $0.0135$ without step~4. $G^\star$, $0.028$ without step~4, has median $0.008$ with it: $0$ in the runs that free $\psi_4$, $0.016$ to $0.028$ in those that free the decoy. When nothing is missing the test triggers in $5$ of $20$ runs ($25\%$), without harm (prediction $0.0043$ against $0.0038$, $G^\star=0$).
-\item[Conclusion.] Partly as expected. The loop detects that something is missing and repairs the prediction every time, but repairs the decision only when it names the right parameter, half of the time, and its test raises five times too many false alarms. The next two experiments treat these two defects separately.
-\end{expt}
+\noindent\emph{Question.} Can the loop decide by itself when to free a parameter, and which one? This is Procedure~\ref{proc:loops} with step~4 left to the loop.
+
+\emph{Setting.} Small game, $12$ iterations, $20$ runs per case. After each iteration from the fourth on, the loop compares the mean squared residual of all audits with the squared noise of one audit ($0.011^2$). If the ratio exceeds $1+2\sqrt{2/N}$ ($N$ audits so far, a two-standard-deviation test for a chi-square mean) at two consecutive iterations, it frees the frozen parameter whose derivative is the most correlated with the residuals, and recalibrates. Compared with the loop without step~4.
+
+\emph{Expectation.} At $\nu=0.05$ the residual after calibration is about $0.016$, a ratio of squares of about $2$, above the threshold $1.58$ at $24$ audits, so the test should trigger early. Naming is the question of Experiment~\ref{exp:morris}, with $24$ to $60$ audits instead of $12$. At $\nu=0$ the test should trigger in about $5\%$ of the tests.
+
+\emph{Result} (Figure~\ref{fig:miniRepair}). When $\psi_4$ matters the test triggers in $20$ of $20$ runs, at iteration $5$ ($18$ runs) or $6$ ($2$). It frees $\psi_4$ in $10$ runs and the decoy in $10$; either way the prediction error after $12$ iterations is $0.0066$ against $0.0135$ without step~4. $G^\star$, $0.028$ without step~4, has median $0.008$ with it: $0$ in the runs that free $\psi_4$, $0.016$ to $0.028$ in those that free the decoy. When nothing is missing the test triggers in $5$ of $20$ runs ($25\%$), without harm (prediction $0.0043$ against $0.0038$, $G^\star=0$).
+
+Partly as expected. The loop detects that something is missing and repairs the prediction every time, but repairs the decision only when it names the right parameter, half of the time, and its test raises five times too many false alarms. The next two experiments treat these two defects separately.
 
 \begin{figure}[htbp]\centering\includegraphics[width=0.99\textwidth]{figures/mini_repair.png}
 \caption{Experiment~\ref{exp:trigger}. Step~4 triggered by the loop, naming by correlation. Solid: the game where $\psi_4$ matters ($\nu=0.05$); dashed: nothing missing. Grey: no step~4; red: step~4 automatic. Left: prediction error on $400$ unplayed policies (log scale; dotted: noise of one audit; reference $0$). Middle: gap to the optimum (reference $0$). Right: share of runs in which step~4 frees $\psi_4$ (red) or the decoy $\psi_5$ (blue); references $1$ and $0$. $20$ runs per case, medians, bands are quartiles. \emph{Reading:} the loop repairs the prediction every time something is missing, but names the right parameter only half of the time, so the median gap to the optimum falls only from $0.028$ to $0.008$; it frees a parameter in $25\%$ of the runs where nothing is missing.}\label{fig:miniRepair}\end{figure}
 
 \exper{Naming the parameter by held-out error}{exp:naming}
-\begin{expt}
-\item[Question.] Once the test triggers, if each candidate is freed in turn and judged by its error in a $3$-fold cross-validation over the audits, is $\psi_4$ named more often than by correlation?
-\item[Statement tested.] Procedure~\ref{proc:expand}, which judges a candidate by the error it leaves on audits not used to fit it.
-\item[Setting.] As Experiment~\ref{exp:trigger}, $40$ runs per case, the same seeds for both naming rules.
-\item[Expected, by hand.] Freeing $\psi_4$ brings the error near $0.005$ (Section~\ref{sec:demo}), freeing the decoy near $0.012$ (Experiment~\ref{exp:morris}). The difference is of the order of the noise of one audit, but it is averaged over $24$ to $36$ held-out audits, so the right parameter should be named in most runs. The trigger is unchanged, so the false alarms should stay near $25\%$.
-\item[Reference.] Share of runs naming $\psi_4$: $1$.
-\item[Result.] $\psi_4$ is named in $31$ of $40$ runs ($78\%$) by held-out error against $22$ of $40$ ($55\%$) by correlation; the prediction error after $12$ iterations is $0.0052$ against $0.0067$, the median $G^\star$ is $0$ for both. With nothing missing the test triggers in $11$ of $40$ runs ($28\%$).
-\item[Conclusion.] As expected. Naming by held-out error works where the correlation and Morris rankings fail, at the cost of $6$ extra calibrations at the moment of the extension. The false alarms belong to the trigger, not to the naming.
-\end{expt}
+\noindent\emph{Question.} Once the test triggers, if each candidate is freed in turn and judged by its error in a $3$-fold cross-validation over the audits, is $\psi_4$ named more often than by correlation? This is what Procedure~\ref{proc:expand} prescribes: judge a candidate by the error it leaves on audits not used to fit it.
+
+\emph{Setting.} As Experiment~\ref{exp:trigger}, $40$ runs per case, the same seeds for both naming rules.
+
+\emph{Expectation.} Freeing $\psi_4$ brings the error near $0.005$ (Section~\ref{sec:demo}), freeing the decoy near $0.012$ (Experiment~\ref{exp:morris}). The difference is of the order of the noise of one audit, but it is averaged over $24$ to $36$ held-out audits, so the right parameter should be named in most runs. The trigger is unchanged, so the false alarms should stay near $25\%$.
+
+\emph{Result.} $\psi_4$ is named in $31$ of $40$ runs ($78\%$) by held-out error against $22$ of $40$ ($55\%$) by correlation; the prediction error after $12$ iterations is $0.0052$ against $0.0067$, the median $G^\star$ is $0$ for both. With nothing missing the test triggers in $11$ of $40$ runs ($28\%$).
+
+As expected. Naming by held-out error works where the correlation and Morris rankings fail, at the cost of $6$ extra calibrations at the moment of the extension. The false alarms belong to the trigger, not to the naming.
 
 \exper{A trigger with the right false-alarm rate}{exp:falsealarm}
-\begin{expt}
-\item[Question.] Which trigger keeps the false alarms near the nominal $5\%$ per test, without needing a version of the game known to be complete?
-\item[Statement tested.] The chi-square test of the trigger: under $\nu=0$ and independent residuals of the nominal variance, the ratio exceeds $1+2\sqrt{2/N}$ in about $5\%$ of the tests.
-\item[Setting.] Four changes of the trigger, tried one after the other, each motivated by the failure of the previous one; naming by correlation in (a) and by held-out error in (b)--(d); $40$ runs per case unless stated (Table~\ref{tab:falsealarm}).
-\item[Expected, by hand.] Written before each run. (a)~A threshold calibrated as the $95\%$ quantile of the ratio in $40$ separate runs where nothing is missing should bring the false alarms near $5\%$ per test. (b)~Held-out residuals compared with the variance of each audit mean, estimated from its own $20$ games, should do the same without the complete game, if the excess comes from in-sample residuals. (c)~Starting the test at iteration $7$ instead of $4$ should remove the excess if it comes from a fit that has not converged. (d)~Computing the test on a least-squares fit of the same audits, run beside the worst-case calibration that the loop keeps for its decisions, should bring the false alarms near $5\%$, if the excess comes from the worst-case criterion, whose residuals are equalized rather than minimal in mean square.
-\item[Reference.] False alarms: $5\%$ per test, hence somewhat more over several iterations. Detection: $1$. Share naming $\psi_4$: $1$.
-\item[Result] (Table~\ref{tab:falsealarm}). (a)~The calibrated thresholds are $248$, $45$ and $18$ at iterations $1$ to $3$, where the fit has not converged, then $2.26$, $1.73$, $1.75$, $1.59$ at iterations $4$ to $7$, against the nominal $1.58$, $1.52$, $1.47$, $1.44$; false alarms fall only from $5$ to $4$ of $20$. (b)~False alarms $17$ of $40$. (c)~$11$ of $40$. (d)~$0$ of $40$ ($95\%$ Wilson interval $[0,9\%]$), with detection $39$ of $40$, $\psi_4$ named in $31$, prediction error $0.0046$ and median $G^\star=0$.
-\item[Conclusion.] The first three expectations are wrong, the fourth right. The excess of the residuals when nothing is missing is a property of the worst-case fit, not of in-sample residuals or of an early test: the chi-square test is valid on the residuals of a least-squares fit, and with it step~4 needs no complete version of the game.
-\end{expt}
+\noindent\emph{Question.} Which trigger keeps the false alarms near the nominal $5\%$ per test, without needing a version of the game known to be complete? The trigger is a chi-square test: with nothing missing and independent residuals of the nominal variance, the ratio exceeds $1+2\sqrt{2/N}$ in about $5\%$ of the tests.
+
+\emph{Setting.} Four changes of the trigger, tried one after the other, each motivated by the failure of the previous one; naming by correlation in (a) and by held-out error in (b)--(d); $40$ runs per case unless stated (Table~\ref{tab:falsealarm}).
+
+\emph{Expectation.} Written before each run. (a)~A threshold calibrated as the $95\%$ quantile of the ratio in $40$ separate runs where nothing is missing should bring the false alarms near $5\%$ per test. (b)~Held-out residuals compared with the variance of each audit mean, estimated from its own $20$ games, should do the same without the complete game, if the excess comes from in-sample residuals. (c)~Starting the test at iteration $7$ instead of $4$ should remove the excess if it comes from a fit that has not converged. (d)~Computing the test on a least-squares fit of the same audits, run beside the worst-case calibration that the loop keeps for its decisions, should bring the false alarms near $5\%$, if the excess comes from the worst-case criterion, whose residuals are equalized rather than minimal in mean square.
+
+\emph{Result} (Table~\ref{tab:falsealarm}). (a)~The calibrated thresholds are $248$, $45$ and $18$ at iterations $1$ to $3$, where the fit has not converged, then $2.26$, $1.73$, $1.75$, $1.59$ at iterations $4$ to $7$, against the nominal $1.58$, $1.52$, $1.47$, $1.44$; false alarms fall only from $5$ to $4$ of $20$. (b)~False alarms $17$ of $40$. (c)~$11$ of $40$. (d)~$0$ of $40$ ($95\%$ Wilson interval $[0,9\%]$), with detection $39$ of $40$, $\psi_4$ named in $31$, prediction error $0.0046$ and median $G^\star=0$.
+
+The first three expectations are wrong, the fourth right. The excess of the residuals when nothing is missing is a property of the worst-case fit, not of in-sample residuals or of an early test: the chi-square test is valid on the residuals of a least-squares fit, and with it step~4 needs no complete version of the game.
 
 \begin{table}[htbp]\centering\small
 \begin{tabular}{@{}lllccc@{}}
@@ -1096,79 +1087,79 @@ The simulator has three parameters, $a=0.6\psi_1$, $\delta=0.2\psi_2$, $E=2\psi_
 \caption{Experiments~\ref{exp:trigger}--\ref{exp:falsealarm}: the triggers of step~4. False alarms: runs that free a parameter when nothing is missing ($\nu=0$; reference $5\%$ per test). Detection: runs that free a parameter when $\psi_4$ matters ($\nu=0.05$; reference all). $\psi_4$ named: runs that free $\psi_4$ rather than the decoy (reference all).}\label{tab:falsealarm}
 \end{table}
 
-\subsection{Search (step 1)}\label{sec:expSearch}
+\subsection[\texorpdfstring{Search (step 1): Experiments~\ref{exp:search}--\ref{exp:treeflat}}{Search (step 1)}]{Search (step 1)}\label{sec:expSearch}
 \paragraph{What this group asks.} The search in Athena is the step the theory says least about. The first experiment asks whether the loop as a whole is worth its cost compared with searching the game itself; the next two look inside the search tree of Section~\ref{sec:search}.
 
 \exper{The loop against searching the game directly}{exp:search}
-\begin{expt}
-\item[Question.] At equal number of games played in the game, is the two-loop method better than a search that uses no simulator?
-\item[Statement tested.] Theorem~\ref{thm:conv}(ii): when Athena lacks a mechanism ($\nu>0$) the loop has a floor, which a direct search does not have.
-\item[Setting.] Small game, $\nu\in\{0,0.05\}$, budgets from $120$ to $820\,000$ games; $20$ runs ($16$ for the loop); all measured against the true optimum. Six methods. Four never use Athena: a \emph{flat} search ($B/20$ random policies, $20$ games each, keep the best); a \emph{funnel} ($B/2$ random policies on one game, then the best $B/40$ on $20$ games); a \emph{tree} (fixes the periods one by one on the grid $\{0,0.25,0.5,0.75,1\}$); and the $32$ \emph{vertices} only ($B/32$ games each), which uses a piece of knowledge a real game does not give, that the optimum is a vertex. One uses Athena once: $6$ audits calibrate it, then its maximizer and $9$ other good policies are tested. The sixth is the loop.
-\item[Expected, by hand.] At $\nu=0$, with three parameters and audits of $20$ games, the loop should reach the optimum in a few hundred games, random searches need far more. At $\nu=0.05$ the loop cannot go below the floor $0.028$ (Experiment~\ref{exp:trigger}), a direct search can.
-\item[Reference.] $G^\star=0$.
-\item[Result] (Figure~\ref{fig:miniSearch}). At $\nu=0$ the loop reaches $G^\star=0$ after $4$ iterations ($480$ games); the flat search and the funnel are at $0.035$ and $0.026$ at $820\,000$ games; the tree reaches $0$ from $12\,800$ games. The vertex search and the single use of Athena are at $0$ from $200$ games. At $\nu=0.05$ the loop and the single use of Athena stop at $0.028$, the tree reaches it at $12\,800$ games, the vertex search is at $0$ from $200$ games.
-\item[Conclusion.] Partly as expected. The loop beats searches that know nothing of the game by one to three orders of magnitude in games and stops at its floor when a mechanism is missing. But it does not beat one calibration of Athena when Athena is right, and it loses to a direct search that has a good candidate set as soon as a mechanism is missing. The small game is too easy to show what the second iteration of the loop is for; a richer bench is needed for that. The comparison with the tree and the funnel depends on my choice of their parameters.
-\end{expt}
+\noindent\emph{Question.} At equal number of games played in the game, is the two-loop method better than a search that uses no simulator? By Theorem~\ref{thm:conv}(ii), when Athena lacks a mechanism ($\nu>0$) the loop has a floor, which a direct search does not have.
+
+\emph{Setting.} Small game, $\nu\in\{0,0.05\}$, budgets from $120$ to $820\,000$ games; $20$ runs ($16$ for the loop); all measured against the true optimum. Six methods. Four never use Athena: a \emph{flat} search ($B/20$ random policies, $20$ games each, keep the best); a \emph{funnel} ($B/2$ random policies on one game, then the best $B/40$ on $20$ games); a \emph{tree} (fixes the periods one by one on the grid $\{0,0.25,0.5,0.75,1\}$); and the $32$ \emph{vertices} only ($B/32$ games each), which uses a piece of knowledge a real game does not give, that the optimum is a vertex. One uses Athena once: $6$ audits calibrate it, then its maximizer and $9$ other good policies are tested. The sixth is the loop.
+
+\emph{Expectation.} At $\nu=0$, with three parameters and audits of $20$ games, the loop should reach the optimum in a few hundred games, random searches need far more. At $\nu=0.05$ the loop cannot go below the floor $0.028$ (Experiment~\ref{exp:trigger}), a direct search can.
+
+\emph{Result} (Figure~\ref{fig:miniSearch}). At $\nu=0$ the loop reaches $G^\star=0$ after $4$ iterations ($480$ games); the flat search and the funnel are at $0.035$ and $0.026$ at $820\,000$ games; the tree reaches $0$ from $12\,800$ games. The vertex search and the single use of Athena are at $0$ from $200$ games. At $\nu=0.05$ the loop and the single use of Athena stop at $0.028$, the tree reaches it at $12\,800$ games, the vertex search is at $0$ from $200$ games.
+
+Partly as expected. The loop beats searches that know nothing of the game by one to three orders of magnitude in games and stops at its floor when a mechanism is missing. But it does not beat one calibration of Athena when Athena is right, and it loses to a direct search that has a good candidate set as soon as a mechanism is missing. The small game is too easy to show what the second iteration of the loop is for; a richer bench is needed for that. The comparison with the tree and the funnel depends on my choice of their parameters.
 
 \begin{figure}[htbp]\centering\includegraphics[width=0.85\textwidth]{figures/mini_search.png}
 \caption{Experiment~\ref{exp:search}. Gap to the optimum $G^\star$ of the policy returned (reference $0$) against the number of games played in the game (log scale), for six searches: four direct references (purple: the $32$ vertices only; grey: flat; blue: funnel; green: tree), the single use of Athena (red) and the two-loop method (black). \emph{Left:} $\nu=0$; \emph{right:} $\nu=0.05$. Medians over $20$ runs ($16$ for the loop), bands are quartiles. \emph{Reading:} with $\nu=0$ the loop reaches $0$ after $480$ games, but the vertex search and the single use of Athena are at $0$ from $200$ games (purple hidden under red); with $\nu=0.05$ the loop and the single use of Athena stop at $0.028$, the vertex search is at $0$.}\label{fig:miniSearch}\end{figure}
 
 \exper{Random cut dates of the tree}{exp:randcut}
-\begin{expt}
-\item[Question.] At equal budget, does drawing the cut dates of the tree in a window $[t_k-w,t_k+w]$ (Definition~\ref{def:randcut}) return a better path than fixed dates, and does it cost anything when the fixed dates are already good?
-\item[Statement tested.] Proposition~\ref{prop:randcut}: random dates make every date reachable, at the price of search noise.
-\item[Setting.] Step~1 only, on the small game in quasi-continuous time (steps of $0.05$ on $[0,5]$, $\nu=0$); a phase holds a constant $m$. Two grids: $2$ phases cut at $2.5$, $3$ phases cut at $5/3$ and $10/3$. Each step of the tree draws $K$ children ($m$ uniform, a parent from the beam, a cut date), scores each by $8$ rollouts to the deadline with noise $0.05$, keeps a beam of $6$ ($K=24$) or $12$ ($K=96$); the returned path is valued exactly. Windows $w\in\{0,0.25,0.5,1,1.5\}$, $40$ runs each.
-\item[Expected, by hand.] The best policy invests first and produces after a switch at date $3.6$ (value $0.7265$). With the cut fixed at $2.5$ the best reachable value is $0.6636$, a loss of $0.063$, which a window $w\ge1.1$ can recover; with cuts at $5/3$ and $10/3$ the loss is only $0.004$, so random dates can only add noise. Checked on the way: Definition~\ref{def:rtree} scores a node by holding its phase policy to the deadline, and a node that invests never produces under that continuation, so the beam should drop the investing nodes at the first cut whatever the dates.
-\item[Reference.] $G^\star=0$ (optimum with free dates); the loss of the best policy with the nominal dates.
-\item[Result] (Figure~\ref{fig:randcut}). With the continuation of Definition~\ref{def:rtree}, $G^\star$ is $0.26$ to $0.29$ for every window and both grids. With a default end (produce everything after the cut; any fixed continuation keeps Proposition~\ref{prop:rtree}(i)--(iii)) it is $0.03$--$0.10$. With $2$ phases and $K=96$, from $0.085$ at $w=0$ to $0.042$ at $w=1$, below the $0.063$ that fixed dates cannot beat; the median last cut moves from $2.5$ to $3.2$--$3.5$. With $3$ phases, $0.031$ at $w=0$ against $0.034$--$0.045$. With $K=24$ the search error dominates ($0.08$--$0.10$). Budgets agree within $12\%$.
-\item[Conclusion.] As expected. Random dates pay when the fixed grid misses the date that matters and cost a little search accuracy when it does not; the continuation used to score a node matters more than the dates. One game, with one switch date that matters.
-\end{expt}
+\noindent\emph{Question.} At equal budget, does drawing the cut dates of the tree in a window $[t_k-w,t_k+w]$ (Definition~\ref{def:randcut}) return a better path than fixed dates, and does it cost anything when the fixed dates are already good? By Proposition~\ref{prop:randcut}, random dates make every date reachable, at the price of search noise.
+
+\emph{Setting.} Step~1 only, on the small game in quasi-continuous time (steps of $0.05$ on $[0,5]$, $\nu=0$); a phase holds a constant $m$. Two grids: $2$ phases cut at $2.5$, $3$ phases cut at $5/3$ and $10/3$. Each step of the tree draws $K$ children ($m$ uniform, a parent from the beam, a cut date), scores each by $8$ rollouts to the deadline with noise $0.05$, keeps a beam of $6$ ($K=24$) or $12$ ($K=96$); the returned path is valued exactly. Windows $w\in\{0,0.25,0.5,1,1.5\}$, $40$ runs each.
+
+\emph{Expectation.} The best policy invests first and produces after a switch at date $3.6$ (value $0.7265$). With the cut fixed at $2.5$ the best reachable value is $0.6636$, a loss of $0.063$, which a window $w\ge1.1$ can recover; with cuts at $5/3$ and $10/3$ the loss is only $0.004$, so random dates can only add noise. Checked on the way: Definition~\ref{def:rtree} scores a node by holding its phase policy to the deadline, and a node that invests never produces under that continuation, so the beam should drop the investing nodes at the first cut whatever the dates.
+
+\emph{Result} (Figure~\ref{fig:randcut}). With the continuation of Definition~\ref{def:rtree}, $G^\star$ is $0.26$ to $0.29$ for every window and both grids. With a default end (produce everything after the cut; any fixed continuation keeps Proposition~\ref{prop:rtree}(i)--(iii)) it is $0.03$--$0.10$. With $2$ phases and $K=96$, from $0.085$ at $w=0$ to $0.042$ at $w=1$, below the $0.063$ that fixed dates cannot beat; the median last cut moves from $2.5$ to $3.2$--$3.5$. With $3$ phases, $0.031$ at $w=0$ against $0.034$--$0.045$. With $K=24$ the search error dominates ($0.08$--$0.10$). Budgets agree within $12\%$.
+
+As expected. Random dates pay when the fixed grid misses the date that matters and cost a little search accuracy when it does not; the continuation used to score a node matters more than the dates. One game, with one switch date that matters.
 
 \begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{figures/randcut.png}
 \caption{Experiment~\ref{exp:randcut}. Random cut dates of the rollout-scored tree, small game in quasi-continuous time. Horizontal axis: window $w$ ($0$: fixed dates). Vertical axis: exact gap to the optimum of the returned path (reference $0$: optimum with free dates); dotted: best policy with the nominal dates. Left: $2$ phases cut at $2.5$; right: $3$ phases cut at $5/3$, $10/3$. Grey dashed: continuation of Definition~\ref{def:rtree} (phase policy held); blue: default end, light $24$ and dark $96$ children per step. $40$ runs, standard errors. \emph{Reading:} the held continuation fails whatever the dates; with a default end, the window halves the gap when the grid misses the switch date (left) and slightly raises it when it does not (right).}\label{fig:randcut}\end{figure}
 
 \exper{The tree against a flat search}{exp:treeflat}
-\begin{expt}
-\item[Question.] At equal budget in simulated time, does the tree return a better path than a flat search that draws whole paths at random, with free cut dates, and plays each $8$ times to the deadline?
-\item[Statement tested.] None; a practical comparison for step~1.
-\item[Setting.] As Experiment~\ref{exp:randcut}, default end, window $1$ for $2$ phases and $0.25$ for $3$ phases; three budgets; $40$ runs per point.
-\item[Expected, by hand.] A child of the tree costs its segment once plus $8$ rollouts from its cut date, about half of the $8\times5$ time units of a flat candidate, so the tree scores about twice as many candidates and concentrates them near good prefixes: it should win at small budgets, and the gap should shrink as both approach the optimum.
-\item[Reference.] $G^\star=0$.
-\item[Result] (Figure~\ref{fig:miniTreeFlat}). The tree wins at every budget: $G^\star=0.075$, $0.046$, $0.037$ against $0.19$, $0.10$, $0.048$ with $2$ phases, and $0.053$, $0.033$, $0.031$ against $0.13$, $0.078$, $0.054$ with $3$ phases; it returns the better path in $60$ to $93\%$ of the runs. Both stay above $0.03$.
-\item[Conclusion.] As expected for $2$ phases; with $3$ phases the gap shrinks less, since the flat search must find three phase policies and two dates at once. The tree's own limit is its default end and its beam, not the budget.
-\end{expt}
+\noindent\emph{Question.} At equal budget in simulated time, does the tree return a better path than a flat search that draws whole paths at random, with free cut dates, and plays each $8$ times to the deadline?
+
+\emph{Setting.} As Experiment~\ref{exp:randcut}, default end, window $1$ for $2$ phases and $0.25$ for $3$ phases; three budgets; $40$ runs per point.
+
+\emph{Expectation.} A child of the tree costs its segment once plus $8$ rollouts from its cut date, about half of the $8\times5$ time units of a flat candidate, so the tree scores about twice as many candidates and concentrates them near good prefixes: it should win at small budgets, and the gap should shrink as both approach the optimum.
+
+\emph{Result} (Figure~\ref{fig:miniTreeFlat}). The tree wins at every budget: $G^\star=0.075$, $0.046$, $0.037$ against $0.19$, $0.10$, $0.048$ with $2$ phases, and $0.053$, $0.033$, $0.031$ against $0.13$, $0.078$, $0.054$ with $3$ phases; it returns the better path in $60$ to $93\%$ of the runs. Both stay above $0.03$.
+
+As expected for $2$ phases; with $3$ phases the gap shrinks less, since the flat search must find three phase policies and two dates at once. The tree's own limit is its default end and its beam, not the budget.
 
 \begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{figures/mini_tree_flat.png}
 \caption{Experiment~\ref{exp:treeflat}. Rollout-scored tree (blue) against flat search (grey) at equal budget in simulated time (log scale; a full game costs $5$), small game in quasi-continuous time. Vertical axis: exact gap to the optimum of the returned path (reference $0$: optimum with free dates); $40$ runs, standard errors. \emph{Reading:} the tree is better at every budget; the flat search catches up slowly.}\label{fig:miniTreeFlat}\end{figure}
 
-\subsection{Opponents}\label{sec:expAdv}
+\subsection[\texorpdfstring{Opponents: Experiment~\ref{exp:adv}}{Opponents}]{Opponents}\label{sec:expAdv}
 \exper{An opponent of uncertain behaviour}{exp:adv}
-\begin{expt}
-\item[Question.] With three possible opponent behaviours, what does the policy that maximizes the worst case ($J^{\mathrm{rob}}$) lose on average against the one that maximizes the mean ($J^\mu$, $\mu$ uniform), what does it gain in the worst case, and do the bounds of Propositions~\ref{prop:opp} and~\ref{prop:human} hold when the policy is chosen in a slightly wrong Athena and played against a behaviour outside the set?
-\item[Statement tested.] Propositions~\ref{prop:opp} and~\ref{prop:human}.
-\item[Setting.] Small game with $\psi^\star$, policies on the grid $\{0,0.25,0.5,0.75,1\}^5$ ($3\,125$ policies, all valued exactly). Behaviours $\mathcal B$: \emph{passive} ($E=3.6$ as before); \emph{raid} (the same, plus an attack at the end of period $3$ of strength $1.2$, which multiplies the score by $S_3^2/(S_3^2+1.2^2)$); \emph{build-up} ($E=4.5$). The unmodelled behaviour $\beta_{\mathrm h}$ is an earlier raid, at the end of period $2$, of strength $0.8$. Athena uses $\hat\psi=(1.7,2.1,1.9)$; $\delta$ is the largest gap between game and Athena over all policies and the three behaviours.
-\item[Expected, by hand.] Against the passive and build-up opponents the best policies invest first and produce late; the raid punishes a stock still small at period $3$, so the robust policy should produce earlier, losing a few hundredths on average and gaining more against the raid. Both propositions are proved inequalities and should hold; the question is how tight they are.
-\item[Reference.] $0$ (battle lost); the bounds $2\delta$ and $2\delta+\varepsilon_{\mathcal B}$.
-\item[Result] (Figure~\ref{fig:miniAdv}). Best for the mean: $m=(0,0,0.75,1,1)$; robust: $m=(0,0,1,1,1)$. Producing fully one period earlier costs $0.0005$ on average ($0.4979$ against $0.4974$) and raises the worst case from $0.404$ to $0.454$. Athena with $\hat\psi$ ($\delta=0.066$) chooses the same two policies: loss $0$ against the bound $2\delta=0.13$. Against the earlier raid both policies score $0$, while the best policy against it ($m=(0,1,0,1,1)$) scores $0.41$; the coverage error is $\varepsilon_{\mathcal B}=0.45$, so Proposition~\ref{prop:human} holds (tightly for some policies) but its guarantee is negative, hence empty.
-\item[Conclusion.] Partly as expected: the bounds hold, the price of robustness is far smaller than expected. The protection is real only against the behaviours modelled; the guarantee against a human depends on whether $\mathcal B$ contains a behaviour close to it, which no audit on scripted behaviours can check.
-\end{expt}
+\noindent\emph{Question.} With three possible opponent behaviours, what does the policy that maximizes the worst case ($J^{\mathrm{rob}}$) lose on average against the one that maximizes the mean ($J^\mu$, $\mu$ uniform), what does it gain in the worst case, and do the bounds of Propositions~\ref{prop:opp} and~\ref{prop:human} hold when the policy is chosen in a slightly wrong Athena and played against a behaviour outside the set?
+
+\emph{Setting.} Small game with $\psi^\star$, policies on the grid $\{0,0.25,0.5,0.75,1\}^5$ ($3\,125$ policies, all valued exactly). Behaviours $\mathcal B$: \emph{passive} ($E=3.6$ as before); \emph{raid} (the same, plus an attack at the end of period $3$ of strength $1.2$, which multiplies the score by $S_3^2/(S_3^2+1.2^2)$); \emph{build-up} ($E=4.5$). The unmodelled behaviour $\beta_{\mathrm h}$ is an earlier raid, at the end of period $2$, of strength $0.8$. Athena uses $\hat\psi=(1.7,2.1,1.9)$; $\delta$ is the largest gap between game and Athena over all policies and the three behaviours.
+
+\emph{Expectation.} Against the passive and build-up opponents the best policies invest first and produce late; the raid punishes a stock still small at period $3$, so the robust policy should produce earlier, losing a few hundredths on average and gaining more against the raid. Both propositions are proved inequalities and should hold; the question is how tight they are.
+
+\emph{Result} (Figure~\ref{fig:miniAdv}). Best for the mean: $m=(0,0,0.75,1,1)$; robust: $m=(0,0,1,1,1)$. Producing fully one period earlier costs $0.0005$ on average ($0.4979$ against $0.4974$) and raises the worst case from $0.404$ to $0.454$. Athena with $\hat\psi$ ($\delta=0.066$) chooses the same two policies: loss $0$ against the bound $2\delta=0.13$. Against the earlier raid both policies score $0$, while the best policy against it ($m=(0,1,0,1,1)$) scores $0.41$; the coverage error is $\varepsilon_{\mathcal B}=0.45$, so Proposition~\ref{prop:human} holds (tightly for some policies) but its guarantee is negative, hence empty.
+
+Partly as expected: the bounds hold, the price of robustness is far smaller than expected. The protection is real only against the behaviours modelled; the guarantee against a human depends on whether $\mathcal B$ contains a behaviour close to it, which no audit on scripted behaviours can check.
 
 \begin{figure}[htbp]\centering\includegraphics[width=0.9\linewidth]{figures/mini_adv.png}
 \caption{Experiment~\ref{exp:adv}. Value in the game of three policies against each opponent behaviour; the first three behaviours form $\mathcal B$, the fourth is outside it. Grey: best for the mean over $\mathcal B$; red: best for the worst case over $\mathcal B$; blue: best against the unmodelled behaviour. Reference $0$: battle lost. \emph{Reading:} the robust policy gives up almost nothing on average and protects against the raid it knows, not against an earlier one.}\label{fig:miniAdv}\end{figure}
 
-\subsection{The other benches}\label{sec:expOther}
-\paragraph{What this group asks.} The small game has five policy coordinates and a closed form. These experiments move to the real engine with hidden constants, the synthetic control game (Section~\ref{sec:planted}), and to a black box whose dimension grows (Section~\ref{sec:generic}), and they return to the certificates, which the small game left vacuous. Several of them were run before the experiments were written in the present form, and their expectations are marked reconstructed.
+\subsection[\texorpdfstring{The other benches: Experiments~\ref{exp:planted}--\ref{exp:alloc}}{The other benches}]{The other benches}\label{sec:expOther}
+\paragraph{What this group asks.} The small game has five policy coordinates and a closed form. These experiments move to the real engine with hidden constants, the synthetic control game (Section~\ref{sec:planted}), and to a black box whose dimension grows (Section~\ref{sec:generic}), and they return to the certificates, which the small game left vacuous. Several of them were run before the experiments were written in the present form; their expectations, written after the run, are marked $^\dagger$.
 
 \exper{Hidden constants of the engine}{exp:planted}
-\begin{expt}
-\item[Question.] On the real engine with two hidden constants, does the loop predict unaudited policies, recover the constants, and which variant of the calibration does best?
-\item[Statement tested.] Theorem~\ref{thm:conv} with $\nu=0$, and its certificate.
-\item[Setting.] The synthetic control game, $4$ iterations of $4$ audits; five variants (Table~\ref{tab:r5runs}); ten policies never audited for the prediction error, $46$ reference policies for the decision (a sample, not the true optimum).
-\item[Expected, by hand] (reconstructed). With $\nu=0$ and two unknowns, the prediction error should fall to the noise; the constants should be recovered if they are identifiable on this horizon; more games per audit should help.
-\item[Reference.] The error at the starting constants ($0.0265$); $0$ for the parameter errors.
-\item[Result] (Table~\ref{tab:r5runs}, Figure~\ref{fig:r5}). Every run predicts unaudited policies three to six times better than the uncalibrated engine and returns the same final policy, the best of the reference policies. Run~1 recovers both constants within $2\%$. The penalized runs 2 to 4, with more games per audit, end $0.12$ to $0.13$ from the true $\psi_1$; run~5, whose penalty is scaled to the noise measured on this engine, ends at $0.085$ and predicts as well as run~1. The certificate is vacuous in every run: with $3$ games per audit $t_k\approx1$, so $\hat\delta_k\approx2$ against an observed discrepancy of $0.014$; a useful one ($t_k\le0.12$ with $16$ audits) needs about $224$ games per audit, some $3\,600$ games, about $15$ hours on $12$ cores (Example~\ref{ex:plantedbound}).
-\item[Conclusion.] Partly as expected: prediction yes, constants only without penalty. Three explanations for the penalized runs were tested. (1)~$\psi_1$ undetectable on this horizon: refuted, since a direct sweep (Figure~\ref{fig:identif}) shows that going from $1.12$ to $1.25$ changes the score by $0.005$ to $0.012$ against a standard error of $0.0013$, and run~3, with audits chosen for sensitivity, did not improve. (2)~Athena's score on one seed too noisy: run~4 averaged over $3$ seeds without improvement. (3)~Penalty too strong: it was computed with the noise $0.15$ of the black box instead of the $0.0043$ measured here, about $1\,200$ times too large; run~5 confirms that this is part of the cause. The remaining $0.085$ is either the penalty or a weakly identified direction mixing the two constants (Example~\ref{ex:sens}, condition number $12$); not tested. The noise must be measured on the engine before the penalty is fixed.
-\end{expt}
+\noindent\emph{Question.} On the real engine with two hidden constants, does the loop predict unaudited policies, recover the constants, and which variant of the calibration does best? It is Theorem~\ref{thm:conv} with $\nu=0$, on the real code, with its certificate.
+
+\emph{Setting.} The synthetic control game, $4$ iterations of $4$ audits; five variants (Table~\ref{tab:r5runs}); ten policies never audited for the prediction error, $46$ reference policies for the decision (a sample, not the true optimum).
+
+\emph{Expectation}$^\dagger$. With $\nu=0$ and two unknowns, the prediction error should fall to the noise; the constants should be recovered if they are identifiable on this horizon; more games per audit should help.
+
+\emph{Result} (Table~\ref{tab:r5runs}, Figure~\ref{fig:r5}). Every run predicts unaudited policies three to six times better than the uncalibrated engine and returns the same final policy, the best of the reference policies. Run~1 recovers both constants within $2\%$. The penalized runs 2 to 4, with more games per audit, end $0.12$ to $0.13$ from the true $\psi_1$; run~5, whose penalty is scaled to the noise measured on this engine, ends at $0.085$ and predicts as well as run~1. The certificate is vacuous in every run: with $3$ games per audit $t_k\approx1$, so $\hat\delta_k\approx2$ against an observed discrepancy of $0.014$; a useful one ($t_k\le0.12$ with $16$ audits) needs about $224$ games per audit, some $3\,600$ games, about $15$ hours on $12$ cores (Example~\ref{ex:plantedbound}).
+
+Partly as expected: prediction yes, constants only without penalty. Three explanations for the penalized runs were tested. (1)~$\psi_1$ undetectable on this horizon: refuted, since a direct sweep (Figure~\ref{fig:identif}) shows that going from $1.12$ to $1.25$ changes the score by $0.005$ to $0.012$ against a standard error of $0.0013$, and run~3, with audits chosen for sensitivity, did not improve. (2)~Athena's score on one seed too noisy: run~4 averaged over $3$ seeds without improvement. (3)~Penalty too strong: it was computed with the noise $0.15$ of the black box instead of the $0.0043$ measured here, about $1\,200$ times too large; run~5 confirms that this is part of the cause. The remaining $0.085$ is either the penalty or a weakly identified direction mixing the two constants (Example~\ref{ex:sens}, condition number $12$); not tested. The noise must be measured on the engine before the penalty is fixed.
 
 \begin{table}[htbp]\centering\small
 \begin{tabular}{@{}cp{4.6cm}ccccc@{}}
@@ -1192,15 +1183,15 @@ run & variant & games & error on $\psi_1$ & error on $\psi_2$ & error on unaudit
 \end{figure}
 
 \exper{Convergence as the policy dimension grows}{exp:genconv}
-\begin{expt}
-\item[Question.] Does the loop keep finding a good policy as the dimension $D$ of the policy grows, and does it then beat a direct search?
-\item[Statement tested.] Theorem~\ref{thm:conv}: the floor is $\nu+2t_k$, whatever $D$.
-\item[Setting.] Closed-form black box, $D\in\{3,6,12\}$, $\nu\in\{0,0.05\}$, worst-case criterion, $6$ audits of $50$ games per iteration, $8$ iterations ($B=2\,400$ games), $20$ repetitions. Baselines at equal budget: no calibration, and direct search ($B/50$ random policies played in the game; a stronger direct method such as Bayesian optimization was not run).
-\item[Expected, by hand] (reconstructed). Calibration has $3$ unknowns whatever $D$ is, so the gap to the optimum should stay small for every $D$, while a direct search degrades with $D$; at $\nu=0.05$ the discrepancy should stop near $\nu+2t_k$.
-\item[Reference.] $0$; the floor $\nu$.
-\item[Result] (Table~\ref{tab:generic}, Figure~\ref{fig:generic}). For $\nu=0$ the supremum discrepancy falls from $0.2$--$0.25$ to $0.04$, the noise of $50$ games, and $G^\star$ to $0.001$--$0.002$ within four iterations for every $D$, against $0.12$--$0.14$ without calibration. For $\nu=0.05$ the discrepancy stops near $0.09$--$0.10$. Direct search loses $0.03$, $0.07$, $0.14$ for $D=3,6,12$. The parameters are recovered less precisely than the values ($0.15$--$0.23$).
-\item[Conclusion.] As expected: the simulator pays off as $D$ grows. The parameter error comes from the worst-case criterion, which follows the noise of the single worst audit, and from the weak identification of $\psi_1,\psi_2$; this motivates the next experiment.
-\end{expt}
+\noindent\emph{Question.} Does the loop keep finding a good policy as the dimension $D$ of the policy grows, and does it then beat a direct search? By Theorem~\ref{thm:conv} the floor is $\nu+2t_k$, whatever $D$.
+
+\emph{Setting.} Closed-form black box, $D\in\{3,6,12\}$, $\nu\in\{0,0.05\}$, worst-case criterion, $6$ audits of $50$ games per iteration, $8$ iterations ($B=2\,400$ games), $20$ repetitions. Baselines at equal budget: no calibration, and direct search ($B/50$ random policies played in the game; a stronger direct method such as Bayesian optimization was not run).
+
+\emph{Expectation}$^\dagger$. Calibration has $3$ unknowns whatever $D$ is, so the gap to the optimum should stay small for every $D$, while a direct search degrades with $D$; at $\nu=0.05$ the discrepancy should stop near $\nu+2t_k$.
+
+\emph{Result} (Table~\ref{tab:generic}, Figure~\ref{fig:generic}). For $\nu=0$ the supremum discrepancy falls from $0.2$--$0.25$ to $0.04$, the noise of $50$ games, and $G^\star$ to $0.001$--$0.002$ within four iterations for every $D$, against $0.12$--$0.14$ without calibration. For $\nu=0.05$ the discrepancy stops near $0.09$--$0.10$. Direct search loses $0.03$, $0.07$, $0.14$ for $D=3,6,12$. The parameters are recovered less precisely than the values ($0.15$--$0.23$).
+
+As expected: the simulator pays off as $D$ grows. The parameter error comes from the worst-case criterion, which follows the noise of the single worst audit, and from the weak identification of $\psi_1,\psi_2$; this motivates the next experiment.
 
 \begin{table}[htbp]\centering\small
 \begin{tabular}{@{}cccccc c@{}}
@@ -1224,26 +1215,26 @@ $D$ & $\nu$ & $\|\hat\psi-\psi^\star\|_\infty$ & sup discrepancy & $G^\star$ & $
 \end{figure}
 
 \exper{Worst-case or penalized criterion}{exp:penal}
-\begin{expt}
-\item[Question.] On the black box, does the penalized criterion estimate $\psi$ and predict better than the worst-case one?
-\item[Statement tested.] Proposition~\ref{prop:pen}.
-\item[Setting.] $D=6$, $72$ audits ($3\,600$ games), $10$ repetitions, $\nu\in\{0,0.05\}$, both criteria on the same seeds.
-\item[Expected, by hand] (reconstructed). The penalized criterion averages the noise of all audits where the worst case follows the largest residual, so it should estimate $\psi$ better; the decisions should be close.
-\item[Reference.] $0$.
-\item[Result.] The penalized criterion is better at every budget. For $\nu=0$: parameter error $0.07$ against $0.22$, supremum discrepancy $0.018$ against $0.040$, $G^\star=1.5\times10^{-4}$ against $10^{-3}$. For $\nu=0.05$: parameter error $0.18$ against $0.31$, $G^\star$ about equal ($0.028$, $0.033$).
-\item[Conclusion.] As expected. The criteria answer different questions: the worst-case one controls the $\delta_k$ of the theorem, the penalized one the estimate of $\psi$. The method therefore estimates $\hat\psi$ with the penalty and reports $\delta_k$ from the measured discrepancy.
-\end{expt}
+\noindent\emph{Question.} On the black box, does the penalized criterion estimate $\psi$ and predict better than the worst-case one? The penalized criterion is that of Proposition~\ref{prop:pen}.
+
+\emph{Setting.} $D=6$, $72$ audits ($3\,600$ games), $10$ repetitions, $\nu\in\{0,0.05\}$, both criteria on the same seeds.
+
+\emph{Expectation}$^\dagger$. The penalized criterion averages the noise of all audits where the worst case follows the largest residual, so it should estimate $\psi$ better; the decisions should be close.
+
+\emph{Result.} The penalized criterion is better at every budget. For $\nu=0$: parameter error $0.07$ against $0.22$, supremum discrepancy $0.018$ against $0.040$, $G^\star=1.5\times10^{-4}$ against $10^{-3}$. For $\nu=0.05$: parameter error $0.18$ against $0.31$, $G^\star$ about equal ($0.028$, $0.033$).
+
+As expected. The criteria answer different questions: the worst-case one controls the $\delta_k$ of the theorem, the penalized one the estimate of $\psi$. The method therefore estimates $\hat\psi$ with the penalty and reports $\delta_k$ from the measured discrepancy.
 
 \exper{Rate and global certificate with a model error}{exp:genrate}
-\begin{expt}
-\item[Question.] With $\nu=0.05$ and many games, does the discrepancy follow the rate of Proposition~\ref{prop:rate}, and is the certificate $2\hat\delta_k$ of Theorem~\ref{thm:conv}(ii) informative?
-\item[Statement tested.] Proposition~\ref{prop:rate}; Theorem~\ref{thm:conv}(ii).
-\item[Setting.] Black box, $\nu=0.05$, $12\,000$ games, $400$ games per audit ($t_k=0.095$); $D=3$ and $6$; $32$ runs for the certificate.
-\item[Expected, by hand] (reconstructed). The discrepancy should approach $\nu$ at the rate $B^{-1/(D+2)}$; the certificate is a proved bound and should cover the gap, its size being the open question.
-\item[Reference.] The floor $\nu$; for the certificate, the measured $G^\star$ (the bound must stay above it) and $1$, the range of scores.
-\item[Result] (Figures~\ref{fig:r2b} and~\ref{fig:cert}). The discrepancy falls quickly to $0.077$--$0.091$ ($1.5$ to $1.8$ times $\nu$) and then stays there. The certificate has median $1.5$--$1.7$ at the last iteration; it covers the observed gap in all $32$ runs and is below $1$ in two. Of the median $\hat\delta_k\approx0.8$, $2t_k=0.19$ and the measured discrepancy $0.1$ are accounted for; the remaining $0.5$ is the Lipschitz term, which overestimates the slope from noisy pairs of audits.
-\item[Conclusion.] The rate is not observable: it concerns the excess over $\nu$, here dominated by the bias of the estimate in the presence of model error. The certificate holds and is vacuous at these budgets, as on the small game (Experiment~\ref{exp:tight}).
-\end{expt}
+\noindent\emph{Question.} With $\nu=0.05$ and many games, does the discrepancy follow the rate of Proposition~\ref{prop:rate}, and is the certificate $2\hat\delta_k$ of Theorem~\ref{thm:conv}(ii) informative?
+
+\emph{Setting.} Black box, $\nu=0.05$, $12\,000$ games, $400$ games per audit ($t_k=0.095$); $D=3$ and $6$; $32$ runs for the certificate.
+
+\emph{Expectation}$^\dagger$. The discrepancy should approach $\nu$ at the rate $B^{-1/(D+2)}$; the certificate is a proved bound and should cover the gap, its size being the open question.
+
+\emph{Result} (Figures~\ref{fig:r2b} and~\ref{fig:cert}). The discrepancy falls quickly to $0.077$--$0.091$ ($1.5$ to $1.8$ times $\nu$) and then stays there. The certificate has median $1.5$--$1.7$ at the last iteration; it covers the observed gap in all $32$ runs and is below $1$ in two. Of the median $\hat\delta_k\approx0.8$, $2t_k=0.19$ and the measured discrepancy $0.1$ are accounted for; the remaining $0.5$ is the Lipschitz term, which overestimates the slope from noisy pairs of audits.
+
+The rate is not observable: it concerns the excess over $\nu$, here dominated by the bias of the estimate in the presence of model error. The certificate holds and is vacuous at these budgets, as on the small game (Experiment~\ref{exp:tight}).
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=0.78\textwidth]{figures/certificate.png}
@@ -1251,51 +1242,51 @@ $D$ & $\nu$ & $\|\hat\psi-\psi^\star\|_\infty$ & sup discrepancy & $G^\star$ & $
 \end{figure}
 
 \exper{A certificate on the audited policies}{exp:certaud}
-\begin{expt}
-\item[Question.] Without the covering term, is the certificate of Proposition~\ref{prop:certfinite}, which covers the audited policies only, informative?
-\item[Statement tested.] Proposition~\ref{prop:certfinite}, with the Hoeffding margin and with the sub-Gaussian margin of Remark~\ref{rem:subg}.
-\item[Setting.] Black box, $D=3$ and $6$, $\nu=0$ and $0.05$, $6$ iterations of $6$ audits, $50$ games per audit ($36$ audited policies), $10$ repetitions.
-\item[Expected, by hand] (reconstructed). Removing the covering term, which is about $0.5$ in Experiment~\ref{exp:genrate}, should bring the bound under $1$; the sub-Gaussian margin, which uses the variance, should be smaller than the Hoeffding one by about the ratio of the range to the standard deviation.
-\item[Reference.] The loss with respect to the best audited policy, $G^\star_{\mathcal C}$ (the bound must stay above it); $1$.
-\item[Result] (Figure~\ref{fig:certcmp}). Global certificate $2.0$ to $2.1$; rank certificate with the Hoeffding margin $0.59$ to $0.65$; with the sub-Gaussian margin $0.20$ to $0.26$. The observed loss is $0$ to $0.017$; the bound held in $40$ of $40$ runs, and the audited estimates were within the sub-Gaussian margin in $40$ of $40$.
-\item[Conclusion.] As expected. The informative bound costs a variance assumption and a weaker statement: it holds with respect to the best audited policy, whose own $G^\star$ is about $0.03$ here, not with respect to the optimum.
-\end{expt}
+\noindent\emph{Question.} Without the covering term, is the certificate of Proposition~\ref{prop:certfinite}, which covers the audited policies only, informative? Both the Hoeffding margin and the sub-Gaussian margin of Remark~\ref{rem:subg} are tried.
+
+\emph{Setting.} Black box, $D=3$ and $6$, $\nu=0$ and $0.05$, $6$ iterations of $6$ audits, $50$ games per audit ($36$ audited policies), $10$ repetitions.
+
+\emph{Expectation}$^\dagger$. Removing the covering term, which is about $0.5$ in Experiment~\ref{exp:genrate}, should bring the bound under $1$; the sub-Gaussian margin, which uses the variance, should be smaller than the Hoeffding one by about the ratio of the range to the standard deviation.
+
+\emph{Result} (Figure~\ref{fig:certcmp}). Global certificate $2.0$ to $2.1$; rank certificate with the Hoeffding margin $0.59$ to $0.65$; with the sub-Gaussian margin $0.20$ to $0.26$. The observed loss is $0$ to $0.017$; the bound held in $40$ of $40$ runs, and the audited estimates were within the sub-Gaussian margin in $40$ of $40$.
+
+As expected. The informative bound costs a variance assumption and a weaker statement: it holds with respect to the best audited policy, whose own $G^\star$ is about $0.03$ here, not with respect to the optimum.
 
 \begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{figures/cert_compare.png}
 \caption{Experiment~\ref{exp:certaud}. Three certificates on the black box. Red: global certificate, covering term and Hoeffding margin. Orange: certificate of Proposition~\ref{prop:certfinite} on the $36$ audited policies, Hoeffding margin. Purple: same with the sub-Gaussian margin (an assumption). Green: loss actually measured, best audited value minus the value of the policy Athena prefers among the audited ones. Dashed line at $1$: range of scores; a bound is correct only if it stays above the green bar, as it did in all $40$ runs. Medians of $10$ runs per setting.}\label{fig:certcmp}\end{figure}
 
 \exper{A simulator that cannot be calibrated}{exp:hard}
-\begin{expt}
-\item[Question.] When the simulator family is far from the game, does the loop still return a good policy?
-\item[Statement tested.] Theorem~\ref{thm:rank}: a good decision needs only the order to be right where it matters.
-\item[Setting.] The harder black box (Section~\ref{sec:generic}), $D=6$ and $12$, $12$ iterations, $3\,600$ games, $8$ repetitions; worst-case and penalized criteria; baselines as in Experiment~\ref{exp:genconv}.
-\item[Expected, by hand] (reconstructed). Calibration should fail on the values; the decision could still be good if the audits correct the order near the best policies.
-\item[Reference.] $G^\star=0$.
-\item[Result.] For $D=6$ the estimates reach their bounds and the discrepancy is $0.3$, yet $G^\star=0.063$ (worst case) and $0.020$ (penalized), against $0.200$ without calibration and $0.066$ for direct search. For $D=12$ the gaps are negative: the reference optimum is a local maximum of a multimodal function, so they cannot be compared with the smooth case.
-\item[Conclusion.] As expected for $D=6$: the audits correct the ranking where it matters, not the values. The certified quantities are vacuous; conclusions on this bench rest on direct audits of the returned policy.
-\end{expt}
+\noindent\emph{Question.} When the simulator family is far from the game, does the loop still return a good policy? By Theorem~\ref{thm:rank}, a good decision needs only the order to be right where it matters.
+
+\emph{Setting.} The harder black box (Section~\ref{sec:generic}), $D=6$ and $12$, $12$ iterations, $3\,600$ games, $8$ repetitions; worst-case and penalized criteria; baselines as in Experiment~\ref{exp:genconv}.
+
+\emph{Expectation}$^\dagger$. Calibration should fail on the values; the decision could still be good if the audits correct the order near the best policies.
+
+\emph{Result.} For $D=6$ the estimates reach their bounds and the discrepancy is $0.3$, yet $G^\star=0.063$ (worst case) and $0.020$ (penalized), against $0.200$ without calibration and $0.066$ for direct search. For $D=12$ the gaps are negative: the reference optimum is a local maximum of a multimodal function, so they cannot be compared with the smooth case.
+
+As expected for $D=6$: the audits correct the ranking where it matters, not the values. The certified quantities are vacuous; conclusions on this bench rest on direct audits of the returned policy.
 
 \exper{Calibration by rank on the black boxes}{exp:genrank}
-\begin{expt}
-\item[Question.] Does the rank criterion of Section~\ref{sec:fit} decide better than the worst-case criterion on the black boxes?
-\item[Statement tested.] Theorem~\ref{thm:rank}, as in Experiment~\ref{exp:crit}.
-\item[Setting.] Both black boxes, $D=3$ and $6$, $\nu=0$ and $0.05$, $6$ iterations, $50$ games per audit, $10$ repetitions each, both criteria on the same seeds.
-\item[Expected, by hand] (reconstructed). As on the small game (Experiment~\ref{exp:crit}): a larger supremum discrepancy and an equal or better decision.
-\item[Reference.] $0$.
-\item[Result.] Easy black box: $G^\star=0.000$--$0.001$ against $0.002$--$0.004$ at $\nu=0$ and $0.027$ against $0.030$--$0.032$ at $\nu=0.05$ (means), supremum discrepancy three times larger ($0.15$--$0.26$ against $0.04$--$0.12$). Harder black box: worse on both, $G^\star=0.12$--$0.14$ against $0.06$--$0.11$, discrepancy $0.47$--$0.53$ against $0.30$--$0.38$.
-\item[Conclusion.] Wrong on the decision. On the easy box the difference in $G^\star$ is within the spread of $10$ runs, and on the harder box the rank criterion loses. The data show no gain from calibrating by rank on these benches; they do not show that it is useless.
-\end{expt}
+\noindent\emph{Question.} Does the rank criterion of Section~\ref{sec:fit} decide better than the worst-case criterion on the black boxes? It repeats Experiment~\ref{exp:crit} on the black boxes.
+
+\emph{Setting.} Both black boxes, $D=3$ and $6$, $\nu=0$ and $0.05$, $6$ iterations, $50$ games per audit, $10$ repetitions each, both criteria on the same seeds.
+
+\emph{Expectation}$^\dagger$. As on the small game (Experiment~\ref{exp:crit}): a larger supremum discrepancy and an equal or better decision.
+
+\emph{Result.} Easy black box: $G^\star=0.000$--$0.001$ against $0.002$--$0.004$ at $\nu=0$ and $0.027$ against $0.030$--$0.032$ at $\nu=0.05$ (means), supremum discrepancy three times larger ($0.15$--$0.26$ against $0.04$--$0.12$). Harder black box: worse on both, $G^\star=0.12$--$0.14$ against $0.06$--$0.11$, discrepancy $0.47$--$0.53$ against $0.30$--$0.38$.
+
+Wrong on the decision. On the easy box the difference in $G^\star$ is within the spread of $10$ runs, and on the harder box the rank criterion loses. The data show no gain from calibrating by rank on these benches; they do not show that it is useless.
 
 \exper{Spending the games of the final choice}{exp:alloc}
-\begin{expt}
-\item[Question.] Given $K$ candidates proposed by the calibrated Athena and a budget of $B$ games, does an allocation that concentrates the games on the candidates close to the best lower the gap $G^\star_{\mathcal C}$ of the choice, compared with $B/K$ games each and with no games at all (Athena's own choice)?
-\item[Statement tested.] None proved here; Direction~1 of Section~\ref{sec:directions}.
-\item[Setting.] Black box, $D=6$, noise $0.15$ per game, $\nu\in\{0,0.05\}$; Athena with $\hat\psi=\psi^\star$ plus a uniform error of at most $0.2$ per component (the typical error after the loop, Table~\ref{tab:generic}). The $K=16$ candidates are the best, according to Athena, of $200$ perturbations (standard deviation $0.1$) of its optimum. Four rules: Athena's choice ($B=0$); uniform; optimal computing budget allocation \citep{chen2000} (OCBA: $5$ games each, then rounds of $32$ games given in proportion to $(s_i/\hat d_i)^2$ for the others and $s_b\sqrt{\sum_i n_i^2/s_i^2}$ for the current best, $\hat d_i$ the estimated gap, $s_i$ the estimated standard deviation); successive halving (Definition~\ref{def:halving}). $B\in\{160,320,640,1280,2560\}$, $200$ repetitions.
-\item[Expected, by hand.] The gaps between candidates (guessed at $0.01$--$0.05$) are well below the standard deviation of one game, so with $B/K=20$ games ($\pm0.034$) the uniform rule picks almost at random among the top few; OCBA should reach the same $G^\star_{\mathcal C}$ with two to four times fewer games once $B\ge640$, and nothing at $B=160$. With $\nu=0$ Athena's own choice should be close to the best; with $\nu=0.05$ it should be worse.
-\item[Reference.] $G^\star_{\mathcal C}=0$ (best candidate chosen), measured exactly.
-\item[Result] (Figure~\ref{fig:alloc}). The gaps were smaller than guessed: the best candidate exceeds the fourth by $0.002$ ($\nu=0$) and $0.007$ ($\nu=0.05$) in median, $20$ to $70$ times below the noise of one game. With $\nu=0$, Athena's choice has $G^\star_{\mathcal C}=0.0020$ and no rule does better up to $B=2560$ ($0.003$--$0.004$). With $\nu=0.05$, Athena's choice has $0.0145$; every rule improves on it, and OCBA and successive halving reach at $B=1280$ ($0.0055$, $0.0054$) what the uniform rule reaches at $B=2560$ ($0.0057$). The probability of choosing exactly the best candidate stays below $0.4$.
-\item[Conclusion.] Partly as expected: the saving of the concentrating rules is a factor $2$, below the two to four expected. The final choice should be left to Athena when it is believed complete and given to the game, with a concentrating rule, when it is not; the trigger of step~4 (Experiment~\ref{exp:falsealarm}) tells the two cases apart. The bound on the probability of a choice more than $\varepsilon$ below the best, asked by Direction~1, is not derived.
-\end{expt}
+\noindent\emph{Question.} Given $K$ candidates proposed by the calibrated Athena and a budget of $B$ games, does an allocation that concentrates the games on the candidates close to the best lower the gap $G^\star_{\mathcal C}$ of the choice, compared with $B/K$ games each and with no games at all (Athena's own choice)? No result of this paper covers it; it is Direction~1 of Section~\ref{sec:directions}.
+
+\emph{Setting.} Black box, $D=6$, noise $0.15$ per game, $\nu\in\{0,0.05\}$; Athena with $\hat\psi=\psi^\star$ plus a uniform error of at most $0.2$ per component (the typical error after the loop, Table~\ref{tab:generic}). The $K=16$ candidates are the best, according to Athena, of $200$ perturbations (standard deviation $0.1$) of its optimum. Four rules: Athena's choice ($B=0$); uniform; optimal computing budget allocation \citep{chen2000} (OCBA: $5$ games each, then rounds of $32$ games given in proportion to $(s_i/\hat d_i)^2$ for the others and $s_b\sqrt{\sum_i n_i^2/s_i^2}$ for the current best, $\hat d_i$ the estimated gap, $s_i$ the estimated standard deviation); successive halving (Definition~\ref{def:halving}). $B\in\{160,320,640,1280,2560\}$, $200$ repetitions.
+
+\emph{Expectation.} The gaps between candidates (guessed at $0.01$--$0.05$) are well below the standard deviation of one game, so with $B/K=20$ games ($\pm0.034$) the uniform rule picks almost at random among the top few; OCBA should reach the same $G^\star_{\mathcal C}$ with two to four times fewer games once $B\ge640$, and nothing at $B=160$. With $\nu=0$ Athena's own choice should be close to the best; with $\nu=0.05$ it should be worse.
+
+\emph{Result} (Figure~\ref{fig:alloc}). The gaps were smaller than guessed: the best candidate exceeds the fourth by $0.002$ ($\nu=0$) and $0.007$ ($\nu=0.05$) in median, $20$ to $70$ times below the noise of one game. With $\nu=0$, Athena's choice has $G^\star_{\mathcal C}=0.0020$ and no rule does better up to $B=2560$ ($0.003$--$0.004$). With $\nu=0.05$, Athena's choice has $0.0145$; every rule improves on it, and OCBA and successive halving reach at $B=1280$ ($0.0055$, $0.0054$) what the uniform rule reaches at $B=2560$ ($0.0057$). The probability of choosing exactly the best candidate stays below $0.4$.
+
+Partly as expected: the saving of the concentrating rules is a factor $2$, below the two to four expected. The final choice should be left to Athena when it is believed complete and given to the game, with a concentrating rule, when it is not; the trigger of step~4 (Experiment~\ref{exp:falsealarm}) tells the two cases apart. The bound on the probability of a choice more than $\varepsilon$ below the best, asked by Direction~1, is not derived.
 
 \begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{figures/alloc.png}
 \caption{Experiment~\ref{exp:alloc}. Allocating the games of the final choice among $16$ candidates proposed by Athena, black box ($D=6$, noise $0.15$ per game). Horizontal axis: games spent (log scale). Vertical axis: mean gap to the best candidate $G^\star_{\mathcal C}$ (reference $0$), over $200$ repetitions, with standard errors. Grey: uniform; blue: OCBA; orange: successive halving; dashed: Athena's own choice, with no game. \emph{Reading:} when Athena can match the game (left), spending games does not beat Athena's choice; when it cannot (right), the games help, and the concentrating rules need about half the games of the uniform one.}\label{fig:alloc}
