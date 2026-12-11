@@ -21,13 +21,13 @@
   - 4 méthodes : `local`, `cmaes`, `bo`, et `tree` (4 phases, états sauvés de 49 Mo).
 - Commande `/statut` avec le choix « Grosse fournée ». Le compte rendu de la fournée est dans `docs/fournees/2026-12-13_17h45.md`.
 
-**Tourne cette nuit** (lancé à 17 h 41, fin estimée vers 7 h 30–8 h 30)
+**Pilote à lancer une nuit** (arrêté le 13/12 à 18 h 20 à la demande de l'auteur, avant la fin de sa première phase ; rien n'en est gardé). Lancer avec `powershell -File tools/h2_bench_night.ps1` (13 à 14 h, HOI4 fermé). Ce qu'il fera :
 - L'arbre, puis l'optimisation bayésienne : 96 campagnes chacune, graine 0, puis 12 campagnes dans la copie cachée et 12 dans Athena.
 - Journaux : `output/h2bench/bench_tree_B96_s0.log` et `bench_bo_B96_s0.log`. Résultats : `bench_*_B96_s0.json`.
 - C'est un **pilote** : une seule graine, il sert à vérifier que tout marche à l'échelle réelle, pas à conclure.
 
 ## À faire en premier à la reprise
-1. **Lire le pilote de la nuit.**
+1. **Lancer puis lire le pilote** (`tools/h2_bench_night.ps1`, une nuit).
    - Les scores montent-ils au fil des lots ? Combien de capitulations ?
    - Quel écart entre le z de la copie cachée et celui d'Athena, sur les mêmes graines ? C'est l'erreur d'Athena.
    - L'arbre bat-il l'optimisation bayésienne sur cette graine ?
