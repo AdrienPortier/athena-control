@@ -37,6 +37,7 @@ STAR = {"nupos": {"industry.speed_civ": 1.25, "industry.speed_mil": 1.15, "indus
         "nupos3": {"industry.speed_civ": 1.25, "industry.speed_mil": 1.15, "industry.efficiency_gain": 3.0}}
 H = float(sys.argv[sys.argv.index("--h") + 1]) if "--h" in sys.argv else 0.2
 GAME_SEEDS = (2, 3, 4)
+AT = {kv.split("=")[0]: float(kv.split("=")[1]) for kv in sys.argv[sys.argv.index("--at") + 1].split(",")} if "--at" in sys.argv else {}   # point de linéarisation (H4d)
 SIM_SEEDS = tuple(int(x) for x in sys.argv[sys.argv.index("--sim-seeds") + 1].split(",")) if "--sim-seeds" in sys.argv else (1,)
 
 
@@ -97,12 +98,14 @@ def main():
     with Progress("h4_discover", "H4 découverte d'une dimension sur le moteur") as prog, Pool(12) as pool:
         G = Games(pool, end, os.path.join(out, "cache.json"), prog)
         prog.stage_name = "simulateur"
-        jobs = [(s, g, None) for s in strat for g in SIM_SEEDS] + [(s, g, {k: 1.0 + H}) for k in names for s in strat for g in SIM_SEEDS]
+        base = dict(AT) or None
+        bump = lambda k: {**AT, k: AT.get(k, 1.0) + H}
+        jobs = [(s, g, base) for s in strat for g in SIM_SEEDS] + [(s, g, bump(k)) for k in names for s in strat for g in SIM_SEEDS]
         flat = np.array(G.run(jobs))
         m_ = len(SIM_SEEDS)
         J0 = flat[:n * m_].reshape(n, m_).mean(1)
         Sens = ((flat[n * m_:].reshape(len(names), n, m_).mean(2) - J0) / H).T
-        res = dict(n=n, end=end, h=H, sim_seeds=list(SIM_SEEDS), names=names, J0=J0.tolist(), sens=Sens.tolist(), cases={})
+        res = dict(n=n, end=end, at=AT, h=H, sim_seeds=list(SIM_SEEDS), names=names, J0=J0.tolist(), sens=Sens.tolist(), cases={})
         cases = sys.argv[sys.argv.index("--cases") + 1].split(",") if "--cases" in sys.argv else ["nupos", "nu0"]
         for case, star in ((c, STAR[c]) for c in cases):
             prog.stage_name = "jeu " + case
