@@ -39,24 +39,24 @@ def evaluate(psi):
                 delta_rank=float(rank_discrepancy(jh, ja_many(audits, psi))))
 
 
-res = {"start (psi = 1)": evaluate(dict(a=1.0, b=1.0)), "value criterion": evaluate(run("value")), "rank criterion": evaluate(run("rank"))}
+res = {"start ($\\psi = 1$)": evaluate(dict(a=1.0, b=1.0)), "value criterion": evaluate(run("value")), "rank criterion": evaluate(run("rank"))}
 print("optimum du jeu : x* =", float(grid[int(np.argmax(jh_f(grid, STAR)))]), " vraies constantes", STAR, " decalage cache", OFFSET)
 for k, v in res.items():
     print(f"{k:16s} psi=({v['psi']['a']:.2f},{v['psi']['b']:.2f})  delta={v['delta']:.3f}  delta_rank={v['delta_rank']:.3f}  x choisi={v['xhat']:.2f}  regret={v['regret']:.4f}")
 
 fig, ax = plt.subplots(1, 3, figsize=(14, 4.6))
-cols = {"start (psi = 1)": "#7f8c8d", "value criterion": "#c0392b", "rank criterion": "#2471a3"}
+cols = {"start ($\\psi = 1$)": "#7f8c8d", "value criterion": "#c0392b", "rank criterion": "#2471a3"}
 xx = np.linspace(0, 1, 200)
 for k, v in res.items():
     ax[0].plot(xx, ja_f(xx, v["psi"]), color=cols[k], label=f"Athena, {k}")
     ax[1].scatter(jh, ja_many(audits, v["psi"]), color=cols[k], s=26, label=k)
 ax[0].plot(xx, jh_f(xx, STAR), "k", lw=2, label="the game (reference)")
-ax[0].set_xlabel("policy parameter x"); ax[0].set_ylabel("score"); ax[0].set_title("Scores as functions of the policy\n(black = the game; the target)"); ax[0].legend(fontsize=7); ax[0].grid(alpha=.3)
-ax[1].set_xlabel("value in the game of an audited policy"); ax[1].set_ylabel("value predicted by Athena")
-ax[1].set_title("Ranking preserved?\n(a rising cloud = same ranking as the game)"); ax[1].legend(fontsize=7); ax[1].grid(alpha=.3)
+ax[0].set_xlabel("strategy parameter $x$"); ax[0].set_ylabel("value"); ax[0].set_title("(a) Values as functions of the strategy\n(black: the game, the target)", fontsize=10); ax[0].legend(fontsize=7); ax[0].grid(alpha=.3)
+ax[1].set_xlabel("value in the game of an audited strategy"); ax[1].set_ylabel("value predicted by Athena")
+ax[1].set_title("(b) Is the ranking preserved?\n(a rising cloud: same ranking as the game)", fontsize=10); ax[1].legend(fontsize=7); ax[1].grid(alpha=.3)
 ks = list(res); ax[2].bar(range(3), [res[k]["regret"] for k in ks], color=[cols[k] for k in ks])
 for i, k in enumerate(ks): ax[2].text(i, res[k]["regret"] + 0.0005, f"{res[k]['regret']:.4f}", ha="center", fontsize=8)
-ax[2].axhline(0, color="k", lw=.8); ax[2].text(2.45, 0.004, "0 = optimal policy found", ha="right", fontsize=7)
-ax[2].set_xticks(range(3)); ax[2].set_xticklabels(["no calibration", "value\ncriterion", "rank\ncriterion"]); ax[2].set_ylabel("gap to the optimum G*"); ax[2].set_title("Loss in the game of the policy Athena picks\n(gap to the optimum = best game value - game value of the pick)")
-fig.text(0.5, 0.005, "Athena is off by a constant level (-0.25) that no constant can correct. The value criterion tries to cancel the residuals and distorts the constants; the rank criterion ignores the level." + chr(10) + "delta_rank = half the largest ranking inversion between Athena and the game on the audits.", ha="center", fontsize=7)
+ax[2].axhline(0, color="k", lw=.8); ax[2].text(2.45, 0.004, "0: optimal strategy found", ha="right", fontsize=7)
+ax[2].set_xticks(range(3)); ax[2].set_xticklabels(["no calibration", "value\ncriterion", "rank\ncriterion"]); ax[2].set_ylabel("gap to the optimum $G^\\star$"); ax[2].set_title("(c) Value lost in the game\nby the strategy Athena picks", fontsize=10)
+fig.text(0.5, 0.005, "Athena is off by a constant level (-0.25) that no constant can correct. The value criterion tries to cancel the residuals and distorts the constants; the rank criterion ignores the level." + chr(10) + "$\\delta_{\\mathrm{rank}}$: half the largest ranking inversion between Athena and the game on the audits.", ha="center", fontsize=7)
 plt.tight_layout(rect=(0, 0.07, 1, 1)); os.makedirs("docs/figures", exist_ok=True); plt.savefig("docs/figures/rank_example.png", dpi=125)
