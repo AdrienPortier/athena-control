@@ -1,0 +1,34 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[thick, black!70] (0,0) rectangle (8,4.8);
+\node[lb, anchor=south west, fill=none] at (0,4.85) {the strategy space $\Pi_j$ (two of its coordinates)};
+% Athena's landscape
+\foreach \r/\c in {2.1/6,1.5/10,0.95/16,0.45/24}
+  \fill[blue!\c] (5.6,3.2) ellipse ({\r*1.25} and {\r*0.8});
+\node[lb, fill=none, text=blue!60!black] at (5.6,4.55) {$\JA$ high here};
+% random pool
+\foreach \x/\y in {0.5/0.6,1.4/2.1,0.8/3.9,2.4/0.9,3.1/3.6,2.9/2.3,4.2/0.5,1.9/4.3,0.4/2.6,7.4/0.7,6.6/1.2,3.7/4.4,7.6/4.3,2.0/1.5}
+  \fill[black!35] (\x,\y) circle (0.06);
+% Athena's candidates
+\foreach \x/\y in {5.3/3.0,5.9/3.4,5.5/3.6,6.1/2.9,4.9/3.3}
+  \fill[blue!65!black] (\x,\y) circle (0.08);
+% audited
+\foreach \x/\y in {5.6/3.1,5.0/2.7,6.3/3.6,4.4/3.9,1.3/1.0}
+  \fill[black] ($(\x,\y)+(-0.09,-0.09)$) rectangle ++(0.18,0.18);
+% chosen explorers
+\draw[orange!85!black, very thick] (1.4,3.9) circle (0.17) node[lb, anchor=east, xshift=-6pt, text=orange!50!black] {explorer};
+\draw[orange!85!black, densely dashed] (1.4,3.9) -- node[lb, fill=none, above, sloped]{distance} (4.33,3.9);
+\draw[orange!85!black, very thick] (6.6,1.2) circle (0.17);
+\draw[orange!85!black, densely dashed] (6.6,1.2) -- (5.07,2.62);
+% exploit region
+\fill[red!20] (7.1,0.15) rectangle (7.8,0.55); \draw[red!60!black] (7.1,0.15) rectangle (7.8,0.55);
+\node[lb, anchor=east, text=red!50!black] at (7.05,0.32) {$E$: an exploit Athena misses};
+% legend
+\begin{scope}[shift={(8.5,4.3)}]
+\fill[black] (-0.09,-0.09) rectangle (0.09,0.09); \node[lb, anchor=west, fill=none] at (0.2,0) {audited};
+\fill[blue!65!black] (0,-0.45) circle (0.08); \node[lb, anchor=west, fill=none] at (0.2,-0.45) {Athena's candidates};
+\fill[black!35] (0,-0.9) circle (0.06); \node[lb, anchor=west, fill=none] at (0.2,-0.9) {random strategies};
+\draw[orange!85!black, very thick] (0,-1.35) circle (0.13); \node[lb, anchor=west, fill=none] at (0.2,-1.35) {explorers};
+\end{scope}
+\node[au, text width=4.9cm, anchor=north west] at (0,-0.25) {each explorer maximizes its value in Athena (rescaled to $[0,1]$) plus its distance to the strategies already audited};
+\node[bx, text width=4.9cm, anchor=north west, draw=red!60!black, fill=red!4] at (5.75,-0.25) {a draw with density $\ge c$ misses $E$ during $k$ iterations with probability at most $(1-c\,\mu(E))^k$};
+\end{tikzpicture}

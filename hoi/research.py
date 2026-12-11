@@ -9,6 +9,7 @@ from clausewitz import items, get, values
 from .arsenal import num, numbers
 from .modifiers import total
 from .script import Ctx, check, value, weight
+from .identity_cache import cached
 
 ASSUMPTIONS = [
     "durée = research_cost x BASE_TECH_COST jours, divisée par 1 + bonus de vitesse ; avance sur l'année : "
@@ -36,10 +37,7 @@ class Tree:
 
 
 def tree(c):
-    found = _TREE.get(id(c))
-    if found is None:
-        found = _TREE[id(c)] = Tree(c)
-    return found
+    return cached(_TREE, c, lambda: Tree(c))
 
 
 def available(w, country):

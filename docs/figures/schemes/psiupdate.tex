@@ -1,0 +1,21 @@
+\begin{tikzpicture}[x=1cm,y=1.6cm]
+\def\L(#1){(0.5+0.06*((#1)-7)^2+0.07*sin(deg(3*(#1))))}
+\fill[blue!7] (1.2,0) rectangle (4.8,3.35);
+\draw[blue!60!black, thick, {Bracket[]}-{Bracket[]}] (1.2,0.18) -- node[lb, fill=blue!7]{trust region $\|\psi-x_0\|_\infty\le\rho$} (4.8,0.18);
+\draw[-{Stealth}, thick] (0,0) -- (10.3,0) node[right, font=\scriptsize] {$\psi$};
+\draw[-{Stealth}, thick] (0,0) -- (0,3.4) node[above, font=\scriptsize] {criterion};
+\draw[very thick, black!80, domain=0.4:10, samples=120, smooth] plot (\x,{\L(\x)});
+\node[lb, anchor=west, fill=none] at (6.6,1.15) {true criterion: each point a campaign of Athena};
+% model fitted at x0, x0 +- h
+\draw[dashed, very thick, orange!85!black, domain=1.2:4.8, samples=40] plot (\x,{1.46-0.55*(\x-3)+0.06*(\x-3)^2});
+\foreach \x in {2.1,3,3.9}{\fill[orange!85!black] (\x,{\L(\x)}) circle (0.08);}
+\draw (3,-0.07) -- (3,0.07); \node[font=\footnotesize, below] at (3,0) {$x_0$};
+\node[font=\footnotesize, below] at (2.1,0) {$x_0-h$}; \node[font=\footnotesize, below] at (3.9,0) {$x_0+h$};
+\draw[densely dotted, black!60] (0,{\L(3)}) -- (10,{\L(3)}) node[lb, right]{criterion at $x_0$};
+\node[lb, anchor=south, text=orange!50!black, text width=3.4cm, align=center] at (2.4,2.35) {model from the affine fits at $2|\mathcal J|+1$ points};
+% minimizer at the border and true check
+\fill[green!50!black] (4.8,{1.46-0.55*1.8+0.06*1.8^2}) circle (0.08);
+\draw[ar, green!40!black] (4.8,{1.46-0.55*1.8+0.06*1.8^2}) -- (4.8,{\L(4.8)-0.05});
+\fill[green!50!black] (4.8,{\L(4.8)}) circle (0.09);
+\node[ob, text width=4.6cm, anchor=west] at (5.4,2.75) {$x$, the model's minimizer, is \textbf{re-simulated}: if the true criterion is below its value at $x_0$, $\hat\psi_{k+1}=x$; otherwise $\rho\gets\rho/2$ and again};
+\end{tikzpicture}

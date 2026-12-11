@@ -8,6 +8,7 @@ import os
 from clausewitz import items, get, values
 
 from .content import each, named
+from .identity_cache import cached
 
 STATS = ("soft_attack", "hard_attack", "defense", "breakthrough", "armor_value", "ap_attack",
          "hardness", "reliability", "air_attack", "maximum_speed", "fuel_consumption")
@@ -214,7 +215,4 @@ _ARSENAL = {}
 
 
 def arsenal(c):
-    found = _ARSENAL.get(id(c))
-    if found is None:
-        found = _ARSENAL[id(c)] = Arsenal(c)
-    return found
+    return cached(_ARSENAL, c, lambda: Arsenal(c))

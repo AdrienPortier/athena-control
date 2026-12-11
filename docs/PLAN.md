@@ -119,16 +119,23 @@ Consignes de l'auteur du 12/12, toutes prises en compte ici :
 - [ ] Parties II à VII, annexes, jeu de référence : supprimer les 30 `\paragraph{}` restants et les tics (règle 7 ter).
 - [ ] `paper_check` : refuser `\paragraph{` et `\emph{Mot.}` en début de ligne.
 
-### H2. Méthodes de recherche pour HOI (jeu de référence, runs longs permis)
-- [ ] Ajouter un raffinement local à budget égal :
-  - entropie croisée itérée dans l'entonnoir ;
-  - raffinement du chemin retenu dans l'arbre (enfants tirés dans une région de confiance autour du parent, comme le dit la définition) ;
-  - mélange avec duel final.
-- [ ] Méthodes venues de l'apprentissage automatique, ajoutées à la comparaison (question de l'auteur, 12/12) :
-  - **CMA-ES** sur les choix continus, avec les combinaisons discrètes traitées en bandit par demi-réductions successives (successive halving) : la référence des boîtes noires bruitées en dimension 10–100 ;
-  - **arbre à fonction de valeur apprise**, à la manière d'AlphaZero : une régression (boosting d'arbres, scikit-learn) apprise sur les parties d'Athena prédit le score final depuis l'état à mi-partie ; elle remplace la fin par défaut, qui est la faiblesse de l'arbre ;
-  - **optimisation bayésienne** (TPE ou processus gaussien) pour les petits budgets, utile sur HOI où une campagne coûte 100 s.
-- [ ] Relancer la comparaison (budgets de 10⁴ à 3·10⁶ périodes, 20 graines, Athena par défaut et calibré). Prédiction écrite avant.
+### H2. Méthodes de recherche : toutes comparées sur le moteur répliqué
+Banc de la comparaison (consigne du 12/12) : **le moteur de jeu répliqué**, c'est-à-dire la copie cachée du moteur d'Athena qui joue la boîte noire. Le jeu de référence ne sert qu'aux essais rapides et à l'exploit (VI.6). Toutes les méthodes reçoivent le même budget en campagnes simulées et le même compteur de coût.
+
+#### H2a. Méthodes du papier (Partie IV)
+- [ ] Entonnoir multi-fidélité, avec entropie croisée itérée (raffinement local).
+- [ ] Arbre évalué par rollouts, avec raffinement du chemin retenu (enfants tirés dans une région de confiance autour du parent, comme le dit la définition).
+- [ ] Mélange des deux, avec duel final.
+- [ ] Recherche à plat (témoin) ; oracle (étalon, hors concours).
+
+#### H2b. Méthodes inspirées de l'apprentissage automatique (à part, nouvelles)
+Ajoutées sur la question de l'auteur (12/12). Elles forment un groupe distinct, dans le code (`tools/search_ml.py`), dans les figures (couleur à part) et dans le papier (une sous-section à part de la Partie IV).
+- [ ] **CMA-ES** sur les choix continus, les combinaisons discrètes traitées en bandit par demi-réductions successives (successive halving). Référence des boîtes noires bruitées en dimension 10–100.
+- [ ] **Arbre à fonction de valeur apprise**, à la manière d'AlphaZero : une régression (boosting d'arbres, scikit-learn) apprise sur les parties d'Athena prédit le score final depuis l'état à mi-partie, à la place de la fin par défaut.
+- [ ] **Optimisation bayésienne** (TPE ou processus gaussien) pour les petits budgets.
+
+#### H2c. Comparaison et choix
+- [ ] Comparaison de toutes les méthodes (H2a + H2b) sur le moteur répliqué : budgets croissants, 20 graines, moteur par défaut et calibré ; G* contre l'optimum connu de la copie cachée. Prédiction écrite avant.
 - [ ] Choisir la méthode par défaut. La section « Choosing a search method » et la ligne 3 de la Procédure « double loop » disent laquelle, avec le résultat qui la justifie.
 
 ### H3. Partie VI refaite en comparaisons de méthodes (jeu de référence)
@@ -149,15 +156,15 @@ Chaque expérience compare les variantes qu'offre le papier, à budget de jeux �
 - [ ] VI.7 Croissance de la stratégie : classement par Γ_A contre ordre fixe, avec et sans ε. Reprend l'exp. 5.
 
 ### H4. Côté HOI
-- [ ] Sur la copie cachée du vrai moteur (H2/H4), refaire les comparaisons qui coûtent cher en vrai :
-  - recherche (entonnoir, arbre, mélange) au coût d'une campagne de 100 s ;
+**Règle de lancement (12/12)** : HOI4 tourne **seul** sur la machine (aucun autre run, aucune suite de tests), de préférence **la nuit**, par `game_guard` sur le bureau caché.
+- [ ] Sur la copie cachée du vrai moteur, refaire les comparaisons qui coûtent cher en vrai (la recherche est en H2c) :
   - critères de calibration ;
   - déclencheur de la découverte (R ou score) ;
   - exploit planté dans la copie cachée (une combinaison de choix rare qui paie beaucoup), et quelle méthode le trouve le plus vite.
 - [ ] Mesurer le bruit d'une partie σ_H dans le vrai jeu : 20 lancements silencieux, jeu fixé, fin 1937 puis 1939. Il faut σ_H pour l'alarme et les certificats.
 - [ ] Niveau 0 : réparer l'état initial (6 compteurs sur 42 au-dessus de 1 %).
 - [ ] `tools/hoi_loop.py` : la double boucle sur HOI avec les méthodes retenues, audits par `run_hoi4_telemetry` (bureau caché, garde-fous). Essai à sec contre la copie cachée, puis une première itération réelle.
-- [ ] Test de rejeu en guerre instable sous charge (un des quatre rejeux diverge, au hasard) : trouver l'état global en cause.
+- [x] Rejeu en guerre instable dans la suite complète : cause trouvée. Onze caches de module étaient indexés par `id(objet)` ; un monde construit après la libération d'un autre pouvait reprendre son adresse et recevoir ses doctrines, son arsenal, ses tactiques… Remplacés par `hoi/identity_cache.py` (référence faible, entrée détruite avec l'objet), plus le cache des statistiques de division (`war.py`), où un gabarit modifié pouvait reprendre l'adresse de l'ancien. Test `tests/test_identity_cache.py`.
 
 ### H5. Papier
 - [ ] Table des matières avant/après montrée à l'auteur, puis la Partie VI réécrite selon H3, et les Parties IV et V selon H2 et H4.

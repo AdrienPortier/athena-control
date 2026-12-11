@@ -8,6 +8,7 @@ import math
 from clausewitz import items, get, values
 
 from .content import each
+from .identity_cache import cached
 
 ASSUMPTIONS = [
     "généraux : le jeu confie chaque armée à un chef choisi par le joueur ou l'IA ; le simulateur prend la "
@@ -56,10 +57,7 @@ _CACHE = {}
 
 
 def generals(c):
-    found = _CACHE.get(id(c))
-    if found is None:
-        found = _CACHE[id(c)] = Generals(c)
-    return found
+    return cached(_CACHE, c, lambda: Generals(c))
 
 
 def team(w, country):

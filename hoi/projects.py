@@ -28,6 +28,7 @@ from . import characters as C
 from .arsenal import arsenal, num
 from .content import each
 from .script import Ctx, check, run, weight
+from .identity_cache import cached
 
 ASSUMPTIONS = [
     "projet : un projet démarre sur une installation libre (bâtiment `<spécialisation>_facility` d'un état possédé et "
@@ -102,10 +103,7 @@ _CACHE = {}
 
 # ------------------------------------------------------------------ what the files say
 def _cached(key, c, build):
-    found = _CACHE.get((key, id(c)))
-    if found is None:
-        found = _CACHE[(key, id(c))] = build()
-    return found
+    return cached(_CACHE, c, build, key)
 
 
 def _flatten(block, prefix, out):

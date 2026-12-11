@@ -82,7 +82,12 @@ On the reference game $\JA$ is a formula and the fit is a direct least-squares p
 \EndLoop
 \end{algorithmic}
 \end{procedure}
-\noindent The values used are $h=0.15$ and $\rho=2h$: large enough for the change of $\JA$ to dominate the noise, small enough for the affine model to hold, and the step goes one design step beyond the points where the model was fitted, no further. The affine model saves simulations, about $|\mathcal A_k|(2|\mathcal J|+1)$ campaigns per step; it is not an assumption of the theorems, which concern the minimizer of the true residuals.
+\noindent The values used are $h=0.15$ and $\rho=2h$: large enough for the change of $\JA$ to dominate the noise, small enough for the affine model to hold, and the step goes one design step beyond the points where the model was fitted, no further. The affine model saves simulations, about $|\mathcal A_k|(2|\mathcal J|+1)$ campaigns per step; it is not an assumption of the theorems, which concern the minimizer of the true residuals. Figure~\ref{fig:psiupdate} draws one step for a single constant.
+\begin{figure}[htbp]\centering
+\resizebox{\textwidth}{!}{\input{figures/schemes/psiupdate}}
+\caption{One step of Procedure~\ref{proc:psiupdate}, drawn for one constant. The criterion (solid) is known only through campaigns of Athena. Its model (dashed) comes from the affine fits of every audit at $x_0$ and $x_0\pm h$; the minimizer $x$ of the model in the trust region is accepted only if a true re-simulation puts the criterion below its value at $x_0$ (dotted); otherwise the radius $\rho$ is halved and the step is solved again.}\label{fig:psiupdate}
+\end{figure}
+
 
 
 \section{Convergence of the calibrated simulator and near-optimality}\label{sec:conv}
@@ -203,7 +208,12 @@ and declares that something is missing when $R_k>1+2\sqrt{2/N}$ at two consecuti
 If $\mathcal J\subset\mathcal J'$, the best fit on $\mathcal J'$ is never worse on the audits used to fit it than the best fit on $\mathcal J$.
 \end{proposition}
 \stmtlinks{prop:nest}
-\noindent So the error on the fitted audits cannot tell a useful constant from a useless one; the error on held-out audits can. Freeing a useful constant lowers $\nu$ and with it the floor $2\nu$ of Theorem~\ref{thm:conv}. When no constant helps, the mechanism must be written into Athena's code: the test says \emph{that} something is missing, the code review says \emph{what}.
+\noindent So the error on the fitted audits cannot tell a useful constant from a useless one; the error on held-out audits can. Figure~\ref{fig:enggrowth} shows the three stages: the residuals, the alarm, and the held-out test. Freeing a useful constant lowers $\nu$ and with it the floor $2\nu$ of Theorem~\ref{thm:conv}. When no constant helps, the mechanism must be written into Athena's code: the test says \emph{that} something is missing, the code review says \emph{what}.
+\begin{figure}[htbp]\centering
+\resizebox{\textwidth}{!}{\input{figures/schemes/enggrowth}}
+\caption{Growth of the engine (Procedure~\ref{proc:enggrowth}). (a) When a mechanism is missing, the fitted residuals stay outside the noise of an audit, $\pm\sigma_{\mathrm H}/\sqrt n$. (b) The alarm $R_k$ is their mean square divided by $\sigma_{\mathrm H}^2/n$; it is near $1$ when Athena reproduces the game, and fires when it exceeds $1+2\sqrt{2/N}$ at two consecutive iterations. (c) Each frozen constant is freed in turn and judged on audits not used to fit it; the best, $j^\ast$, is kept only if its held-out error is below that of the current engine, $e_0$, by more than two standard errors.}\label{fig:enggrowth}
+\end{figure}
+
 
 
 
@@ -242,7 +252,12 @@ Linearize $\JA$ around the current fit. Then freeing $\psi_g$ lowers the sum of 
 Let $\mathcal G$ be finite, $\mathcal L_0$ the held-out error of the base engine, and suppose every accepted extension lowers the held-out error by at least $\mu>0$. Then the number of dimensions $n_k$ is non-decreasing and at most $n+\min(|\mathcal G|,\mathcal L_0/\mu)$, so it is constant after finitely many alarms. From then on, at every alarm, the extensions that the score ranks first fail the held-out test: the next iteration does not improve the engine by any dimension it tries.
 \end{proposition}
 \stmtlinks{prop:dimconv}
-\noindent This is the stopping point the engine branch is after: the number of dimensions is adequate when one more does not help on games not used to fit. Two cases escape it: two extensions that help only together, and a mechanism outside the grammar. Both leave $R_k$ above its threshold with no extension passing, and both are handled by growing the grammar.
+\noindent This is the stopping point the engine branch is after: the number of dimensions is adequate when one more does not help on games not used to fit. Two cases escape it: two extensions that help only together, and a mechanism outside the grammar. Both leave $R_k$ above its threshold with no extension passing, and both are handled by growing the grammar. Figure~\ref{fig:discover} draws the ranking and the choice of the audits.
+\begin{figure}[htbp]\centering
+\resizebox{\textwidth}{!}{\input{figures/schemes/discover}}
+\caption{Discovering a dimension (Procedure~\ref{proc:discover}). (a) Every extension of the grammar, an operator applied to a sub-process with a feature of the state, receives a score $T_g$, the drop of the fitted error it would bring (Proposition~\ref{prop:score}), computed without any game. (b) Athena extended by each of the $M$ best is fitted; the next audits go to the strategies on which these models and the current engine (black) disagree most, so that the game tells them apart, and the best is added only if it passes the held-out test of Figure~\ref{fig:enggrowth}\,(c).}\label{fig:discover}
+\end{figure}
+
 
 \paragraph{Growing the grammar.} A grammar is itself a chain of nested spaces, $\mathcal G_1\subset\mathcal G_2\subset\cdots$, where $\mathcal G_d$ holds the extensions of complexity at most $d$. $\mathcal G_1$ applies one operator to one sub-process with one feature (Definition~\ref{def:grammar}). $\mathcal G_2$ adds products of two features, operators restricted to one kind of unit or one period, delays of two periods, and pairs of extensions freed together, which is what catches two mechanisms that help only jointly; and so on. The features are the state variables that both boxes expose; on \emph{Hearts of Iron IV}, those the game writes to its logs. The grammar grows by the same rule as everything else: when the alarm persists and no extension of $\mathcal G_d$ passes, the loop moves to $\mathcal G_{d+1}$. The price is paid in the ranking only: under the null, the largest of $|\mathcal G_d|$ scores grows like $2\ln|\mathcal G_d|$, so the bar a candidate must clear rises slowly with the size of the grammar, as the margin of Proposition~\ref{prop:union} does with the number of candidates, and the held-out test still decides. When even the largest grammar one is willing to search fails, the alarm hands over to the code: on the same strategies, the trajectories of the game and of Athena show at which period and in which quantity they part, which says where to write. Experiment~\ref{exp:extension} runs Procedure~\ref{proc:discover} on the reference game, where the four missing mechanisms are known.
 
@@ -272,6 +287,12 @@ Let there be finitely many groups and frozen constants.
 (iii) \emph{Monotonicity}: with the same probability, the value of the incumbent increases by more than $\varepsilon$ at every accepted expansion.
 \end{theorem}
 \stmtlinks{thm:growth}
+\noindent Figure~\ref{fig:stratgrowth} draws the three steps of Procedure~\ref{proc:growth}.
+\begin{figure}[htbp]\centering
+\resizebox{\textwidth}{!}{\input{figures/schemes/stratgrowth}}
+\caption{Growth of the strategy space (Procedure~\ref{proc:growth}). (a) The admissible groups of choices are ranked by their gain in Athena $\Gamma_{\mathrm A}$, without any game. (b) Athena's best strategy $\theta'$ in the larger space is played against the incumbent $\theta$ on common seeds. (c) The group is kept only if the lower end of the one-sided interval for the gain in the game exceeds $\varepsilon$ (Theorem~\ref{thm:growth}); a gain of $0$ is rejected however many games are played.}\label{fig:stratgrowth}
+\end{figure}
+
 
 \subsection{Original and exploiting strategies}\label{sec:original}
 Nothing in the method pulls the answer towards the way the game is usually played. Four features make it return strategies that no one prescribed. The choices are generated from the menus, so the space contains everything the game offers, including what players rarely try, and the historical play is only the default of each group. The search maximizes $\JA$ with no term for familiarity. The explorers of step~2 send audits far from what has already been played. And the objective $\omega$ is the player's, so another objective gives another strategy. An original strategy is therefore not an aim of the method but what it returns whenever the optimum is not the usual play.
@@ -281,7 +302,12 @@ An \emph{exploit} is a strategy whose value comes from a rule used in a way its 
 Suppose that at every iteration one explorer is drawn, independently of the past, from a distribution with density at least $c>0$ on $\Pi_j$ with respect to a reference measure $\mu$. Let $E\subset\Pi_j$ with $\mu(E)>0$. Then the probability that no audit falls in $E$ during $k$ iterations is at most $(1-c\,\mu(E))^k$. If moreover $\JH$ exceeds Athena's prediction by at least $\Delta$ on $E$, the first audit in $E$ has a residual above $\Delta-t$ with probability at least $1-\gamma$, which raises $R_k$ and feeds the calibration and the growth of the engine.
 \end{proposition}
 \stmtlinks{prop:reach}
-\noindent The bound is slow for small regions: an exploit that fills a fraction $10^{-3}$ of the space is hit with probability $0.95$ by random audits alone only after about $3000$ iterations. This is why the fidelity of the white box matters more than exploration: what Athena models, the search finds without luck; what it does not model, the audits find only by chance, and then the engine must grow to keep it. On the reference game the explorers are chosen by value plus distance in a pool of random strategies, which spreads the audits but is not the independent draw that the proposition needs; one such draw per iteration costs one audit. The reference game has no planted exploit; a test with one is a direction (Section~\ref{sec:directions}).
+\noindent The bound is slow for small regions: an exploit that fills a fraction $10^{-3}$ of the space is hit with probability $0.95$ by random audits alone only after about $3000$ iterations. This is why the fidelity of the white box matters more than exploration: what Athena models, the search finds without luck; what it does not model, the audits find only by chance, and then the engine must grow to keep it. On the reference game the explorers are chosen by value plus distance in a pool of random strategies, which spreads the audits but is not the independent draw that the proposition needs; one such draw per iteration costs one audit. The reference game has no planted exploit; a test with one is a direction (Section~\ref{sec:directions}). Figure~\ref{fig:explorers} draws how the explorers are chosen and why a small region is hard to hit.
+\begin{figure}[htbp]\centering
+\input{figures/schemes/explorers}
+\caption{The explorers of line~4 of Procedure~\ref{proc:loops}. Athena's candidates (blue) gather where $\JA$ is high, and so do the audits (squares). An explorer is a candidate or a random strategy chosen for its value in Athena plus its distance to the audits, so that the audits spread out. A region $E$ where the game pays more than Athena predicts, for instance an exploit of a mechanism Athena lacks, is found only when an audit falls in it; the bound is that of Proposition~\ref{prop:reach}.}\label{fig:explorers}
+\end{figure}
+
 
 \paragraph{One method for both spaces.} Table~\ref{tab:samemethod} sums up the section: the two spaces grow by the same steps, and differ only in what is asked of a candidate, to explain the games better for the engine, to win more of them for the strategy.
 \begin{table}[htbp]\centering\small

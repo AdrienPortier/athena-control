@@ -8,6 +8,7 @@ simulator takes the expectation over both draws instead of drawing.
 from clausewitz import items, get
 
 from .content import each
+from .identity_cache import cached
 
 ASSUMPTIONS = [
     "tactiques : la valeur attendue des deux tirages remplace le tirage (12 h entre deux changements) ; une "
@@ -38,16 +39,17 @@ _CACHE = {}
 
 
 def tactics(c):
-    found = _CACHE.get(id(c))
-    if found is None:
-        found = {}
-        for _, root in each("common", "combat_tactics.txt"):
-            for name, body in items(root):
-                if name.startswith("tactic_") and isinstance(body, list):
-                    t = Tactic(name, body)
-                    if not t.phase_change and not t.shown_in_phase:
-                        found[name] = t
-        _CACHE[id(c)] = found
+    return cached(_CACHE, c, _read_tactics)
+
+
+def _read_tactics():
+    found = {}
+    for _, root in each("common", "combat_tactics.txt"):
+        for name, body in items(root):
+            if name.startswith("tactic_") and isinstance(body, list):
+                t = Tactic(name, body)
+                if not t.phase_change and not t.shown_in_phase:
+                    found[name] = t
     return found
 
 

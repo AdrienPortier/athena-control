@@ -14,6 +14,7 @@ from . import doctrine
 from .arsenal import arsenal
 from .content import each
 from .doctrine import NOT_EFFECTS, _first
+from .identity_cache import cached
 
 ASSUMPTIONS = [
     "doctrine navale : l'expérience navale (country.xp['navy']) vient de hoi/navy.py ; la maîtrise d'une piste "
@@ -94,10 +95,7 @@ _CACHE = {}
 
 def doctrines(c):
     """Cached naval doctrine definitions for Content `c`."""
-    found = _CACHE.get(id(c))
-    if found is None:
-        found = _CACHE[id(c)] = Doctrines(c)
-    return found
+    return cached(_CACHE, c, lambda: Doctrines(c))
 
 
 def state(country):

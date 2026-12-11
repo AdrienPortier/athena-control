@@ -301,7 +301,8 @@ class Theatre:
         obsolete = sum(1 for v in country.variants.values() if not v.get("obsolete"))
         key = (country.tag, name, id(template), country.doctrine["rev"], len(country.techs),
                len(country.variants), obsolete, len(country.licenses), len(country.equipment_bonuses))
-        found = self._stats.get(key)
+        hit = self._stats.get(key)              # the template is kept with its stats: an edited
+        found = hit[1] if isinstance(hit, tuple) and hit[0] is template else None   # template may reuse the id
         if found is None:
             designs = designs_for(self.w, country, template)
             doctrines = doctrine.effects(self.w, country)
@@ -314,7 +315,7 @@ class Theatre:
                          manpower=template["manpower"], need=template["need"],
                          weight=sum(float(get(arsenal(self.w.c).units.get(n, []), "weight", 0) or 0)
                                     for n in template["battalions"] + template["support"]))
-            self._stats[key] = found
+            self._stats[key] = (template, found)
         return found
 
     def team(self, tag):

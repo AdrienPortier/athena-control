@@ -8,6 +8,7 @@ from collections import Counter
 from clausewitz import items, get, values
 
 from .content import each
+from .identity_cache import cached
 
 ASSUMPTIONS = [
     "occupation : un état est occupé quand son contrôleur est en guerre avec son propriétaire ou que celui-ci a "
@@ -69,10 +70,7 @@ _CACHE = {}
 
 
 def rules(c):
-    found = _CACHE.get(id(c))
-    if found is None:
-        found = _CACHE[id(c)] = Rules(c)
-    return found
+    return cached(_CACHE, c, lambda: Rules(c))
 
 
 def law_of(w, tag):

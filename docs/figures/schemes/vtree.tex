@@ -1,0 +1,26 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+\begin{scope}
+\draw[-{Stealth}, thick] (-0.3,-2.6) -- (8.6,-2.6) node[right, font=\scriptsize] {time};
+\foreach \x/\l in {0/t_0, 3.0/t_1, 6.0/t_2, 8.0/T}{\draw (\x,-2.5)--(\x,-2.7) node[below, font=\footnotesize]{$\l$};}
+\node[circle, draw, thick, fill=gray!20, minimum size=0.5cm, inner sep=0] (r) at (0,0) {};
+\foreach \i/\y in {1/1.6,2/0.8,3/0,4/-0.8,5/-1.6}{
+  \node[circle, draw, thick, minimum size=0.45cm, inner sep=0] (a\i) at (3.0,\y) {};
+  \draw[ar] (r)--(a\i);}
+\foreach \i/\v in {1/0.61,2/0.44,3/0.72,4/0.38,5/0.55}
+  \node[lb, anchor=west, fill=violet!8, draw=violet!60!black, rounded corners=2pt] at (3.35,{2.4-0.8*\i}) {$g_1(\phi(s_1))=\v$};
+\foreach \i in {3,1}{\node[circle, draw=green!50!black, fill=green!25, very thick, minimum size=0.45cm, inner sep=0] at (a\i) {};}
+\draw[dashed, black!45] (6.0,-1.6) -- (8.0,-1.3); \draw[dashed, black!45] (6.0,-1.6) -- (8.0,-1.9);
+\node[lb, fill=none, anchor=west] at (4.6,-2.2) {a few nodes: $R$ rollouts to $T$, to check};
+\node[gr, text width=2.9cm] (reg) at (7.7,0.7) {regression $g_k$ (boosted trees) on all pairs $(\phi(s_k),Z)$ of Athena's games};
+\draw[da, violet!70!black] (reg.west) -- (6.0,0.4);
+\end{scope}
+% calibration of the learned value
+\begin{scope}[shift={(10.3,-2.2)}]
+\draw[-{Stealth}] (0,0) -- (3.4,0) node[right, font=\scriptsize]{predicted};
+\draw[-{Stealth}] (0,0) -- (0,3.4) node[above, font=\scriptsize]{score at $T$};
+\draw[densely dotted] (0,0) -- (3.2,3.2);
+\foreach \x/\y in {0.4/0.6,0.7/0.5,1.0/1.3,1.3/1.0,1.6/1.9,1.9/1.6,2.2/2.5,2.5/2.1,2.8/2.9,1.2/1.5,2.0/2.2}
+  \fill[violet!70!black] (\x,\y) circle (0.06);
+\node[lb, fill=none, text width=3.4cm, align=center] at (1.7,-0.75) {error of $g_k$ on the nodes that were rolled out};
+\end{scope}
+\end{tikzpicture}

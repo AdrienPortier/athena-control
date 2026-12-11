@@ -10,6 +10,7 @@ from collections import Counter
 from clausewitz import items, get, values
 
 from .content import each
+from .identity_cache import cached
 
 ASSUMPTIONS = [
     "doctrine : l'expérience de l'armée vient de l'entraînement (0,4 par jour pour 20 divisions ou plus, "
@@ -117,10 +118,7 @@ _CACHE = {}
 
 
 def doctrines(c):
-    found = _CACHE.get(id(c))
-    if found is None:
-        found = _CACHE[id(c)] = Doctrines(c)
-    return found
+    return cached(_CACHE, c, lambda: Doctrines(c))
 
 
 def fresh():

@@ -2,16 +2,17 @@
 from clausewitz import items, get
 
 from .script import Ctx, check, value
+from .identity_cache import cached
 
 
 _IDEA_MODS = {}
 
 
 def _idea_mods(c, idea):
-    key = (id(c), idea)
-    cached = _IDEA_MODS.get(key)
-    if cached is not None:
-        return cached
+    return cached(_IDEA_MODS, c, lambda: _build_idea_mods(c, idea), idea)
+
+
+def _build_idea_mods(c, idea):
     body = c.ideas.get(idea, (None, []))[1]
     static, dyn = {}, []
     for k, v in items(get(body, "modifier", [])):
@@ -20,8 +21,7 @@ def _idea_mods(c, idea):
                 static[k] = static.get(k, 0.0) + float(v)
             except ValueError:
                 dyn.append((k, v))
-    cached = _IDEA_MODS[key] = (static, tuple(dyn))
-    return cached
+    return static, tuple(dyn)
 
 
 def total(w, country, *names):

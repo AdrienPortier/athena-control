@@ -1,0 +1,12 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[thick, fill=green!12] (0,0) rectangle (4.5,0.5); \node[font=\footnotesize] at (2.25,0.25) {funnel: $45\%$ of $B_{\mathrm A}$};
+\draw[thick, fill=blue!10] (4.5,0) rectangle (9,0.5); \node[font=\footnotesize] at (6.75,0.25) {tree: $45\%$};
+\draw[thick, fill=orange!15] (9,0) rectangle (10,0.5); \node[font=\footnotesize] at (9.5,0.25) {$10\%$};
+\node[lb, anchor=east, fill=none] at (-0.1,0.25) {budget in Athena};
+\node[ob, text width=3.4cm] (f) at (2.25,-1.35) {funnel (Def.~\ref{def:funnel})\\ returns its best $\theta_{\mathrm F}$};
+\node[wb, text width=3.4cm] (t) at (6.75,-1.35) {tree (Def.~\ref{def:rtree})\\ returns its best $\theta_{\mathrm T}$};
+\draw[ar] (2.25,0) -- (f); \draw[ar] (6.75,0) -- (t);
+\node[au, text width=6.2cm] (d) at (4.5,-3.1) {\textbf{duel}: play $\theta_{\mathrm F}$ and $\theta_{\mathrm T}$ in Athena on the same fresh seeds; return the better one};
+\draw[ar] (f) -- (f |- d.north); \draw[ar] (t) -- (t |- d.north);
+\draw[da] (9.5,0) |- (d.east);
+\end{tikzpicture}

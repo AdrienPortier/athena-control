@@ -14,6 +14,7 @@ from clausewitz import items, get, values
 
 from .content import each
 from .doctrine import Effects, NOT_EFFECTS, _first
+from .identity_cache import cached
 
 ASSUMPTIONS = [
     "doctrine aérienne : l'expérience de l'air (country.xp['air']) vient de l'entraînement et des missions des "
@@ -87,10 +88,7 @@ _CACHE = {}
 
 
 def doctrines(c):
-    found = _CACHE.get(id(c))
-    if found is None:
-        found = _CACHE[id(c)] = Doctrines(c)
-    return found
+    return cached(_CACHE, c, lambda: Doctrines(c))
 
 
 def state(country):

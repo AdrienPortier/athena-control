@@ -1,0 +1,36 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+\fill[black!4] (0.3,2.35) -- (10.2,0.8) -- (10.2,-0.8) -- (0.3,-2.35) -- cycle;
+\draw[black!30] (0.3,2.35) -- (10.2,0.8) (0.3,-2.35) -- (10.2,-0.8);
+% pass 1: 16 candidates, 4 survive
+\foreach \x/\y in {1.0/1.7,1.6/1.3,2.3/1.8,1.2/0.7,2.0/0.4,2.7/0.9,1.5/-0.1,2.5/-0.3,1.1/-0.8,1.9/-1.2,2.8/-1.0,1.4/-1.7,2.3/-1.9,2.9/0.1,1.0/0.2,2.1/1.0}
+  \fill[black!45] (\x,\y) circle (0.09);
+\foreach \n/\x/\y in {a/2.3/1.8,b/2.0/0.4,c/2.5/-0.3,d/1.9/-1.2}
+  {\fill[green!55!black] (\x,\y) circle (0.11); \coordinate (\n) at (\x,\y);}
+% pass 2: survivors + new candidates drawn around them
+\foreach \n/\y in {a/1.15,b/0.35,c/-0.3,d/-1.05}{
+  \fill[green!55!black] (5.0,\y) circle (0.11); \coordinate (\n2) at (5.0,\y);
+  \draw[black!35, -{Stealth[length=1.4mm]}] (\n) -- (4.85,\y);
+  \fill[orange!85!black] (5.55,\y+0.17) circle (0.09); \fill[orange!85!black] (5.5,\y-0.2) circle (0.09);
+  \draw[orange!85!black, densely dotted] (5.0,\y) -- (5.55,\y+0.17) (5.0,\y) -- (5.5,\y-0.2);
+}
+\draw[green!55!black, very thick] (5.55,0.52) circle (0.19); \draw[green!55!black, very thick] (5.0,-0.3) circle (0.19);
+% pass 3
+\foreach \y/\s in {0.42/{5.72,0.52},-0.3/{5.17,-0.3}}{
+  \fill[green!55!black] (8.6,\y) circle (0.11);
+  \draw[black!35, -{Stealth[length=1.4mm]}] (\s) -- (8.45,\y);}
+\fill[orange!85!black] (9.1,0.6) circle (0.09); \fill[orange!85!black] (9.05,-0.5) circle (0.09);
+\node[ob, text width=2.6cm, anchor=west] (rep) at (10.6,0) {last pass replayed on \textbf{fresh seeds}; only these values are reported};
+\draw[ar] (9.3,0) -- (rep.west);
+\node[lb, fill=none] at (2.0,2.7) {pass 1: $K_1$ candidates};
+\node[lb, fill=none] at (5.25,2.0) {pass 2: $K_2<K_1$};
+\node[lb, fill=none] at (8.85,1.45) {pass $P$: $K_P$};
+% legend
+\fill[green!55!black] (0.5,-2.85) circle (0.1); \node[lb, anchor=west, fill=none] at (0.65,-2.85) {kept: the best fraction on common seeds (ringed: kept again)};
+\fill[orange!85!black] (0.5,-3.25) circle (0.09); \node[lb, anchor=west, fill=none] at (0.65,-3.25) {new: drawn around the survivors (cross-entropy resampling)};
+% horizons
+\draw[-{Stealth}, thick] (0,-5.05) -- (10.6,-5.05) node[right, font=\scriptsize] {date};
+\foreach \x/\l in {0/t_0,3.2/H_1,6.3/H_2,9.5/{H_P=T}} \draw (\x,-4.98)--(\x,-5.12) node[below, font=\footnotesize]{$\l$};
+\foreach \x/\y/\l in {3.2/-3.85/{pass 1 plays each candidate to $H_1$ (cheap)},6.3/-4.25/{pass 2 plays to $H_2$},9.5/-4.65/{pass $P$ plays to $T$}}{
+  \draw[line width=2.2pt, black!35] (0,\y) -- (\x,\y);
+  \node[lb, anchor=west, fill=none] at (\x+0.1,\y) {\l};}
+\end{tikzpicture}

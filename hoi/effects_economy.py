@@ -17,6 +17,7 @@ from .script import DEFERRED, COSMETIC, effect, trigger, compare, value, tag_of,
 from .effects import country_effect
 from .triggers import country_trigger
 from .world import Country
+from .identity_cache import cached
 
 ASSUMPTIONS = [
     "subventions (add_equipment_subsidy) et banque de CIC (add_cic) : enregistrées sur le pays ; le simulateur "
@@ -65,10 +66,7 @@ _CACHE = {}
 
 
 def _cached(key, c, build):
-    found = _CACHE.get((key, id(c)))
-    if found is None:
-        found = _CACHE[(key, id(c))] = build()
-    return found
+    return cached(_CACHE, c, build, key)
 
 
 def _flatten(block, prefix, out):
