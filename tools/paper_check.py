@@ -75,7 +75,12 @@ for m in re.finditer(re.escape(BS) + r'(?:ref|eqref)\{([^}]+)\}', body):
 # 3. forbidden words
 for pat, why in [(r'(?i)\bregret', 'say "gap to the optimum", G^\\star'),
                  (r'\\Delta\^\\star|\\Delta\^\*', 'the gap is G^\\star; Delta is J_H - J_A'),
-                 (r'(?i)\breconstructed\b', 'mark expectations written after the run with $^\\dagger$')]:
+                 (r'(?i)\breconstructed\b', 'mark expectations written after the run with $^\\dagger$'),
+                 # docs/CLAUDE.md rule 7 ter: no run-in headings, no stock phrases
+                 (r'\\paragraph\{', 'no run-in heading: use a section or a sentence'),
+                 (r'(?i)\bthis is why\b|\bwhich is why\b', 'style: say the reason in the sentence'),
+                 (r'(?i)\bthe price (is|of)\b|\bat no cost\b|\bin other words\b|\btwo lessons\b', 'style: stock phrase'),
+                 (r'(?i)\bwhich is what\b|\bis what (makes|sends|rejects|protects|the)\b', 'style: "X is what Y"')]:
     for m in re.finditer(pat, tex):
         errors.append('forbidden (%s): ...%s...' % (why, tex[max(0, m.start() - 40):m.start() + 30].replace('\n', ' ')))
 

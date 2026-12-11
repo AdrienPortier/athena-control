@@ -114,10 +114,10 @@ Consignes de l'auteur du 12/12, toutes prises en compte ici :
 - [x] Lancement silencieux de HOI4 : bureau caché, sans `-debug`, test réussi (aucune fenêtre, télémétrie complète).
 - [x] Première comparaison des recherches (`tools/control_search.py`) : entonnoir, arbre, mélange et recherche à plat plafonnent à 0,08 de l'optimum d'Athena, contre 0,01 pour l'oracle. La recherche limite le résultat.
 
-### H1. Style (en cours)
+### H1. Style (fait)
 - [x] Partie I, introduction.
-- [ ] Parties II à VII, annexes, jeu de référence : supprimer les 30 `\paragraph{}` restants et les tics (règle 7 ter).
-- [ ] `paper_check` : refuser `\paragraph{` et `\emph{Mot.}` en début de ligne.
+- [x] Parties II à VII, annexes, jeu de référence : les 30 `\paragraph{}` remplacés par des phrases de transition, une soixantaine de tics réécrits (résumé compris) ; les résultats à mi-1937 sont présentés comme horizon court.
+- [x] `paper_check` refuse `\paragraph{` et les tics « this/which is why », « the price of/is », « at no cost », « in other words », « two lessons », « X is what Y ».
 
 ### H2. Méthodes de recherche : toutes comparées sur le moteur répliqué
 Banc de la comparaison (consigne du 12/12) : **le moteur de jeu répliqué**, c'est-à-dire la copie cachée du moteur d'Athena qui joue la boîte noire. Le jeu de référence ne sert qu'aux essais rapides et à l'exploit (VI.6). Toutes les méthodes reçoivent le même budget en campagnes simulées et le même compteur de coût.
