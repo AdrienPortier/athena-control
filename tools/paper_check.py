@@ -9,7 +9,10 @@ Les règles vérifiées sont celles de docs/CLAUDE.md :
   3. mots interdits ;
   4. notations en collision ;
   5. chaque expérience a ses quatre parties et sa ligne dans la table des expériences ;
-  6. (sans --fast) compilation sans erreur ni référence indéfinie.
+  6. (sans --fast) compilation sans erreur ni référence indéfinie ;
+  7. base conservée : on itère sur le papier, on ne le refait pas. Si l'arbre de travail perd plus
+     de 15 % des énoncés (def/prop/thm/...) ou des sections du dernier commit, c'est une erreur,
+     sauf avec --refonte, à n'utiliser qu'après accord explicite de l'utilisateur.
 Sort avec le code 1 au premier groupe d'erreurs, sinon affiche les avertissements et 0.
 """
 import os, re, subprocess, sys
@@ -88,6 +91,29 @@ for i, m in enumerate(exps):
             errors.append('experiment %s lacks %s' % (m.group(2), part))
     if tab and r'\ref{%s}' % m.group(2) not in tab:
         errors.append('experiment %s is missing from tab:explist' % m.group(2))
+
+# 7. keep the base: compare statements and sections with the last commit
+def head_sections():
+    r = subprocess.run(['git', 'ls-tree', '--name-only', 'HEAD', 'docs/sections/'], cwd=ROOT, capture_output=True, text=True)
+    out = ''
+    for f in r.stdout.split():
+        if f.endswith('.tex') and not f.endswith('numbers.tex'):
+            out += subprocess.run(['git', 'show', 'HEAD:' + f], cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='replace').stdout
+    return strip_comments(out)
+def inventory(t):
+    st = set(m.group(1) for m in re.finditer(re.escape(BS) + r'label\{([^}]+)\}', t) if m.group(1).startswith(STATEMENT))
+    se = len(re.findall(re.escape(BS) + r'(?:sub)?section\{', t))
+    return st, se
+old_st, old_se = inventory(head_sections())
+new_st, new_se = inventory(tex)
+lost = sorted(old_st - new_st)
+if old_st and '--refonte' not in sys.argv:
+    if len(lost) > 0.15 * len(old_st) or new_se < 0.85 * old_se:
+        errors.append('base: %d of %d statements and %d -> %d sections lost since the last commit (%s). '
+                      'Iterate on the paper instead of rewriting it; use --refonte only with the user\'s explicit OK.'
+                      % (len(lost), len(old_st), old_se, new_se, ', '.join(lost[:12])))
+    elif lost:
+        warnings.append('statements removed since the last commit: ' + ', '.join(lost))
 
 # 6. compilation
 if '--fast' not in sys.argv:

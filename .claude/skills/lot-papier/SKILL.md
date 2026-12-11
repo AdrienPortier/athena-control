@@ -23,6 +23,7 @@ Afficher la liste des tâches du lot (`update_plan`), une étape par case du lot
 - Chaque nombre cité vient d'un run dans `output/`. S'il peut être lu dans un JSON, il passe par `tools/paper_numbers.py` et une macro `\numXxx`.
 - Chaque nouvelle expérience suit le format de `docs/CLAUDE.md` et a sa ligne dans `tab:explist`. Son attente s'écrit **avant** de lancer le run.
 - Si la structure ou une notation change, mettre d'abord à jour `SPEC_PAPIER.md`.
+- On itère sur la base existante, on ne refait pas le papier (`docs/CLAUDE.md`, « On itère ») : une refonte (table des matières changée, sections ou énoncés retirés) se propose d'abord à l'utilisateur, avec la table des matières avant et après.
 
 ## 4. Vérifier
 ```

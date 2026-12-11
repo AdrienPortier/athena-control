@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  11 DEC 2026 01:06
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  11 DEC 2026 01:08
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1144,7 +1144,7 @@ Package mdframed Info: mdframed detected package amsthm
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 36.
-<figures/rank_shift.png, id=410, 867.24pt x 260.172pt>
+<figures/rank_shift.png, id=409, 867.24pt x 260.172pt>
 File: figures/rank_shift.png Graphic file (type png)
 <use figures/rank_shift.png>
 Package pdftex.def Info: figures/rank_shift.png  used on input line 41.
@@ -1155,7 +1155,7 @@ Package mdframed Info: mdframed detected package amsthm
 
 [9 <./figures/rank_shift.png>]
 Package mdframed Info: Not enough space on this page on input line 48.
-<figures/certificate_games.png, id=425, 505.89pt x 289.08pt>
+<figures/certificate_games.png, id=424, 505.89pt x 289.08pt>
 File: figures/certificate_games.png Graphic file (type png)
 <use figures/certificate_games.png>
 Package pdftex.def Info: figures/certificate_games.png  used on input line 50.
@@ -1184,7 +1184,7 @@ Underfull \hbox (badness 10000) in paragraph at lines 71--72
  []
 
 [10 <./figures/certificate_games.png>]) (sections/p3_adjusted.tex [11]
-<figures/rank_example.png, id=466, 1011.78pt x 332.442pt>
+<figures/rank_example.png, id=465, 1011.78pt x 332.442pt>
 File: figures/rank_example.png Graphic file (type png)
 <use figures/rank_example.png>
 Package pdftex.def Info: figures/rank_example.png  used on input line 44.
@@ -1285,31 +1285,31 @@ Package mdframed Info: mdframed detected package amsthm
  changed the theorem header of amsthm
 (mdframed)              on input line 154.
 ) (sections/p6_experiments.tex [22]
-<figures/ref_rate.png, id=665, 785.03287pt x 298.11375pt>
+<figures/ref_rate.png, id=664, 785.03287pt x 298.11375pt>
 File: figures/ref_rate.png Graphic file (type png)
 <use figures/ref_rate.png>
 Package pdftex.def Info: figures/ref_rate.png  used on input line 13.
 (pdftex.def)             Requested size: 455.24411pt x 172.88335pt.
  [23 <./figures/ref_rate.png>]
-<figures/ref_error.png, id=676, 1112.05463pt x 313.01944pt>
+<figures/ref_error.png, id=675, 1112.05463pt x 313.01944pt>
 File: figures/ref_error.png Graphic file (type png)
 <use figures/ref_error.png>
 Package pdftex.def Info: figures/ref_error.png  used on input line 25.
 (pdftex.def)             Requested size: 455.24411pt x 128.14297pt.
  [24 <./figures/ref_error.png>]
-<figures/ref_extension.png, id=692, 1003.64963pt x 275.98106pt>
+<figures/ref_extension.png, id=691, 1003.64963pt x 275.98106pt>
 File: figures/ref_extension.png Graphic file (type png)
 <use figures/ref_extension.png>
 Package pdftex.def Info: figures/ref_extension.png  used on input line 46.
 (pdftex.def)             Requested size: 455.24411pt x 125.18414pt.
  [25 <./figures/ref_extension.png>]
-<figures/ref_strategy.png, id=704, 785.48456pt x 276.88443pt>
+<figures/ref_strategy.png, id=703, 785.48456pt x 276.88443pt>
 File: figures/ref_strategy.png Graphic file (type png)
 <use figures/ref_strategy.png>
 Package pdftex.def Info: figures/ref_strategy.png  used on input line 57.
 (pdftex.def)             Requested size: 455.24411pt x 160.47478pt.
  [26 <./figures/ref_strategy.png>]
-<figures/calibration_progress.png, id=721, 975.645pt x 346.896pt>
+<figures/calibration_progress.png, id=720, 975.645pt x 346.896pt>
 File: figures/calibration_progress.png Graphic file (type png)
 <use figures/calibration_progress.png>
 Package pdftex.def Info: figures/calibration_progress.png  used on input line 7
@@ -1375,11 +1375,11 @@ Package rerunfilecheck Info: File `paper_outline.out' has not changed.
 (rerunfilecheck)             Checksum: 6F54EF8C098EB66487B7F5BCF1588C08;6058.
  ) 
 Here is how much of TeX's memory you used:
- 35139 strings out of 467441
- 818586 string characters out of 5407591
- 1328340 words of memory out of 5000000
- 63626 multiletter control sequences out of 15000+600000
- 654149 words of font info for 102 fonts, out of 8000000 for 9000
+ 35137 strings out of 467441
+ 818561 string characters out of 5407591
+ 1328318 words of memory out of 5000000
+ 63625 multiletter control sequences out of 15000+600000
+ 653462 words of font info for 101 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  92i,13n,94p,2471b,979s stack positions out of 10000i,1000n,20000p,200000b,200000s
  <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ectt
@@ -1403,35 +1403,34 @@ dpi600\ecti1000.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknapp
 en/ec/dpi600\ecrm1000.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/
 jknappen/ec/dpi600\ecbx1000.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/l
 jfour/jknappen/ec/dpi600\ecrm1200.pk> <C:\Users\porti\AppData\Local\MiKTeX\font
-s/pk/ljfour/jknappen/ec/dpi600\ecti1728.pk> <C:\Users\porti\AppData\Local\MiKTe
-X\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm1728.pk><C:/Users/porti/AppData/Local/
-Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx10.pfb><C:/Users/porti/AppDa
-ta/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/Users/po
-rti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi10.pfb><C:
-/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi5
-.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/
-cm/cmmi6.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/a
-msfonts/cm/cmmi7.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/
-public/amsfonts/cm/cmmi8.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/font
-s/type1/public/amsfonts/cm/cmmi9.pfb><C:/Users/porti/AppData/Local/Programs/MiK
-TeX/fonts/type1/public/amsfonts/cm/cmr10.pfb><C:/Users/porti/AppData/Local/Prog
-rams/MiKTeX/fonts/type1/public/amsfonts/cm/cmr5.pfb><C:/Users/porti/AppData/Loc
-al/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr6.pfb><C:/Users/porti/AppD
-ata/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr7.pfb><C:/Users/por
-ti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/Us
-ers/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr9.pfb
-><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/c
-msy10.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsf
-onts/cm/cmsy5.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/pub
-lic/amsfonts/cm/cmsy6.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/t
-ype1/public/amsfonts/cm/cmsy7.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX
-/fonts/type1/public/amsfonts/cm/cmsy8.pfb><C:/Users/porti/AppData/Local/Program
-s/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy9.pfb><C:/Users/porti/AppData/Local
-/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/msam10.pfb><C:/Users/porti
-/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
-Output written on paper_outline.pdf (35 pages, 1712177 bytes).
+s/pk/ljfour/jknappen/ec/dpi600\ecrm1728.pk><C:/Users/porti/AppData/Local/Progra
+ms/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx10.pfb><C:/Users/porti/AppData/Loc
+al/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/Users/porti/Ap
+pData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi10.pfb><C:/Users
+/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi5.pfb><
+C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmm
+i6.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfont
+s/cm/cmmi7.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public
+/amsfonts/cm/cmmi8.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type
+1/public/amsfonts/cm/cmmi9.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fo
+nts/type1/public/amsfonts/cm/cmr10.pfb><C:/Users/porti/AppData/Local/Programs/M
+iKTeX/fonts/type1/public/amsfonts/cm/cmr5.pfb><C:/Users/porti/AppData/Local/Pro
+grams/MiKTeX/fonts/type1/public/amsfonts/cm/cmr6.pfb><C:/Users/porti/AppData/Lo
+cal/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr7.pfb><C:/Users/porti/App
+Data/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/Users/po
+rti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr9.pfb><C:/U
+sers/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.
+pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/c
+m/cmsy5.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/am
+sfonts/cm/cmsy6.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/p
+ublic/amsfonts/cm/cmsy7.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts
+/type1/public/amsfonts/cm/cmsy8.pfb><C:/Users/porti/AppData/Local/Programs/MiKT
+eX/fonts/type1/public/amsfonts/cm/cmsy9.pfb><C:/Users/porti/AppData/Local/Progr
+ams/MiKTeX/fonts/type1/public/amsfonts/symbols/msam10.pfb><C:/Users/porti/AppDa
+ta/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
+Output written on paper_outline.pdf (35 pages, 1707647 bytes).
 PDF statistics:
- 1741 PDF objects out of 2073 (max. 8388607)
+ 1726 PDF objects out of 1728 (max. 8388607)
  216 named destinations out of 1000 (max. 500000)
  309 words of extra memory for PDF output out of 10000 (max. 10000000)
 

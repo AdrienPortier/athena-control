@@ -9,6 +9,13 @@ Ce fichier est relu à chaque session qui touche `docs/`. Il remplace les consig
 - `RELECTURE.md` : la grille de relecture (problèmes majeurs, structure). On relit avec cette grille à la fin de chaque lot.
 - `sections/numbers.tex` : les nombres générés depuis les résultats (`tools/paper_numbers.py`). Ne jamais l'éditer à la main.
 
+## On itère sur le papier, on ne le refait pas
+Le papier s'améliore par retouches successives sur une base qui reste potable à chaque commit. La référence de structure est la version en sept parties (table des matières, théorie complète, expériences courtes) ; elle a remplacé la version de 12 pages du 10/12, qui avait jeté 77 énoncés sur 86 pour répondre à « trop d'expériences, illisible ».
+- Une remarque sur une partie (« trop d'expériences », « trop long », « illisible ») se traite **sur cette partie** : on coupe, on fusionne, on réécrit des paragraphes. On ne repart pas d'une page blanche et on ne supprime pas la théorie, la structure ni les figures qui marchent.
+- Toute refonte (changer la table des matières, retirer une section, supprimer plus de quelques énoncés) se propose d'abord à l'utilisateur, avec la table des matières avant/après, et ne se fait qu'avec son accord explicite.
+- Ce qu'on retire reste récupérable : on le déplace plutôt qu'on ne l'efface, et on dit dans le récapitulatif ce qui est sorti.
+- `paper_check` refuse un état qui perd plus de 15 % des énoncés ou des sections du dernier commit ; `--refonte` ne s'utilise qu'après accord explicite de l'utilisateur.
+
 ## Règles d'écriture
 1. **Aucune notion avant son introduction.** Chaque définition est précédée d'une phrase « pourquoi ». Le corps n'utilise aucune définition placée en annexe : l'annexe ne contient que des exemples, l'implémentation, l'historique et des outils que les énoncés n'utilisent pas.
 2. **Les sections théoriques s'ouvrent sur le bloc `opening`** : Why / Where it comes from (l'article d'origine, ce qu'il a fait et comment) / What is done here / What to expect.
