@@ -28,11 +28,22 @@ def series(variant, key):
     return B, X
 
 
-def band(ax, x, X, color, label, ls='-'):
+FLOOR = 1e-3   # échelle log : un écart nul ou négatif est tracé à ce plancher (dit dans la légende de la figure)
+
+
+def band(ax, x, X, color, label, ls='-', floor=None):
     q1, q2, q3 = np.quantile(X, [0.25, 0.5, 0.75], axis=0)
+    if floor:
+        q1, q2, q3 = (np.maximum(q, floor) for q in (q1, q2, q3))
     ax.plot(x, q2, ls, color=color, lw=2, marker='o', ms=4, label=label)
     ax.fill_between(x, q1, q3, color=color, alpha=0.15, lw=0)
     return q2
+
+
+def logy(ax, lo=FLOOR):
+    from matplotlib.ticker import FuncFormatter
+    ax.set_yscale('log'); ax.set_ylim(bottom=lo * 0.8)
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f'{v:g}'))
 
 
 # ---------------------------------------------------------------------------- 1. asymptotique
@@ -52,12 +63,12 @@ ax[0].set_xlabel('games played in the game, $B$'); ax[0].set_ylabel('mean $|J_H-
 ax[0].set_title('(a) Error of the calibrated simulator near the optimum:\nit falls once the model has the right mechanism', fontsize=10)
 ax[0].legend(fontsize=8, loc='lower left')
 _, Gs = series('auto', 'gap'); _, Gs0 = series('none', 'gap'); _, Gs7 = series('seven', 'gap')
-band(ax[1], B, Gs7, GREEN, 'reference: $\\psi_7$ free from the start')
-band(ax[1], B, Gs, RED, 'loop with extension')
-band(ax[1], B, Gs0, GREY, 'loop, six constants only')
-ax[1].axhline(0, color=INK, lw=0.8)
+band(ax[1], B, Gs7, GREEN, 'reference: $\\psi_7$ free from the start', floor=FLOOR)
+band(ax[1], B, Gs, RED, 'loop with extension', floor=FLOOR)
+band(ax[1], B, Gs0, GREY, 'loop, six constants only', floor=FLOOR)
+ax[1].set_xscale('log'); logy(ax[1])
 ax[1].set_xlabel('games played in the game, $B$'); ax[1].set_ylabel('gap to the optimum $G^\\star$ of the chosen strategy')
-ax[1].set_title('(b) Value lost by the strategy chosen in the simulator\n(0 = best strategy of the game)', fontsize=10)
+ax[1].set_title('(b) Value lost by the strategy chosen in the simulator\n(log scale; 0 = best strategy of the game)', fontsize=10)
 ax[1].legend(fontsize=8)
 fig.text(0.5, -0.02, '20 runs per variant, medians and quartiles; 40 games per audit, 4 audits per iteration (8 at the first).', ha='center', fontsize=8, color=GREY)
 fig.tight_layout(); fig.savefig(os.path.join(FIG, 'ref_rate.png'), dpi=160, bbox_inches='tight'); plt.close(fig)
@@ -67,28 +78,29 @@ fig, ax = plt.subplots(1, 3, figsize=(15.5, 4.2))
 rows = [h for r in D['runs'] for h in r['hist']]
 gC = np.array([h['gapC'] for h in rows]); d = np.array([h['delta'] for h in rows]); dr = np.array([h['delta_rank'] for h in rows])
 m = max(2 * d.max(), 0.01)
-ax[0].scatter(2 * d, gC, s=9, color=GREY, alpha=0.6, label='against $2\\delta$ (Theorem 1)')
-ax[0].scatter(2 * dr, gC, s=9, color=BLUE, alpha=0.7, label='against $2\\delta_{\\mathrm{rank}}$ (Theorem 2)')
-ax[0].plot([0, m], [0, m], color=INK, lw=1); ax[0].text(m * 0.62, m * 0.66, 'bound = loss', rotation=0, fontsize=8)
+ax[0].scatter(np.maximum(2 * d, FLOOR), np.maximum(gC, FLOOR), s=9, color=GREY, alpha=0.6, label='against $2\\delta$ (Theorem 1)')
+ax[0].scatter(np.maximum(2 * dr, FLOOR), np.maximum(gC, FLOOR), s=9, color=BLUE, alpha=0.7, label='against $2\\delta_{\\mathrm{rank}}$ (Theorem 2)')
+ax[0].plot([FLOOR, m], [FLOOR, m], color=INK, lw=1); ax[0].text(m * 0.25, m * 0.4, 'bound = loss', rotation=0, fontsize=8)
+ax[0].set_xscale('log'); logy(ax[0])
 ax[0].set_xlabel('bound'); ax[0].set_ylabel('loss of Athena\'s choice among its candidates')
 ax[0].set_title('(a) Every point lies below the diagonal;\nthe rank bound is the tighter one', fontsize=10)
 ax[0].legend(fontsize=8, loc='upper left')
 ratio_v = np.median(2 * d / np.maximum(gC, 1e-3)); ratio_r = np.median(2 * dr / np.maximum(gC, 1e-3))
 x = np.arange(len(D['runs'][0]['hist']))
 _, Dl = series('auto', 'delta'); _, Dr = series('auto', 'delta_rank'); _, Gc = series('auto', 'gapC')
-band(ax[1], x, 2 * Dl, GREY, '$2\\delta$')
-band(ax[1], x, 2 * Dr, BLUE, '$2\\delta_{\\mathrm{rank}}$')
-band(ax[1], x, Gc, RED, 'actual loss')
-ax[1].axhline(0, color=INK, lw=0.8)
+band(ax[1], x, 2 * Dl, GREY, '$2\\delta$', floor=FLOOR)
+band(ax[1], x, 2 * Dr, BLUE, '$2\\delta_{\\mathrm{rank}}$', floor=FLOOR)
+band(ax[1], x, Gc, RED, 'actual loss', floor=FLOOR)
+logy(ax[1])
 ax[1].set_xlabel('iteration'); ax[1].set_ylabel('value')
 ax[1].set_title('(b) Along the loop: the bounds fall with the loss\n(loop with extension)', fontsize=10)
 ax[1].legend(fontsize=8)
 _, Ch = series('auto', 'cert_h'); _, Cs = series('auto', 'cert_s'); _, GA = series('auto', 'gapA'); _, GF = series('auto', 'gap_fav')
-band(ax[2], x, Ch, GREY, 'certificate, Hoeffding margin')
-band(ax[2], x, Cs, BLUE, 'certificate, sub-Gaussian margin (assumed)')
-band(ax[2], x, GA, RED, 'actual loss against the best audited')
-band(ax[2], x, GF, INK, '$G^\\star$ (against the true optimum)', ls='--')
-ax[2].axhline(0, color=INK, lw=0.8)
+band(ax[2], x, Ch, GREY, 'certificate, Hoeffding margin', floor=FLOOR)
+band(ax[2], x, Cs, BLUE, 'certificate, sub-Gaussian margin (assumed)', floor=FLOOR)
+band(ax[2], x, GA, RED, 'actual loss against the best audited', floor=FLOOR)
+band(ax[2], x, GF, INK, '$G^\\star$ (against the true optimum)', ls='--', floor=FLOOR)
+logy(ax[2])
 ax[2].set_xlabel('iteration'); ax[2].set_ylabel('value')
 ax[2].set_title('(c) Certificate computed from the audits only\n(loop with extension, confidence 0.95)', fontsize=10)
 ax[2].legend(fontsize=7.5)
@@ -244,8 +256,8 @@ if os.path.exists(DP):
         q1, q2, q3 = np.quantile(P_, [0.25, 0.5, 0.75], axis=0)
         ax[1].fill_between(it, q1, q3, color=col, alpha=0.15, lw=0); ax[1].plot(it, q2, color=col, lw=2, label=lab)
     for v, lab in ((DD['oracle']['base']['pred'], '6 constants, best possible fit'), (DD['oracle']['truth']['pred'], 'with the 4 true mechanisms, best fit')):
-        ax[1].axhline(v, color=INK, ls=':', lw=1); ax[1].text(K - 1, v + 0.002, lab, fontsize=7.5, ha='right')
-    ax[1].set_xlabel('iteration'); ax[1].set_ylabel('mean error of Athena on test strategies'); ax[1].set_ylim(0, None)
+        ax[1].axhline(v, color=INK, ls=':', lw=1); ax[1].text(K - 1, v * 1.05, lab, fontsize=7.5, ha='right')
+    ax[1].set_xlabel('iteration'); ax[1].set_ylabel('mean error of Athena on test strategies'); logy(ax[1], lo=0.5 * min(DD['oracle']['truth']['pred'], np.min(pr_d)))
     ax[1].set_title('(b) Error of the engine, median and quartiles', fontsize=10); ax[1].legend(fontsize=8, loc='upper right')
     items = sorted(acc.items(), key=lambda kv: -kv[1])[:12]
     ys = np.arange(len(items))[::-1]
