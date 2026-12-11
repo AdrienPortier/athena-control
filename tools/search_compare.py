@@ -64,7 +64,7 @@ def main():
         jobs += [('oracle', 0, s, psi) for s in range(SEEDS)]
         jobs.sort(key=lambda j: -(j[1] * (30 if j[0] == 'bo' else 1)))         # les plus longs d'abord
         runs = []
-        with Pool(12) as pool:
+        with Pool(int(os.environ.get('WORKERS', '12'))) as pool:
             for k, r in enumerate(pool.imap_unordered(one, jobs)):
                 runs.append(r)
                 if k % 50 == 0:
