@@ -1,0 +1,71 @@
+"""Figure de H4 (output/h4/result.json -> docs/figures/h4_discover.png) : scores de Rao des 18 candidates du registre, sur le vrai
+moteur, quand une dimension manque (nupos) et quand rien ne manque (nu0), avec les seuils du χ²₁. Aucun lancement du jeu."""
+import json
+import os
+import sys
+
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+import numpy as np
+from scipy.stats import chi2
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FIG = os.path.join(ROOT, 'docs', 'figures')
+BLUE, RED, GREY, INK, GREEN = '#2a6fb0', '#c0392b', '#7f8c8d', '#333333', '#1e8449'
+plt.rcParams.update({'axes.spines.top': False, 'axes.spines.right': False, 'axes.grid': True, 'grid.color': '#e6e6e6', 'axes.axisbelow': True})
+
+SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'output', 'h4', 'result.json')
+R = json.load(open(SRC, encoding='utf-8'))
+OUTF = sys.argv[2] if len(sys.argv) > 2 else 'h4_discover.png'
+cases = [('nupos', 'one constant missing (efficiency gain)'), ('nu0', 'nothing missing (control)')]
+names = list(R['cases']['nupos']['scores'])
+S_ = np.array(R['sens']); allnames = R['names']
+live = {k for k in names if np.abs(S_[:, allnames.index(k)]).max() > 1e-12}     # candidates with an effect before the horizon
+m = len(names); mlive = len(live)
+fig, ax = plt.subplots(1, 2, figsize=(10.5, 5.6), sharey=True)
+order = sorted(names, key=lambda k: -R['cases']['nupos']['scores'][k])
+ys = np.arange(m)[::-1]
+for a, (case, title) in zip(ax, cases):
+    c = R['cases'][case]
+    v = np.array([max(c['scores'][k], 1e-3) if k in live else np.nan for k in order])
+    cols = [GREEN if k == 'industry.efficiency_gain' else GREY for k in order]
+    a.barh(ys, np.nan_to_num(v, nan=0.0), color=cols, height=0.62)
+    for k, y in zip(order, ys):
+        if k not in live:
+            a.text(1.3e-3, y, 'no effect before %s' % R['end'][:7], va='center', fontsize=7, color=GREY, style='italic')
+    a.set_xscale('log')
+    a.axvline(chi2.ppf(0.95, 1), color=INK, ls=':', lw=1)
+    a.axvline(chi2.ppf(1 - 0.05 / mlive, 1), color=RED, ls='--', lw=1)
+    for k, y in zip(order, ys):
+        t = c['tests'].get(k)
+        if t and k in live:
+            a.text(np.nan_to_num(v[list(order).index(k)], nan=1e-3) * 1.15, y, 'held-out test: %s' % ('passes' if t['passes'] else 'fails'), va='center', fontsize=7.5,
+                   color=GREEN if t['passes'] else INK)
+    a.set_title('(%s) %s\n$R$ = %.1f (alarm above %.2f)' % ('a' if case == 'nupos' else 'b', title, c['R'], c['thr']), fontsize=10)
+    a.set_xlabel('score $T_j$ (log scale)'); a.set_xlim(1e-3, 60)
+ax[0].set_yticks(ys)
+ax[0].set_yticklabels(order, fontsize=8)
+ax[1].text(chi2.ppf(0.95, 1) * 0.95, m - 6.5, '$\\chi^2_1$ 95%', fontsize=7.5, color=INK, ha='right')
+ax[1].text(chi2.ppf(1 - 0.05 / mlive, 1) * 1.08, m - 6.5, 'Bonferroni over the %d\ncandidates with an effect' % mlive, fontsize=7.5, color=RED)
+fig.tight_layout()
+fig.savefig(os.path.join(FIG, OUTF), dpi=160, bbox_inches='tight')
+print('wrote', os.path.join(FIG, OUTF))
+
+# résumé chiffré pour le papier (tools/paper_numbers.py lit output/h4/summary.json)
+if len(sys.argv) <= 2:
+    a, b = R['cases']['nupos'], R['cases']['nu0']
+    diff = np.array(a['Y']) - np.array(b['Y'])
+    sv = np.array(R['sens'])[:, allnames.index('industry.efficiency_gain')]
+    X = np.array(R['sens'])[:, [allnames.index('industry.speed_civ'), allnames.index('industry.speed_mil')]]
+    Q, _ = np.linalg.qr(X)
+    sp = sv - Q @ (Q.T @ sv)
+    R16 = json.load(open(os.path.join(ROOT, 'output', 'h4', 'result_n16.json'), encoding='utf-8'))
+    summ = dict(n=R['n'], n16_rank=R16['cases']['nupos']['rank_eff'], n16_T=R16['cases']['nupos']['scores']['industry.efficiency_gain'],
+                rank=a['rank_eff'], T=a['scores']['industry.efficiency_gain'], T_next=sorted(a['scores'].values())[-2],
+                R_pos=a['R'], R_zero=b['R'], thr=a['thr'], T0_max=max(b['scores'].values()), passes_pos=any(t['passes'] for t in a['tests'].values()),
+                passes_zero=any(t['passes'] for t in b['tests'].values()), live=mlive, cands=m,
+                effect_mean=float(diff.mean()), effect_sd=float(diff.std()), noise_audit=float(np.sqrt(np.mean(a['V']) / 3)),
+                collinear=float(1 - (np.linalg.norm(sp) / np.linalg.norm(sv)) ** 2), games=R.get('games'))
+    json.dump(summ, open(os.path.join(ROOT, 'output', 'h4', 'summary.json'), 'w'), indent=1)
+    print(summ)

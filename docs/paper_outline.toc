@@ -67,20 +67,20 @@
 \contentsline {paragraph}{What it costs.}{34}{section*.29}%
 \contentsline {paragraph}{What has been done.}{34}{section*.30}%
 \contentsline {paragraph}{What remains.}{35}{section*.31}%
-\contentsline {part}{VII\hspace {1em}Beyond this game}{35}{part.7}%
-\contentsline {section}{\numberline {21}What is established}{36}{section.21}%
-\contentsline {paragraph}{Limits.}{36}{section*.32}%
-\contentsline {section}{\numberline {22}What transfers to other games}{36}{section.22}%
-\contentsline {section}{\numberline {23}Directions}{37}{section.23}%
-\contentsline {paragraph}{Spend the audits on the ranking.}{37}{section*.33}%
-\contentsline {paragraph}{Audit what Athena underestimates.}{37}{section*.34}%
-\contentsline {paragraph}{Human limits as a constraint.}{37}{section*.35}%
-\contentsline {paragraph}{Adaptive opponents.}{38}{section*.36}%
-\contentsline {paragraph}{A planted exploit.}{38}{section*.37}%
-\contentsline {paragraph}{How a strategy wins.}{38}{section*.38}%
-\contentsline {section}{\numberline {A}Proofs}{38}{appendix.A}%
-\contentsline {section}{\numberline {B}The reference game}{40}{appendix.B}%
-\contentsline {paragraph}{Strategy.}{40}{section*.64}%
-\contentsline {paragraph}{Game.}{40}{section*.65}%
-\contentsline {paragraph}{Simulator.}{41}{section*.66}%
-\contentsline {paragraph}{Acceptance tests.}{41}{section*.67}%
+\contentsline {part}{VII\hspace {1em}Beyond this game}{36}{part.7}%
+\contentsline {section}{\numberline {21}What is established}{37}{section.21}%
+\contentsline {paragraph}{Limits.}{37}{section*.32}%
+\contentsline {section}{\numberline {22}What transfers to other games}{38}{section.22}%
+\contentsline {section}{\numberline {23}Directions}{38}{section.23}%
+\contentsline {paragraph}{Spend the audits on the ranking.}{38}{section*.33}%
+\contentsline {paragraph}{Audit what Athena underestimates.}{38}{section*.34}%
+\contentsline {paragraph}{Human limits as a constraint.}{39}{section*.35}%
+\contentsline {paragraph}{Adaptive opponents.}{39}{section*.36}%
+\contentsline {paragraph}{A planted exploit.}{39}{section*.37}%
+\contentsline {paragraph}{How a strategy wins.}{39}{section*.38}%
+\contentsline {section}{\numberline {A}Proofs}{39}{appendix.A}%
+\contentsline {section}{\numberline {B}The reference game}{41}{appendix.B}%
+\contentsline {paragraph}{Strategy.}{41}{section*.64}%
+\contentsline {paragraph}{Game.}{42}{section*.65}%
+\contentsline {paragraph}{Simulator.}{42}{section*.66}%
+\contentsline {paragraph}{Acceptance tests.}{42}{section*.67}%
