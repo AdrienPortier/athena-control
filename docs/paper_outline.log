@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  11 DEC 2026 15:31
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  11 DEC 2026 15:35
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1319,100 +1319,102 @@ Package mdframed Info: mdframed detected package amsthm
 Package mdframed Info: Not enough space on this page on input line 150.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 193.
+(mdframed)              on input line 210.
 \c@algpx@indentEndPage-5=\count400
 \c@algpx@indentEndPage-6=\count401
 \c@algpx@indentEndPage-7=\count402
+ [25] [26]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 210.
- (figures/schemes/enggrowth.tex)
-[25] [26] [27]
+(mdframed)              on input line 227.
+
+(figures/schemes/enggrowth.tex)
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 228.
+(mdframed)              on input line 242.
+ [27]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 234.
+(mdframed)              on input line 248.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 239.
+(mdframed)              on input line 253.
 \c@algpx@indentEndPage-8=\count403
 \c@algpx@indentEndPage-9=\count404
 \c@algpx@indentEndPage-10=\count405
 \c@algpx@indentEndCoordIndex-8=\count406
+ [28]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 255.
- [28] (figures/schemes/discover.tex) [29]
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 272.
-\c@algpx@indentEndPage-11=\count407
-\c@algpx@indentEndPage-12=\count408
+(mdframed)              on input line 269.
+ (figures/schemes/discover.tex)
+[29]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 289.
-
-(figures/schemes/stratgrowth.tex) [30]
+\c@algpx@indentEndPage-11=\count407
+\c@algpx@indentEndPage-12=\count408
+ [30]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 307.
- (figures/schemes/explorers.tex) [31]
-[32]
+(mdframed)              on input line 306.
+ (figures/schemes/stratgrowth.tex) [31]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 341.
+(mdframed)              on input line 324.
+ (figures/schemes/explorers.tex)
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 344.
+(mdframed)              on input line 358.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 349.
+(mdframed)              on input line 361.
+ [32] [33]
+Package mdframed Info: Not enough space on this page on input line 363.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 352.
- [33]) (sections/p6_experiments.tex
-<figures/ref_rate.png, id=951, 785.03287pt x 298.11375pt>
+(mdframed)              on input line 366.
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 369.
+) (sections/p6_experiments.tex [34]
+<figures/ref_rate.png, id=970, 785.03287pt x 298.11375pt>
 File: figures/ref_rate.png Graphic file (type png)
 <use figures/ref_rate.png>
 Package pdftex.def Info: figures/ref_rate.png  used on input line 13.
 (pdftex.def)             Requested size: 455.24411pt x 172.88335pt.
- [34]
-<figures/ref_error.png, id=961, 1112.05463pt x 313.01944pt>
+<figures/ref_error.png, id=974, 1112.05463pt x 313.01944pt>
 File: figures/ref_error.png Graphic file (type png)
 <use figures/ref_error.png>
 Package pdftex.def Info: figures/ref_error.png  used on input line 25.
 (pdftex.def)             Requested size: 455.24411pt x 128.14297pt.
- [35 <./figures/ref_rate.png>]
-[36 <./figures/ref_error.png>]
-<figures/ref_discover.png, id=984, 1075.46794pt x 299.01712pt>
+ [35] [36 <./figures/ref_rate.png> <./figures/ref_error.png>] [37]
+<figures/ref_discover.png, id=1004, 1075.46794pt x 299.01712pt>
 File: figures/ref_discover.png Graphic file (type png)
 <use figures/ref_discover.png>
 Package pdftex.def Info: figures/ref_discover.png  used on input line 48.
 (pdftex.def)             Requested size: 455.24411pt x 126.57642pt.
- [37 <./figures/ref_discover.png>]
-<figures/ref_strategy.png, id=995, 743.47763pt x 521.24738pt>
+<figures/ref_strategy.png, id=1009, 743.47763pt x 521.24738pt>
 File: figures/ref_strategy.png Graphic file (type png)
 <use figures/ref_strategy.png>
 Package pdftex.def Info: figures/ref_strategy.png  used on input line 59.
 (pdftex.def)             Requested size: 455.24411pt x 319.16937pt.
- [38] [39 <./figures/ref_strategy.png>]
-<figures/h4_discover.png, id=1019, 750.70462pt x 391.16138pt>
+ [38 <./figures/ref_discover.png>] [39 <./figures/ref_strategy.png>] [40]
+<figures/h4_discover.png, id=1039, 750.70462pt x 391.16138pt>
 File: figures/h4_discover.png Graphic file (type png)
 <use figures/h4_discover.png>
 Package pdftex.def Info: figures/h4_discover.png  used on input line 81.
 (pdftex.def)             Requested size: 455.24411pt x 237.21143pt.
-<figures/calibration_progress.png, id=1022, 975.645pt x 346.896pt>
+<figures/calibration_progress.png, id=1042, 975.645pt x 346.896pt>
 File: figures/calibration_progress.png Graphic file (type png)
 <use figures/calibration_progress.png>
 Package pdftex.def Info: figures/calibration_progress.png  used on input line 8
 4.
 (pdftex.def)             Requested size: 418.82375pt x 148.91359pt.
-) (sections/p7_beyond.tex [40] [41 <./figures/h4_discover.png> <./figures/calib
-ration_progress.png>] [42] [43])
-(sections/s11_appendix.tex [44] [45] (sections/refgame.tex [46]))
-(sections/12_bibliography.tex [47] [48]) [49] (paper_outline.aux)
+) (sections/p7_beyond.tex [41] [42 <./figures/h4_discover.png> <./figures/calib
+ration_progress.png>] [43] [44])
+(sections/s11_appendix.tex [45] [46] (sections/refgame.tex [47]))
+(sections/12_bibliography.tex [48] [49]) [50] (paper_outline.aux)
  ***********
 LaTeX2e <2026-06-01>
 L3 programming layer <2026-08-10>
@@ -1425,13 +1427,13 @@ Package rerunfilecheck Info: File `paper_outline.out' has not changed.
 (rerunfilecheck)             Checksum: 38982BC8519C71423D0D5196EB3F4947;6344.
  ) 
 Here is how much of TeX's memory you used:
- 38989 strings out of 467441
- 896065 string characters out of 5407591
- 1482053 words of memory out of 5000000
- 67386 multiletter control sequences out of 15000+600000
+ 38994 strings out of 467441
+ 896120 string characters out of 5407591
+ 1482205 words of memory out of 5000000
+ 67388 multiletter control sequences out of 15000+600000
  656175 words of font info for 105 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 92i,15n,94p,3645b,1134s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 92i,15n,94p,3911b,1134s stack positions out of 10000i,1000n,20000p,200000b,200000s
  <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ectt
 1095.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi60
 0\ecbi1440.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec
@@ -1483,9 +1485,9 @@ sers/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy9.p
 fb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/sy
 mbols/msam10.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/publ
 ic/amsfonts/symbols/msbm10.pfb>
-Output written on paper_outline.pdf (49 pages, 2150715 bytes).
+Output written on paper_outline.pdf (50 pages, 2156915 bytes).
 PDF statistics:
- 2114 PDF objects out of 2487 (max. 8388607)
- 234 named destinations out of 1000 (max. 500000)
+ 2136 PDF objects out of 2487 (max. 8388607)
+ 237 named destinations out of 1000 (max. 500000)
  322 words of extra memory for PDF output out of 10000 (max. 10000000)
 

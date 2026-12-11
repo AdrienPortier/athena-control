@@ -24,23 +24,24 @@
 \contentsline {section}{\numberline {15}Convergence of the calibrated simulator and near-optimality}{22}{section.15}%
 \contentsline {section}{\numberline {16}When to stop}{24}{section.16}%
 \contentsline {section}{\numberline {17}Growth of both spaces}{25}{section.17}%
-\contentsline {subsection}{\numberline {17.1}The engine: freeing a constant}{25}{subsection.17.1}%
+\contentsline {subsection}{\numberline {17.1}The engine: when a dimension is missing}{25}{subsection.17.1}%
 \contentsline {subsection}{\numberline {17.2}Discovering a dimension}{27}{subsection.17.2}%
-\contentsline {subsection}{\numberline {17.3}The strategy: discovering choices}{29}{subsection.17.3}%
-\contentsline {subsection}{\numberline {17.4}Original and exploiting strategies}{30}{subsection.17.4}%
-\contentsline {section}{\numberline {18}Opposing players}{33}{section.18}%
-\contentsline {section}{\numberline {19}Implementation}{33}{section.19}%
-\contentsline {part}{VI\hspace {1em}Experiments}{34}{part.6}%
-\contentsline {section}{\numberline {20}Experiments on the reference game}{34}{section.20}%
-\contentsline {subsection}{\numberline {20.1}Experiment~1: Convergence and its floor}{34}{subsection.20.1}%
+\contentsline {subsection}{\numberline {17.3}A special case: a constant already written}{30}{subsection.17.3}%
+\contentsline {subsection}{\numberline {17.4}The strategy: discovering choices}{30}{subsection.17.4}%
+\contentsline {subsection}{\numberline {17.5}Original and exploiting strategies}{31}{subsection.17.5}%
+\contentsline {section}{\numberline {18}Opposing players}{32}{section.18}%
+\contentsline {section}{\numberline {19}Implementation}{34}{section.19}%
+\contentsline {part}{VI\hspace {1em}Experiments}{35}{part.6}%
+\contentsline {section}{\numberline {20}Experiments on the reference game}{35}{section.20}%
+\contentsline {subsection}{\numberline {20.1}Experiment~1: Convergence and its floor}{35}{subsection.20.1}%
 \contentsline {subsection}{\numberline {20.2}Experiment~2: Analysis of the error}{35}{subsection.20.2}%
-\contentsline {subsection}{\numberline {20.3}Experiment~3: The certificate}{35}{subsection.20.3}%
-\contentsline {subsection}{\numberline {20.4}Experiment~4: Growing the engine space: discovering dimensions}{36}{subsection.20.4}%
-\contentsline {subsection}{\numberline {20.5}Experiment~5: Growing the strategy space}{37}{subsection.20.5}%
-\contentsline {section}{\numberline {21}\emph {Hearts of Iron IV}: where the replication stands}{38}{section.21}%
-\contentsline {part}{VII\hspace {1em}Beyond this game}{40}{part.7}%
-\contentsline {section}{\numberline {22}What is established}{42}{section.22}%
-\contentsline {section}{\numberline {23}What transfers to other games}{43}{section.23}%
-\contentsline {section}{\numberline {24}Directions}{43}{section.24}%
-\contentsline {section}{\numberline {A}Proofs}{44}{appendix.A}%
-\contentsline {section}{\numberline {B}The reference game}{46}{appendix.B}%
+\contentsline {subsection}{\numberline {20.3}Experiment~3: The certificate}{36}{subsection.20.3}%
+\contentsline {subsection}{\numberline {20.4}Experiment~4: Growing the engine space: discovering dimensions}{37}{subsection.20.4}%
+\contentsline {subsection}{\numberline {20.5}Experiment~5: Growing the strategy space}{38}{subsection.20.5}%
+\contentsline {section}{\numberline {21}\emph {Hearts of Iron IV}: where the replication stands}{40}{section.21}%
+\contentsline {part}{VII\hspace {1em}Beyond this game}{41}{part.7}%
+\contentsline {section}{\numberline {22}What is established}{43}{section.22}%
+\contentsline {section}{\numberline {23}What transfers to other games}{44}{section.23}%
+\contentsline {section}{\numberline {24}Directions}{44}{section.24}%
+\contentsline {section}{\numberline {A}Proofs}{45}{appendix.A}%
+\contentsline {section}{\numberline {B}The reference game}{47}{appendix.B}%
