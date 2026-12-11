@@ -208,3 +208,65 @@ summary = dict(ratio_value=float(ratio_v), ratio_rank=float(ratio_r), named7=nam
 summary['strategy'] = strat
 json.dump(summary, open(os.path.join(ROOT, 'output', 'control', 'figures_summary.json'), 'w'), indent=1)
 print(summary)
+
+# ---------------------------------------------------------------------------- 5. découverte de dimensions du moteur
+DP = os.path.join(ROOT, 'output', 'control', 'discover.json')
+if os.path.exists(DP):
+    DD = json.load(open(DP))
+    TRUE = set(DD['truth'])
+    MECH = {'eff:bal': 'mix bonus', 'capital:opp': 'raids', 'delay1': 'delay', 'delay2': 'delay', 'adapt': 'adaptation'}
+    rd = [r for r in DD['runs'] if r['variant'] == 'discover']; rn = [r for r in DD['runs'] if r['variant'] == 'none']
+    K = len(rd[0]['hist']); it = np.arange(K)
+    ndim = np.array([[h['n_dims'] for h in r['hist']] + [6 + sum(1 for h in r['hist'] if h['event'] for e in h['event'] if 'accepted' in e)] for r in rd])
+    pr_d = np.array([[h['pred'] for h in r['hist']] for r in rd]); pr_n = np.array([[h['pred'] for h in r['hist']] for r in rn])
+    gp_d = np.array([[h['gap'] for h in r['hist']] for r in rd]); gp_n = np.array([[h['gap'] for h in r['hist']] for r in rn])
+    acc = {}; first = []
+    top3_true = []; n_alarm_steps = 0
+    for r in rd:
+        got = []
+        for h in r['hist']:
+            for e in (h['event'] or []):
+                n_alarm_steps += 1
+                top3_true.append(any(n in TRUE for n, _ in e['top']))
+                if 'accepted' in e:
+                    got.append(e['accepted']); acc[e['accepted']] = acc.get(e['accepted'], 0) + 1
+        first.append(got[0] if got else None)
+    fig, ax = plt.subplots(1, 3, figsize=(15, 4.3))
+    x = np.arange(K + 1)
+    for row in ndim:
+        ax[0].plot(x, row + np.random.default_rng(int(row.sum())).uniform(-0.08, 0.08), color=BLUE, alpha=0.18, lw=1)
+    ax[0].plot(x, np.median(ndim, 0), color=BLUE, lw=2.4, label='median of %d runs' % len(rd))
+    ax[0].axhline(6 + 4, color=GREEN, ls='--', lw=1); ax[0].text(0.2, 10.1, '6 + the 4 missing mechanisms', color=GREEN, fontsize=8)
+    ax[0].axhline(6, color=INK, ls=':', lw=1)
+    ax[0].set_xlabel('iteration'); ax[0].set_ylabel('number of constants of the engine'); ax[0].set_ylim(5.5, max(11, ndim.max() + 0.5))
+    ax[0].set_title('(a) Number of constants of the engine', fontsize=10); ax[0].legend(fontsize=8, loc='lower right')
+    for P_, col, lab in ((pr_n, GREY, '6 base constants only'), (pr_d, RED, 'with discovery')):
+        q1, q2, q3 = np.quantile(P_, [0.25, 0.5, 0.75], axis=0)
+        ax[1].fill_between(it, q1, q3, color=col, alpha=0.15, lw=0); ax[1].plot(it, q2, color=col, lw=2, label=lab)
+    for v, lab in ((DD['oracle']['base']['pred'], '6 constants, best possible fit'), (DD['oracle']['truth']['pred'], 'with the 4 true mechanisms, best fit')):
+        ax[1].axhline(v, color=INK, ls=':', lw=1); ax[1].text(K - 1, v + 0.002, lab, fontsize=7.5, ha='right')
+    ax[1].set_xlabel('iteration'); ax[1].set_ylabel('mean error of Athena on test strategies'); ax[1].set_ylim(0, None)
+    ax[1].set_title('(b) Error of the engine, median and quartiles', fontsize=10); ax[1].legend(fontsize=8, loc='upper right')
+    items = sorted(acc.items(), key=lambda kv: -kv[1])[:12]
+    ys = np.arange(len(items))[::-1]
+    ax[2].barh(ys, [v for _, v in items], color=[GREEN if n in TRUE else GREY for n, _ in items], height=0.6)
+    ax[2].set_yticks(ys); ax[2].set_yticklabels(['%s%s' % (n, ' (%s)' % MECH[n] if n in MECH else '') for n, _ in items], fontsize=8)
+    ax[2].set_xlabel('runs (of %d) in which the dimension is added' % len(rd)); ax[2].set_xlim(0, len(rd))
+    ax[2].set_title('(c) Which dimensions are found\n(green: a mechanism the game has)', fontsize=10)
+    fig.tight_layout(); fig.savefig(os.path.join(FIG, 'ref_discover.png'), dpi=160, bbox_inches='tight'); plt.close(fig)
+    found = lambda keys: float(np.mean([any(any(e.get('accepted') in keys for e in (h['event'] or [])) for h in r['hist']) for r in rd]))
+    last_add = [max([h['k'] for h in r['hist'] if h['event'] and any('accepted' in e for e in h['event'])] or [-1]) for r in rd]
+    disc = dict(dims_end=float(np.median(ndim[:, -1])), dims_min=int(ndim[:, -1].min()), dims_max=int(ndim[:, -1].max()),
+                found_mix=found({'eff:bal'}), found_delay=found({'delay1', 'delay2'}), found_raids=found({'capital:opp'}), found_adapt=found({'adapt'}),
+                first_mix=float(np.mean([f == 'eff:bal' for f in first])), first_true=float(np.mean([f in TRUE for f in first if f])),
+                distractors=float(np.median([sum(1 for h in r['hist'] for e in (h['event'] or []) if e.get('accepted') and e['accepted'] not in TRUE) for r in rd])),
+                top3_true=float(np.mean(top3_true)) if top3_true else 0.0,
+                pred_end_d=float(np.median(pr_d[:, -1])), pred_end_n=float(np.median(pr_n[:, -1])),
+                gap_end_d=float(np.median(gp_d[:, -1])), gap_end_n=float(np.median(gp_n[:, -1])),
+                converged=float(np.mean([len(r['final']['passes']) == 0 for r in rd])), last_add=float(np.median(last_add)),
+                floor_base=DD['oracle']['base']['pred'], floor_mix=DD['oracle']['mix']['pred'], floor_truth=DD['oracle']['truth']['pred'],
+                games_d=float(np.median([r['games'] for r in rd])), games_n=float(np.median([r['games'] for r in rn])))
+    S2 = json.load(open(os.path.join(ROOT, 'output', 'control', 'figures_summary.json')))
+    S2['discover'] = disc
+    json.dump(S2, open(os.path.join(ROOT, 'output', 'control', 'figures_summary.json'), 'w'), indent=1)
+    print('discover', disc)

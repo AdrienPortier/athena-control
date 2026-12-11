@@ -28,7 +28,7 @@
 \theoremstyle{plain}
 \makeatletter
 \newcounter{exper}
-\newcommand{\exper}[2]{\stepcounter{exper}\edef\thisexp{\arabic{exper}}\subsubsection{Experiment~\thisexp: #1}\protected@edef\@currentlabel{\thisexp}\label{#2}}
+\newcommand{\exper}[2]{\stepcounter{exper}\edef\thisexp{\arabic{exper}}\subsection{Experiment~\thisexp: #1}\protected@edef\@currentlabel{\thisexp}\label{#2}}
 \makeatother
 \newenvironment{opening}{\begin{description}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}}{\end{description}}
 \newenvironment{expt}{\begin{description}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}}{\end{description}}
@@ -80,6 +80,9 @@ Some systems can only be tested, not read: a closed-source game, played slowly a
 
 
 \input{sections/numbers}
+\input{sections/links}
+\newcommand{\pflabel}[1]{\phantomsection\label{pf:#1}}
+\newcommand{\stmtlinks}[1]{\par\nopagebreak\noindent{\footnotesize\color{black!60}$\triangleright$~\csname stmtline@#1\endcsname}\par\smallskip}
 {\small\setcounter{tocdepth}{1}\tableofcontents}
 \clearpage
 \input{sections/s1_intro}

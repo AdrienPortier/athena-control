@@ -10,6 +10,8 @@ Les règles vérifiées sont celles de docs/CLAUDE.md :
   4. notations en collision ;
   5. chaque expérience a ses quatre parties et sa ligne dans la table des expériences ;
   6. (sans --fast) compilation sans erreur ni référence indéfinie ;
+  8. source dans le titre : un énoncé (définition, proposition, théorème...) précédé, dans son paragraphe, d'une
+     citation doit citer sa source dans son titre, [Titre, \citealp{...}] ou [Titre, after \citealp{...}] ;
   7. base conservée : on itère sur le papier, on ne le refait pas. Si l'arbre de travail perd plus
      de 15 % des énoncés (def/prop/thm/...) ou des sections du dernier commit, c'est une erreur,
      sauf avec --refonte, à n'utiliser qu'après accord explicite de l'utilisateur.
@@ -27,6 +29,8 @@ def expand(path):
     src = open(path, encoding='utf-8').read()
     def sub(m):
         p = os.path.join(DOCS, m.group(1) + ('' if m.group(1).endswith('.tex') else '.tex'))
+        if m.group(1).endswith('links'):
+            return ''                     # generated cross-references, not text
         return expand(p) if os.path.exists(p) else m.group(0)
     return re.sub(re.escape(BS) + r'input\{([^}]+)\}', sub, src)
 
@@ -44,6 +48,11 @@ body, appendix = tex[:body_end], tex[body_end:]
 r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'paper_numbers.py'), '--check'], capture_output=True, text=True)
 if r.returncode:
     errors.append('numbers: ' + r.stdout.strip())
+r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'paper_links.py'), '--check'], capture_output=True, text=True)
+if r.returncode:
+    errors.append('links: ' + r.stdout.strip())
+elif r.stdout.strip():
+    warnings.append('links: ' + r.stdout.strip())
 
 # 2. body citing statements of the appendix
 labels = {}
@@ -91,6 +100,16 @@ for i, m in enumerate(exps):
             errors.append('experiment %s lacks %s' % (m.group(2), part))
     if tab and r'\ref{%s}' % m.group(2) not in tab:
         errors.append('experiment %s is missing from tab:explist' % m.group(2))
+
+# 8. a statement that comes from another paper cites it in its title
+ENV = r'(theorem|proposition|definition|lemma|corollary|procedure)'
+for m in re.finditer(re.escape(BS) + r'begin\{' + ENV + r'\}\[((?:[^\[\]]|\[[^\]]*\])*)\]', body):
+    title = m.group(2)
+    before = body[max(0, m.start() - 900):m.start()]
+    para = re.split(r'\n\s*\n|' + re.escape(BS) + r'end\{\w+\}', before)[-1]
+    para = ' '.join(re.split(r'(?<=[.;])\s+', para)[-2:])        # the last two sentences introduce the statement
+    if 'cite' in para and 'cite' not in title:
+        errors.append('statement "%s" follows a citation but does not cite its source in its title: [%s, \\citealp{...}]' % (title[:50], title[:30]))
 
 # 7. keep the base: compare statements and sections with the last commit
 def head_sections():

@@ -46,7 +46,7 @@ Tâches :
 
 Relecture appliquée ensuite (`docs/RELECTURE.md`) : nouvelle section « La méthode » (§4), cadre en section propre avec toute la boîte à outils statistique (§2), étape 4 énoncée telle que validée, notations dédoublées ($\chi$, $\mathcal J$, $\mathcal L$, $b$), plus aucune définition du corps en annexe. Les expériences sont désormais au §9.
 
-## C. Version courte. Fait (12 pages)
+## C. Version courte (12 pages). Remplacée par E : les cases non cochées ci-dessous sont caduques
 Réalisé : papier réécrit en 7 sections. Le banc unique est le banc de référence (ex-lot J), avec 3 expériences (convergence, erreur, extension), 60 runs et 3 figures ; la section HOI4 est honnête sur ce qui reste.
 
 Le papier sera posté sur LinkedIn comme projet personnel. Il doit se lire comme un vrai papier, en une vingtaine de pages. La structure cible et le budget de pages sont dans `SPEC_PAPIER.md`.
@@ -80,6 +80,21 @@ Demandes du 11/12/2026 : réintégrer ce que la version longue avait d'intéress
 - [x] Sept parties : problème et objets (cadre, banc de référence comme cas fil rouge, objectif de l'Allemagne) ; outils (statistiques, alignement simulateur–jeu, niveaux de validation, existence) ; ce qu'on ajuste (constantes, choix de la stratégie) ; recherche (principe, entonnoir, arbre, choix) ; correction et garanties (double boucle, convergence, arrêt, croissance, adversaires, implémentation) ; expériences (5 sur le banc, HOI4) ; au-delà (établi, autres jeux, directions).
 - [x] Expérience « certificat » : valide partout mais non informatif à 40 parties par audit (0,80 → 0,88) ; texte honnête.
 - [x] Expérience « croissance des stratégies » avec gain minimal ε = 0,01 (sans lui, le leurre passait 14 fois sur 20).
+
+## F. Découverte de dimensions du moteur
+Demande du 11/12/2026 : le moteur part de n variables de base ; trouver une exploration qui ajoute « une dimension », itérativement, jusqu'à converger vers le nombre adéquat (l'itération suivante n'améliore plus le moteur).
+- [x] Grammaire d'extensions neutres à 0 dans Athena (`hoi/control_game.py`, `GRAMMAR`, 43 extensions dont 4 vrais mécanismes) ; le jeu et l'ancien Athena sont inchangés.
+- [x] Méthode (section « Discovering a dimension ») : score de Rao pour classer sans jouer, audits là où les candidats divergent (Box–Hill), test hors échantillon ; Prop. « What the score measures » et « Convergence in dimension », preuves en annexe.
+- [x] Figure d'ensemble de la méthode reprise du schéma global de la version longue (fixé avant le run, deux familles, boucle, croissance, test d'arrêt, ce qui est certifié / pas).
+- [x] Expérience 4 refaite en découverte (`tools/control_discover.py`, 20 runs + 20 sans découverte, 60 min) : le moteur passe de 6 à 9,5 constantes et s'arrête (70 % des runs), G* 0,311 → 0,117 ; bonus de mélange trouvé 13/20, délai 10, adaptation 8, raids 0 ; prédiction juste sur la forme, fausse sur le détail (écrit tel quel).
+
+## G. Nuit du 11 au 12/12/2026 (autonomie, choix notés dans `docs/NUIT.md`)
+- [x] Expérience 4 terminée (découverte) : figure, nombres, résultat comparé honnêtement à la prédiction écrite avant le run.
+- [x] Relecture complète avec la grille de `RELECTURE.md` : notions avant usage, redites, accord théorie–expériences, surtout les sections nouvelles (croissance, stratégies originales, sources dans les titres).
+- [x] Énoncés peut-être inutiles : liste argumentée pour le matin, **sans rien couper** (règle d'itération).
+- [x] Bibliographie : chaque clé citée existe, chaque entrée est citée, références exactes.
+- [x] Figures : chaque légende définit ses quantités et montre une référence (règle 4).
+- [x] PLAN.md nettoyé (lot C périmé marqué comme remplacé par E), `paper_check` complet, commit, push, PDF.
 
 ## Mis de côté
 - J (banc complet) : finalement retenu comme banc unique du papier (voir C).

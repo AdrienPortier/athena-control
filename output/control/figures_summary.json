@@ -55,5 +55,29 @@
    "P2": 0.47258612725614646,
    "P3": 0.8336705898147667
   }
+ },
+ "discover": {
+  "dims_end": 9.5,
+  "dims_min": 8,
+  "dims_max": 13,
+  "found_mix": 0.65,
+  "found_delay": 0.5,
+  "found_raids": 0.0,
+  "found_adapt": 0.4,
+  "first_mix": 0.4,
+  "first_true": 0.8,
+  "distractors": 2.0,
+  "top3_true": 0.39615384615384613,
+  "pred_end_d": 0.08929620040961955,
+  "pred_end_n": 0.14259128860541292,
+  "gap_end_d": 0.11698831749143951,
+  "gap_end_n": 0.31095002782861014,
+  "converged": 0.7,
+  "last_add": 12.5,
+  "floor_base": 0.04824825592607631,
+  "floor_mix": 0.019971106371511484,
+  "floor_truth": 0.00631783481836266,
+  "games_d": 4920.0,
+  "games_n": 3360.0
  }
 }

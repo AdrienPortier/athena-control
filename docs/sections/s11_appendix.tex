@@ -1,29 +1,49 @@
 \appendix
 \section{Proofs}\label{app:proofs}
-\begin{proof}[Proof of Proposition~\ref{prop:select}]
+The proofs follow the order of the statements in the text.
+
+\begin{proof}[Proof of Proposition~\ref{prop:union}]\pflabel{prop:union}
+Hoeffding's inequality \citep{hoeffding1963} gives $\Pj[|\hat J-J|\ge t]\le2e^{-2nt^2}\le\gamma/K$ for each; a union bound over the $K$ strategies gives $\gamma$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:select}]\pflabel{prop:select}
 On the event, for a best strategy $\theta^\star$, $J(\hat\theta)>\hat J(\hat\theta)-t\ge\hat J(\theta^\star)-t>J(\theta^\star)-2t$. Also $\max_j\hat J(\theta_j)<J^\star+t$, so $\hat J(\theta^\star)>J^\star-t>\max_j\hat J(\theta_j)-2t$ and $\theta^\star\in\hat S$; and if $\theta\in\hat S$, $J(\theta)>\hat J(\theta)-t\ge\max_j\hat J(\theta_j)-3t\ge\hat J(\theta^\star)-3t>J^\star-4t$.
 \end{proof}
-\begin{proof}[Proof of Proposition~\ref{prop:curse}]
+
+\begin{proof}[Proof of Proposition~\ref{prop:curse}]\pflabel{prop:curse}
 For each $j$, $\max_iX_i\ge X_j$ pointwise; take expectations, then the maximum over $j$.
 \end{proof}
-\noindent The equivalence test errs only if its interval misses the true difference on the side of $\pm\varepsilon$, which has probability at most $\alpha$ for an equal-tailed interval of level $1-2\alpha$ \citep{schuirmann1987}; Bonferroni's inequality is the subadditivity of $\Pj$.
-\begin{proof}[Proof of Theorem~\ref{thm:both}]
+
+\begin{proof}[Proof of Theorem~\ref{thm:sim}]\pflabel{thm:sim}
+For any $\theta\in\mathcal C$, $\JH(\hat\theta)\ge\JA(\hat\theta;\psi)-\delta\ge\JA(\theta;\psi)-\delta\ge\JH(\theta)-2\delta$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:both}]\pflabel{thm:both}
 Proposition~\ref{prop:select} applied to the estimates of Athena gives $\JA(\hat\theta)\ge\max_{\mathcal C}\JA-2t$. For every $\theta\in\mathcal C$, $\JH(\hat\theta)\ge\JA(\hat\theta)-\delta\ge\JA(\theta)-2t-\delta\ge\JH(\theta)-2\delta-2t$.
 \end{proof}
-\begin{proof}[Proof of Theorem~\ref{thm:rank}]
+
+\begin{proof}[Proof of Theorem~\ref{thm:rank}]\pflabel{thm:rank}
 \emph{Bound.} Take $g$ nondecreasing with error $\varepsilon$ on $\mathcal C$. For any $\theta\in\mathcal C$, $\JA(\hat\theta)\ge\JA(\theta)$ gives $g(\JA(\hat\theta))\ge g(\JA(\theta))$, hence $\JH(\hat\theta)\ge g(\JA(\hat\theta))-\varepsilon\ge g(\JA(\theta))-\varepsilon\ge\JH(\theta)-2\varepsilon$. Taking $g(x)=x$ gives $\delta_{\mathrm{rank}}\le\delta$.
 \emph{Closed form.} ($\ge$) If $g$ is nondecreasing with error $\varepsilon$ and $\JA(a)\le\JA(b)$, then $\JH(a)\le g(\JA(a))+\varepsilon\le g(\JA(b))+\varepsilon\le\JH(b)+2\varepsilon$. ($\le$) Let $\varepsilon^\star$ be the right-hand side, $u(x)=\max_{\JA(a)\le x}\JH(a)$ and $l(x)=\min_{\JA(b)\ge x}\JH(b)$, both nondecreasing. For $c\in\mathcal C$, $l(\JA(c))\le\JH(c)\le u(\JA(c))$ and $u-l\le2\varepsilon^\star$ at the points of $\mathcal C$, so $g=(u+l)/2$ is nondecreasing with error at most $\varepsilon^\star$.
 \end{proof}
 
-\begin{proof}[Proof of Proposition~\ref{prop:certfinite}]
+\begin{proof}[Proof of Proposition~\ref{prop:certfinite}]\pflabel{prop:certfinite}
 On the event of Hoeffding's union bound, an inversion $\JH(a)-\JH(b)$ with $\JA(a)\le\JA(b)$ differs by less than $2t$ from the same inversion computed on the audit means, so $\delta_{\mathrm{rank}}\le\hat\delta_{\mathrm{rank}}+t$. Theorem~\ref{thm:rank} applied to $\mathcal C$ concludes. It uses no property of $\JA$ other than being the score that $\hat\theta$ maximizes, so the certificate holds for whatever scoring the search actually used.
 \end{proof}
 
-\begin{proof}[Proof of Proposition~\ref{prop:duelcert}]
+\begin{proof}[Proof of Proposition~\ref{prop:duelcert}]\pflabel{prop:duelcert}
 A duel is won by $a$ with probability $p_{ab}=\Phi\bigl((\JH(a)-\JH(b))/(\sqrt2\sigma)\bigr)$, so $\JH(a)-\JH(b)=\sqrt2\sigma\Phi^{-1}(p_{ab})$, increasing in $p_{ab}$. Hoeffding's inequality and a union bound over the $K(K-1)$ ordered pairs give $p_{ab}\le\hat p_{ab}+t_{\mathrm d}$ for all pairs with probability at least $1-\gamma$; apply it to the best strategy of $\mathcal C$ against $\hat\theta$.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:conv}]
+\begin{proof}[Proof of Propositions~\ref{prop:ident} and~\ref{prop:pen}]\pflabel{prop:ident}\pflabel{prop:pen}
+With $r$ affine, the least-squares loss is a quadratic of Hessian $2H$: strictly convex, hence with a unique minimizer, if $H\succ0$. If $Hv=0$ with $v\ne0$, then $\|Sv\|^2=v^\top Hv=0$, so $r(\psi+sv)=r(\psi)$ for all $s$. The penalty $\lambda\|\log\psi\|^2$ has Hessian $2\lambda I$ at $\psi=\mathbf1$ and is smooth, so near $\mathbf1$ the penalized Hessian is close to $2(H+\lambda I)\succ0$.
+\end{proof}
+
+\begin{proof}[Proof of Propositions~\ref{prop:funnel} and~\ref{prop:rtree}]\pflabel{prop:funnel}\pflabel{prop:rtree}
+The seeds of the last pass, and the rollout seeds, are independent of how the candidates or nodes were selected; conditionally on them, Proposition~\ref{prop:union} applies, then Proposition~\ref{prop:select}. The rollouts are independent continuations from $s_k$, each of mean $V(\chi)$, hence (i). The cost (iii) counts the game time simulated: each child once over its segment, then $R$ continuations to $T$. (iv) holds because the expectation is over the seeds after $t_k$ with the prefix fixed, and the default end is one admissible continuation among others.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:conv}]\pflabel{thm:conv}
 By (H4), with probability at least $1-\gamma$, $|\hat J_{\mathrm H}(a)-\JH(a)|<t_k$ for all audited $a$; we work on this event. By (H1) and the definition of $\hat\psi_k$, for every audited $a$,
 \[|\hat J_{\mathrm H}(a)-\JA(a;\hat\psi_k)|\le\max_{a'}|\hat J_{\mathrm H}(a')-\JA(a';\psi^\star)|\le\nu+t_k,\]
 hence $|\JH(a)-\JA(a;\hat\psi_k)|\le\nu+2t_k$ on the audits. For any $\theta$ choose an audit $a$ with $d(\theta,a)\le h_k$ (H3); by (H2),
@@ -31,41 +51,49 @@ hence $|\JH(a)-\JA(a;\hat\psi_k)|\le\nu+2t_k$ on the audits. For any $\theta$ ch
 Theorem~\ref{thm:sim} on the whole space with this $\delta_k$ gives $G^\star(\hat\theta_k)\le2\delta_k$.
 \end{proof}
 
-\begin{proof}[Proof of Proposition~\ref{prop:fit}]
+\begin{proof}[Proof of Proposition~\ref{prop:fit}]\pflabel{prop:fit}
 On the event of (H4), $|\JH(a)-\JA(a;\hat\psi)|\le\rho_k(\hat\psi)+t_k$ for every audited $a$; for any $\theta$ take an audit within $h_k$ and add $L_\Delta(\hat\psi)h_k$: this is the first bound, call it $\delta'$. For the second, for any $\theta^\star$, $\JH(\theta^\star)\le\JA(\theta^\star;\hat\psi)+\delta'\le\JA(\hat\theta_k;\hat\psi)+\varepsilon_k+\delta'$, and since $\hat\theta_k$ is audited, $\JA(\hat\theta_k;\hat\psi)\le\hat J_{\mathrm H}(\hat\theta_k)+\rho_k(\hat\psi)\le\JH(\hat\theta_k)+t_k+\rho_k(\hat\psi)$.
 \end{proof}
 
-\begin{proof}[Proof of Corollary~\ref{cor:finite}]
+\begin{proof}[Proof of Corollary~\ref{cor:finite}]\pflabel{cor:finite}
 Theorem~\ref{thm:conv} at iteration $k$ fails with probability at most $\gamma/(k(k+1))$, and $\sum_{k\ge1}\gamma/(k(k+1))=\gamma$; a union bound over $k$ gives the simultaneous statement, with $2\delta_k$ written out.
 \end{proof}
 
-\begin{proof}[Proof of Proposition~\ref{prop:rate}]
+\begin{proof}[Proof of Proposition~\ref{prop:rate}]\pflabel{prop:rate}
 Assume the strategies have covering numbers $(c_0/h)^D$ and the audits are chosen by farthest-point selection. With $n=B/N$ games per audit, $2t_k=\sqrt{2N\ln(2N/\gamma)/B}$. Farthest-point selection is within a factor $2$ of the best covering by $N$ points \citep{gonzalez1985}, whose radius is at most $c_0N^{-1/D}$; hence $h_k\le2c_0N^{-1/D}$. With $N=B^{D/(D+2)}$ both terms are of order $B^{-1/(D+2)}$ up to a logarithm.
 \end{proof}
 
-\begin{proof}[Proof of Proposition~\ref{prop:paramconv}]
+\begin{proof}[Proof of Proposition~\ref{prop:paramconv}]\pflabel{prop:paramconv}
 On the event of (H4), $\rho_k(\hat\psi_k)\le\rho_k(\psi^\star)\le\nu+t_k$, so for every audited $a$, $|\JA(a;\hat\psi_k)-\JA(a;\psi^\star)|\le|\JA(a;\hat\psi_k)-\hat J_{\mathrm H}(a)|+|\hat J_{\mathrm H}(a)-\JA(a;\psi^\star)|\le2(\nu+t_k)$. Identification gives $s\|\hat\psi_k-\psi^\star\|\le2(\nu+t_k)$.
 \end{proof}
 
-\begin{proof}[Proof of Propositions~\ref{prop:ident} and~\ref{prop:pen}]
-With $r$ affine, the least-squares loss is a quadratic of Hessian $2H$: strictly convex, hence with a unique minimizer, if $H\succ0$. If $Hv=0$ with $v\ne0$, then $\|Sv\|^2=v^\top Hv=0$, so $r(\psi+sv)=r(\psi)$ for all $s$. The penalty $\lambda\|\log\psi\|^2$ has Hessian $2\lambda I$ at $\psi=\mathbf1$ and is smooth, so near $\mathbf1$ the penalized Hessian is close to $2(H+\lambda I)\succ0$.
-\end{proof}
-\begin{proof}[Proof of Propositions~\ref{prop:funnel} and~\ref{prop:rtree}]
-The seeds of the last pass, and the rollout seeds, are independent of how the candidates or nodes were selected; conditionally on them, Proposition~\ref{prop:union} applies, then Proposition~\ref{prop:select}. The rollouts are independent continuations from $s_k$, each of mean $V(\chi)$, hence (i). The cost (iii) counts the game time simulated: each child once over its segment, then $R$ continuations to $T$. (iv) holds because the expectation is over the seeds after $t_k$ with the prefix fixed, and the default end is one admissible continuation among others.
-\end{proof}
-\begin{proof}[Proof of Propositions~\ref{prop:opp} and~\ref{prop:human}]
-A mean over $\mu$ is linear and a minimum over $\mathcal B$ is $1$-Lipschitz in the sup norm, so both criteria inherit the discrepancy $\delta$; Theorem~\ref{thm:sim} applied to the criterion gives the transfer. For the second, let $\beta^\circ$ attain $\varepsilon_{\mathcal B}(\beta_{\mathrm h})$: $\JH(\theta,\beta_{\mathrm h})\ge\JH(\theta,\beta^\circ)-\varepsilon_{\mathcal B}\ge J^{\mathrm{rob}}_{\mathrm H}(\theta)-\varepsilon_{\mathcal B}$.
-\end{proof}
-
-
-\begin{proof}[Proof of Theorem~\ref{thm:stop}]
+\begin{proof}[Proof of Theorem~\ref{thm:stop}]\pflabel{thm:stop}
 S4 and Proposition~\ref{prop:certfinite} on the audited set, which contains $\hat\theta_k$, give the first claim; $\hat\theta_k$ is Athena's favourite on that set because it is Athena's favourite on the whole space. The second claim is Proposition~\ref{prop:fit}.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:growth}]
+\begin{proof}[Proof of Proposition~\ref{prop:nest}]\pflabel{prop:nest}
+Every constant vector allowed by $\mathcal J$ is allowed by $\mathcal J'$, with the extra constants at their frozen values.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:score}]\pflabel{prop:score}
+Write the linearized fit as a regression of the residual vector $r$ on the columns of $S$, the sensitivities of the free constants (the penalty, small, is neglected). At the current fit $r$ is orthogonal to the columns of $S$. Adding the column $s_g$ is, by the Frisch--Waugh--Lovell theorem \citep{lovell1963}, the same as regressing $r$ on $s_g^\perp$ alone: the coefficient is $r\cdot s_g^\perp/\|s_g^\perp\|^2$ and the sum of squares falls by $(r\cdot s_g^\perp)^2/\|s_g^\perp\|^2=\hat\sigma^2T_g$. If Athena reproduces the game up to a Gaussian noise $\epsilon$ of variance $\sigma^2$ per audit, then $r=(I-P_S)\epsilon$ and $r\cdot s_g^\perp=\epsilon\cdot s_g^\perp$ is normal with variance $\sigma^2\|s_g^\perp\|^2$; with $\hat\sigma=\sigma$, $T_g$ is the square of a standard normal.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:dimconv}]\pflabel{prop:dimconv}
+Each accepted extension lowers the held-out error, which starts at $\mathcal L_0$ and stays non-negative, by at least $\mu$: at most $\mathcal L_0/\mu$ are accepted. Each extension of $\mathcal G$ is added at most once: at most $|\mathcal G|$. An integer sequence that never decreases and is bounded is constant from some point on. After that point nothing is added, which by Procedure~\ref{proc:discover} means that at every alarm the best of the ranked extensions fails the test.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:growth}]\pflabel{thm:growth}
 (i) Each accepted strategy expansion frees at least one of finitely many groups; each accepted engine expansion lowers a nonnegative error by at least $\mu$. (ii) If the true gain of an expansion is $\le\varepsilon$, it is accepted only if its one-sided interval, whose lower end exceeds $\varepsilon$, misses the true gain, which has probability at most $\alpha/m$; a union bound over at most $m$ expansions gives $\alpha$. (iii) On the event of (ii), every accepted expansion has a true gain above $\varepsilon$.
 \end{proof}
 
+\begin{proof}[Proof of Proposition~\ref{prop:reach}]\pflabel{prop:reach}
+Each draw falls in $E$ with probability at least $c\,\mu(E)$, independently of the past, so all $k$ miss it with probability at most $(1-c\,\mu(E))^k$. For the first audit $a$ in $E$, Proposition~\ref{prop:union} gives $|\hat J_{\mathrm H}(a)-\JH(a)|\le t$ with probability at least $1-\gamma$, hence $r_a=\hat J_{\mathrm H}(a)-\JA(a)\ge\JH(a)-t-\JA(a)\ge\Delta-t$.
+\end{proof}
+
+\begin{proof}[Proof of Propositions~\ref{prop:opp} and~\ref{prop:human}]\pflabel{prop:opp}\pflabel{prop:human}
+A mean over $\mu$ is linear and a minimum over $\mathcal B$ is $1$-Lipschitz in the sup norm, so both criteria inherit the discrepancy $\delta$; Theorem~\ref{thm:sim} applied to the criterion gives the transfer. For the second, let $\beta^\circ$ attain $\varepsilon_{\mathcal B}(\beta_{\mathrm h})$: $\JH(\theta,\beta_{\mathrm h})\ge\JH(\theta,\beta^\circ)-\varepsilon_{\mathcal B}\ge J^{\mathrm{rob}}_{\mathrm H}(\theta)-\varepsilon_{\mathcal B}$.
+\end{proof}
 
 \section{The reference game}\label{app:refgame}
 \input{sections/refgame}

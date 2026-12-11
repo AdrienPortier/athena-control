@@ -25,7 +25,10 @@ Le papier s'améliore par retouches successives sur une base qui reste potable �
    - On dit *gap to the optimum*, noté $G^\star$, mesuré contre le vrai optimum. Jamais « regret », et jamais $\Delta^\star$ (car $\Delta$ désigne déjà $J_{\mathrm H}-J_{\mathrm A}$).
    - Les paramètres du petit jeu sont $\psi_1,\dots,\psi_4$, et $\psi_5$ est le leurre. Ils n'ont aucune interprétation.
    - Le jeu de contrôle synthétique ne contient aucune notion propre à HOI.
-6. **Notations réservées** (voir la table de `SPEC_PAPIER.md`). Les remplacements qui suivent ont déjà été faits ; ne pas réintroduire les anciennes formes.
+6. **Source dans le titre de chaque énoncé (demandé deux fois par l'auteur).** Toute définition, proposition, théorème ou procédure qui vient d'un autre article cite sa source **dans son titre**, à la suite du sous-titre : `\begin{theorem}[Simulation inequality, \citealp{kearns2002}]`, ou `[Transfer by rank, after \citealp{ho1992}]` si l'énoncé est adapté. Un énoncé propre au papier n'a pas de citation. `paper_check` refuse un énoncé dont le paragraphe d'introduction cite un article sans que son titre cite quoi que ce soit.
+7. **Preuves en annexe A, renvoi visible sous chaque énoncé** (choix de l'auteur, 11/12/2026). Aucune preuve dans le corps ; chaque théorème, proposition ou corollaire est suivi de `\stmtlinks{label}` (« Proof: Appendix A, p. N », sans « Used in », retiré à la demande de l’auteur), généré par `tools/paper_links.py` ; chaque preuve de l'annexe est titrée `Proof of …\ref{label}` et porte `\pflabel{label}`. `paper_check` refuse un énoncé sans preuve ou des liens périmés.
+7 bis. **Expliquer, ne pas laisser deviner.** Chaque mécanisme (comment on choisit, comment on étend, ce qui garantit quoi) est écrit dans le texte et, si c'est une étape de la méthode, montré dans la figure qui en parle. Un lecteur ne doit rien reconstituer.
+8. **Notations réservées** (voir la table de `SPEC_PAPIER.md`). Les remplacements qui suivent ont déjà été faits ; ne pas réintroduire les anciennes formes.
 
    | Objet | Notation | Ne pas réutiliser |
    |---|---|---|
@@ -33,8 +36,8 @@ Le papier s'améliore par retouches successives sur une base qui reste potable �
    | ensemble actif du registre | $\mathcal J$ | $J$, qui désigne la valeur |
    | perte de calibration | $\mathcal L$ | $L$, réservé aux constantes de Lipschitz |
    | budget | $B$ | pour la largeur du faisceau ($b$) |
-7. **Les nombres** cités dans le texte viennent d'un run archivé dans `output/`. Un nombre nouveau passe par `tools/paper_numbers.py` dès que c'est possible.
-8. **Athena et le mod sont deux projets distincts** : on ne les mélange jamais, et on ne touche pas au répertoire du mod.
+9. **Les nombres** cités dans le texte viennent d'un run archivé dans `output/`. Un nombre nouveau passe par `tools/paper_numbers.py` dès que c'est possible.
+10. **Athena et le mod sont deux projets distincts** : on ne les mélange jamais, et on ne touche pas au répertoire du mod.
 
 ## Avant chaque commit du papier
 `python tools/paper_check.py` doit passer. Le hook `.githooks/pre-commit` le lance automatiquement quand un fichier `.tex` du papier est indexé. Le script vérifie :

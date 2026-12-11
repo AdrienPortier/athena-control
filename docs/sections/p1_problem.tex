@@ -3,7 +3,7 @@
 This section fixes the objects every later statement uses: the objective, the strategy and its value, Athena and its constants, and the audits.
 
 \paragraph{Objective.} The best strategy depends on what the player wants: which country, by which date, judged by which score. The method is run once per objective.
-\begin{definition}[Player objective and value]\label{def:value}
+\begin{definition}[Player objective and value, risk term after \citealp{rockafellar2000}]\label{def:value}
 An objective is a triple $\omega=(c,Z_\omega,T_\omega)$: a played country $c$, a deadline $T_\omega$, and a \emph{score} $Z_\omega\in[0,1]$ computed on the state of the game at $T_\omega$, with $Z_\omega=0$ if $c$ has capitulated. A \emph{strategy} $\theta\in\Pi$ is a complete plan of the player: discrete choices, continuous shares, and rules of reaction to what the player observes. One game is fixed by $\theta$ and a seed $\xi$, which draws all the randomness, including the behaviour of the other countries; its score is $Z$. The \emph{value} of $\theta$ is
 \[J(\theta)\triangleq(1-\eta)\,\Ex_\xi[Z]+\eta\,\CVaR_{\alpha_{\mathrm c}}(Z)\in[0,1],\]
 where $\CVaR_{\alpha_{\mathrm c}}$ is the mean of the worst fraction $\alpha_{\mathrm c}$ of the games \citep{rockafellar2000}: a player who cares about bad games puts a weight $\eta$ on them. The experiments use $\eta=0$, the plain mean.

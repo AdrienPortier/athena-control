@@ -27,7 +27,7 @@ Demandes du 11/12/2026 : structure en parties de la version du 9/12, avec table 
 | V | `sections/p5_loop.tex` | double boucle (+ calcul de ψ) ; convergence (B) ; arrêt ; croissance des deux espaces (C) ; adversaires ; implémentation |
 | VI | `sections/p6_experiments.tex` | 5 expériences sur le banc ; HOI4 : où en est la réplication |
 | VII | `sections/p7_beyond.tex` | ce qui est établi ; autres jeux ; directions |
-| A–B | `sections/s11_appendix.tex`, `sections/refgame.tex` | preuves ; banc de référence |
+| A–B | `sections/s11_appendix.tex`, `sections/refgame.tex` | A : toutes les preuves, dans l'ordre des énoncés ; B : banc de référence. Sous chaque résultat du corps, une ligne « Proof: Appendix A, p. N » générée par `tools/paper_links.py` |
 
 Le banc unique est le **banc de référence** (`hoi/control_game.py`) : assez riche pour que les résultats ne soient pas triviaux, et rapide. Chaîne : `tools/control_check.py` (6 tests d'acceptation), `tools/control_loop.py` (3 variantes × 20 runs), `tools/control_strategy.py` (chaîne Π0 ⊂ … ⊂ Π3 et un leurre, 20 tests par extension), `tools/control_figures.py` (4 figures), puis `tools/paper_numbers.py`.
 

@@ -6,23 +6,25 @@ Every search method has the same job: produce candidates from Athena at limited 
 
 
 \section{The multi-fidelity funnel}\label{sec:funnel}
-\begin{definition}[Funnel]\label{def:funnel}
+\begin{definition}[Funnel, after \citealp{karnin2013,jamieson2016}]\label{def:funnel}
 A funnel is a sequence of passes $p=1,\dots,P$ with horizons $H_1<\dots<H_P$ and candidate sets $C_1\supset\dots\supset C_P$. Pass $p$ plays each candidate of $C_p$ on common seeds up to date $H_p$, keeps the best fraction, and adds new candidates generated around the survivors (cross-entropy resampling, MAP-Elites). The last pass is played on seeds disjoint from all others.
 \end{definition}
 \begin{proposition}[Statistical meaning of a funnel]\label{prop:funnel}
 If the last pass plays its $K_P$ candidates on $n\ge\ln(2K_P/\gamma)/(2t^2)$ fresh seeds, the conclusions of Proposition~\ref{prop:select} hold on $C_P$ with probability at least $1-\gamma$, whatever the earlier passes did.
 \end{proposition}
+\stmtlinks{prop:funnel}
 \noindent Early passes decide only \emph{which} candidates reach the last pass; they can lose the optimum but cannot bias the final values.
 
 
 \section{The rollout-scored tree}\label{sec:rtree}
 When the decisions of a campaign are sequential, a tree that saves the state of Athena at checkpoints and branches from it avoids replaying the common prefix (Figure~\ref{fig:rtree}). A beam ranked on an intermediate indicator at its checkpoint can discard the optimum: in earlier campaigns, branches that rushed early led at every checkpoint and collapsed at the deadline. The remedy is to score each node by what it leads to at the deadline.
-\begin{definition}[Rollout-scored tree]\label{def:rtree}
+\begin{definition}[Rollout-scored tree, after \citealp{bertsekas1997,chaslot2008}]\label{def:rtree}
 Fix dates $t_0<t_1<\dots<t_m<T$ and a seed $\xi_0$ for the prefix. A \emph{node} $\chi$ of depth $k$ is a pair: the strategies of the first $k$ phases, and the saved state $s_k$ of Athena at $t_k$ reached by playing them under $\xi_0$. Its \emph{continuation value} $V(\chi)$ is the mean score at $T$ when, from $s_k$, all randomness is redrawn and a fixed default end is played after $t_k$; it is estimated by the mean $\hat V(\chi)$ of $R$ rollouts. A step expands each retained node into children $\theta^{(k+1)}=\theta^{(k)}+\Delta\theta$ drawn in a trust region, simulates each child to $t_{k+1}$ once, and retains the $b$ children of largest $\hat V$. At depth $m$, the retained path is replayed from $t_0$ on fresh seeds, and only this replay is reported.
 \end{definition}
 \begin{proposition}[Properties of the tree]\label{prop:rtree}
 (i) $\hat V(\chi)$ is unbiased for $V(\chi)$. (ii) If $R\ge\ln(2K/\gamma)/(2t^2)$ and $K$ nodes are scored at one step, the retained node has $V\ge\max V-2t$ among them with probability at least $1-\gamma$. (iii) Scoring $K_k$ nodes at depth $k$ costs $\sum_kK_k[(t_k-t_{k-1})+R(T-t_k)]$ of game time, against $n(T-t_0)$ per candidate for a flat search on $n$ seeds. (iv) $V(\chi)$ is conditional on the prefix seed and on the default end: it is a lower bound of the best continuation from $s_k$, not the value of the strategy.
 \end{proposition}
+\stmtlinks{prop:rtree}
 \noindent Item (iv) is why the path is replayed from $t_0$ on fresh seeds. It also says that the default end matters for the \emph{ranking} of nodes: holding the phase strategy to the deadline gives a node that invests, whose value comes later, a score near $0$, and the beam drops it. On an earlier small game this failure cost a gap to the optimum of $0.26$--$0.29$, and a default end that turns everything to the final objective brought it down to $0.03$--$0.10$.
 \begin{figure}[htbp]\centering
 \begin{tikzpicture}[x=0.92cm,y=0.85cm]

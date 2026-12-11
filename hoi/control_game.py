@@ -80,8 +80,10 @@ def _stick(u0, u1):
     return u0, (1 - u0) * u1, (1 - u0) * (1 - u1)
 
 
-def _sim(U, C, typ, eta, game=True, psi=PSI0):
-    """U (P,19), C (P,3), typ et eta de forme diffusable vers (P,S). Renvoie (m, s) de forme (P,S)."""
+def _sim(U, C, typ, eta, game=True, psi=PSI0, ext=None):
+    """U (P,19), C (P,3), typ et eta de forme diffusable vers (P,S). Renvoie (m, s) de forme (P,S).
+    ext (Athena seulement) : extensions de la grammaire, {nom: valeur}, chacune neutre à 0 (voir GRAMMAR)."""
+    ext = {} if (game or not ext) else ext
     U = np.atleast_2d(np.asarray(U, float)); C = np.atleast_2d(np.asarray(C, int))
     P = U.shape[0]
     typ = np.broadcast_to(np.asarray(typ), np.broadcast_shapes(np.shape(typ), np.shape(eta), (P, 1)))
@@ -106,12 +108,20 @@ def _sim(U, C, typ, eta, game=True, psi=PSI0):
     shock = np.exp(eta) if game else 1.0
     for t in range(T):
         i, a, b = i_pl[:, t:t + 1], a_pl[:, t:t + 1], b_pl[:, t:t + 1]
+        if ext:
+            Ot0 = OSC * O0[typ] * np.exp(R_O[typ] * t) * oscale
+            F = _features(t, A, B, K, Ot0)
+            fx = lambda tg: _factor(ext, tg, F)
         if t >= 4:
             i, a, b = (1 - w) * i + w * ie, (1 - w) * a + w * ae, (1 - w) * b + w * be
         Y = K ** alpha * shock
+        if ext:
+            Y = Y * fx('Y')
         paid = (t == 0) * (c1 > 0) + (t == 2) * (c2 > 0) + (t == 5) * (c3 > 0)
         Yn = Y * (1 - cost * paid)
         pa = (a * Yn) ** RHO * effA; pb = (b * Yn) ** RHO * effB
+        if ext:
+            pa = pa * fx('prodA'); pb = pb * fx('prodB')
         if game:
             K = K + grow * (i * Yn) ** IEXP * (1 - K / KMAX)
             K = np.maximum(K, 1e-6)
@@ -119,14 +129,20 @@ def _sim(U, C, typ, eta, game=True, psi=PSI0):
                 sel = (lag == L)
                 arrA[t + L] += np.where(sel, pa, 0.0); arrB[t + L] += np.where(sel, pb, 0.0)
         else:
-            K = K + grow * (i * Yn) ** IEXP * (1 - K / KMAX)
+            K = K + grow * (i * Yn) ** IEXP * (1 - K / KMAX) * (fx('grow') if ext else 1.0)
             K = np.maximum(K, 1e-6)
-            arrA[t] += (1 - delayed) * pa; arrB[t] += (1 - delayed) * pb
-            arrA[t + 2] += delayed * pa; arrB[t + 2] += delayed * pb
-        A = (1 - dep) * A + arrA[t]; B = (1 - dep) * B + arrB[t]
+            d1, d2 = ext.get('delay1', 0.0), ext.get('delay2', 0.0)
+            d0 = max(1.0 - d1 - d2, 0.0)
+            arrA[t] += d0 * pa; arrB[t] += d0 * pb
+            arrA[t + 1] += d1 * pa; arrB[t + 1] += d1 * pb
+            arrA[t + 2] += d2 * pa; arrB[t + 2] += d2 * pb
+        dep_t = dep * fx('wear') if ext else dep
+        A = (1 - dep_t) * A + arrA[t]; B = (1 - dep_t) * B + arrB[t]
         raid = RAID if game else 0.0                                   # raids : l'adversaire érode le capital, moins si l'on a des unités
         Ot = OSC * O0[typ] * np.exp(R_O[typ] * t) * oscale
         K = K * (1 - raid * Ot / (Ot + A + B))
+        if ext:
+            K = K * fx('capital')
         if t == 5:
             conv = 0.3 * K * (c3 == 3)
             tot = A + B + 1e-9
@@ -138,6 +154,8 @@ def _sim(U, C, typ, eta, game=True, psi=PSI0):
             _DBG['g'] = g_obs
     if game:
         A = A + arrA[T] + PEND * arrA[T + 1]; B = B + arrB[T] + PEND * arrB[T + 1]
+    elif ext:
+        A = A + arrA[T] + 0.5 * arrA[T + 1]; B = B + arrB[T] + 0.5 * arrB[T + 1]
     surge = 0.2 * (c3 == 1)
     A = A + surge * np.where(A >= B, A, 0.0); B = B + surge * np.where(B > A, B, 0.0)
     OT = OSC * O0[typ] * np.exp(R_O[typ] * T) * oscale
@@ -145,11 +163,48 @@ def _sim(U, C, typ, eta, game=True, psi=PSI0):
     if game:
         adapt = ADAPT[typ] * (c3 != 2)
         qx = np.where(adapt > 0, 0.5 - 0.3 * np.tanh(3 * (A - B) / (A + B + 1e-9)), qx)
+    elif ext.get('adapt', 0.0):
+        qx = qx + ext['adapt'] * (0.5 - 0.3 * np.tanh(3 * (A - B) / (A + B + 1e-9)) - qx)
     E = A * ((1 + cross) * qx + (1 - cross) * (1 - qx)) + B * ((1 - cross) * qx + (1 + cross) * (1 - qx))
-    E = E * (1 + syn * 2 * np.sqrt(A * B) / (A + B + 1e-9)) + LAM * K
+    E = E * (1 + syn * 2 * np.sqrt(A * B) / (A + B + 1e-9))
+    if ext:
+        E = E * _factor(ext, 'eff', _features(T, A, B, K, OT))
+    E = E + LAM * K
     m = kappa * (np.log(np.maximum(E, 0.0) + 1e-6) - np.log(OT))
     s = SD_EPS * (1 + 0.5 * np.abs(A - B) / (A + B + 1e-9))
     return m, s
+
+
+# --- grammaire d'extensions d'Athena (découverte de dimensions) ---------------------------------------------------------
+# Une extension ajoute UN paramètre, neutre à 0 : l'ancien Athena est le cas particulier ψ_new = 0.
+#   facteur (cible, variable) : la cible est multipliée par 1 + ψ·g(état), g dans FEATURES (normalisées dans [0,1])
+#   retard delay1 / delay2    : la fraction ψ de la production arrive 1 / 2 périodes plus tard
+#   adapt                     : le mélange de l'adversaire se déplace (fraction ψ) vers le contre de notre mélange
+TARGETS = ('Y', 'grow', 'wear', 'prodA', 'prodB', 'capital')
+FEATURES = ('one', 'time', 'mixA', 'bal', 'opp', 'cap')
+GRAMMAR = [tg + ':' + f for tg in TARGETS for f in FEATURES] + ['eff:' + f for f in ('mixA', 'bal', 'opp', 'cap')] \
+    + ['delay1', 'delay2', 'adapt']
+TRUTH = {'eff:bal': 'mix bonus', 'capital:opp': 'raids', 'delay1': 'delay', 'delay2': 'delay', 'adapt': 'adaptation'}
+
+
+def ext_bounds(name):
+    if name in ('delay1', 'delay2', 'adapt'):
+        return 0.0, 1.0
+    return -0.9, 3.0
+
+
+def _features(t, A, B, K, Ot):
+    tot = A + B + 1e-9
+    return {'one': 1.0, 'time': t / (T - 1), 'mixA': A / tot, 'bal': 2 * np.sqrt(A * B) / tot, 'opp': Ot / (Ot + A + B), 'cap': K / KMAX}
+
+
+def _factor(ext, target, F):
+    f = 1.0
+    for name, v in ext.items():
+        tg, _, ft = name.partition(':')
+        if tg == target and v:
+            f = f + v * F[ft]
+    return np.maximum(f, 0.05)
 
 
 def _sig(x):
@@ -169,9 +224,9 @@ def jh(U, C):
     return z @ _W_H
 
 
-def ja(U, C, psi=PSI0):
-    """J_A(θ;ψ) : Athena déterministe, espérance sur les seuls types d'adversaire : (P,)."""
-    m, _ = _sim(U, C, np.arange(3)[None, :], 0.0, game=False, psi=np.asarray(psi, float))
+def ja(U, C, psi=PSI0, ext=None):
+    """J_A(θ;ψ) : Athena déterministe, espérance sur les seuls types d'adversaire : (P,). ext : extensions (GRAMMAR)."""
+    m, _ = _sim(U, C, np.arange(3)[None, :], 0.0, game=False, psi=np.asarray(psi, float), ext=ext)
     return _sig(m) @ P_TYPE
 
 
