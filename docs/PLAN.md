@@ -124,6 +124,10 @@ Consignes de l'auteur du 12/12, toutes prises en compte ici :
   - entropie croisée itérée dans l'entonnoir ;
   - raffinement du chemin retenu dans l'arbre (enfants tirés dans une région de confiance autour du parent, comme le dit la définition) ;
   - mélange avec duel final.
+- [ ] Méthodes venues de l'apprentissage automatique, ajoutées à la comparaison (question de l'auteur, 12/12) :
+  - **CMA-ES** sur les choix continus, avec les combinaisons discrètes traitées en bandit par demi-réductions successives (successive halving) : la référence des boîtes noires bruitées en dimension 10–100 ;
+  - **arbre à fonction de valeur apprise**, à la manière d'AlphaZero : une régression (boosting d'arbres, scikit-learn) apprise sur les parties d'Athena prédit le score final depuis l'état à mi-partie ; elle remplace la fin par défaut, qui est la faiblesse de l'arbre ;
+  - **optimisation bayésienne** (TPE ou processus gaussien) pour les petits budgets, utile sur HOI où une campagne coûte 100 s.
 - [ ] Relancer la comparaison (budgets de 10⁴ à 3·10⁶ périodes, 20 graines, Athena par défaut et calibré). Prédiction écrite avant.
 - [ ] Choisir la méthode par défaut. La section « Choosing a search method » et la ligne 3 de la Procédure « double loop » disent laquelle, avec le résultat qui la justifie.
 
