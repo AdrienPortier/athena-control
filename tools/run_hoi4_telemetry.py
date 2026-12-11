@@ -104,7 +104,7 @@ def main():
             except OSError:
                 pass
 
-        cmd = [exe, "-hands_off", "-start_speed=4", "-nolauncher", "-nosound"]
+        cmd = [exe, "-hands_off", "-start_speed=4", "-nolauncher", "-nosound"]  # -start_speed compte de 0 à 4 : 4 est la vitesse maximale (la « vitesse 5 » du joueur)
         print("Launching:", " ".join(cmd), flush=True)
         game_guard.mark_launched()
         proc = game_guard.HiddenProcess(cmd, cwd=hoi_root)     # bureau Windows séparé : rien n'apparaît chez l'utilisateur

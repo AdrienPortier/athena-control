@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  11 DEC 2026 15:03
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  11 DEC 2026 15:14
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -144,12 +144,22 @@ Package: booktabs 2020/01/12 v1.61803398 Publication quality tables
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/latex/placeins\placeins.sty
 Package: placeins 2005/04/18  v 2.2
 )
+(C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/latex/tools\array.sty
+Package: array 2026/02/24 v2.7b Tabular extension package (FMi)
+\col@sep=\dimen173
+\ar@mcellbox=\box55
+\extrarowheight=\dimen174
+\NC@list=\toks30
+\extratabsurround=\skip57
+\backup@length=\skip58
+\ar@cellbox=\box56
+)
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/latex/graphics\graphicx.sty
 Package: graphicx 2026-05-17 v1.2e Enhanced LaTeX Graphics (DPC,SPQR)
 
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/latex/graphics\keyval.sty
 Package: keyval 2026-05-17 v1.15 key=value parser (DPC)
-\KV@toks@=\toks30
+\KV@toks@=\toks31
 )
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/latex/graphics\graphics.sty
 Package: graphics 2026-05-17 v1.4h Standard LaTeX Graphics (DPC,SPQR)
@@ -166,12 +176,12 @@ Package graphics Info: Driver file: pdftex.def on input line 106.
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/latex/graphics-def\pdftex.def
 File: pdftex.def 2025/09/29 v1.2d Graphics/color driver for pdftex
 ))
-\Gin@req@height=\dimen173
-\Gin@req@width=\dimen174
+\Gin@req@height=\dimen175
+\Gin@req@width=\dimen176
 ) (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/latex/natbib\natbib.sty
 Package: natbib 2010/09/13 8.31b (PWD, AO)
-\bibhang=\skip57
-\bibsep=\skip58
+\bibhang=\skip59
+\bibsep=\skip60
 LaTeX Info: Redefining \cite on input line 694.
 \c@NAT@ctr=\count300
 )
@@ -200,13 +210,13 @@ sty
 y
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfutil
 -common.tex
-\pgfutil@everybye=\toks31
-\pgfutil@tempdima=\dimen175
-\pgfutil@tempdimb=\dimen176
+\pgfutil@everybye=\toks32
+\pgfutil@tempdima=\dimen177
+\pgfutil@tempdimb=\dimen178
 )
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfutil
 -latex.def
-\pgfutil@abb=\box55
+\pgfutil@abb=\box57
 )
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfrcs.
 code.tex
@@ -225,32 +235,32 @@ Package: pgfsys 2026-08-01 v3.1.12 (3.1.12)
 
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfkeys
 .code.tex
-\pgfkeys@pathtoks=\toks32
-\pgfkeys@temptoks=\toks33
+\pgfkeys@pathtoks=\toks33
+\pgfkeys@temptoks=\toks34
 
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfkeys
 libraryfiltered.code.tex
-\pgfkeys@tmptoks=\toks34
+\pgfkeys@tmptoks=\toks35
 ))
-\pgf@x=\dimen177
-\pgf@y=\dimen178
-\pgf@xa=\dimen179
-\pgf@ya=\dimen180
-\pgf@xb=\dimen181
-\pgf@yb=\dimen182
-\pgf@xc=\dimen183
-\pgf@yc=\dimen184
-\pgf@xd=\dimen185
-\pgf@yd=\dimen186
+\pgf@x=\dimen179
+\pgf@y=\dimen180
+\pgf@xa=\dimen181
+\pgf@ya=\dimen182
+\pgf@xb=\dimen183
+\pgf@yb=\dimen184
+\pgf@xc=\dimen185
+\pgf@yc=\dimen186
+\pgf@xd=\dimen187
+\pgf@yd=\dimen188
 \w@pgf@writea=\write3
 \r@pgf@reada=\read2
 \c@pgf@counta=\count301
 \c@pgf@countb=\count302
 \c@pgf@countc=\count303
 \c@pgf@countd=\count304
-\t@pgf@toka=\toks35
-\t@pgf@tokb=\toks36
-\t@pgf@tokc=\toks37
+\t@pgf@toka=\toks36
+\t@pgf@tokb=\toks37
+\t@pgf@tokc=\toks38
 \pgf@sys@id@count=\count305
 
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pgf.c
@@ -287,12 +297,12 @@ Package: pgfcore 2026-08-01 v3.1.12 (3.1.12)
 code.tex)
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathparse
 r.code.tex
-\pgfmath@dimen=\dimen187
+\pgfmath@dimen=\dimen189
 \pgfmath@count=\count308
-\pgfmath@box=\box56
-\pgfmath@toks=\toks38
-\pgfmath@stack@operand=\toks39
-\pgfmath@stack@operation=\toks40
+\pgfmath@box=\box58
+\pgfmath@toks=\toks39
+\pgfmath@stack@operand=\toks40
+\pgfmath@stack@operation=\toks41
 )
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunct
 ions.code.tex)
@@ -323,52 +333,52 @@ tex)
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
 epoints.code.tex
 File: pgfcorepoints.code.tex 2026-08-01 v3.1.12 (3.1.12)
-\pgf@picminx=\dimen188
-\pgf@picmaxx=\dimen189
-\pgf@picminy=\dimen190
-\pgf@picmaxy=\dimen191
-\pgf@pathminx=\dimen192
-\pgf@pathmaxx=\dimen193
-\pgf@pathminy=\dimen194
-\pgf@pathmaxy=\dimen195
-\pgf@xx=\dimen196
-\pgf@xy=\dimen197
-\pgf@yx=\dimen198
-\pgf@yy=\dimen199
-\pgf@zx=\dimen256
-\pgf@zy=\dimen257
+\pgf@picminx=\dimen190
+\pgf@picmaxx=\dimen191
+\pgf@picminy=\dimen192
+\pgf@picmaxy=\dimen193
+\pgf@pathminx=\dimen194
+\pgf@pathmaxx=\dimen195
+\pgf@pathminy=\dimen196
+\pgf@pathmaxy=\dimen197
+\pgf@xx=\dimen198
+\pgf@xy=\dimen199
+\pgf@yx=\dimen256
+\pgf@yy=\dimen257
+\pgf@zx=\dimen258
+\pgf@zy=\dimen259
 )
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
 epathconstruct.code.tex
 File: pgfcorepathconstruct.code.tex 2026-08-01 v3.1.12 (3.1.12)
-\pgf@path@lastx=\dimen258
-\pgf@path@lasty=\dimen259
+\pgf@path@lastx=\dimen260
+\pgf@path@lasty=\dimen261
 )
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
 epathusage.code.tex
 File: pgfcorepathusage.code.tex 2026-08-01 v3.1.12 (3.1.12)
-\pgf@shorten@end@additional=\dimen260
-\pgf@shorten@start@additional=\dimen261
+\pgf@shorten@end@additional=\dimen262
+\pgf@shorten@start@additional=\dimen263
 )
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
 escopes.code.tex
 File: pgfcorescopes.code.tex 2026-08-01 v3.1.12 (3.1.12)
-\pgfpic=\box57
-\pgf@hbox=\box58
-\pgf@layerbox@main=\box59
+\pgfpic=\box59
+\pgf@hbox=\box60
+\pgf@layerbox@main=\box61
 \pgf@picture@serial@count=\count310
 )
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
 egraphicstate.code.tex
 File: pgfcoregraphicstate.code.tex 2026-08-01 v3.1.12 (3.1.12)
-\pgflinewidth=\dimen262
+\pgflinewidth=\dimen264
 )
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
 etransformations.code.tex
 File: pgfcoretransformations.code.tex 2026-08-01 v3.1.12 (3.1.12)
-\pgf@pt@x=\dimen263
-\pgf@pt@y=\dimen264
-\pgf@pt@temp=\dimen265
+\pgf@pt@x=\dimen265
+\pgf@pt@y=\dimen266
+\pgf@pt@temp=\dimen267
 )
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
 equick.code.tex
@@ -385,12 +395,12 @@ File: pgfcorepathprocessing.code.tex 2026-08-01 v3.1.12 (3.1.12)
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
 earrows.code.tex
 File: pgfcorearrows.code.tex 2026-08-01 v3.1.12 (3.1.12)
-\pgfarrowsep=\dimen266
+\pgfarrowsep=\dimen268
 )
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
 eshade.code.tex
 File: pgfcoreshade.code.tex 2026-08-01 v3.1.12 (3.1.12)
-\pgf@max=\dimen267
+\pgf@max=\dimen269
 \pgf@sys@shading@range@num=\count311
 \pgf@shadingcount=\count312
 )
@@ -401,7 +411,7 @@ File: pgfcoreimage.code.tex 2026-08-01 v3.1.12 (3.1.12)
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
 eexternal.code.tex
 File: pgfcoreexternal.code.tex 2026-08-01 v3.1.12 (3.1.12)
-\pgfexternal@startupbox=\box60
+\pgfexternal@startupbox=\box62
 )
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcor
 elayers.code.tex
@@ -422,7 +432,7 @@ File: pgfcorerdf.code.tex 2026-08-01 v3.1.12 (3.1.12)
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgf/modules\pgfmodule
 shapes.code.tex
 File: pgfmoduleshapes.code.tex 2026-08-01 v3.1.12 (3.1.12)
-\pgfnodeparttextbox=\box61
+\pgfnodeparttextbox=\box63
 )
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgf/modules\pgfmodule
 plot.code.tex
@@ -431,8 +441,8 @@ File: pgfmoduleplot.code.tex 2026-08-01 v3.1.12 (3.1.12)
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/latex/pgf/compatibility\pgfco
 mp-version-0-65.sty
 Package: pgfcomp-version-0-65 2026-08-01 v3.1.12 (3.1.12)
-\pgf@nodesepstart=\dimen268
-\pgf@nodesepend=\dimen269
+\pgf@nodesepstart=\dimen270
+\pgf@nodesepend=\dimen271
 )
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/latex/pgf/compatibility\pgfco
 mp-version-1-18.sty
@@ -450,10 +460,10 @@ ty
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgffor.
 code.tex
 Package: pgffor 2026-08-01 v3.1.12 (3.1.12)
-\pgffor@iter=\dimen270
-\pgffor@skip=\dimen271
-\pgffor@stack=\toks41
-\pgffor@toks=\toks42
+\pgffor@iter=\dimen272
+\pgffor@skip=\dimen273
+\pgffor@stack=\toks42
+\pgffor@toks=\toks43
 ))
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tik
 z\tikz.code.tex
@@ -463,20 +473,20 @@ Package: tikz 2026-08-01 v3.1.12 (3.1.12)
 aryplothandlers.code.tex
 File: pgflibraryplothandlers.code.tex 2026-08-01 v3.1.12 (3.1.12)
 \pgf@plot@mark@count=\count313
-\pgfplotmarksize=\dimen272
+\pgfplotmarksize=\dimen274
 )
-\tikz@lastx=\dimen273
-\tikz@lasty=\dimen274
-\tikz@lastxsaved=\dimen275
-\tikz@lastysaved=\dimen276
-\tikz@lastmovetox=\dimen277
-\tikz@lastmovetoy=\dimen278
-\tikzleveldistance=\dimen279
-\tikzsiblingdistance=\dimen280
-\tikz@figbox=\box62
-\tikz@figbox@bg=\box63
-\tikz@tempbox=\box64
-\tikz@tempbox@bg=\box65
+\tikz@lastx=\dimen275
+\tikz@lasty=\dimen276
+\tikz@lastxsaved=\dimen277
+\tikz@lastysaved=\dimen278
+\tikz@lastmovetox=\dimen279
+\tikz@lastmovetoy=\dimen280
+\tikzleveldistance=\dimen281
+\tikzsiblingdistance=\dimen282
+\tikz@figbox=\box64
+\tikz@figbox@bg=\box65
+\tikz@tempbox=\box66
+\tikz@tempbox@bg=\box67
 \tikztreelevel=\count314
 \tikznumberofchildren=\count315
 \tikznumberofcurrentchild=\count316
@@ -498,10 +508,10 @@ File: tikzlibrarytopaths.code.tex 2026-08-01 v3.1.12 (3.1.12)
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgf/libraries\pgflibr
 aryarrows.meta.code.tex
 File: pgflibraryarrows.meta.code.tex 2026-08-01 v3.1.12 (3.1.12)
-\pgfarrowinset=\dimen281
-\pgfarrowlength=\dimen282
-\pgfarrowwidth=\dimen283
-\pgfarrowlinewidth=\dimen284
+\pgfarrowinset=\dimen283
+\pgfarrowlength=\dimen284
+\pgfarrowwidth=\dimen285
+\pgfarrowlinewidth=\dimen286
 )
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tik
 z/libraries\tikzlibrarypositioning.code.tex
@@ -514,8 +524,8 @@ File: tikzlibraryfit.code.tex 2026-08-01 v3.1.12 (3.1.12)
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tik
 z/libraries\tikzlibrarybackgrounds.code.tex
 File: tikzlibrarybackgrounds.code.tex 2026-08-01 v3.1.12 (3.1.12)
-\pgf@layerbox@background=\box66
-\pgf@layerboxsaved@background=\box67
+\pgf@layerbox@background=\box68
+\pgf@layerboxsaved@background=\box69
 )
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tik
 z/libraries\tikzlibraryshapes.geometric.code.tex
@@ -538,10 +548,10 @@ Package: pgfplots 2026/08/26 v1.18.3 Data Visualization (1.18.3)
 e.tex
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots\pgfplotscore
 .code.tex
-\t@pgfplots@toka=\toks43
-\t@pgfplots@tokb=\toks44
-\t@pgfplots@tokc=\toks45
-\pgfplots@tmpa=\dimen285
+\t@pgfplots@toka=\toks44
+\t@pgfplots@tokb=\toks45
+\t@pgfplots@tokc=\toks46
+\pgfplots@tmpa=\dimen287
 \c@pgfplots@coordindex=\count322
 \c@pgfplots@scanlineindex=\count323
 
@@ -570,7 +580,7 @@ e\pgfplotsmatrix.code.tex)
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots/numtable\pgf
 plotstableshared.code.tex
 \c@pgfplotstable@counta=\count325
-\t@pgfplotstable@a=\toks46
+\t@pgfplotstable@a=\toks47
 )
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots/liststructur
 e\pgfplotsdeque.code.tex)
@@ -614,16 +624,16 @@ hs.code.tex)
 z/libraries\tikzlibrarydecorations.code.tex
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgf/modules\pgfmodule
 decorations.code.tex
-\pgfdecoratedcompleteddistance=\dimen286
-\pgfdecoratedremainingdistance=\dimen287
-\pgfdecoratedinputsegmentcompleteddistance=\dimen288
-\pgfdecoratedinputsegmentremainingdistance=\dimen289
-\pgf@decorate@distancetomove=\dimen290
+\pgfdecoratedcompleteddistance=\dimen288
+\pgfdecoratedremainingdistance=\dimen289
+\pgfdecoratedinputsegmentcompleteddistance=\dimen290
+\pgfdecoratedinputsegmentremainingdistance=\dimen291
+\pgf@decorate@distancetomove=\dimen292
 \pgf@decorate@repeatstate=\count327
-\pgfdecorationsegmentamplitude=\dimen291
-\pgfdecorationsegmentlength=\dimen292
+\pgfdecorationsegmentamplitude=\dimen293
+\pgfdecorationsegmentlength=\dimen294
 )
-\tikz@lib@dec@box=\box68
+\tikz@lib@dec@box=\box70
 )
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tik
 z/libraries\tikzlibrarydecorations.pathmorphing.code.tex
@@ -636,12 +646,12 @@ ions\pgflibrarydecorations.pathreplacing.code.tex))
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgfplots/libs\tikzlib
 rarypgfplots.contourlua.code.tex)
 \pgfplots@numplots=\count328
-\pgfplots@xmin@reg=\dimen293
-\pgfplots@xmax@reg=\dimen294
-\pgfplots@ymin@reg=\dimen295
-\pgfplots@ymax@reg=\dimen296
-\pgfplots@zmin@reg=\dimen297
-\pgfplots@zmax@reg=\dimen298
+\pgfplots@xmin@reg=\dimen295
+\pgfplots@xmax@reg=\dimen296
+\pgfplots@ymin@reg=\dimen297
+\pgfplots@ymax@reg=\dimen298
+\pgfplots@zmin@reg=\dimen299
+\pgfplots@zmax@reg=\dimen300
 )
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tik
 z/libraries\tikzlibraryplotmarks.code.tex
@@ -711,7 +721,7 @@ ty
 Package: stringenc 2019/11/29 v1.12 Convert strings between diff. encodings (HO
 )
 )
-\@linkdim=\dimen299
+\@linkdim=\dimen301
 \Hy@linkcounter=\count331
 \Hy@pagecounter=\count332
  (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\pd1enc.def
@@ -742,7 +752,7 @@ Package hyperref Info: Bookmarks ON on input line 4466.
 Package: url 2013/09/16  ver 3.4  Verb mode for urls, etc.
 )
 LaTeX Info: Redefining \url on input line 4805.
-\XeTeXLinkMargin=\dimen300
+\XeTeXLinkMargin=\dimen302
 
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/generic/bitset\bitset.sty
 Package: bitset 2019/12/09 v1.3 Handle bit-vector datatype (HO)
@@ -753,8 +763,8 @@ Package: bigintcalc 2019/12/15 v1.5 Expandable calculations on big integers (HO
 )
 ))
 \Fld@menulength=\count335
-\Field@Width=\dimen301
-\Fld@charsize=\dimen302
+\Field@Width=\dimen303
+\Fld@charsize=\dimen304
 Package hyperref Info: Hyper figures OFF on input line 6091.
 Package hyperref Info: Link nesting OFF on input line 6096.
 Package hyperref Info: Hyper index ON on input line 6099.
@@ -784,7 +794,7 @@ Package: uniquecounter 2019/12/15 v1.4 Provide unlimited unique counter (HO)
 Package uniquecounter Info: New unique counter `rerunfilecheck' on input line 2
 84.
 )
-\Hy@SectionHShift=\skip59
+\Hy@SectionHShift=\skip61
 )
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/latex/geometry\geometry.sty
 Package: geometry 2026/03/07 v6.0 Page Geometry
@@ -795,15 +805,15 @@ Package: ifvtex 2019/10/25 v1.7 ifvtex legacy package. Use iftex instead.
 \Gm@cnth=\count341
 \Gm@cntv=\count342
 \c@Gm@tempcnt=\count343
-\Gm@bindingoffset=\dimen303
-\Gm@wd@mp=\dimen304
-\Gm@odd@mp=\dimen305
-\Gm@even@mp=\dimen306
-\Gm@layoutwidth=\dimen307
-\Gm@layoutheight=\dimen308
-\Gm@layouthoffset=\dimen309
-\Gm@layoutvoffset=\dimen310
-\Gm@dimlist=\toks47
+\Gm@bindingoffset=\dimen305
+\Gm@wd@mp=\dimen306
+\Gm@odd@mp=\dimen307
+\Gm@even@mp=\dimen308
+\Gm@layoutwidth=\dimen309
+\Gm@layoutheight=\dimen310
+\Gm@layouthoffset=\dimen311
+\Gm@layoutvoffset=\dimen312
+\Gm@dimlist=\toks48
 
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/latex/geometry\geometry.cfg))
 \c@exper=\count344
@@ -844,83 +854,83 @@ Package zref Info: New property: abspage on input line 68.
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/latex/needspace\needspace.sty
 Package: needspace 2026/10/13 v1.3f reserve vertical space
 )
-\mdf@templength=\skip60
+\mdf@templength=\skip62
 \c@mdf@globalstyle@cnt=\count348
-\mdf@skipabove@length=\skip61
-\mdf@skipbelow@length=\skip62
-\mdf@leftmargin@length=\skip63
-\mdf@rightmargin@length=\skip64
-\mdf@innerleftmargin@length=\skip65
-\mdf@innerrightmargin@length=\skip66
-\mdf@innertopmargin@length=\skip67
-\mdf@innerbottommargin@length=\skip68
-\mdf@splittopskip@length=\skip69
-\mdf@splitbottomskip@length=\skip70
-\mdf@outermargin@length=\skip71
-\mdf@innermargin@length=\skip72
-\mdf@linewidth@length=\skip73
-\mdf@innerlinewidth@length=\skip74
-\mdf@middlelinewidth@length=\skip75
-\mdf@outerlinewidth@length=\skip76
-\mdf@roundcorner@length=\skip77
-\mdf@footenotedistance@length=\skip78
-\mdf@userdefinedwidth@length=\skip79
-\mdf@needspace@length=\skip80
-\mdf@frametitleaboveskip@length=\skip81
-\mdf@frametitlebelowskip@length=\skip82
-\mdf@frametitlerulewidth@length=\skip83
-\mdf@frametitleleftmargin@length=\skip84
-\mdf@frametitlerightmargin@length=\skip85
-\mdf@shadowsize@length=\skip86
-\mdf@extratopheight@length=\skip87
-\mdf@subtitleabovelinewidth@length=\skip88
-\mdf@subtitlebelowlinewidth@length=\skip89
-\mdf@subtitleaboveskip@length=\skip90
-\mdf@subtitlebelowskip@length=\skip91
-\mdf@subtitleinneraboveskip@length=\skip92
-\mdf@subtitleinnerbelowskip@length=\skip93
-\mdf@subsubtitleabovelinewidth@length=\skip94
-\mdf@subsubtitlebelowlinewidth@length=\skip95
-\mdf@subsubtitleaboveskip@length=\skip96
-\mdf@subsubtitlebelowskip@length=\skip97
-\mdf@subsubtitleinneraboveskip@length=\skip98
-\mdf@subsubtitleinnerbelowskip@length=\skip99
+\mdf@skipabove@length=\skip63
+\mdf@skipbelow@length=\skip64
+\mdf@leftmargin@length=\skip65
+\mdf@rightmargin@length=\skip66
+\mdf@innerleftmargin@length=\skip67
+\mdf@innerrightmargin@length=\skip68
+\mdf@innertopmargin@length=\skip69
+\mdf@innerbottommargin@length=\skip70
+\mdf@splittopskip@length=\skip71
+\mdf@splitbottomskip@length=\skip72
+\mdf@outermargin@length=\skip73
+\mdf@innermargin@length=\skip74
+\mdf@linewidth@length=\skip75
+\mdf@innerlinewidth@length=\skip76
+\mdf@middlelinewidth@length=\skip77
+\mdf@outerlinewidth@length=\skip78
+\mdf@roundcorner@length=\skip79
+\mdf@footenotedistance@length=\skip80
+\mdf@userdefinedwidth@length=\skip81
+\mdf@needspace@length=\skip82
+\mdf@frametitleaboveskip@length=\skip83
+\mdf@frametitlebelowskip@length=\skip84
+\mdf@frametitlerulewidth@length=\skip85
+\mdf@frametitleleftmargin@length=\skip86
+\mdf@frametitlerightmargin@length=\skip87
+\mdf@shadowsize@length=\skip88
+\mdf@extratopheight@length=\skip89
+\mdf@subtitleabovelinewidth@length=\skip90
+\mdf@subtitlebelowlinewidth@length=\skip91
+\mdf@subtitleaboveskip@length=\skip92
+\mdf@subtitlebelowskip@length=\skip93
+\mdf@subtitleinneraboveskip@length=\skip94
+\mdf@subtitleinnerbelowskip@length=\skip95
+\mdf@subsubtitleabovelinewidth@length=\skip96
+\mdf@subsubtitlebelowlinewidth@length=\skip97
+\mdf@subsubtitleaboveskip@length=\skip98
+\mdf@subsubtitlebelowskip@length=\skip99
+\mdf@subsubtitleinneraboveskip@length=\skip100
+\mdf@subsubtitleinnerbelowskip@length=\skip101
 
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/latex/mdframed\md-frame-0.mdf
 File: md-frame-0.mdf 2013/07/01\ 1.9b: md-frame-0
 )
-\mdf@frametitlebox=\box69
-\mdf@footnotebox=\box70
-\mdf@splitbox@one=\box71
-\mdf@splitbox@two=\box72
-\mdf@splitbox@save=\box73
-\mdfsplitboxwidth=\skip100
-\mdfsplitboxtotalwidth=\skip101
-\mdfsplitboxheight=\skip102
-\mdfsplitboxdepth=\skip103
-\mdfsplitboxtotalheight=\skip104
-\mdfframetitleboxwidth=\skip105
-\mdfframetitleboxtotalwidth=\skip106
-\mdfframetitleboxheight=\skip107
-\mdfframetitleboxdepth=\skip108
-\mdfframetitleboxtotalheight=\skip109
-\mdffootnoteboxwidth=\skip110
-\mdffootnoteboxtotalwidth=\skip111
-\mdffootnoteboxheight=\skip112
-\mdffootnoteboxdepth=\skip113
-\mdffootnoteboxtotalheight=\skip114
-\mdftotallinewidth=\skip115
-\mdfboundingboxwidth=\skip116
-\mdfboundingboxtotalwidth=\skip117
-\mdfboundingboxheight=\skip118
-\mdfboundingboxdepth=\skip119
-\mdfboundingboxtotalheight=\skip120
-\mdf@freevspace@length=\skip121
-\mdf@horizontalwidthofbox@length=\skip122
-\mdf@verticalmarginwhole@length=\skip123
-\mdf@horizontalspaceofbox=\skip124
-\mdfsubtitleheight=\skip125
-\mdfsubsubtitleheight=\skip126
+\mdf@frametitlebox=\box71
+\mdf@footnotebox=\box72
+\mdf@splitbox@one=\box73
+\mdf@splitbox@two=\box74
+\mdf@splitbox@save=\box75
+\mdfsplitboxwidth=\skip102
+\mdfsplitboxtotalwidth=\skip103
+\mdfsplitboxheight=\skip104
+\mdfsplitboxdepth=\skip105
+\mdfsplitboxtotalheight=\skip106
+\mdfframetitleboxwidth=\skip107
+\mdfframetitleboxtotalwidth=\skip108
+\mdfframetitleboxheight=\skip109
+\mdfframetitleboxdepth=\skip110
+\mdfframetitleboxtotalheight=\skip111
+\mdffootnoteboxwidth=\skip112
+\mdffootnoteboxtotalwidth=\skip113
+\mdffootnoteboxheight=\skip114
+\mdffootnoteboxdepth=\skip115
+\mdffootnoteboxtotalheight=\skip116
+\mdftotallinewidth=\skip117
+\mdfboundingboxwidth=\skip118
+\mdfboundingboxtotalwidth=\skip119
+\mdfboundingboxheight=\skip120
+\mdfboundingboxdepth=\skip121
+\mdfboundingboxtotalheight=\skip122
+\mdf@freevspace@length=\skip123
+\mdf@horizontalwidthofbox@length=\skip124
+\mdf@verticalmarginwhole@length=\skip125
+\mdf@horizontalspaceofbox=\skip126
+\mdfsubtitleheight=\skip127
+\mdfsubsubtitleheight=\skip128
 \c@mdfcountframes=\count349
 
 ****** mdframed patching \endmdf@trivlist
@@ -947,13 +957,13 @@ Document Style algorithmicx 1.2 - a greatly improved `algorithmic' style
 \c@ALG@line=\count354
 \c@ALG@rem=\count355
 \c@ALG@nested=\count356
-\ALG@tlm=\skip127
-\ALG@thistlm=\skip128
+\ALG@tlm=\skip129
+\ALG@thistlm=\skip130
 \c@ALG@Lnr=\count357
 \c@ALG@blocknr=\count358
 \c@ALG@storecount=\count359
 \c@ALG@tmpcounter=\count360
-\ALG@tmplength=\skip129
+\ALG@tmplength=\skip131
 )
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/latex/fifo-stack\fifo-stack.s
 ty
@@ -964,16 +974,16 @@ Package: fifo-stack 2014/03/24 v1.0 Multi-FIFO/stack system
 )
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/latex/varwidth\varwidth.sty
 Package: varwidth 2009/03/30 ver 0.92;  Variable-width minipages
-\@vwid@box=\box74
+\@vwid@box=\box76
 \sift@deathcycles=\count364
-\@vwid@loff=\dimen311
-\@vwid@roff=\dimen312
+\@vwid@loff=\dimen313
+\@vwid@roff=\dimen314
 )
 ==> First Aid for varwidth.sty applied!
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/latex/tabto-ltx\tabto.sty
 Package: tabto 2018/12/28  v 1.4  Another tabbing mechanism
-\CurrentLineWidth=\dimen313
-\TabPrevPos=\dimen314
+\CurrentLineWidth=\dimen315
+\TabPrevPos=\dimen316
 )
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/latex/totcount\totcount.sty
 Package: totcount 2011/01/25 v1.2 package for gettingthe total value of LaTeX c
@@ -983,30 +993,30 @@ ounters
 zmark.code.tex
 File: tikzlibrarytikzmark.code.tex 2026/05/31 v1.16 TikZ library for marking po
 sitions in a document
-\l__sn_x_dim=\dimen315
-\l__sn_y_dim=\dimen316
-\l__sn_xa_dim=\dimen317
-\l__sn_ya_dim=\dimen318
+\l__sn_x_dim=\dimen317
+\l__sn_y_dim=\dimen318
+\l__sn_xa_dim=\dimen319
+\l__sn_ya_dim=\dimen320
 )
-\algpx@codeBoxInnerSep=\skip130
-\algpx@codeBoxSep=\skip131
-\algpx@codeBoxOuterSep=\skip132
-\algpx@indShiftX=\skip133
-\algpx@indStartShiftY=\skip134
-\algpx@indEndShiftY=\skip135
-\algpx@indXLineLength=\skip136
-\algpx@minIndDist=\skip137
-\algpx@oldPos=\skip138
-\algpx@newPos=\skip139
-\algpx@tmpLen=\skip140
-\algpx@currentLineskiplimit=\skip141
-\algpx@currentLineskip=\skip142
-\algpx@indStartY=\skip143
-\algpx@indEndY=\skip144
-\algpx@indStartX=\skip145
-\algpx@extraShiftX=\skip146
-\algpx@minTopPageHeight=\skip147
-\algpx@minBotPageDepth=\skip148
+\algpx@codeBoxInnerSep=\skip132
+\algpx@codeBoxSep=\skip133
+\algpx@codeBoxOuterSep=\skip134
+\algpx@indShiftX=\skip135
+\algpx@indStartShiftY=\skip136
+\algpx@indEndShiftY=\skip137
+\algpx@indXLineLength=\skip138
+\algpx@minIndDist=\skip139
+\algpx@oldPos=\skip140
+\algpx@newPos=\skip141
+\algpx@tmpLen=\skip142
+\algpx@currentLineskiplimit=\skip143
+\algpx@currentLineskip=\skip144
+\algpx@indStartY=\skip145
+\algpx@indEndY=\skip146
+\algpx@indStartX=\skip147
+\algpx@extraShiftX=\skip148
+\algpx@minTopPageHeight=\skip149
+\algpx@minBotPageDepth=\skip150
 \c@algpx@codeBoxCount=\count365
 \c@algpx@nestedCBoxCount=\count366
 \c@algpx@startedBoxesCount=\count367
@@ -1017,26 +1027,26 @@ sitions in a document
 \c@algpx@lastIndentEnded=\count372
 \c@algpx@pageCount=\count373
 \c@algpx@tmpCount=\count374
-\algpx@boxedStringBox=\box75
+\algpx@boxedStringBox=\box77
 )
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/latex/fancyhdr\fancyhdr.sty
 Package: fancyhdr 2025/02/07 v5.2 Extensive control of page headers and footers
 
-\f@nch@headwidth=\skip149
-\f@nch@offset@elh=\skip150
-\f@nch@offset@erh=\skip151
-\f@nch@offset@olh=\skip152
-\f@nch@offset@orh=\skip153
-\f@nch@offset@elf=\skip154
-\f@nch@offset@erf=\skip155
-\f@nch@offset@olf=\skip156
-\f@nch@offset@orf=\skip157
-\f@nch@height=\skip158
-\f@nch@footalignment=\skip159
-\f@nch@widthL=\skip160
-\f@nch@widthC=\skip161
-\f@nch@widthR=\skip162
-\@temptokenb=\toks48
+\f@nch@headwidth=\skip151
+\f@nch@offset@elh=\skip152
+\f@nch@offset@erh=\skip153
+\f@nch@offset@olh=\skip154
+\f@nch@offset@orh=\skip155
+\f@nch@offset@elf=\skip156
+\f@nch@offset@erf=\skip157
+\f@nch@offset@olf=\skip158
+\f@nch@offset@orf=\skip159
+\f@nch@height=\skip160
+\f@nch@footalignment=\skip161
+\f@nch@widthL=\skip162
+\f@nch@widthC=\skip163
+\f@nch@widthR=\skip164
+\@temptokenb=\toks49
 )
 (paper_outline.aux
 
@@ -1059,39 +1069,39 @@ LaTeX Warning: Label `fig:discover' multiply defined.
 )
 \openout1 = `paper_outline.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 78.
-LaTeX Font Info:    ... okay on input line 78.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 78.
-LaTeX Font Info:    ... okay on input line 78.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 78.
-LaTeX Font Info:    ... okay on input line 78.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 78.
-LaTeX Font Info:    ... okay on input line 78.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 78.
-LaTeX Font Info:    ... okay on input line 78.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 78.
-LaTeX Font Info:    ... okay on input line 78.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 78.
-LaTeX Font Info:    ... okay on input line 78.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 78.
-LaTeX Font Info:    ... okay on input line 78.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 78.
-LaTeX Font Info:    ... okay on input line 78.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 81.
+LaTeX Font Info:    ... okay on input line 81.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 81.
+LaTeX Font Info:    ... okay on input line 81.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 81.
+LaTeX Font Info:    ... okay on input line 81.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 81.
+LaTeX Font Info:    ... okay on input line 81.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 81.
+LaTeX Font Info:    ... okay on input line 81.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 81.
+LaTeX Font Info:    ... okay on input line 81.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 81.
+LaTeX Font Info:    ... okay on input line 81.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 81.
+LaTeX Font Info:    ... okay on input line 81.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 81.
+LaTeX Font Info:    ... okay on input line 81.
 
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/context/base/mkii\supp-pdf.mk
 ii
 [Loading MPS to PDF converter (version 2006.09.02).]
 \scratchcounter=\count389
-\scratchdimen=\dimen319
-\scratchbox=\box76
+\scratchdimen=\dimen321
+\scratchbox=\box78
 \nofMPsegments=\count390
 \nofMParguments=\count391
-\everyMPshowfont=\toks49
+\everyMPshowfont=\toks50
 \MPscratchCnt=\count392
-\MPscratchDim=\dimen320
+\MPscratchDim=\dimen322
 \MPnumerator=\count393
 \makeMPintoPDFobject=\count394
-\everyMPtoPDFconversion=\toks50
+\everyMPtoPDFconversion=\toks51
 )
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/latex/epstopdf-pkg\epstopdf-b
 ase.sty
@@ -1106,7 +1116,7 @@ File: epstopdf-sys.cfg 2021/03/18 v2.0 Configuration of epstopdf for MiKTeX
 Package pgfplots notification 'compat/show suggested version=true': you might b
 enefit from \pgfplotsset{compat=1.18} (current compat level: 1.16).
 
-Package hyperref Info: Link coloring ON on input line 78.
+Package hyperref Info: Link coloring ON on input line 81.
 (paper_outline.out) (paper_outline.out)
 \@outlinefile=\write4
 \openout4 = `paper_outline.out'.
@@ -1146,12 +1156,12 @@ Package hyperref Info: Link coloring ON on input line 78.
 * \@reversemarginfalse
 * (1in=72.27pt=25.4mm, 1cm=28.453pt)
 
-LaTeX Font Info:    Trying to load font information for U+msa on input line 82.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 85.
 
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 82.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 85.
 
 
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\umsb.fd
@@ -1164,78 +1174,12 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 \openout5 = `paper_outline.toc'.
 
  [2]
-(sections/s1_intro.tex
-Underfull \hbox (badness 1762) in paragraph at lines 28--28
-\T1/cmr/m/n/10 less ex-pan-sion with prob-a-bil-ity at
- []
+(sections/s1_intro.tex [3
 
-
-Underfull \hbox (badness 1715) in paragraph at lines 30--30
-[]\T1/cmr/m/n/10 transfer over op-po-nent be-haviours;
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 42--42
-[]\T1/cmr/m/n/10 space map-ping ([][]Ban-
- []
-
-
-Underfull \hbox (badness 1748) in paragraph at lines 42--42
-\T1/cmr/m/n/10 dler et al.[][], [][]2004[][]); trust-
- []
-
-
-Underfull \hbox (badness 1067) in paragraph at lines 42--42
-\T1/cmr/m/n/10 region model man-age-ment
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 44--44
-[]\T1/cmr/m/n/10 Coverage of the
- []
-
-
-Underfull \hbox (badness 1521) in paragraph at lines 44--44
-[]\T1/cmr/m/n/10 Lipschitz cov-er-ing ([][]Wend-
- []
-
-
-Underfull \hbox (badness 3907) in paragraph at lines 45--45
-[]\T1/cmr/m/n/10 model se-lec-tion; li-braries
- []
-
-
-Underfull \hbox (badness 3482) in paragraph at lines 45--45
-\T1/cmr/m/n/10 ton et al.[][], [][]2016[][]); score
- []
-
-
-Underfull \hbox (badness 6220) in paragraph at lines 45--45
-\T1/cmr/m/n/10 test ([][]Lehmann and Ro-
- []
-
-
-Underfull \hbox (badness 1406) in paragraph at lines 45--45
-\T1/cmr/m/n/10 mano[][], [][]2005[][]); dis-crim-i-nat-
- []
-
-
-Underfull \hbox (badness 1460) in paragraph at lines 45--46
-[]\T1/cmr/m/n/10 joint growth of con-stants and strat-egy
- []
-
-
-Underfull \hbox (badness 1681) in paragraph at lines 46--46
-[]\T1/cmr/m/n/10 robust op-ti-miza-tion ([][]Ben-
- []
-
-[3
-
-]) (sections/p1_problem.tex [4]
+]) (sections/p1_problem.tex [4] [5]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 4.
- [5]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 12.
@@ -1243,7 +1187,8 @@ Package mdframed Info: mdframed detected package amsthm
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 48.
-) (sections/p2_tools.tex [7]
+ [7])
+(sections/p2_tools.tex
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 4.
@@ -1260,20 +1205,17 @@ Smith and Win-kler[][], [][]2006[][])\T1/cmr/bx/n/10.95 . []\T1/cmr/m/it/10.95
 For ran-dom vari-ables
  []
 
+[8]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 21.
-Package mdframed Info: Box was splittet wrong
- starting loop to iterate the splitting point
-(mdframed)              on input line 25.
-[8]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 28.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 32.
-<figures/rank_shift.png, id=441, 867.24pt x 260.172pt>
+<figures/rank_shift.png, id=438, 867.24pt x 260.172pt>
 File: figures/rank_shift.png Graphic file (type png)
 <use figures/rank_shift.png>
 Package pdftex.def Info: figures/rank_shift.png  used on input line 38.
@@ -1281,37 +1223,18 @@ Package pdftex.def Info: figures/rank_shift.png  used on input line 38.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 42.
-<figures/certificate_games.png, id=450, 505.89pt x 289.08pt>
+<figures/certificate_games.png, id=447, 505.89pt x 289.08pt>
 File: figures/certificate_games.png Graphic file (type png)
 <use figures/certificate_games.png>
 Package pdftex.def Info: figures/certificate_games.png  used on input line 48.
 (pdftex.def)             Requested size: 282.24911pt x 161.28821pt.
- [9 <./figures/rank_shift.png>]
+ [9]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 53.
-
-Underfull \hbox (badness 7379) in paragraph at lines 67--67
-[]\T1/cmr/m/n/10 seven ma-jor pow-ers, dis-crete
- []
-
-
-Underfull \hbox (badness 6110) in paragraph at lines 70--70
-[]\T1/cmr/m/n/10 full his-tor-i-cal game,
- []
-
-
-Underfull \hbox (badness 3000) in paragraph at lines 70--70
-[]\T1/cmr/m/n/10 several real cam-paigns against
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 70--71
-[]\T1/cmr/m/n/10 real cam-paigns in-side
- []
-
-[10 <./figures/certificate_games.png>]) (sections/p3_adjusted.tex [11]
-<figures/rank_example.png, id=510, 1011.78pt x 332.442pt>
+ [10 <./figures/rank_shift.png> <./figures/certificate_games.png>])
+(sections/p3_adjusted.tex [11] [12]
+<figures/rank_example.png, id=522, 1011.78pt x 332.442pt>
 File: figures/rank_example.png Graphic file (type png)
 <use figures/rank_example.png>
 Package pdftex.def Info: figures/rank_example.png  used on input line 44.
@@ -1319,27 +1242,26 @@ Package pdftex.def Info: figures/rank_example.png  used on input line 44.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 50.
- [12]
+ [13 <./figures/rank_example.png>]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 61.
 )
-(sections/p4_search.tex [13 <./figures/rank_example.png>]
+(sections/p4_search.tex
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 9.
+ [14]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 12.
-
-(figures/schemes/funnel.tex)
+ (figures/schemes/funnel.tex)
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 26.
-Package mdframed Info: Box was splittet wrong
- starting loop to iterate the splitting point
-(mdframed)              on input line 28.
- [14] [15]
+Package mdframed Info: Not enough space on this page on input line 28.
+ [15]
+Package mdframed Info: Not enough space on this page on input line 28.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 29.
@@ -1353,258 +1275,147 @@ Package mdframed Info: mdframed detected package amsthm
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 82.
- [17] (figures/schemes/cmaes.tex)
-(figures/schemes/vtree.tex) (figures/schemes/bo.tex) (figures/schemes/mix.tex)
-[18] [19]) (sections/p5_loop.tex
+ [17]
+(figures/schemes/cmaes.tex) (figures/schemes/vtree.tex) (figures/schemes/bo.tex
+) [18] [19] (figures/schemes/mix.tex)) (sections/p5_loop.tex
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 4.
-
-Overfull \hbox (26.14992pt too wide) in paragraph at lines 6--7
-[][]
- []
-
 \c@algpx@indentEndPage-0=\count395
 \c@algpx@indentEndPage-1=\count396
 \c@algpx@indentEndPage-2=\count397
-[20]
+ [20]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 72.
-
-Overfull \hbox (253.8826pt too wide) in paragraph at lines 74--75
-[][][] 
- []
-
+(mdframed)              on input line 73.
 \c@algpx@indentEndPage-3=\count398
-
-Underfull \hbox (badness 2384) in paragraph at lines 78--79
-| []$\OML/cmm/m/it/10.95 .$ \T1/cmr/m/it/10.95 LP: worst
- []
-
 \c@algpx@indentEndPage-4=\count399
-(figures/schemes/psiupdate.tex) [21] [22]
+ [21] [22]
+(figures/schemes/psiupdate.tex) [23]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 96.
+(mdframed)              on input line 98.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 103.
+(mdframed)              on input line 105.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 110.
- [23]
+(mdframed)              on input line 112.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 119.
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 124.
+(mdframed)              on input line 121.
  [24]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 137.
+(mdframed)              on input line 126.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 146.
-
-Overfull \hbox (3.26807pt too wide) in paragraph at lines 183--184
- [][] 
- []
-
+(mdframed)              on input line 139.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 191.
-
-Overfull \hbox (203.26869pt too wide) in paragraph at lines 193--194
-[][][] 
- []
-
+(mdframed)              on input line 148.
+ [25]
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 193.
 \c@algpx@indentEndPage-5=\count400
 \c@algpx@indentEndPage-6=\count401
 \c@algpx@indentEndPage-7=\count402
-Package mdframed Info: Not enough space on this page on input line 205.
-[25] [26]
-Package mdframed Info: Not enough space on this page on input line 205.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 207.
+(mdframed)              on input line 210.
  (figures/schemes/enggrowth.tex)
+[26] [27] [28]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 225.
- [27] [28]
+(mdframed)              on input line 228.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 231.
+(mdframed)              on input line 234.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 236.
-
-Underfull \hbox (badness 10000) in paragraph at lines 238--239
-[][]
- []
-
+(mdframed)              on input line 239.
 \c@algpx@indentEndPage-8=\count403
 \c@algpx@indentEndPage-9=\count404
 \c@algpx@indentEndPage-10=\count405
 \c@algpx@indentEndCoordIndex-8=\count406
+ [29]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 251.
-(figures/schemes/discover.tex) [29]
+(mdframed)              on input line 255.
+ (figures/schemes/discover.tex) [30]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 268.
-
-Overfull \hbox (242.23756pt too wide) in paragraph at lines 270--271
-[][][] 
- []
-
+(mdframed)              on input line 272.
 \c@algpx@indentEndPage-11=\count407
 \c@algpx@indentEndPage-12=\count408
-Package mdframed Info: Box was splittet wrong
- starting loop to iterate the splitting point
-(mdframed)              on input line 281.
-[30]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 283.
- (figures/schemes/stratgrowth.tex)
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 301.
+(mdframed)              on input line 289.
 Package mdframed Info: Box was splittet wrong
  starting loop to iterate the splitting point
-(mdframed)              on input line 303.
- [31] [32] (figures/schemes/explorers.tex)
-Underfull \hbox (badness 1867) in paragraph at lines 322--322
-[]\T1/cmr/m/n/10 score $\OML/cmm/m/it/10 T[]$\T1/cmr/m/n/10 : drop of the fit-t
-ed er-ror
- []
+(mdframed)              on input line 294.
+ [31]
+(figures/schemes/stratgrowth.tex) [32]
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 307.
+ (figures/schemes/explorers.tex) [33]
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 341.
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 344.
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 349.
+Package mdframed Info: mdframed detected package amsthm 
+ changed the theorem header of amsthm
+(mdframed)              on input line 352.
+Package mdframed Info: Not enough space on this page on input line 354.
 
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 335.
-[33]
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 338.
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 343.
-Package mdframed Info: mdframed detected package amsthm 
- changed the theorem header of amsthm
-(mdframed)              on input line 346.
- [34]) (sections/p6_experiments.tex [35]
-<figures/ref_rate.png, id=977, 785.03287pt x 298.11375pt>
+[34]
+Package mdframed Info: Not enough space on this page on input line 354.
+) (sections/p6_experiments.tex [35]
+<figures/ref_rate.png, id=973, 785.03287pt x 298.11375pt>
 File: figures/ref_rate.png Graphic file (type png)
 <use figures/ref_rate.png>
 Package pdftex.def Info: figures/ref_rate.png  used on input line 13.
 (pdftex.def)             Requested size: 455.24411pt x 172.88335pt.
-<figures/ref_error.png, id=981, 1112.05463pt x 313.01944pt>
+<figures/ref_error.png, id=977, 1112.05463pt x 313.01944pt>
 File: figures/ref_error.png Graphic file (type png)
 <use figures/ref_error.png>
 Package pdftex.def Info: figures/ref_error.png  used on input line 25.
 (pdftex.def)             Requested size: 455.24411pt x 128.14297pt.
- [36 <./figures/ref_rate.png>]
-[37 <./figures/ref_error.png>]
-<figures/ref_discover.png, id=1006, 1075.46794pt x 299.01712pt>
+ [36] [37 <./figures/ref_rate.png> <./figures/ref_error.png>] [38]
+<figures/ref_discover.png, id=1008, 1075.46794pt x 299.01712pt>
 File: figures/ref_discover.png Graphic file (type png)
 <use figures/ref_discover.png>
 Package pdftex.def Info: figures/ref_discover.png  used on input line 48.
 (pdftex.def)             Requested size: 455.24411pt x 126.57642pt.
- [38]
-<figures/ref_strategy.png, id=1015, 743.47763pt x 521.24738pt>
+ [39 <./figures/ref_discover.png>]
+<figures/ref_strategy.png, id=1018, 743.47763pt x 521.24738pt>
 File: figures/ref_strategy.png Graphic file (type png)
 <use figures/ref_strategy.png>
 Package pdftex.def Info: figures/ref_strategy.png  used on input line 59.
 (pdftex.def)             Requested size: 455.24411pt x 319.16937pt.
- [39 <./figures/ref_discover.png>] [40 <./figures/ref_strategy.png>] [41]
-<figures/h4_discover.png, id=1048, 750.70462pt x 391.16138pt>
+ [40] [41 <./figures/ref_strategy.png>] [42]
+<figures/h4_discover.png, id=1050, 750.70462pt x 391.16138pt>
 File: figures/h4_discover.png Graphic file (type png)
 <use figures/h4_discover.png>
 Package pdftex.def Info: figures/h4_discover.png  used on input line 83.
 (pdftex.def)             Requested size: 455.24411pt x 237.21143pt.
-<figures/calibration_progress.png, id=1051, 975.645pt x 346.896pt>
+<figures/calibration_progress.png, id=1053, 975.645pt x 346.896pt>
 File: figures/calibration_progress.png Graphic file (type png)
 <use figures/calibration_progress.png>
 Package pdftex.def Info: figures/calibration_progress.png  used on input line 8
 6.
 (pdftex.def)             Requested size: 418.82375pt x 148.91359pt.
- [42] [43 <./figures/h4_discover.png> <./figures/calibration_progress.png>]) (s
-ections/p7_beyond.tex
-Underfull \hbox (badness 2245) in paragraph at lines 11--11
-[]\T1/cmr/m/n/10 Audits reach ev-ery re-gion of
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 12--12
-[]\T1/cmr/m/n/10 Transfer over op-po-nent be-
- []
-
-
-Underfull \hbox (badness 3547) in paragraph at lines 16--16
-[]\T1/cmr/m/n/10 Missing mech-a-nisms de-tected;
- []
-
-
-Underfull \hbox (badness 1968) in paragraph at lines 19--19
-\T1/cmr/m/n/10 taken at the fit-ted con-stants
- []
-
-[44]
-Underfull \hbox (badness 10000) in paragraph at lines 34--34
-[]\T1/cmr/m/n/10 Other grand-strategy
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 34--34
-\T1/cmr/m/n/10 games of the same
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 34--34
-[]\T1/cmr/m/n/10 the game, played
- []
-
-
-Underfull \hbox (badness 3623) in paragraph at lines 35--36
-[]\T1/cmr/m/n/10 turn-based: sim-pler
- []
-
-
-Underfull \hbox (badness 8019) in paragraph at lines 36--36
-[]\T1/cmr/m/n/10 the game, through
- []
-
-
-Underfull \hbox (badness 7238) in paragraph at lines 36--36
-\T1/cmr/m/n/10 its of-fi-cial in-ter-face
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 37--37
-[]\T1/cmr/m/n/10 Board and table-top
- []
-
-
-Underfull \hbox (badness 1342) in paragraph at lines 37--38
-[]\T1/cmr/m/n/10 audits are slow and
- []
-
-
-Underfull \hbox (badness 3088) in paragraph at lines 38--38
-[]\T1/cmr/m/n/10 Professional cam-paign
- []
-
-[45]) (sections/s11_appendix.tex [46] [47] (sections/refgame.tex [48]
-Underfull \hbox (badness 7030) in paragraph at lines 18--18
-[]\T1/cmr/m/n/10 error $\OMS/cmsy/m/n/10 ^^U \OT1/cmr/m/n/10 0\OML/cmm/m/it/10 
-:\OT1/cmr/m/n/10 02$\T1/cmr/m/n/10 ,
- []
-
-)) (sections/12_bibliography.tex [49] [50] [51]) [52] (paper_outline.aux)
+ [43] [44 <./figures/h4_discover.png> <./figures/calibration_progress.png>]) (s
+ections/p7_beyond.tex [45] [46])
+(sections/s11_appendix.tex [47] [48] (sections/refgame.tex [49]))
+(sections/12_bibliography.tex [50] [51] [52]) [53] (paper_outline.aux)
  ***********
 LaTeX2e <2026-06-01>
 L3 programming layer <2026-08-10>
@@ -1617,13 +1428,13 @@ Package rerunfilecheck Info: File `paper_outline.out' has not changed.
 (rerunfilecheck)             Checksum: 38982BC8519C71423D0D5196EB3F4947;6344.
  ) 
 Here is how much of TeX's memory you used:
- 38929 strings out of 467441
- 894897 string characters out of 5407591
- 1515128 words of memory out of 5000000
- 67295 multiletter control sequences out of 15000+600000
+ 39031 strings out of 467441
+ 896597 string characters out of 5407591
+ 1526274 words of memory out of 5000000
+ 67393 multiletter control sequences out of 15000+600000
  656175 words of font info for 105 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 92i,13n,94p,3456b,1091s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 92i,15n,94p,3456b,1135s stack positions out of 10000i,1000n,20000p,200000b,200000s
  <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ectt
 1095.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi60
 0\ecbi1440.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec
@@ -1675,9 +1486,9 @@ sers/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy9.p
 fb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/sy
 mbols/msam10.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/publ
 ic/amsfonts/symbols/msbm10.pfb>
-Output written on paper_outline.pdf (52 pages, 2167932 bytes).
+Output written on paper_outline.pdf (53 pages, 2166931 bytes).
 PDF statistics:
- 2181 PDF objects out of 2487 (max. 8388607)
- 268 named destinations out of 1000 (max. 500000)
+ 2182 PDF objects out of 2487 (max. 8388607)
+ 269 named destinations out of 1000 (max. 500000)
  322 words of extra memory for PDF output out of 10000 (max. 10000000)
 

@@ -1,43 +1,43 @@
 \contentsline {section}{\numberline {1}Introduction}{3}{section.1}%
 \contentsline {part}{I\hspace {1em}The problem and its objects}{4}{part.1}%
-\contentsline {section}{\numberline {2}Setting}{5}{section.2}%
-\contentsline {subsection}{\numberline {2.1}A running test case: the reference game}{6}{subsection.2.1}%
+\contentsline {section}{\numberline {2}Setting}{6}{section.2}%
+\contentsline {subsection}{\numberline {2.1}A running test case: the reference game}{7}{subsection.2.1}%
 \contentsline {section}{\numberline {3}The objective for Germany}{7}{section.3}%
-\contentsline {part}{II\hspace {1em}Mathematical tools}{7}{part.2}%
+\contentsline {part}{II\hspace {1em}Mathematical tools}{8}{part.2}%
 \contentsline {section}{\numberline {4}Statistical tools}{8}{section.4}%
-\contentsline {section}{\numberline {5}Alignment between the simulator and the game}{8}{section.5}%
-\contentsline {section}{\numberline {6}Validation levels}{10}{section.6}%
+\contentsline {section}{\numberline {5}Alignment between the simulator and the game}{9}{section.5}%
+\contentsline {section}{\numberline {6}Validation levels}{11}{section.6}%
 \contentsline {section}{\numberline {7}Existence and non-uniqueness}{11}{section.7}%
 \contentsline {part}{III\hspace {1em}What is adjusted: constants of the engine and choices of the strategy}{11}{part.3}%
-\contentsline {section}{\numberline {8}Two families of parameters}{11}{section.8}%
-\contentsline {subsection}{\numberline {8.1}Constants of the engine}{11}{subsection.8.1}%
-\contentsline {paragraph}{Three criteria.}{11}{section*.2}%
-\contentsline {paragraph}{What the audits identify.}{12}{section*.3}%
-\contentsline {subsection}{\numberline {8.2}Choices of the strategy}{13}{subsection.8.2}%
+\contentsline {section}{\numberline {8}Two families of parameters}{12}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Constants of the engine}{12}{subsection.8.1}%
+\contentsline {paragraph}{Three criteria.}{12}{section*.2}%
+\contentsline {paragraph}{What the audits identify.}{13}{section*.3}%
+\contentsline {subsection}{\numberline {8.2}Choices of the strategy}{14}{subsection.8.2}%
 \contentsline {part}{IV\hspace {1em}How strategies are searched in Athena}{14}{part.4}%
 \contentsline {section}{\numberline {9}The principle: propose, then evaluate on fresh seeds}{14}{section.9}%
 \contentsline {section}{\numberline {10}The multi-fidelity funnel}{14}{section.10}%
-\contentsline {section}{\numberline {11}The rollout-scored tree}{14}{section.11}%
+\contentsline {section}{\numberline {11}The rollout-scored tree}{15}{section.11}%
 \contentsline {section}{\numberline {12}Three methods borrowed from machine learning}{17}{section.12}%
-\contentsline {section}{\numberline {13}Choosing a search method}{18}{section.13}%
+\contentsline {section}{\numberline {13}Choosing a search method}{20}{section.13}%
 \contentsline {part}{V\hspace {1em}How Athena is corrected and what is guaranteed}{20}{part.5}%
 \contentsline {section}{\numberline {14}The double loop}{20}{section.14}%
 \contentsline {paragraph}{Why this shape.}{21}{section*.4}%
 \contentsline {subsection}{\numberline {14.1}How the constants of the next iteration are computed}{21}{subsection.14.1}%
-\contentsline {section}{\numberline {15}Convergence of the calibrated simulator and near-optimality}{21}{section.15}%
-\contentsline {paragraph}{Where the tools come from.}{21}{section*.5}%
-\contentsline {paragraph}{What can be computed.}{24}{section*.6}%
-\contentsline {paragraph}{A guarantee local to small deviations.}{24}{section*.7}%
+\contentsline {section}{\numberline {15}Convergence of the calibrated simulator and near-optimality}{23}{section.15}%
+\contentsline {paragraph}{Where the tools come from.}{23}{section*.5}%
+\contentsline {paragraph}{What can be computed.}{25}{section*.6}%
+\contentsline {paragraph}{A guarantee local to small deviations.}{25}{section*.7}%
 \contentsline {section}{\numberline {16}When to stop}{25}{section.16}%
-\contentsline {section}{\numberline {17}Growth of both spaces}{25}{section.17}%
-\contentsline {subsection}{\numberline {17.1}The engine: freeing a constant}{25}{subsection.17.1}%
-\contentsline {paragraph}{Naming a missing constant.}{27}{section*.8}%
-\contentsline {subsection}{\numberline {17.2}Discovering a dimension}{27}{subsection.17.2}%
-\contentsline {paragraph}{Growing the grammar.}{29}{section*.9}%
-\contentsline {subsection}{\numberline {17.3}The strategy: discovering choices}{30}{subsection.17.3}%
-\contentsline {subsection}{\numberline {17.4}Original and exploiting strategies}{31}{subsection.17.4}%
+\contentsline {section}{\numberline {17}Growth of both spaces}{26}{section.17}%
+\contentsline {subsection}{\numberline {17.1}The engine: freeing a constant}{26}{subsection.17.1}%
+\contentsline {paragraph}{Naming a missing constant.}{29}{section*.8}%
+\contentsline {subsection}{\numberline {17.2}Discovering a dimension}{29}{subsection.17.2}%
+\contentsline {paragraph}{Growing the grammar.}{30}{section*.9}%
+\contentsline {subsection}{\numberline {17.3}The strategy: discovering choices}{31}{subsection.17.3}%
+\contentsline {subsection}{\numberline {17.4}Original and exploiting strategies}{32}{subsection.17.4}%
 \contentsline {paragraph}{One method for both spaces.}{33}{section*.10}%
-\contentsline {section}{\numberline {18}Opposing players}{33}{section.18}%
+\contentsline {section}{\numberline {18}Opposing players}{34}{section.18}%
 \contentsline {paragraph}{On the reference game.}{35}{section*.11}%
 \contentsline {section}{\numberline {19}Implementation}{35}{section.19}%
 \contentsline {paragraph}{One driver, several evaluators.}{35}{section*.12}%
@@ -45,33 +45,33 @@
 \contentsline {paragraph}{Seeds.}{35}{section*.14}%
 \contentsline {paragraph}{Cost and progress.}{35}{section*.15}%
 \contentsline {part}{VI\hspace {1em}Experiments}{35}{part.6}%
-\contentsline {section}{\numberline {20}Experiments on the reference game}{35}{section.20}%
-\contentsline {paragraph}{Protocol.}{35}{section*.16}%
+\contentsline {section}{\numberline {20}Experiments on the reference game}{36}{section.20}%
+\contentsline {paragraph}{Protocol.}{36}{section*.16}%
 \contentsline {subsection}{\numberline {20.1}Experiment~1: Convergence and its floor}{36}{subsection.20.1}%
 \contentsline {subsection}{\numberline {20.2}Experiment~2: Analysis of the error}{36}{subsection.20.2}%
-\contentsline {subsection}{\numberline {20.3}Experiment~3: The certificate}{37}{subsection.20.3}%
+\contentsline {subsection}{\numberline {20.3}Experiment~3: The certificate}{38}{subsection.20.3}%
 \contentsline {subsection}{\numberline {20.4}Experiment~4: Growing the engine space: discovering dimensions}{38}{subsection.20.4}%
-\contentsline {subsection}{\numberline {20.5}Experiment~5: Growing the strategy space}{38}{subsection.20.5}%
-\contentsline {section}{\numberline {21}\emph {Hearts of Iron IV}: where the replication stands}{41}{section.21}%
-\contentsline {paragraph}{What is rebuilt.}{41}{section*.17}%
-\contentsline {paragraph}{The constants.}{41}{section*.18}%
-\contentsline {paragraph}{What it costs.}{41}{section*.19}%
-\contentsline {paragraph}{What has been done.}{41}{section*.20}%
-\contentsline {paragraph}{What remains.}{42}{section*.21}%
-\contentsline {part}{VII\hspace {1em}Beyond this game}{44}{part.7}%
-\contentsline {section}{\numberline {22}What is established}{44}{section.22}%
-\contentsline {paragraph}{Limits.}{44}{section*.22}%
-\contentsline {section}{\numberline {23}What transfers to other games}{45}{section.23}%
-\contentsline {section}{\numberline {24}Directions}{45}{section.24}%
-\contentsline {paragraph}{Spend the audits on the ranking.}{45}{section*.23}%
-\contentsline {paragraph}{Audit what Athena underestimates.}{45}{section*.24}%
-\contentsline {paragraph}{Human limits as a constraint.}{46}{section*.25}%
-\contentsline {paragraph}{Adaptive opponents.}{46}{section*.26}%
-\contentsline {paragraph}{A planted exploit.}{46}{section*.27}%
-\contentsline {paragraph}{How a strategy wins.}{46}{section*.28}%
-\contentsline {section}{\numberline {A}Proofs}{46}{appendix.A}%
-\contentsline {section}{\numberline {B}The reference game}{48}{appendix.B}%
-\contentsline {paragraph}{Strategy.}{48}{section*.51}%
-\contentsline {paragraph}{Game.}{49}{section*.52}%
-\contentsline {paragraph}{Simulator.}{49}{section*.53}%
-\contentsline {paragraph}{Acceptance tests.}{49}{section*.54}%
+\contentsline {subsection}{\numberline {20.5}Experiment~5: Growing the strategy space}{39}{subsection.20.5}%
+\contentsline {section}{\numberline {21}\emph {Hearts of Iron IV}: where the replication stands}{42}{section.21}%
+\contentsline {paragraph}{What is rebuilt.}{42}{section*.17}%
+\contentsline {paragraph}{The constants.}{42}{section*.18}%
+\contentsline {paragraph}{What it costs.}{42}{section*.19}%
+\contentsline {paragraph}{What has been done.}{42}{section*.20}%
+\contentsline {paragraph}{What remains.}{43}{section*.21}%
+\contentsline {part}{VII\hspace {1em}Beyond this game}{45}{part.7}%
+\contentsline {section}{\numberline {22}What is established}{45}{section.22}%
+\contentsline {paragraph}{Limits.}{45}{section*.22}%
+\contentsline {section}{\numberline {23}What transfers to other games}{46}{section.23}%
+\contentsline {section}{\numberline {24}Directions}{46}{section.24}%
+\contentsline {paragraph}{Spend the audits on the ranking.}{46}{section*.23}%
+\contentsline {paragraph}{Audit what Athena underestimates.}{46}{section*.24}%
+\contentsline {paragraph}{Human limits as a constraint.}{47}{section*.25}%
+\contentsline {paragraph}{Adaptive opponents.}{47}{section*.26}%
+\contentsline {paragraph}{A planted exploit.}{47}{section*.27}%
+\contentsline {paragraph}{How a strategy wins.}{47}{section*.28}%
+\contentsline {section}{\numberline {A}Proofs}{47}{appendix.A}%
+\contentsline {section}{\numberline {B}The reference game}{49}{appendix.B}%
+\contentsline {paragraph}{Strategy.}{50}{section*.51}%
+\contentsline {paragraph}{Game.}{50}{section*.52}%
+\contentsline {paragraph}{Simulator.}{50}{section*.53}%
+\contentsline {paragraph}{Acceptance tests.}{50}{section*.54}%

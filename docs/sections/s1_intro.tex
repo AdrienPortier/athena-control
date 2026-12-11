@@ -1,7 +1,7 @@
 \section{Introduction}\label{sec:intro}
 Some systems can be tested but not read. In a closed-source game the code is hidden, and the worth of a strategy is known only by playing it, several times since the outcome is random. We call such a system a \emph{black box}. It can be optimized directly when a game is cheap, and not when a game costs an hour.
 
-\emph{Hearts of Iron IV} is such a game. A player runs the research, industry, army and diplomacy of a country from 1936 to the end of the Second World War. A strategy is a long list of choices whose quality is known only at the end of a campaign, after about an hour of computer time, so that a search needing ten thousand games would take more than a year.
+\emph{Hearts of Iron IV} is such a game. A player runs the research, industry, army and diplomacy of a country from 1936 to the end of the Second World War. A strategy is a long list of choices whose quality is known only at the end of a campaign, after more than an hour of computer time at the fastest speed, so that a search needing ten thousand games would take more than a year.
 
 The rules of the game, however, are written in plain-text script files. We use them to build a \emph{white box}, Athena, a simulator whose mechanisms can be read, tested in isolation and changed, and which plays a campaign in a fraction of the time. Athena cannot be exact, because the engine's code decides what the files leave open; it reproduces these parts from their visible effects, with constants $\psi$ (rates, weights, multipliers) that must be estimated. We search for strategies in Athena, where games are cheap, play a few of them in the game, whose verdict alone counts, and use these games to recalibrate Athena where it matters. The best strategy and the constants of the engine are thus estimated together.
 
@@ -13,7 +13,7 @@ The paper answers three questions.
 \end{enumerate}
 Table~\ref{tab:guar} lists the guarantees of the paper with their assumptions.
 \begin{table}[htbp]\centering\small
-\begin{tabular}{@{}p{3.4cm}p{5.8cm}p{5.4cm}@{}}
+\begin{tabular}{@{}L{3.4cm}L{5.8cm}L{5.4cm}@{}}
 \toprule
 Result & What it guarantees & What it assumes\\
 \midrule
@@ -35,7 +35,7 @@ Prop.~\ref{prop:opp}, \ref{prop:human} & transfer over opponent behaviours; agai
 
 The method combines several established lines of work, related to its components in Table~\ref{tab:related}. The first is the calibration of a simulator on real runs followed by optimization in it, as in identification for control, where a model is fitted on data from the previous controller and the controller redesigned \citep{ljung1999}; in robotics, adapting the distribution of simulator parameters so that simulated rollouts match real ones \citep{chebotar2019}, randomizing them \citep{tobin2017}, or correcting the simulator's actions \citep{hanna2017}; \citet{kennedy2001} add an explicit discrepancy term to the calibrated model. The second line bounds the value lost with a wrong model, starting with the simulation lemma \citep{kearns2002}, extended to Lipschitz models \citep{asadi2018,luo2019}; optimizing on a slightly wrong simulator inflates the apparent value, which \citet{muratore2022} call simulation optimization bias. We also use standard statistical tools, concentration inequalities \citep{boucheron2013}, the winner's curse \citep{smith2006}, tests \citep{lehmann2005} and the screening of influential parameters \citep{morris1991}, and results on Lipschitz approximation and covering \citep{wendland2005,tsybakov2009,gonzalez1985,kleinberg2019}. The closest existing method is space mapping: a cheap physics-based model is repeatedly re-fitted so that it reproduces the expensive one at the current design, the design is re-optimized in it, and the loop repeats \citep{bandler2004}; with a trust region and convergence guarantees this is the model management of \citet{alexandrov1998}, and multifidelity optimization is surveyed by \citet{peherstorfer2018}. Our double loop belongs to this family. In games, the closest published work on a commercial strategy game is build-order search \citep{churchill2011}; our problem differs by its horizon, a whole campaign, by the presence of a second evaluator whose verdict prevails, and by an objective that depends on the player.
 \begin{table}[htbp]\centering\small
-\begin{tabular}{@{}p{3.4cm}p{4.3cm}p{6.6cm}@{}}
+\begin{tabular}{@{}L{3.4cm}L{4.3cm}L{6.6cm}@{}}
 \toprule
 Component & Existing work & This paper\tabularnewline
 \midrule

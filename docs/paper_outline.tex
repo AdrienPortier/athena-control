@@ -3,7 +3,9 @@
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
-\usepackage{placeins}
+\usepackage[section]{placeins}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \usepackage{graphicx}
 \usepackage[authoryear,round]{natbib}
 \usepackage{xcolor}
@@ -39,7 +41,8 @@
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
 \newtheorem{assumption}[theorem]{Assumption}
-\newtheorem{procedure}[theorem]{Procedure}
+\newtheoremstyle{procstyle}{0pt}{0pt}{\normalfont}{0pt}{\bfseries}{.}{ }{}
+\theoremstyle{procstyle}\newtheorem{procedure}[theorem]{Procedure}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 \newtheorem{example}[theorem]{Example}
@@ -55,7 +58,7 @@
 \surroundwithmdframed[style=sidebar]{definition}
 \surroundwithmdframed[style=sidebar]{assumption}
 \mdfdefinestyle{codebox}{linewidth=0.6pt,linecolor=black!55,backgroundcolor=black!4,innerleftmargin=8pt,innerrightmargin=8pt,
-  innertopmargin=4pt,innerbottommargin=6pt,skipabove=0.9em,skipbelow=0.7em}
+  innertopmargin=4pt,innerbottommargin=6pt,skipabove=0.9em,skipbelow=0.7em,nobreak=true}
 \surroundwithmdframed[style=codebox]{procedure}
 \usepackage{algpseudocodex}
 \algrenewcommand\algorithmicrequire{\textbf{Input:}}

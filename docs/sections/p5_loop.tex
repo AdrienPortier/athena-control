@@ -2,13 +2,14 @@
 \section{The double loop}\label{sec:method}
 The two families of parameters are adjusted by a double loop (Figure~\ref{fig:loopdiag}): an inner loop adjusts $\psi$ and $\theta$ inside the current spaces, an outer loop enlarges a space when a test shows that it is the limit. Only step~2 plays games in the black box.
 \begin{procedure}[The double loop, after \citealp{bandler2004,alexandrov1998}]\label{proc:loops}
+\hfill\mbox{}
 \begin{algorithmic}[1]
-\Require objective $\omega$; accuracy $t^\ast$, confidence $1-\gamma$, minimal gain $\varepsilon$, plateau length $r$, budget $B$; a small set $\mathcal J$ of free constants; a small strategy space $\Pi_0$
+\Require \parbox[t]{\dimexpr\linewidth-3.6em\relax}{\raggedright objective $\omega$; accuracy $t^\ast$, confidence $1-\gamma$, minimal gain $\varepsilon$, plateau length $r$, budget $B$; a small set $\mathcal J$ of free constants; a small strategy space $\Pi_0$}
 \State $\hat\psi_0\gets\mathbf1$, $j\gets0$, $k\gets0$
 \Repeat
-  \State $(\mathcal C_k,\hat\theta_k)\gets\textsc{Search}(\Pi_j,\hat\psi_k)$ \Comment{in Athena, no game; the mix of Section~\ref{sec:choosesearch}}
+  \State $(\mathcal C_k,\hat\theta_k)\gets\textsc{Search}(\Pi_j,\hat\psi_k)$ \Comment{in Athena: the mix, Section~\ref{sec:choosesearch}}
   \State play $\hat\theta_k$ and a few explorers $n$ times each in the game \Comment{the only games}
-  \State $\hat\psi_{k+1}\in\arg\min_{\psi\in\Psi_{\mathcal J}}\sum_a r_a(\psi)^2+\lambda\|\log\psi\|^2$ over all audits so far \Comment{Procedure~\ref{proc:psiupdate}}
+  \State $\hat\psi_{k+1}\in\arg\min_{\psi\in\Psi_{\mathcal J}}\sum_a r_a(\psi)^2+\lambda\|\log\psi\|^2$, all audits so far \Comment{Proc.~\ref{proc:psiupdate}}
   \State $R_k\gets\dfrac{\frac1N\sum_a r_a(\hat\psi_{k+1})^2}{\sigma_{\mathrm H}^2/n}$ \Comment{the alarm, over the $N$ audits}
   \If{$R_k>1+2\sqrt{2/N}$ at this and the previous iteration}
     \State grow the engine: Procedure~\ref{proc:enggrowth} or~\ref{proc:discover}
@@ -24,12 +25,12 @@ The two families of parameters are adjusted by a double loop (Figure~\ref{fig:lo
 \begin{figure}[htbp]\centering
 \begin{tikzpicture}[x=1cm,y=1cm]
 \node[bx, text width=13.6cm] (fix) at (0,0) {\textbf{Fixed before any run:} the objective $\omega$ and the value $J(\theta;\omega)$; the accuracy $t^\ast$, the confidence $1-\gamma$, the minimal gain $\varepsilon$, the plateau length $r$, the budget $B$};
-\node[wb, text width=4.3cm] (E) at (-4.55,-1.55) {\textbf{engine} (white box)\\ constants $\psi\in\Psi_{\mathcal J_0}\subset\Psi_{\mathcal J_1}\subset\cdots$};
-\node[bb, text width=3.4cm] (H) at (0,-1.55) {\textbf{the game} $f_{\mathrm H}$ (black box)\\ closed, slow, the judge};
-\node[ob, text width=4.3cm] (P) at (4.55,-1.55) {\textbf{strategy}\\ $\theta\in\Pi_0\subset\Pi_1\subset\cdots$};
+\node[wb, text width=4.3cm, minimum height=1.35cm, anchor=north] (E) at (-4.55,-0.95) {\textbf{engine} (white box)\\ constants $\psi\in\Psi_{\mathcal J_0}\subset\Psi_{\mathcal J_1}\subset\cdots$};
+\node[bb, text width=3.4cm, minimum height=1.35cm, anchor=north] (H) at (0,-0.95) {\textbf{the game} $f_{\mathrm H}$ (black box)\\ closed, slow, the judge};
+\node[ob, text width=4.3cm, minimum height=1.35cm, anchor=north] (P) at (4.55,-0.95) {\textbf{strategy}\\ $\theta\in\Pi_0\subset\Pi_1\subset\cdots$};
 \foreach \n in {E,H,P} \draw[ar] (fix.south -| \n) -- (\n);
-\node[ob, text width=5.0cm] (s1) at (-3.4,-3.85) {\textbf{1. Search} in Athena\\ $\hat\theta_k\in\arg\max_{\Pi_j}\JA(\cdot;\hat\psi_k)$, candidates $\mathcal C_k$};
-\node[au, text width=5.0cm, very thick] (s2) at (3.4,-3.85) {\textbf{2. Audit} in the game\\ play $\hat\theta_k$ and explorers, $n$ games each};
+\node[ob, text width=5.0cm, minimum height=1.3cm] (s1) at (-3.4,-3.85) {\textbf{1. Search} in Athena\\ $\hat\theta_k\in\arg\max_{\Pi_j}\JA(\cdot;\hat\psi_k)$, candidates $\mathcal C_k$};
+\node[au, text width=5.0cm, minimum height=1.3cm, very thick] (s2) at (3.4,-3.85) {\textbf{2. Audit} in the game\\ play $\hat\theta_k$ and explorers, $n$ games each};
 \node[wb, text width=4.6cm] (s3) at (0,-5.55) {\textbf{3. Calibrate} $\hat\psi_{k+1}$ in $\Psi_{\mathcal J}$\\ least squares on all audits};
 \begin{scope}[on background layer]
 \node[draw=black!45, dashed, rounded corners=6pt, fill=black!2, fit=(s1)(s2)(s3), inner sep=8pt] (fr) {};
@@ -41,8 +42,8 @@ The two families of parameters are adjusted by a double loop (Figure~\ref{fig:lo
 \draw[ar] (s1)--node[lb,above]{$\hat\theta_k$, explorers}(s2);
 \draw[ar] (s2.south) |- node[lb,pos=0.25,right]{audit means}(s3.east);
 \draw[ar] (s3.west) -| node[lb,pos=0.75,left]{$\hat\psi_{k+1}$}(s1.south);
-\node[gr, text width=5.6cm] (ge) at (-3.4,-7.85) {\textbf{4(a) Growth of the engine.} If the residuals stay above the noise ($R_k$ above its threshold twice): free the constant that best predicts audits not used to fit; if none helps, write the mechanism into the code};
-\node[gr, text width=5.6cm] (gs) at (3.4,-7.85) {\textbf{4(b) Growth of the strategy.} If the search stagnates and the engine does not: free the next admissible group of choices; keep it if the paired test in the game shows a gain above $\varepsilon$};
+\node[gr, text width=5.6cm, minimum height=2.4cm] (ge) at (-3.4,-7.85) {\textbf{4(a) Growth of the engine.} If the residuals stay above the noise ($R_k$ above its threshold twice): free the constant that best predicts audits not used to fit; if none helps, write the mechanism into the code};
+\node[gr, text width=5.6cm, minimum height=2.4cm] (gs) at (3.4,-7.85) {\textbf{4(b) Growth of the strategy.} If the search stagnates and the engine does not: free the next admissible group of choices; keep it if the paired test in the game shows a gain above $\varepsilon$};
 \draw[ar] (fr.south -| ge.north) -- node[lb,left]{residuals}(ge.north);
 \draw[ar] (fr.south -| gs.north) -- node[lb,right]{stagnation}(gs.north);
 \draw[da, violet!70!black] (ge.west) -- ++(-0.95,0) |- node[lb,pos=0.4,rotate=90,anchor=south]{enlarges $\Psi$}(E.west);
@@ -50,15 +51,15 @@ The two families of parameters are adjusted by a double loop (Figure~\ref{fig:lo
 \node[bx, draw=red!60!black, fill=red!5, text width=13.6cm] (st) at (0,-10.05) {\textbf{Stopping test} at the end of iteration $k$ (Section~\ref{sec:stop}): all four must hold};
 \draw[ar] (ge.south) -- (ge.south |- st.north); \draw[ar] (gs.south) -- (gs.south |- st.north);
 \foreach \x/\l/\t in {-5.25/S1/{\textbf{S1 accuracy}: margin of the audits $t_k\le t^\ast$},-1.75/S2/{\textbf{S2 plateau}: no gain above $\varepsilon$ over $r$ iterations, restarts agree},1.75/S3/{\textbf{S3 no alarm}: $R_k$ below threshold, no space enlarged for $r$ iterations},5.25/S4/{\textbf{S4 certificate}: $2(\hat\delta_{\mathrm{rank}}+t_k)\le g^\ast$ on the audits}} {
-  \node[bx, draw=red!60!black, text width=3.05cm, minimum height=1.35cm] (\l) at (\x,-11.55) {\t};
+  \node[bx, draw=red!60!black, text width=3.05cm, minimum height=1.75cm] (\l) at (\x,-11.6) {\t};
   \draw[ar] (st.south -| \l) -- (\l.north);
 }
 \node[bx, draw=red!60!black, font=\footnotesize\bfseries] (all) at (0,-13.05) {all of S1--S4 hold?};
 \foreach \l in {S1,S2,S3,S4} \draw[thick, red!60!black] (\l.south) |- ($(all.north)+(0,0.3)$);
 \draw[ar, red!60!black] ($(all.north)+(0,0.3)$) -- (all.north);
 \draw[ar] (all.east) -- (7.75,-13.05) |- node[lb,pos=0.25,rotate=90,anchor=north]{no: iteration $k+1$, more audits}(fr.east);
-\node[ob, text width=6.3cm] (yes) at (-3.4,-14.95) {\textbf{Yes: what is certified.} With probability $\ge1-\gamma$, $\hat\theta_k$ is within $g^\ast$ of the best audited strategy; under the assumptions of Section~\ref{sec:conv}, its gap to the optimum is at most $\mathrm{cert}_k$. Returned with $\hat\psi_k$ and the spaces reached};
-\node[bb, text width=6.3cm] (no) at (3.4,-14.95) {\textbf{What is not claimed.} Optimality outside the spaces reached and for another objective; a stop says that the loop can no longer tell an improvement from noise, not that nothing better exists};
+\node[ob, text width=6.3cm, minimum height=2.45cm, anchor=north] (yes) at (-3.4,-13.75) {\textbf{Yes: what is certified.} With probability $\ge1-\gamma$, $\hat\theta_k$ is within $g^\ast$ of the best audited strategy; under the assumptions of Section~\ref{sec:conv}, its gap to the optimum is at most $\mathrm{cert}_k$. Returned with $\hat\psi_k$ and the spaces reached};
+\node[bb, text width=6.3cm, minimum height=2.45cm, anchor=north] (no) at (3.4,-13.75) {\textbf{What is not claimed.} Optimality outside the spaces reached and for another objective; a stop says that the loop can no longer tell an improvement from noise, not that nothing better exists};
 \draw[ar] (all.west) -| node[lb,pos=0.3,above]{yes}(yes.north);
 \end{tikzpicture}
 \caption{The method at a glance (Procedure~\ref{proc:loops}). Top: what is fixed before the run, and the two families of parameters, each in a chain of nested spaces. Middle: the inner loop (dashed frame) adjusts $\theta$ and $\psi$ inside fixed spaces; Athena proposes, the game measures, calibration repairs. Below it, the outer loop: a space grows only when a test on games not used to choose it shows a gain (Section~\ref{sec:extension}). Bottom: the stopping test; if it fails, the loop goes on with more audits; if it holds, what is certified and what is not. Only step~2 plays games; the budget $B$ counts them.}\label{fig:loopdiag}
@@ -70,13 +71,14 @@ The two families of parameters are adjusted by a double loop (Figure~\ref{fig:lo
 \subsection{How the constants of the next iteration are computed}\label{sec:psiupdate}
 On the reference game $\JA$ is a formula and the fit is a direct least-squares problem. On \emph{Hearts of Iron IV} each evaluation of $\JA$ is a campaign of Athena, and each step solves the criterion on a local affine model fitted on a few simulations, then checks it with true ones.
 \begin{procedure}[Computation of $\hat\psi_{k+1}$, after \citealp{alexandrov1998}]\label{proc:psiupdate}
+\hfill\mbox{}
 \begin{algorithmic}[1]
-\Require current constants $x_0=\hat\psi_k$; step $h$; trust radius $\rho$; the audits $\mathcal A_k$
+\Require \parbox[t]{\dimexpr\linewidth-3.6em\relax}{\raggedright current constants $x_0=\hat\psi_k$; step $h$; trust radius $\rho$; the audits $\mathcal A_k$}
 \Loop
-  \State simulate every audit at $x_0$ and at $x_0\pm he_j$, $j\in\mathcal J$, with the same seeds at every point \Comment{$2|\mathcal J|+1$ points}
+  \State simulate every audit at the $2|\mathcal J|+1$ points $x_0$ and $x_0\pm he_j$, $j\in\mathcal J$, with common seeds
   \State fit for each audit an affine model of $\JA(a;\psi)$ on these points
-  \State $x\gets$ minimizer of the criterion on the affine models in $\|\psi-x_0\|_\infty\le\rho$ \Comment{LP: worst case, rank; QP: penalized}
-  \State re-simulate every audit at $x$ \Comment{true residuals, never the affine model}
+  \State $x\gets$ minimizer of the modelled criterion in $\|\psi-x_0\|_\infty\le\rho$ \Comment{an LP or a QP}
+  \State re-simulate every audit at $x$ \Comment{true residuals}
   \If{the true criterion decreased} \State \Return $\hat\psi_{k+1}\gets x$ \EndIf
   \State $\rho\gets\rho/2$
 \EndLoop
@@ -153,24 +155,24 @@ If the loop stops at iteration $k$ and $\hat\theta_k$ is audited, then with prob
 \section{Growth of both spaces}\label{sec:extension}
 One technique serves both spaces: start small, watch for a symptom, propose the smallest enlargement, and keep it only if a test in the black box, on games not used to choose it, shows a gain. The test must be outside the white box because inside it a larger space always looks at least as good: the fit can only improve when constants are freed (Proposition~\ref{prop:nest} below), and the best value in Athena can only improve when choices are freed. Figure~\ref{fig:growth} shows the two branches side by side, and Table~\ref{tab:samemethod}, at the end of the section, lists what each step is for each space. The rest of the section states them: the engine (Sections~\ref{sec:enggrowth}--\ref{sec:discover}), the strategy (Section~\ref{sec:stratgrowth}), and what the strategy side guarantees about original and exploiting strategies (Section~\ref{sec:original}).
 \begin{figure}[htbp]\centering
-\begin{tikzpicture}[x=1cm,y=1cm, node distance=0.42cm, every node/.append style={text width=6.9cm}]
-\node[au] (e1) at (-3.8,0) {\textbf{1. Symptom.} The residuals stay above the noise of an audit: \mbox{$R_k>1+2\sqrt{2/N}$} at two consecutive iterations.};
-\node[au] (s1) at (3.8,0) {\textbf{1. Symptom.} The search stagnates (S2) and the engine raises no alarm (S3).};
+\resizebox{\textwidth}{!}{\begin{tikzpicture}[x=1cm,y=1cm, node distance=0.42cm, every node/.append style={text width=6.9cm}]
+\node[au, minimum height=1.4cm] (e1) at (-3.8,0) {\textbf{1. Symptom.} The residuals stay above the noise of an audit: \mbox{$R_k>1+2\sqrt{2/N}$} at two consecutive iterations.};
+\node[au, minimum height=1.4cm] (s1) at (3.8,0) {\textbf{1. Symptom.} The search stagnates (S2) and the engine raises no alarm (S3).};
 \node[font=\small\bfseries, text=blue!60!black, align=center, above=0.12cm of e1] {engine: which constant $j$ to add to $\mathcal J$?};
 \node[font=\small\bfseries, text=green!40!black, align=center, above=0.12cm of s1 |- e1.north] {strategy: which group $g$ to free?};
-\node[wb, below=of e1] (e2) {\textbf{2. Rank without playing.} For every candidate $j$ (a frozen constant, or an extension of the grammar), its score
+\node[wb, below=of e1, minimum height=4.7cm] (e2) {\textbf{2. Rank without playing.} For every candidate $j$ (a frozen constant, or an extension of the grammar), its score
 \[T_j=\frac{\big(\sum_a r_a\,s_j^\perp(a)\big)^2}{\hat\sigma^2\sum_a s_j^\perp(a)^2},\]
 $r_a$ the residual of audit $a$, $s_j^\perp$ the sensitivity of $\JA$ to $\psi_j$ minus what the free constants already do. $\hat\sigma^2T_j$ is the drop of the fitted error that $\psi_j$ would bring (Prop.~\ref{prop:score}). Keep the $M=3$ best.};
-\node[wb, below=of s1 |- e1.south] (s2) {\textbf{2. Rank without playing.} For every group $g$ of the grammar of choices (refine in time, condition, option, compose) that is admissible, i.e. acts only on what Athena models, its gain in Athena
+\node[wb, below=of s1 |- e1.south, minimum height=4.7cm] (s2) {\textbf{2. Rank without playing.} For every group $g$ of the grammar of choices (refine in time, condition, option, compose) that is admissible, i.e. acts only on what Athena models, its gain in Athena
 \[\Gamma_{\mathrm A}(g)=\max_{\Pi_j+g}\JA-\JA(\hat\theta_k)\ \ge0,\]
 found by the search of step~1 on the new choices. Keep the best; $\theta'$ is its best strategy, $\theta$ the incumbent.};
-\node[au, below=of e2] (e3) {\textbf{3. Discriminating audits.} Fit Athena extended by each of the $M$; play the strategies on which these models disagree most.};
-\node[au, below=of s2 |- e2.south] (s3) {\textbf{3. Paired audits.} Play $\theta'$ and $\theta$ $n$ times each on the same seeds.};
-\node[bb, below=of e3] (e4) {\textbf{4. Choose and test.} $j$ is the candidate with the lowest error on audits \emph{not used to fit} (3 folds); it is kept if that error is below the current model's by more than $2$ standard errors.};
-\node[bb, below=of s3 |- e3.south] (s4) {\textbf{4. Test.} Keep $g$ if the lower end of the one-sided interval of level $1-\alpha/m$ for $\JH(\theta')-\JH(\theta)$ exceeds $\varepsilon$.};
-\node[ob, text width=3.05cm, below=0.6cm of e4.south west, anchor=north west] (e5) {\textbf{yes:} $\mathcal J\leftarrow\mathcal J\cup\{j\}$; rank again and try another (up to $m$)};
+\node[au, below=of e2, minimum height=1.35cm] (e3) {\textbf{3. Discriminating audits.} Fit Athena extended by each of the $M$; play the strategies on which these models disagree most.};
+\node[au, below=of s2 |- e2.south, minimum height=1.35cm] (s3) {\textbf{3. Paired audits.} Play $\theta'$ and $\theta$ $n$ times each on the same seeds.};
+\node[bb, below=of e3, minimum height=1.95cm] (e4) {\textbf{4. Choose and test.} $j$ is the candidate with the lowest error on audits \emph{not used to fit} (3 folds); it is kept if that error is below the current model's by more than $2$ standard errors.};
+\node[bb, below=of s3 |- e3.south, minimum height=1.95cm] (s4) {\textbf{4. Test.} Keep $g$ if the lower end of the one-sided interval of level $1-\alpha/m$ for $\JH(\theta')-\JH(\theta)$ exceeds $\varepsilon$.};
+\node[ob, text width=3.05cm, below=0.6cm of e4.south west, anchor=north west, minimum height=1.35cm] (e5) {\textbf{yes:} $\mathcal J\leftarrow\mathcal J\cup\{j\}$; rank again and try another (up to $m$)};
 \node[gr, text width=3.05cm, below=0.6cm of e4.south east, anchor=north east] (e6) {\textbf{no:} retry at the next alarm; if nothing passes, grow the grammar ($\mathcal G_d\to\mathcal G_{d+1}$), and last, write the mechanism into the code};
-\node[ob, text width=3.05cm, below=0.6cm of s4.south west |- e4.south, anchor=north west] (s5) {\textbf{yes:} $\Pi_j\to\Pi_{j+1}$; the incumbent becomes $\theta'$; rank again};
+\node[ob, text width=3.05cm, below=0.6cm of s4.south west |- e4.south, anchor=north west, minimum height=1.35cm, minimum height=1.35cm] (s5) {\textbf{yes:} $\Pi_j\to\Pi_{j+1}$; the incumbent becomes $\theta'$; rank again};
 \node[gr, text width=3.05cm, below=0.6cm of s4.south east |- e4.south, anchor=north east] (s6) {\textbf{no:} record $g$, try the next group; if none passes, grow the grammar ($\mathcal H_d\to\mathcal H_{d+1}$)};
 \foreach \a/\b in {e1/e2,e2/e3,e3/e4} \draw[ar] (\a) -- (\b);
 \draw[ar] (s1.south) -- (s1.south |- s2.north); \draw[ar] (s2.south) -- (s2.south |- s3.north); \draw[ar] (s3.south) -- (s3.south |- s4.north);
@@ -180,7 +182,7 @@ found by the search of step~1 on the new choices. Keep the best; $\theta'$ is it
 \draw[da, green!40!black] (s6.east) -- ++(0.3,0) |- node[lb,pos=0.25,rotate=90,anchor=north]{next $g$}(s2.east);
 \node[lb, align=center, anchor=north] at ($(e4.south |- e6.south)+(0,-0.15)$) {guarantees: Prop.~\ref{prop:nest}, \ref{prop:score}, \ref{prop:dimconv}; Thm.~\ref{thm:growth}\,(i)};
 \node[lb, align=center, anchor=north] at ($(s4.south |- e6.south)+(0,-0.15)$) {guarantees: Thm.~\ref{thm:growth}\,(ii--iii); Prop.~\ref{prop:reach}};
-\end{tikzpicture}
+\end{tikzpicture}}
 \caption{How each space grows, step by step. Left, the engine: the candidates are ranked by their score without any game (step~2), the games go where the best ones disagree (step~3), and $j$ is the one that best predicts audits not used to fit it, kept only if it beats the current engine (step~4); the loop then ranks again, so that several dimensions can enter at one alarm, and stops adding when the best-ranked candidates fail the test (Proposition~\ref{prop:dimconv}). Right, the strategy, by the same steps: the groups of the grammar of choices are ranked by what they would gain in Athena, without any game (step~2), the best one is played against the incumbent on the same seeds (step~3), and kept only if it wins more games by at least $\varepsilon$ (step~4). Only steps~3--4 play games; a space never grows on the strength of the white box alone. On the reference game, Experiment~\ref{exp:extension} runs the left branch from $6$ base constants and $43$ candidate extensions, Experiment~\ref{exp:strategy} the right one from a single split ($2$ numbers) to the full plan ($19$ numbers and $3$ discrete choices).}\label{fig:growth}
 \end{figure}
 
@@ -189,9 +191,10 @@ If $\nu$ is large, no calibration helps: the loop converges, but to a poor strat
 \[R_k\triangleq\frac{\frac1N\sum_a r_a(\hat\psi_{k+1})^2}{\sigma_{\mathrm H}^2/n},\]
 and declares that something is missing when $R_k>1+2\sqrt{2/N}$ at two consecutive iterations.
 \begin{procedure}[Growth of the engine space]\label{proc:enggrowth}
+\hfill\mbox{}
 \begin{algorithmic}[1]
-\Require an alarm; the frozen constants $\mathcal F$; the audits, split at random into three folds
-\State $e_0\gets$ held-out error of the current model \Comment{fit on two folds, predict the third, three times}
+\Require \parbox[t]{\dimexpr\linewidth-3.6em\relax}{\raggedright an alarm; the frozen constants $\mathcal F$; the audits, split at random into three folds}
+\State $e_0\gets$ held-out error of the current model \Comment{fit on two folds, predict the third}
 \For{each $j\in\mathcal F$}
   \State $e_j\gets$ held-out error of the model with $\mathcal J\cup\{j\}$ free
 \EndFor
@@ -199,7 +202,7 @@ and declares that something is missing when $R_k>1+2\sqrt{2/N}$ at two consecuti
 \If{$e_0-e_{j^\ast}$ exceeds two standard errors}
   \State $\mathcal J\gets\mathcal J\cup\{j^\ast\}$
 \Else
-  \State keep $j^\ast$ frozen \Comment{tested again at the next alarm, with more audits}
+  \State keep $j^\ast$ frozen \Comment{tested again at the next alarm}
 \EndIf
 \end{algorithmic}
 \end{procedure}
@@ -234,8 +237,9 @@ Linearize $\JA$ around the current fit. Then freeing $\psi_g$ lowers the sum of 
 \stmtlinks{prop:score}
 \noindent The score ranks; it does not decide, because the linearization ignores the curvature, because a distractor that stands in for a missing mechanism scores high too, and because on a stochastic engine the sensitivities are themselves estimated, with a noise the proposition does not count (Section~\ref{sec:hoi}). The audits then go where the candidates disagree:
 \begin{procedure}[Discovering a dimension, audits after \citealp{atkinson2007}]\label{proc:discover}
+\hfill\mbox{}
 \begin{algorithmic}[1]
-\Require an alarm; the grammar $\mathcal G$; the number $M$ of finalists; at most $m$ additions per alarm
+\Require \parbox[t]{\dimexpr\linewidth-3.6em\relax}{\raggedright an alarm; the grammar $\mathcal G$; the number $M$ of finalists; at most $m$ additions per alarm}
 \For{$i=1,\dots,m$}
   \State rank the extensions of $\mathcal G$ not yet active by their score $T_g$ \Comment{no game}
   \State fit Athena extended by each of the $M$ best
@@ -266,12 +270,14 @@ The strategy space grows by the same steps, for the opposite reason. A large spa
 \[\Gamma_{\mathrm A}(g)=\max_{\theta\in\Pi_j+g}\JA(\theta;\hat\psi_k)-\JA(\hat\theta_k;\hat\psi_k)\;\ge0,\]
 computed by the search of step~1 on the new choices, at no cost in games. To first order, for a group of continuous choices, it is governed by the gradient of $\JA$ with respect to the new choices at their default, which plays the role of the score.
 \begin{procedure}[Growth of the strategy space]\label{proc:growth}
+\hfill\mbox{}
 \begin{algorithmic}[1]
-\Require the search stagnates (S2) and the engine raises no alarm (S3); the grammar of choices $\mathcal H_d$; games $n$; level $\alpha$; planned number of expansions $m$; minimal gain $\varepsilon$
+\Require \parbox[t]{\dimexpr\linewidth-3.6em\relax}{\raggedright the search stagnates (S2) and the engine raises no alarm (S3); the grammar of choices $\mathcal H_d$; games $n$; level $\alpha$; planned number of expansions $m$; minimal gain $\varepsilon$}
 \For{each admissible group $g\in\mathcal H_d$ not yet free, by decreasing gain in Athena $\Gamma_{\mathrm A}(g)$}
   \State $\theta'\gets$ Athena's best strategy in $\Pi_j+g$; $\theta\gets$ the incumbent
   \State play $\theta'$ and $\theta$ $n$ times each on common seeds
-  \If{the lower end of the one-sided interval of level $1-\alpha/m$ for $\JH(\theta')-\JH(\theta)$ exceeds $\varepsilon$}
+  \State $\ell\gets$ lower end of the one-sided interval of level $1-\alpha/m$ for $\JH(\theta')-\JH(\theta)$
+  \If{$\ell>\varepsilon$}
     \State \Return the larger space $\Pi_j+g$
   \EndIf
   \State record $g$ as tested without detectable gain
@@ -311,7 +317,7 @@ Suppose that at every iteration one explorer is drawn, independently of the past
 
 \paragraph{One method for both spaces.} Table~\ref{tab:samemethod} sums up the section: the two spaces grow by the same steps, and differ only in what is asked of a candidate, to explain the games better for the engine, to win more of them for the strategy.
 \begin{table}[htbp]\centering\small
-\begin{tabular}{@{}p{2.6cm}p{6.1cm}p{6.1cm}@{}}
+\begin{tabular}{@{}L{2.6cm}L{6.1cm}L{6.1cm}@{}}
 \toprule
 & \textbf{Engine} & \textbf{Strategy}\\
 \midrule
@@ -356,5 +362,5 @@ A guarantee is only as good as the code that realizes its hypotheses; each item 
 \paragraph{One driver, several evaluators.} The double loop is implemented once and knows neither Athena nor the game: it receives the search, the value in Athena, the play of games in the evaluator, the calibration and the generator of exploration candidates. The same driver runs on evaluators of increasing cost: closed-form black boxes and the reference game (microseconds per game), a hidden copy of Athena with secret constants (hours per run), and the real game. A failure on a cheap evaluator rules the method out before an expensive one is attempted.
 \paragraph{Constants and choices.} The registry is a table whose entries are read where they are used: a constant appears in the code only through the function that looks it up, so that $\psi=\mathbf1$ reproduces the uncalibrated engine bit for bit, which is tested. The choices of a strategy are generated from the game's own menus, so that a choice cannot exist that the game does not offer.
 \paragraph{Seeds.} Every random draw is a function of an integer seed; each seed has a role (search, selection, test), and the roles are checked to be disjoint. This is what makes the statements about fresh games true of the code.
-\paragraph{Cost and progress.} One campaign of Athena takes about $100$\,s; common seeds across candidates make differences, not levels, the quantities estimated, and independent campaigns run in parallel with a cache keyed on the strategy, the seed and $\psi$. A long run writes one line per iteration (the constants, the residuals, $t_k$, $R_k$, the stopping tests, the games played) and updates a progress display, so that it is never opaque to its user.
+\paragraph{Cost and progress.} One campaign of Athena from 1936 to 1945 takes about $25$ minutes on one core, most of it in the years of war; common seeds across candidates make differences, not levels, the quantities estimated, and independent campaigns run in parallel with a cache keyed on the strategy, the seed and $\psi$. A long run writes one line per iteration (the constants, the residuals, $t_k$, $R_k$, the stopping tests, the games played) and updates a progress display, so that it is never opaque to its user.
 \FloatBarrier
