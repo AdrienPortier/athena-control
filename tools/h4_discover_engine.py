@@ -32,7 +32,9 @@ from h2_run import Games  # noqa: E402  (cache disque, parties en parallèle)
 
 ACTIVE = ["industry.speed_civ", "industry.speed_mil"]
 STAR = {"nupos": {"industry.speed_civ": 1.25, "industry.speed_mil": 1.15, "industry.efficiency_gain": 1.6},
-        "nu0": {"industry.speed_civ": 1.25, "industry.speed_mil": 1.15}}
+        "nu0": {"industry.speed_civ": 1.25, "industry.speed_mil": 1.15},
+        # H4b (ajouté après H4) : le même secret, assez fort pour dépasser le bruit une fois retiré ce que font les deux vitesses
+        "nupos3": {"industry.speed_civ": 1.25, "industry.speed_mil": 1.15, "industry.efficiency_gain": 3.0}}
 H = 0.2
 GAME_SEEDS = (2, 3, 4)
 SIM_SEED = 1
@@ -75,6 +77,9 @@ def analyse(Y, V, J0, Sens, names):
                 rank_eff=1 + sorted(T, key=T.get, reverse=True).index("industry.efficiency_gain"))
 
 
+RESULT = sys.argv[sys.argv.index("--result") + 1] if "--result" in sys.argv else "result.json"
+
+
 def main():
     n = int(sys.argv[sys.argv.index("--n") + 1]) if "--n" in sys.argv else 16
     end = sys.argv[sys.argv.index("--end") + 1] if "--end" in sys.argv else "1937-07-01"
@@ -93,15 +98,16 @@ def main():
         J0 = flat[:n]
         Sens = ((flat[n:].reshape(len(names), n) - J0) / H).T
         res = dict(n=n, end=end, names=names, J0=J0.tolist(), sens=Sens.tolist(), cases={})
-        for case, star in STAR.items():
+        cases = sys.argv[sys.argv.index("--cases") + 1].split(",") if "--cases" in sys.argv else ["nupos", "nu0"]
+        for case, star in ((c, STAR[c]) for c in cases):
             prog.stage_name = "jeu " + case
             z = np.array(G.run([(s, g, star) for s in strat for g in GAME_SEEDS])).reshape(n, len(GAME_SEEDS))
             Y, V = z.mean(1), z.var(1, ddof=1)
             res["cases"][case] = dict(star=star, Y=Y.tolist(), V=V.tolist(), **analyse(Y, V, J0, Sens, names))
-            json.dump(res, open(os.path.join(out, "result.json"), "w", encoding="utf-8"), indent=1)
+            json.dump(res, open(os.path.join(out, RESULT), "w", encoding="utf-8"), indent=1)
         res["games"] = G.n_games
         res["elapsed_s"] = time.time() - t0
-        json.dump(res, open(os.path.join(out, "result.json"), "w", encoding="utf-8"), indent=1)
+        json.dump(res, open(os.path.join(out, RESULT), "w", encoding="utf-8"), indent=1)
     for case, c in res["cases"].items():
         print(case, "R=%.2f (seuil %.2f)" % (c["R"], c["thr"]), "rang du gain d'efficacité :", c["rank_eff"])
         print("  scores:", {k: round(v, 2) for k, v in list(c["scores"].items())[:6]})

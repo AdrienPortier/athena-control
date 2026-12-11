@@ -69,3 +69,17 @@ if len(sys.argv) <= 2:
                 collinear=float(1 - (np.linalg.norm(sp) / np.linalg.norm(sv)) ** 2), games=R.get('games'))
     json.dump(summ, open(os.path.join(ROOT, 'output', 'h4', 'summary.json'), 'w'), indent=1)
     print(summ)
+
+# H4b : le même secret à x3 (output/h4/result_b.json), sur les mêmes audits
+PB = os.path.join(ROOT, 'output', 'h4', 'result_b.json')
+if len(sys.argv) <= 2 and os.path.exists(PB):
+    B = json.load(open(PB, encoding='utf-8'))['cases']['nupos3']
+    Y0 = np.array(R['cases']['nu0']['Y'])
+    d3 = np.array(B['Y']) - Y0
+    c3 = np.linalg.lstsq(X, d3, rcond=None)[0]
+    r3 = d3 - X @ c3
+    summ.update(b_R=B['R'], b_T=B['scores']['industry.efficiency_gain'], b_rank=B['rank_eff'], b_passes=any(t['passes'] for t in B['tests'].values()),
+                b_effect=float(d3.mean()), b_explained=float(1 - (r3 ** 2).sum() / (d3 ** 2).sum()), b_speedmil=float(c3[1]),
+                b_resid_sd=float(r3.std()), b_corr_sens=float(np.corrcoef(d3, sv)[0, 1]))
+    json.dump(summ, open(os.path.join(ROOT, 'output', 'h4', 'summary.json'), 'w'), indent=1)
+    print('b:', {k: v for k, v in summ.items() if k.startswith('b_')})

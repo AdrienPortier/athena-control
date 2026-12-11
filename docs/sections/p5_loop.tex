@@ -204,7 +204,7 @@ with $\hat\sigma^2$ the squared noise of an audit. It costs a few runs of Athena
 Linearize $\JA$ around the current fit. Then freeing $\psi_g$ lowers the sum of squared residuals of the fit by exactly $\hat\sigma^2T_g$. If moreover Athena reproduces the game up to noise and the noise is Gaussian, $T_g$ follows a $\chi^2_1$ law: a large score is evidence of a missing mechanism, not of noise.
 \end{proposition}
 \stmtlinks{prop:score}
-\noindent The score ranks; it does not decide, because the linearization ignores the curvature and because a distractor that stands in for a missing mechanism scores high too. The audits then go where the candidates disagree:
+\noindent The score ranks; it does not decide, because the linearization ignores the curvature, because a distractor that stands in for a missing mechanism scores high too, and because on a stochastic engine the sensitivities are themselves estimated, with a noise the proposition does not count (Section~\ref{sec:hoi}). The audits then go where the candidates disagree:
 \begin{procedure}[Discovering a dimension, audits after \citealp{box1967}]\label{proc:discover}
 On an alarm, repeat at most $m$ times: (1) rank the extensions of $\mathcal G$ not yet active by their score $T_g$; (2) fit Athena extended by each of the $M$ best; (3) audit the strategies, among Athena's candidates and random ones, on which these fitted models and the current one disagree most; (4) apply the held-out test of Procedure~\ref{proc:enggrowth} to the best of the $M$; if it passes, add the dimension and continue, otherwise stop until the next alarm.
 \end{procedure}

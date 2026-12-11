@@ -67,7 +67,7 @@
 \contentsline {paragraph}{What it costs.}{34}{section*.29}%
 \contentsline {paragraph}{What has been done.}{34}{section*.30}%
 \contentsline {paragraph}{What remains.}{35}{section*.31}%
-\contentsline {part}{VII\hspace {1em}Beyond this game}{36}{part.7}%
+\contentsline {part}{VII\hspace {1em}Beyond this game}{37}{part.7}%
 \contentsline {section}{\numberline {21}What is established}{37}{section.21}%
 \contentsline {paragraph}{Limits.}{37}{section*.32}%
 \contentsline {section}{\numberline {22}What transfers to other games}{38}{section.22}%
