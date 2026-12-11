@@ -8,6 +8,7 @@ description: Faire le point sur le projet Athena - où on en est (plan, runs en 
 But : en une réponse courte, dire à l'auteur où on en est et ce qui vient, sans rien lancer. Il répond « ok » (ou choisit) et alors seulement on commence.
 
 ## 1. Rassembler (lecture seule, rien ne se lance)
+- `docs/PROCHAINE_SESSION.md` s'il existe : le résumé laissé à la fin de la dernière session (choix en attente, implémentation future).
 - `docs/PLAN.md` : le lot en cours, ses cases cochées `[x]`, en cours `[~]` et à faire `[ ]`.
 - `git log --oneline -8` et `git status --short` : ce qui a été poussé, ce qui ne l'est pas encore.
 - Runs en cours : les tâches de fond de la session, les processus `python` (PowerShell `Get-Process python`, avec heure de départ) et les journaux récents de `output/` (`ls -t output/*/*.log | head`). Pour un run en cours, lire sa dernière ligne de progression et estimer l'heure de fin.
