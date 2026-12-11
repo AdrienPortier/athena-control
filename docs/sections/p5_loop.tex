@@ -114,9 +114,38 @@ If the loop stops at iteration $k$ and $\hat\theta_k$ is audited, then with prob
 
 
 \section{Growth of both spaces}\label{sec:extension}
+One technique serves both spaces: start small, watch for a symptom, propose the smallest enlargement, and keep it only if a test in the black box, on games not used to choose it, shows a gain. The test must be outside the white box because inside it a larger space always looks at least as good: the fit can only improve when constants are freed (Proposition~\ref{prop:nest} below), and the best value in Athena can only improve when choices are freed. Figure~\ref{fig:growth} shows the two branches side by side; the rest of the section states them.
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm, node distance=0.45cm, every node/.append style={text width=6.6cm}]
+\node[au] (e1) at (-3.75,0) {\textbf{1. Symptom.} The residuals are larger than the noise of an audit: \mbox{$R_k>1+2\sqrt{2/N}$} at two consecutive iterations.};
+\node[au] (s1) at (3.75,0) {\textbf{1. Symptom.} The search stagnates (S2) and the engine raises no alarm (S3).};
+\node[font=\small\bfseries, text=blue!60!black, align=center, above=0.12cm of e1] {engine: constants $\psi$, space $\Psi_{\mathcal J}$};
+\node[font=\small\bfseries, text=green!40!black, align=center, above=0.12cm of s1 |- e1.north] {strategy: choices $\theta$, space $\Pi_j$};
+\node[wb, below=of e1] (e2) {\textbf{2. Candidate.} Each frozen constant in turn, screened first by elementary effects if there are many.};
+\node[wb, below=of s1 |- e1.south] (s2) {\textbf{2. Candidate.} The next group of choices, offered only if Athena models what it acts on.};
+\node[bb, below=of e2] (e3) {\textbf{3. Test in the black box.} Error on audits \emph{not used to fit} (3-fold), lower than the current model's by more than $2$ standard errors.};
+\node[bb, below=of s2 |- e2.south] (s3) {\textbf{3. Test in the black box.} $\theta'$, the best in the larger space, against the incumbent on common seeds: lower bound of the gain $>\varepsilon$ at level $1-\alpha/m$.};
+\node[ob, text width=2.9cm, below=0.6cm of e3.south west, anchor=north west] (e4) {\textbf{yes:} the space grows, $\mathcal J\leftarrow\mathcal J\cup\{j\}$; the floor $2\nu$ falls};
+\node[gr, text width=2.9cm, below=0.6cm of e3.south east, anchor=north east] (e5) {\textbf{no:} retest at the next alarm; if no constant helps, write the mechanism into the code};
+\node[ob, text width=2.9cm, below=0.6cm of s3.south west |- e3.south, anchor=north west] (s4) {\textbf{yes:} $\Pi_j\to\Pi_{j+1}$; the incumbent becomes $\theta'$};
+\node[gr, text width=2.9cm, below=0.6cm of s3.south east |- e3.south, anchor=north east] (s5) {\textbf{no:} record the group as tested without gain};
+\foreach \a/\b in {e1/e2,e2/e3} \draw[ar] (\a) -- (\b);
+\draw[ar] (s1.south) -- (s1.south |- s2.north); \draw[ar] (s2.south) -- (s2.south |- s3.north);
+\draw[ar] (e4.north |- e3.south) -- (e4.north); \draw[ar] (e5.north |- e3.south) -- (e5.north);
+\draw[ar] (s4.north |- s3.south) -- (s4.north); \draw[ar] (s5.north |- s3.south) -- (s5.north);
+\node[lb, align=center, anchor=north] at ($(e3.south |- e5.south)+(0,-0.15)$) {guarantee: held-out error (Prop.~\ref{prop:nest}); termination (Thm.~\ref{thm:growth}\,(i))};
+\node[lb, align=center, anchor=north] at ($(s3.south |- e5.south)+(0,-0.15)$) {guarantee: safety and monotonicity at $\varepsilon$ (Thm.~\ref{thm:growth}\,(ii--iii))};
+\end{tikzpicture}
+\caption{How the two spaces grow: the same four steps for the engine (left) and the strategy (right). Only step~3 plays games in the black box; a space never grows on the strength of the white box alone. On the reference game the engine grows from $6$ to $7$ constants (Experiment~\ref{exp:extension}) and the strategy from a single split ($2$ numbers) to the full plan ($19$ numbers and $3$ discrete choices, Experiment~\ref{exp:strategy}).}\label{fig:growth}
+\end{figure}
+
 \paragraph{The engine.} If $\nu$ is large, no calibration helps: the loop converges, but to a poor strategy. The symptom is visible on the residuals. If Athena could reproduce the game, the fitted residuals would be pure noise and their mean square, divided by the squared noise of an audit, would be close to $1$ (with standard deviation $\sqrt{2/N}$ over $N$ audits). The loop therefore computes
 \[R_k\triangleq\frac{\frac1N\sum_a r_a(\hat\psi_k)^2}{\sigma_{\mathrm H}^2/n},\]
-and declares that something is missing when $R_k>1+2\sqrt{2/N}$ at two consecutive iterations. Then each frozen constant is freed in turn; the audits are split into three parts, each is predicted by a fit on the two others, and the candidate with the smallest error on held-out audits is kept, if it beats the current model by more than two standard errors. A candidate that fails is not discarded: it is tested again at the next alarm, when there are more audits. The held-out error is what protects against a constant that only absorbs noise:
+and declares that something is missing when $R_k>1+2\sqrt{2/N}$ at two consecutive iterations.
+\begin{procedure}[Growth of the engine space]\label{proc:enggrowth}
+On an alarm, free each frozen constant in turn. Split the audits into three parts, predict each by a fit on the two others, and keep the candidate with the smallest error on held-out audits if it beats the current model by more than two standard errors. A candidate that fails is not discarded: it is tested again at the next alarm, when there are more audits.
+\end{procedure}
+\noindent The held-out error is what protects against a constant that only absorbs noise:
 \begin{proposition}[Freeing constants]\label{prop:nest}
 If $\mathcal J\subset\mathcal J'$, the best fit on $\mathcal J'$ is never worse on the audits used to fit it than the best fit on $\mathcal J$.
 \end{proposition}

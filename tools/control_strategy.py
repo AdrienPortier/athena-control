@@ -74,6 +74,8 @@ def main():
     for name in SPACES:
         vals = [picks[(name, s)][2] for s in range(RUNS)]
         out["spaces"][name]["JH_pick"] = vals
+        out["spaces"][name]["u_pick"] = [picks[(name, s)][0].tolist() for s in range(RUNS)]
+        out["spaces"][name]["c_pick"] = [np.asarray(picks[(name, s)][1]).tolist() for s in range(RUNS)]
         print(name, "J_H of Athena's pick", round(float(np.median(vals)), 4), flush=True)
     for a, b, label in EXPANSIONS:
         rec = {"from": a, "to": b, "label": label, "true_gain": [], "lcb": [], "accepted": []}

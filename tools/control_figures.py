@@ -110,11 +110,11 @@ for j in (9, 11, 13, 15):                          # part de A dans la productio
 C = np.repeat(c0[None], len(s), 0)
 fig, ax = plt.subplots(1, 3, figsize=(14, 4))
 ax[0].plot(s, G.jh(U, C), color=INK, lw=2.2, label='game $J_H$')
-ax[0].plot(s, G.ja(U, C, psi_before), color=GREY, lw=1.8, ls='--', label='Athena before extension')
-ax[0].plot(s, G.ja(U, C, psi_after), color=RED, lw=1.8, label='Athena after freeing $\\psi_7$')
+ax[0].plot(s, G.ja(U, C, psi_before), color=GREY, lw=1.8, ls='--', label='Athena with 6 constants')
+ax[0].plot(s, G.ja(U, C, psi_after), color=RED, lw=1.8, label='Athena with 7 constants ($\\psi_7$ freed)')
 ax[0].axvline(np.mean(u0[[9, 11, 13, 15]]), color=GREY, lw=0.8, ls=':')
 ax[0].set_xlabel('share of A in production, periods 4 to 7'); ax[0].set_ylabel('value')
-ax[0].set_title('(a) One slice through the best strategy:\nafter the extension, Athena follows the game', fontsize=10)
+ax[0].set_title('(a) The engine before and after it grows:\nvalue along one line of strategies', fontsize=10)
 ax[0].legend(fontsize=8)
 x = np.arange(len(run['hist']))
 _, R = series('auto', 'R'); _, R0 = series('none', 'R')
@@ -123,20 +123,55 @@ band(ax[1], x, R, RED, 'with extension')
 ax[1].plot(x, [h['thr'] for h in run['hist']], color=INK, lw=1, ls='--', label='threshold $1+2\\sqrt{2/N}$')
 ax[1].axhline(1, color=INK, lw=0.8)
 ax[1].set_yscale('log'); ax[1].set_xlabel('iteration'); ax[1].set_ylabel('$R_k$ = mean squared residual / audit noise')
-ax[1].set_title('(b) The residuals signal the missing mechanism\n(1 = pure noise)', fontsize=10)
+ax[1].set_title('(b) The residuals signal that the engine misses a mechanism\n(1 = pure noise)', fontsize=10)
 ax[1].legend(fontsize=8)
 ev = [h['k'] for r in D['runs'] if r['variant'] == 'auto' for h in r['hist'] if h['event'] and 'freed' in h['event']]
 named7 = sum(1 for r in D['runs'] if r['variant'] == 'auto' for h in r['hist'] if h['event'] and h['event'].get('freed') == 6)
 rej8 = sum(1 for r in D['runs'] if r['variant'] == 'auto' for h in r['hist'] if h['event'] and h['event'].get('freed') == 7)
 ax[2].hist(ev, bins=np.arange(-0.5, len(x) + 0.5), color=RED, alpha=0.8)
 ax[2].set_xticks(range(0, len(x), 2)); ax[2].set_xlabel('iteration at which $\\psi_7$ is freed'); ax[2].set_ylabel('runs')
-ax[2].set_title('(c) When the loop extends the model\n($\\psi_7$ freed in %d runs, decoy $\\psi_8$ in %d)' % (named7, rej8), fontsize=10)
+ax[2].set_title('(c) When the engine grows from 6 to 7 constants\n($\\psi_7$ freed in %d runs, decoy $\\psi_8$ in %d)' % (named7, rej8), fontsize=10)
 fig.tight_layout(); fig.savefig(os.path.join(FIG, 'ref_extension.png'), dpi=160, bbox_inches='tight'); plt.close(fig)
 
 # ---------------------------------------------------------------------------- 4. domaine des stratégies
 S = json.load(open(os.path.join(ROOT, 'output', 'control', 'strategy.json')))
-fig, ax = plt.subplots(1, 2, figsize=(11, 4))
-names = ['P0', 'P1', 'P2', 'P3']; lab = ['$\\Pi_0$\none split', '$\\Pi_1$\nsplit per period', '$\\Pi_2$\n+ reaction rule', '$\\Pi_3$\n+ discrete choices']
+names = ['P0', 'P1', 'P2', 'P3']
+DIM = {'P0': (2, 0), 'P1': (16, 0), 'P2': (19, 0), 'P3': (19, 3)}
+OPTS = [{1: 'faster growth', 2: 'stronger A', 3: 'stronger B'}, {1: 'slower wear', 2: 'mix bonus', 3: 'shorter delay'},
+        {1: 'final surge', 2: 'counter adaptation', 3: 'capital to units'}]
+TINV, TA, TB = '#b8b8b8', BLUE, '#e08e2b'
+fig = plt.figure(figsize=(12, 7.6))
+gs = fig.add_gridspec(2, 4, height_ratios=[1, 1.15], hspace=0.7, wspace=0.28)
+gb = gs[1, :].subgridspec(1, 3, width_ratios=[1, 0.22, 1])
+ex_seed = int(np.argsort(S['spaces']['P3']['JH_pick'])[len(S['spaces']['P3']['JH_pick']) // 2])   # a median search
+for k, n in enumerate(names):
+    a_ = fig.add_subplot(gs[0, k])
+    u = np.array(S['spaces'][n]['u_pick'][ex_seed]); c = S['spaces'][n]['c_pick'][ex_seed]
+    i_, A_, B_ = G._stick(u[0:16:2], u[1:16:2]); t_ = np.arange(8)
+    react = n in ('P2', 'P3')
+    xp = t_ - np.where(react & (t_ >= 4), 0.21, 0.0); wd = np.where(react & (t_ >= 4), 0.4, 0.8)
+    a_.bar(xp, i_, color=TINV, width=wd, label='invest'); a_.bar(xp, A_, bottom=i_, color=TA, width=wd, label='produce A')
+    a_.bar(xp, B_, bottom=i_ + A_, color=TB, width=wd, label='produce B')
+    if react:
+        ie, ae, be = G._stick(u[17], u[18]); tf = np.arange(4, 8) + 0.21
+        for y0, h, col in ((0, ie, TINV), (ie, ae, TA), (ie + ae, be, TB)):
+            a_.bar(tf, [h] * 4, bottom=y0, width=0.4, color=col, hatch='////', edgecolor='white', lw=0)
+        a_.text(5.6, 1.04, 'right bars (hatched): fallback\nif behind at the end of period 3', ha='center', fontsize=7, color=INK)
+    if n == 'P3':
+        for q, (tq, cq) in enumerate(zip((0, 2, 5), c)):
+            if cq > 0:
+                a_.annotate(OPTS[q][cq], (tq, 0.02), xytext=(tq, -0.36 - 0.17 * (q % 2)), ha='center', fontsize=7, color=GREEN,
+                            arrowprops=dict(arrowstyle='->', color=GREEN, lw=0.8), annotation_clip=False)
+    d, dd = DIM[n]
+    a_.set_title('$\\Pi_%d$: %d continuous%s' % (k, d, ', %d discrete' % dd if dd else ''), fontsize=9.5)
+    a_.set_ylim(0, 1.25 if n in ('P2', 'P3') else 1.0); a_.set_xticks(t_); a_.set_yticks([0, 0.5, 1]); a_.grid(False)
+    a_.set_xlabel('period', fontsize=8.5)
+    if k == 0:
+        a_.set_ylabel('share of output')
+        fig.legend(*a_.get_legend_handles_labels(), loc='upper center', bbox_to_anchor=(0.5, 0.945), ncol=3, fontsize=8.5, frameon=False)
+fig.text(0.5, 0.965, "(a) What a strategy looks like in each space: Athena's choice (a median search)", ha='center', fontsize=10.5)
+ax = [fig.add_subplot(gb[0, 0]), fig.add_subplot(gb[0, 2])]
+lab = ['$\\Pi_0$, dim %d' % DIM['P0'][0], '$\\Pi_1$, dim %d' % DIM['P1'][0], '$\\Pi_2$, dim %d' % DIM['P2'][0], '$\\Pi_3$, dim %d + %d' % DIM['P3']]
 xs = np.arange(4)
 sup = [S['spaces'][n]['sup_JH'] for n in names]
 pk = np.array([S['spaces'][n]['JH_pick'] for n in names])
@@ -146,7 +181,7 @@ ax[0].errorbar(xs, q2, yerr=[q2 - q1, q3 - q2], fmt='none', ecolor=INK, lw=1, ca
 ax[0].plot(xs, sup, 'D', color=RED, ms=7, label='best value of the space (exact)')
 ax[0].axhline(OPT['value'], color=INK, ls=':', lw=1); ax[0].text(-0.3, OPT['value'] + 0.01, 'optimum of the full game', fontsize=8)
 ax[0].set_xticks(xs); ax[0].set_xticklabels(lab, fontsize=8.5); ax[0].set_ylim(0, 1); ax[0].set_ylabel('value $J_H$')
-ax[0].set_title('(a) Each larger space is worth more,\nand Athena finds most of it', fontsize=10); ax[0].legend(fontsize=8, loc='upper left', bbox_to_anchor=(0, 0.84))
+ax[0].set_title('(b) Each larger space is worth more,\nand Athena finds most of it', fontsize=10); ax[0].legend(fontsize=8, loc='upper left', bbox_to_anchor=(0, 0.84))
 ex = S['expansions']; ys = np.arange(len(ex))[::-1]
 acc = [np.mean(e['accepted']) for e in ex]; tg = [np.median(e['true_gain']) for e in ex]
 cols = [GREY if 'decoy' in e['label'] else GREEN for e in ex]
@@ -158,8 +193,8 @@ ax[1].axvline(S['alpha'] / len(ex), color=RED, ls='--', lw=1); ax[1].text(S['alp
 LB = {'P0': '$\\Pi_0$', 'P1': '$\\Pi_1$', 'P1d': '$\\Pi_1$+', 'P2': '$\\Pi_2$', 'P3': '$\\Pi_3$'}
 ax[1].set_yticks(ys); ax[1].set_yticklabels(['%s $\\to$ %s\n%s' % (LB[e['from']], LB[e['to']], e['label']) for e in ex], fontsize=8)
 ax[1].set_xlim(0, 1.05); ax[1].set_xlabel('fraction of the %d runs in which the expansion is accepted' % S['runs'])
-ax[1].set_title('(b) Paired test in the game: %d games per strategy,\naccept if the gain exceeds %.2f at level $\\alpha/m$' % (S['n_test'], S['eps']), fontsize=10)
-fig.tight_layout(); fig.savefig(os.path.join(FIG, 'ref_strategy.png'), dpi=160, bbox_inches='tight'); plt.close(fig)
+ax[1].set_title('(c) Paired test in the game: %d games per strategy,\naccept if the gain exceeds %.2f at level $\\alpha/m$' % (S['n_test'], S['eps']), fontsize=10)
+fig.savefig(os.path.join(FIG, 'ref_strategy.png'), dpi=160, bbox_inches='tight'); plt.close(fig)
 strat = dict(acc={e['to'] + ('_' if 'decoy' in e['label'] else ''): float(np.mean(e['accepted'])) for e in ex},
              gain={e['to'] + ('_' if 'decoy' in e['label'] else ''): float(np.median(e['true_gain'])) for e in ex},
              sup={n: S['spaces'][n]['sup_JH'] for n in names}, pick={n: float(np.median(S['spaces'][n]['JH_pick'])) for n in names})
