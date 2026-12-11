@@ -63,7 +63,7 @@ fig.text(0.5, -0.02, '20 runs per variant, medians and quartiles; 40 games per a
 fig.tight_layout(); fig.savefig(os.path.join(FIG, 'ref_rate.png'), dpi=160, bbox_inches='tight'); plt.close(fig)
 
 # ---------------------------------------------------------------------------- 2. analyse de l'erreur
-fig, ax = plt.subplots(1, 2, figsize=(11, 4.2))
+fig, ax = plt.subplots(1, 3, figsize=(15.5, 4.2))
 rows = [h for r in D['runs'] for h in r['hist']]
 gC = np.array([h['gapC'] for h in rows]); d = np.array([h['delta'] for h in rows]); dr = np.array([h['delta_rank'] for h in rows])
 m = max(2 * d.max(), 0.01)
@@ -83,6 +83,18 @@ ax[1].axhline(0, color=INK, lw=0.8)
 ax[1].set_xlabel('iteration'); ax[1].set_ylabel('value')
 ax[1].set_title('(b) Along the loop: the bounds fall with the loss\n(loop with extension)', fontsize=10)
 ax[1].legend(fontsize=8)
+_, Ch = series('auto', 'cert_h'); _, Cs = series('auto', 'cert_s'); _, GA = series('auto', 'gapA'); _, GF = series('auto', 'gap_fav')
+band(ax[2], x, Ch, GREY, 'certificate, Hoeffding margin')
+band(ax[2], x, Cs, BLUE, 'certificate, sub-Gaussian margin (assumed)')
+band(ax[2], x, GA, RED, 'actual loss against the best audited')
+band(ax[2], x, GF, INK, '$G^\\star$ (against the true optimum)', ls='--')
+ax[2].axhline(0, color=INK, lw=0.8)
+ax[2].set_xlabel('iteration'); ax[2].set_ylabel('value')
+ax[2].set_title('(c) Certificate computed from the audits only\n(loop with extension, confidence 0.95)', fontsize=10)
+ax[2].legend(fontsize=7.5)
+rows_a = [h for r in D['runs'] if r['variant'] == 'auto' for h in r['hist']]
+cert_valid = float(np.mean([h['gapA'] <= h['cert_h'] for h in rows_a])); cert_valid_s = float(np.mean([h['gapA'] <= h['cert_s'] for h in rows_a]))
+fav_theta = float(np.mean([h['fav_is_theta'] for h in rows_a]))
 fig.text(0.5, -0.02, 'Candidates: the best strategy of each of the 23 discrete combinations according to Athena; all %d runs, all iterations.' % len(D['runs']), ha='center', fontsize=8, color=GREY)
 fig.tight_layout(); fig.savefig(os.path.join(FIG, 'ref_error.png'), dpi=160, bbox_inches='tight'); plt.close(fig)
 
@@ -121,11 +133,43 @@ ax[2].set_xticks(range(0, len(x), 2)); ax[2].set_xlabel('iteration at which $\\p
 ax[2].set_title('(c) When the loop extends the model\n($\\psi_7$ freed in %d runs, decoy $\\psi_8$ in %d)' % (named7, rej8), fontsize=10)
 fig.tight_layout(); fig.savefig(os.path.join(FIG, 'ref_extension.png'), dpi=160, bbox_inches='tight'); plt.close(fig)
 
+# ---------------------------------------------------------------------------- 4. domaine des stratégies
+S = json.load(open(os.path.join(ROOT, 'output', 'control', 'strategy.json')))
+fig, ax = plt.subplots(1, 2, figsize=(11, 4))
+names = ['P0', 'P1', 'P2', 'P3']; lab = ['$\\Pi_0$\none split', '$\\Pi_1$\nsplit per period', '$\\Pi_2$\n+ reaction rule', '$\\Pi_3$\n+ discrete choices']
+xs = np.arange(4)
+sup = [S['spaces'][n]['sup_JH'] for n in names]
+pk = np.array([S['spaces'][n]['JH_pick'] for n in names])
+q1, q2, q3 = np.quantile(pk, [0.25, 0.5, 0.75], axis=1)
+ax[0].bar(xs, q2, width=0.55, color=BLUE, alpha=0.85, label="value in the game of Athena's choice (median of %d)" % S['runs'])
+ax[0].errorbar(xs, q2, yerr=[q2 - q1, q3 - q2], fmt='none', ecolor=INK, lw=1, capsize=3)
+ax[0].plot(xs, sup, 'D', color=RED, ms=7, label='best value of the space (exact)')
+ax[0].axhline(OPT['value'], color=INK, ls=':', lw=1); ax[0].text(-0.3, OPT['value'] + 0.01, 'optimum of the full game', fontsize=8)
+ax[0].set_xticks(xs); ax[0].set_xticklabels(lab, fontsize=8.5); ax[0].set_ylim(0, 1); ax[0].set_ylabel('value $J_H$')
+ax[0].set_title('(a) Each larger space is worth more,\nand Athena finds most of it', fontsize=10); ax[0].legend(fontsize=8, loc='upper left', bbox_to_anchor=(0, 0.84))
+ex = S['expansions']; ys = np.arange(len(ex))[::-1]
+acc = [np.mean(e['accepted']) for e in ex]; tg = [np.median(e['true_gain']) for e in ex]
+cols = [GREY if 'decoy' in e['label'] else GREEN for e in ex]
+ax[1].barh(ys, acc, color=cols, height=0.55)
+for y, a_, g_, e in zip(ys, acc, tg, ex):
+    inside = a_ > 0.5
+    ax[1].text(0.03 if inside else a_ + 0.02, y, 'true gain of Athena\'s choice %+.3f' % g_, va='center', fontsize=8.5, color='white' if inside else INK)
+ax[1].axvline(S['alpha'] / len(ex), color=RED, ls='--', lw=1); ax[1].text(S['alpha'] / len(ex) + 0.01, ys[0] + 0.42, 'level $\\alpha/m$', color=RED, fontsize=8)
+LB = {'P0': '$\\Pi_0$', 'P1': '$\\Pi_1$', 'P1d': '$\\Pi_1$+', 'P2': '$\\Pi_2$', 'P3': '$\\Pi_3$'}
+ax[1].set_yticks(ys); ax[1].set_yticklabels(['%s $\\to$ %s\n%s' % (LB[e['from']], LB[e['to']], e['label']) for e in ex], fontsize=8)
+ax[1].set_xlim(0, 1.05); ax[1].set_xlabel('fraction of the %d runs in which the expansion is accepted' % S['runs'])
+ax[1].set_title('(b) Paired test in the game: %d games per strategy,\naccept if the gain exceeds %.2f at level $\\alpha/m$' % (S['n_test'], S['eps']), fontsize=10)
+fig.tight_layout(); fig.savefig(os.path.join(FIG, 'ref_strategy.png'), dpi=160, bbox_inches='tight'); plt.close(fig)
+strat = dict(acc={e['to'] + ('_' if 'decoy' in e['label'] else ''): float(np.mean(e['accepted'])) for e in ex},
+             gain={e['to'] + ('_' if 'decoy' in e['label'] else ''): float(np.median(e['true_gain'])) for e in ex},
+             sup={n: S['spaces'][n]['sup_JH'] for n in names}, pick={n: float(np.median(S['spaces'][n]['JH_pick'])) for n in names})
+
 fin = lambda v, key: float(np.median(series(v, key)[1][:, -1]))
 summary = dict(ratio_value=float(ratio_v), ratio_rank=float(ratio_r), named7=named7, freed8=rej8, runs_auto=20,
                gap_end={v: fin(v, 'gap') for v in ('auto', 'none', 'seven')}, pred_end={v: fin(v, 'pred') for v in ('auto', 'none', 'seven')},
                gap_start=float(np.median(series('auto', 'gap')[1][:, 0])), pred_start=float(np.median(series('auto', 'pred')[1][:, 0])),
                iter_freed_median=float(np.median(ev)) if ev else -1, floor6=D['floors']['six']['pred'], floor7=D['floors']['seven']['pred'],
-               kf_example=kf, below_diag_value=float(np.mean(gC <= 2 * d + 1e-12)), below_diag_rank=float(np.mean(gC <= 2 * dr + 1e-12)))
+               kf_example=kf, cert_valid_h=cert_valid, cert_valid_s=cert_valid_s, fav_is_theta=fav_theta, cert_h_end=fin('auto', 'cert_h'), cert_s_end=fin('auto', 'cert_s'), cert_h_start=float(np.median(series('auto', 'cert_h')[1][:, 0])), cert_s_start=float(np.median(series('auto', 'cert_s')[1][:, 0])), gapA_end=fin('auto', 'gapA'), below_diag_value=float(np.mean(gC <= 2 * d + 1e-12)), below_diag_rank=float(np.mean(gC <= 2 * dr + 1e-12)))
+summary['strategy'] = strat
 json.dump(summary, open(os.path.join(ROOT, 'output', 'control', 'figures_summary.json'), 'w'), indent=1)
 print(summary)

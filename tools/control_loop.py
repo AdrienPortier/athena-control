@@ -23,6 +23,7 @@ from hoi import control_game as G
 
 OUT = os.path.join(ROOT, 'output', 'control')
 K_ITER, N_GAMES, N_EXPL, N_EXPL0, RUNS, ZETA, LAMBDA, POOL = 15, 40, 3, 7, 20, 1.0, 0.03, 200
+GAMMA = 0.05
 CANDIDATES = [6, 7]
 OPT = json.load(open(os.path.join(OUT, 'optimum.json')))
 VOPT = OPT['value']
@@ -105,6 +106,13 @@ def run(args):
             AU.append(Pu[j]); AC.append(Pc[j]); AY.append(z.mean()); AV.append(z.var(ddof=1))
             games += N_GAMES
         U, C, Y = np.array(AU), np.array(AC), np.array(AY)
+        # certificat sur les stratégies auditées (avant recalibration : constantes psi_k) : la préférée d'Athena parmi
+        # elles perd au plus 2 (delta_rank estimé + t) contre la meilleure d'entre elles, avec probabilité 1 - GAMMA
+        jaA = G.ja(U, C, psi); i_f = int(np.argmax(jaA)); jhA = G.jh(U, C); NA = len(Y)
+        lg = np.log(2 * NA / GAMMA); drh = delta_rank(Y, jaA)
+        tH = float(np.sqrt(lg / (2 * N_GAMES))); tS = float(np.sqrt(max(AV)) * np.sqrt(2 * lg / N_GAMES))
+        rec.update(cert_h=2 * (drh + tH), cert_s=2 * (drh + tS), drank_hat=float(drh), t_h=tH, t_s=tS,
+                   gapA=float(jhA.max() - jhA[i_f]), gap_fav=float(VOPT - jhA[i_f]), fav_is_theta=bool(i_f == NA - len(sel)))
         # 3. calibration
         psi = fit(U, C, Y, free, psi, seed=k)
         # 4. extension

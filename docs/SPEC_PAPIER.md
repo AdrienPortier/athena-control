@@ -15,25 +15,26 @@ Une partie de Hearts of Iron IV prend des heures. On reconstruit le jeu dans un 
 | B | La boucle converge jusqu'à $2\nu$, à une vitesse en nombre de parties | figure asymptotique |
 | C | Quand Athena manque un mécanisme, les résidus le signalent, et l'extension le répare | figure de l'extension en une dimension |
 
-## Structure et budget
-| § | Fichier | Contenu | Pages |
-|---|---|---|---|
-| — | résumé | 8 lignes | — |
-| 1 | `sections/s1_intro.tex` | l'enjeu (une heure par partie), l'idée, les résultats A–C, les travaux liés en un paragraphe | 1,5 |
-| 2 | `sections/s2_setting.tex` | jeu, stratégie, valeur, Athena et $\psi$, audit et résidu, $G^\star$, $\delta$, $\nu$ | 1 |
-| 3 | `sections/s3_method.tex` | la boucle en 4 étapes, sa figure, pourquoi cette forme | 1,5 |
-| 4 | `sections/s4_guarantees.tex` | A transfert (2δ, rang), B convergence et vitesse, C extension | 2,5 |
-| 5 | `sections/s5_experiments.tex` | le banc de référence, 3 expériences (convergence, erreur, extension) | 4 |
-| 6 | `sections/s6_hoi.tex` | HOI4 : ce qui est reconstruit, coûts, ce qui est fait, ce qui reste | 1,5 |
-| 7 | `sections/s7_discussion.tex` | limites et suite | 0,5 |
-| A–C | `sections/s8_appendix.tex`, `sections/refgame.tex` | preuves, banc de référence et ses tests, score de l'Allemagne | ≤ 3 |
+## Structure (version en parties, ≈ 35 pages)
+Demandes du 11/12/2026 : structure en parties de la version du 9/12, avec table des matières ; idée directrice : une boîte blanche (Athena, lisible) réplique une boîte noire testable (le jeu) ; concis.
+| Partie | Fichier | Sections |
+|---|---|---|
+| — | `sections/s1_intro.tex` | introduction, tableau des garanties, travaux liés, plan |
+| I | `sections/p1_problem.tex` | cadre ; banc de référence (cas fil rouge) ; objectif de l'Allemagne |
+| II | `sections/p2_tools.tex` | outils statistiques ; alignement simulateur–jeu (résultat A) ; niveaux de validation ; existence |
+| III | `sections/p3_adjusted.tex` | deux familles de paramètres : constantes du moteur, choix de la stratégie |
+| IV | `sections/p4_search.tex` | principe ; entonnoir ; arbre évalué par déroulés ; choix de la méthode |
+| V | `sections/p5_loop.tex` | double boucle (+ calcul de ψ) ; convergence (B) ; arrêt ; croissance des deux espaces (C) ; adversaires ; implémentation |
+| VI | `sections/p6_experiments.tex` | 5 expériences sur le banc ; HOI4 : où en est la réplication |
+| VII | `sections/p7_beyond.tex` | ce qui est établi ; autres jeux ; directions |
+| A–B | `sections/s11_appendix.tex`, `sections/refgame.tex` | preuves ; banc de référence |
 
-Le banc unique est le **banc de référence** (`hoi/control_game.py`) : assez riche pour que les résultats ne soient pas triviaux, et rapide. Chaîne : `tools/control_check.py` (6 tests d'acceptation), `tools/control_loop.py` (3 variantes × 20 runs), `tools/control_figures.py` (3 figures), puis `tools/paper_numbers.py`.
+Le banc unique est le **banc de référence** (`hoi/control_game.py`) : assez riche pour que les résultats ne soient pas triviaux, et rapide. Chaîne : `tools/control_check.py` (6 tests d'acceptation), `tools/control_loop.py` (3 variantes × 20 runs), `tools/control_strategy.py` (chaîne Π0 ⊂ … ⊂ Π3 et un leurre, 20 tests par extension), `tools/control_figures.py` (4 figures), puis `tools/paper_numbers.py`.
 
 ## Règles propres à la version courte
 - Un seul banc d'essai, présenté en cinq lignes dans le corps, en détail en annexe. Pas de second banc.
-- Au plus quatre figures dans la section des expériences. Chaque figure dit ce qu'elle montre dans son titre.
-- Aucune expérience qui ne serve pas A, B ou C.
+- Au plus cinq figures dans la section des expériences. Chaque figure dit ce qu'elle montre dans son titre.
+- Aucune expérience qui ne serve pas A, B ou C (le certificat sert A et B, la croissance des stratégies sert C).
 - Une notion n'entre que si un résultat ou une figure l'utilise.
 
 ## Notations

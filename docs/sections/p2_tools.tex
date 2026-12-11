@@ -1,0 +1,80 @@
+\part{Mathematical tools}\label{part:tools}
+\section{Statistical tools}\label{sec:estimate}
+Every statement of the paper rests on a few facts about means of bounded scores. Throughout, $X_1,\dots,X_n\in[0,1]$ are the scores of $n$ independent games of one strategy and $\hat J$ their mean.
+\begin{proposition}[Simultaneous accuracy of $K$ estimates]\label{prop:union}
+Let $K$ strategies each be played $n$ times. If $n\ge\ln(2K/\gamma)/(2t^2)$, then with probability at least $1-\gamma$ all $K$ estimates are within $t$ of their values.
+\end{proposition}
+\begin{proof}
+Hoeffding's inequality \citep{hoeffding1963} gives $\Pj[|\hat J-J|\ge t]\le2e^{-2nt^2}\le\gamma/K$ for each; a union bound over the $K$ strategies gives $\gamma$.
+\end{proof}
+\noindent Halving $t$ multiplies $n$ by four, while multiplying $K$ by ten adds only $\ln10/(2t^2)$ games. At $\gamma=0.05$, $K=10$ and $t=0.12$, this is $209$ games per strategy, more than eight days of the real game: certified statements are made on few strategies.
+\begin{proposition}[Selection accuracy]\label{prop:select}
+On the event of Proposition~\ref{prop:union}, the strategy $\hat\theta$ of largest estimate satisfies $J(\hat\theta)\ge\max_kJ(\theta_k)-2t$, and the set $\hat S$ of strategies whose estimate is within $2t$ of the largest contains every best strategy and is contained in $S^\star_{4t}$ of the $K$.
+\end{proposition}
+\begin{proposition}[Winner's curse]\label{prop:curse}
+For random variables $X_1,\dots,X_K$ with finite means, $\Ex[\max_iX_i]\ge\max_i\Ex[X_i]$.
+\end{proposition}
+\noindent Hence the best of $K$ unbiased estimates is optimistic, the optimizer's curse of \citet{smith2006}: a selected strategy is always re-evaluated on seeds that did not serve to select it. Three tools compare strategies. \emph{Paired differences}: two strategies played on the same seeds have $\Var(A-B)=\Var A+\Var B-2\Cov(A,B)$, smaller than with independent seeds when the scores are positively correlated, which is why every comparison uses common seeds. \emph{Bonferroni}: $m$ tests of level $\alpha/m$ err together with probability at most $\alpha$ \citep{dunn1961}. \emph{Equivalence}: two strategies are declared equivalent at margin $\varepsilon$, fixed before the data, when a confidence interval of level $1-2\alpha$ for the difference of their values lies inside $(-\varepsilon,\varepsilon)$; if they differ by $\varepsilon$ or more, this is declared with probability at most $\alpha$ \citep{schuirmann1987}. A non-significant difference does not imply equivalence: the interval may simply be wide. Proofs are in Appendix~\ref{app:proofs}.
+
+\section{Alignment between the simulator and the game}\label{sec:transfer}
+The classical answer is the simulation lemma \citep{kearns2002}: if Athena errs by at most $\delta$ everywhere, its best strategy loses at most $2\delta$ in the game.
+\begin{theorem}[Simulation inequality]\label{thm:sim}
+Let $\mathcal C$ be a set of strategies, $\hat\theta\in\arg\max_{\mathcal C}\JA(\cdot;\psi)$ and $\delta=\delta(\mathcal C;\psi)$. Then $\JH(\hat\theta)\ge\max_{\mathcal C}\JH-2\delta$.
+\end{theorem}
+\begin{proof}
+For any $\theta\in\mathcal C$, $\JH(\hat\theta)\ge\JA(\hat\theta;\psi)-\delta\ge\JA(\theta;\psi)-\delta\ge\JH(\theta)-2\delta$.
+\end{proof}
+In practice $\JA$ is itself estimated from simulations, and the inequality loses the accuracy of that estimate:
+\begin{theorem}[Selection from estimates]\label{thm:both}
+If moreover the scores of Athena are only estimated, $|\hat J_{\mathrm A}-\JA|<t$ on $\mathcal C$, and $\hat\theta$ maximizes $\hat J_{\mathrm A}$, then $\JH(\hat\theta)\ge\max_{\mathcal C}\JH-2\delta-2t$.
+\end{theorem}
+\noindent This bound is pessimistic: Athena may be wrong by a large constant and still pick the right strategy. What matters is the \emph{order} Athena gives to strategies.
+\begin{definition}[Rank discrepancy]\label{def:rankdisc}
+The error of Athena up to any increasing change of scale is
+\[\delta_{\mathrm{rank}}(\mathcal C;\psi)\triangleq\inf_{g\ \text{nondecreasing}}\ \max_{\theta\in\mathcal C}\bigl|\JH(\theta)-g(\JA(\theta;\psi))\bigr|.\]
+\end{definition}
+\begin{theorem}[Transfer by rank]\label{thm:rank}
+With $\hat\theta$ as above, $\JH(\hat\theta)\ge\max_{\mathcal C}\JH-2\delta_{\mathrm{rank}}(\mathcal C;\psi)$, and $\delta_{\mathrm{rank}}\le\delta$. Moreover
+\[\delta_{\mathrm{rank}}(\mathcal C;\psi)=\tfrac12\max\bigl\{\JH(a)-\JH(b):\ a,b\in\mathcal C,\ \JA(a;\psi)\le\JA(b;\psi)\bigr\}^+,\]
+half the largest \emph{inversion}: the largest amount by which a strategy that Athena ranks lower is worth more in the game.
+\end{theorem}
+\begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{figures/rank_shift.png}
+\caption{Theorem~\ref{thm:rank} on a one-dimensional strategy. Black: the game; blue: Athena; dotted: best strategy of the game; dashed: strategy Athena prefers. \emph{Left:} Athena is the game shifted by $0.2$; \emph{middle:} an increasing distortion of the game. In both the value error is large, the rank discrepancy is $0$, and the loss is $0$. \emph{Right:} Athena is exact except in one region, where it invents a peak; the value error is $0.35$, the rank discrepancy is positive, and the loss is $0.26$.}\label{fig:rankshift}
+\end{figure}
+\noindent The closed form says what calibration should aim at: the order of the good strategies, not the level of every score. It also makes $\delta_{\mathrm{rank}}$ computable from audits, which gives a certificate. If each strategy of $\mathcal C$ is audited $n$ times, Proposition~\ref{prop:union} gives $|\hat J_{\mathrm H}-\JH|<t\triangleq\sqrt{\ln(2|\mathcal C|/\gamma)/(2n)}$ on all of $\mathcal C$ with probability at least $1-\gamma$.
+\begin{proposition}[Certificate on audited strategies]\label{prop:certfinite}
+Let every strategy of $\mathcal C$ be audited, $\hat\theta$ maximize $\JA(\cdot;\psi)$ on $\mathcal C$, and $\hat\delta_{\mathrm{rank}}$ be the closed form of Theorem~\ref{thm:rank} computed with the audit means $\hat J_{\mathrm H}$ in place of $\JH$. With probability at least $1-\gamma$,
+\[\max_{\mathcal C}\JH-\JH(\hat\theta)\ \le\ 2\bigl(\hat\delta_{\mathrm{rank}}+t\bigr).\]
+\end{proposition}
+\noindent Everything on the right is observed. If $\hat\theta$ is the best strategy of Athena over the whole space and is itself audited, as in step~2, it is also the best of Athena on the audited set, and the certificate applies to the answer of the loop. Hoeffding's margin uses only the range $[0,1]$ of a score; if one \emph{assumes} that a score is $\sigma$-sub-Gaussian, the same argument gives the smaller $t_\sigma=\sigma\sqrt{2\ln(2|\mathcal C|/\gamma)/n}$ (Figure~\ref{fig:certgames}).
+\begin{figure}[htbp]\centering\includegraphics[width=0.62\linewidth]{figures/certificate_games.png}
+\caption{Games needed per audit for a margin $t$ on all of $36$ audited values at confidence $0.95$ (log scale): Hoeffding's margin, which uses only the range $[0,1]$ (red), and the margin under the assumption that one game is $0.14$-sub-Gaussian (blue). Dotted: $50$ games per audit. The assumption divides the games needed by about $13$; at $50$ games the margin falls from $0.27$ to $0.076$.}\label{fig:certgames}
+\end{figure}
+
+When the game reports only who won a duel between two strategies, not their scores, a certificate still exists, at the price of a model of the noise.
+\begin{proposition}[Certificate from duels only]\label{prop:duelcert}
+Assume that one game of $\theta$ scores $\JH(\theta)+\sigma\varepsilon$ with $\varepsilon$ standard normal and independent, $\sigma$ known. For each pair of a set $\mathcal C$ of $K$ strategies, play $n$ duels and let $\hat p_{ab}$ be the fraction won by $a$. With $t_{\mathrm d}=\sqrt{\ln(K(K-1)/\gamma)/(2n)}$, with probability at least $1-\gamma$ every $\hat\theta\in\mathcal C$ satisfies
+\[G^\star_{\mathcal C}(\hat\theta)\le\max_{b\ne\hat\theta}\bigl[\sqrt2\,\sigma\,\Phi^{-1}\bigl(\min(\hat p_{b\hat\theta}+t_{\mathrm d},1)\bigr)\bigr]^+ .\]
+\end{proposition}
+\noindent It is the probit model of paired comparisons \citep{thurstone1927} turned into a bound. Scores clipped to $[0,1]$ break the Gaussian form near the bounds; on an earlier small game, it held in every run and was about $2.5$ times larger than the certificate from scores.
+
+
+\section{Validation levels}\label{sec:valid}
+A constant cannot repair a missing rule, so Athena is checked against the game level by level, before any calibration (Table~\ref{tab:levels}); a gap smaller than the noise of the game is not a defect, and a larger one sends the work back to the code, never to a constant. Level~$0$ was measured on 8 December 2026: of $42$ counters of the seven major powers at the first day of 1936, six differ by more than $1\%$ (for instance $32$ civilian factories for Britain against $30$ in the game), all from the initial state, which is to be repaired in the code. Level~$0$ is therefore not passed yet.
+\begin{table}[htbp]\centering\small
+\begin{tabular}{@{}p{0.8cm}p{3.5cm}p{5.2cm}p{4.4cm}@{}}
+\toprule
+Level & Scope & Test & Acceptance\\\midrule
+0 & state on 1 Jan.\ 1936 & seven major powers, discrete counters & relative gap $<1\%$ on each\\
+1 & peace, 1936--1939 & same strategies: factories, stocks, research & gap $<5\%$; research dates $\pm3$ days\\
+2 & isolated combat and logistics & Poland 1939, air war over the Channel, submarines, occupation & duration $\pm20\%$; losses $\pm25$--$30\%$\\
+3 & full historical game, 1936--1943 & several real campaigns against many seeds of Athena & real campaigns inside Athena's $[P_{10},P_{90}]$ envelope\\
+4 & transfer of strategies & contrasting strategies replayed to 1939--1940 & Spearman $\rho\ge0.80$\\\bottomrule
+\end{tabular}
+\caption{Validation levels of Athena against the game, read from the game's plain-text saves and a monthly log. The thresholds were fixed once, before any comparison: counters are discrete, so $1\%$ is a few units; flows depend on rounding rules of the game, hence $5\%$; combat is random, hence $\pm20$--$30\%$; the envelope asks a real campaign to look like a typical draw of Athena; and $\rho\ge0.80$ asks Athena to order contrasting strategies as the game does, which is what Theorem~\ref{thm:rank} needs.}\label{tab:levels}
+\end{table}
+
+
+\section{Existence and non-uniqueness}\label{sec:exist}
+If $\Pi$ is finite, a best strategy exists. If $\Pi$ is a compact subset of $\mathbb R^p$ times a finite set of discrete choices and $J$ is upper semicontinuous in the continuous part, the maximum is attained (Weierstrass on each discrete choice, then the best of finitely many). A best strategy is not unique in general: choices that change no outcome (the order of two commuting decisions) give strategies of equal value, and the engine contains thresholds, so $J$ is neither concave nor continuous. This is why statements are made on the $\varepsilon$-good set rather than on one strategy.
+\FloatBarrier

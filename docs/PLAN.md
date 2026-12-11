@@ -67,6 +67,20 @@ Le papier sera posté sur LinkedIn comme projet personnel. Il doit se lire comme
 
   Tout cela reste disponible dans l'historique git (version longue : commit 4a4c38e).
 
+## D. Retour de la double boucle et de la théorie. Fait
+Demande de l'utilisateur : remettre la figure de la double boucle, montrer la croissance des deux domaines (moteur et stratégie), réintégrer les théorèmes retirés (certificats, arrêt, conditions).
+- [x] Figure de la double boucle (TikZ) : boucle interne ψ, θ ; boucle externe de croissance ; arrêt.
+- [x] Figure des espaces emboîtés Ψ_J et Π_j, instanciés sur le banc de référence.
+- [x] Garanties : certificat sur les audits, précision après chaque ajustement, borne à tout k, convergence des constantes, critères d'arrêt S1–S4 et ce qui est certifié, croissance des stratégies (procédure et propriétés). Preuves en annexe.
+- [x] Expérience « certificat » (boucle relancée pour enregistrer le certificat) et expérience « croissance des stratégies » (`tools/control_strategy.py`).
+
+## E. Version moyenne en parties (≈ 35 pages). Fait
+Demandes du 11/12/2026 : réintégrer ce que la version longue avait d'intéressant hors expériences, recentrer sur « une boîte blanche qui réplique une boîte noire testable », et revenir à la structure en parties de la version du 9/12 (table des matières), en restant concis.
+- [x] Titre, résumé et introduction recentrés sur boîte blanche / boîte noire.
+- [x] Sept parties : problème et objets (cadre, banc de référence comme cas fil rouge, objectif de l'Allemagne) ; outils (statistiques, alignement simulateur–jeu, niveaux de validation, existence) ; ce qu'on ajuste (constantes, choix de la stratégie) ; recherche (principe, entonnoir, arbre, choix) ; correction et garanties (double boucle, convergence, arrêt, croissance, adversaires, implémentation) ; expériences (5 sur le banc, HOI4) ; au-delà (établi, autres jeux, directions).
+- [x] Expérience « certificat » : valide partout mais non informatif à 40 parties par audit (0,80 → 0,88) ; texte honnête.
+- [x] Expérience « croissance des stratégies » avec gain minimal ε = 0,01 (sans lui, le leurre passait 14 fois sur 20).
+
 ## Mis de côté
 - J (banc complet) : finalement retenu comme banc unique du papier (voir C).
 - K, L et M : abandonnés avec la version longue.

@@ -1,0 +1,54 @@
+\part{Beyond this game}\label{part:beyond}
+\section{What is established}\label{sec:discussion}
+\begin{center}\small
+\begin{tabular}{@{}p{5.0cm}p{5.6cm}p{3.4cm}@{}}
+\toprule
+Statement & Status & Where\tabularnewline
+\midrule
+Loss at most $2\delta_{\mathrm{rank}}$; closed form; certificates from audits and from duels & proved & Sec.~\ref{sec:transfer}\tabularnewline
+Convergence down to $2\nu$; accuracy after each fit; bound at every iteration; rate & proved under H1--H4; H1--H4 not checked on the real game & Sec.~\ref{sec:conv}\tabularnewline
+Stopping rule and what it certifies; growth of both spaces & proved & Sec.~\ref{sec:stop}, \ref{sec:extension}\tabularnewline
+Fast convergence once the model has the right mechanisms; floor set by the model, not the budget & observed on the reference game & Exp.~\ref{exp:conv}\tabularnewline
+Bounds valid but loose by a factor of several; rank bound the tighter & observed & Exp.~\ref{exp:error}\tabularnewline
+Certificate valid; its size set by the noise of the audits & observed & Exp.~\ref{exp:cert}\tabularnewline
+Missing constant detected and named; decoy never freed & observed, $20$ runs & Exp.~\ref{exp:extension}\tabularnewline
+Strategy space grows in the right order; decoy group rejected & observed, with a minimal gain $\varepsilon$ & Exp.~\ref{exp:strategy}\tabularnewline
+The method recovers hidden constants of the real engine & observed on a hidden copy, $\nu=0$ & Sec.~\ref{sec:hoi}\tabularnewline
+Athena resembles the real game & not established: level~$0$ not passed, noise of the game measured on two campaigns & Sec.~\ref{sec:hoi}\tabularnewline
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Limits.} The guarantees hold under assumptions that can only be checked on a game whose truth is known; on the real game, what is measured is the residual on audits, and what is claimed must stay within it. The worst-case rate of Proposition~\ref{prop:rate} is very slow when strategies have many dimensions: in practice the guarantee is local to the region the audits cover, which is the region of good strategies, or to small deviations from a reference strategy. The extension test says that something is missing, not what; the candidates must be written by someone who reads the game's rules. And an opponent who changes its behaviour in response to ours is only partly captured by a simulator calibrated on the opponents of the audits (Section~\ref{sec:adv}).
+
+\section{What transfers to other games}\label{sec:othergames}
+The method applies to any black box that has a readable counterpart, that is, to a game with five properties: (i) its rules can be read, from data files, a database or scripts, so that a white box can be written from them; (ii) the black box, the game itself, is the authoritative evaluator and can only be played, slowly and with noise; (iii) the objective is a score defined by the player; (iv) a strategy can be written as a list of choices generated from the menus the game offers; (v) randomness is controlled by seeds in the simulator, not necessarily in the game. Hypotheses H1--H4 are statements about these properties. The table lists candidates, from the public descriptions of these games; none was tested.
+\begin{center}\small
+\begin{tabular}{@{}p{3.6cm}p{4.0cm}p{3.4cm}p{3.4cm}@{}}
+\toprule
+Game & Readable rules & Authoritative evaluator & Main difference\tabularnewline
+\midrule
+Other grand-strategy games of the same publisher & plain-text script files, as here & the game, played slowly & other mechanics, same pipeline\tabularnewline
+\emph{Civilization} series & data tables and scripts & the game & turn-based: simpler time\tabularnewline
+\emph{StarCraft II} & unit data; engine closed & the game, through its official interface \citep{vinyals2019} & real time; a strategy is a learned controller\tabularnewline
+Board and tabletop wargames \citep{perla1990,sabin2012} & written rules, easy to simulate & human play & audits are slow and noisy\tabularnewline
+Professional campaign models & a detailed model and an aggregated one & the detailed model & the two models play game and simulator\tabularnewline
+\bottomrule
+\end{tabular}
+\end{center}
+The last line is the closest to our setting and has a literature of its own: multiresolution modelling keeps a family of models of different resolution consistent \citep{davis1998}; the rank discrepancy is one way to measure that consistency for the purpose of choosing a strategy. What is independent of the game: the double loop, the statistics, the transfer by rank, the growth rule, the treatment of opponents, and the reference game as a test protocol. What is specific: the mechanics, the score, the list of choices and the validation levels. The cost of porting is dominated by writing the simulator.
+
+Real conflicts are not a case of the method. There, the authoritative evaluator is reality: a single realization and no seed, so the audits of H4 (the same strategy played many times) do not exist; the adversary adapts, so the constants drift and calibration is never finished. Part of the system can be written down (the physics of weapons, the arithmetic of logistics), part cannot (the decisions of the adversary, the cohesion of forces). This is why the paper concerns games.
+
+\section{Directions}\label{sec:directions}
+\paragraph{Spend the audits on the ranking.} Theorem~\ref{thm:rank} says that only the order matters, so games should go where the order is uncertain, not be spread evenly, as in optimal computing budget allocation \citep{chen2000}: more games for the candidates close to the best and for the noisiest. Expected: a rule that reaches a given certificate with fewer games, and a bound on the probability of selecting a strategy more than $\varepsilon$ below the best.
+
+\paragraph{Audit what Athena underestimates.} The gap of the returned strategy is at most $\sup\Delta-\Delta(\hat\theta)$ with $\Delta=\JH-\JA$, since Athena prefers $\hat\theta$. The term $\Delta(\hat\theta)$ is measured when $\hat\theta$ is audited; only the \emph{underestimation} of the best strategy by Athena must be bounded. Expected: audits chosen to maximize an upper confidence bound on $\Delta$, rather than the distance to earlier audits, tighten the certificate with fewer games.
+
+\paragraph{Human limits as a constraint.} A human cannot change fifty choices; the question behind this project is the probability of winning under such limits. The guarantee local to small deviations (Section~\ref{sec:conv}) is reachable with a few hundred audits for $\kappa=1$; the best value as a function of $\kappa$ would measure what each extra decision is worth.
+
+\paragraph{Adaptive opponents.} A league of opponents, as in AlphaStar \citep{vinyals2019} and the double-oracle family \citep{lanctot2017}, computes a best response in the simulator, adds it to the population and iterates. Expected, not derived: if each best response is computed in Athena with rank discrepancy at most $\varepsilon$, the exploitability of the final mixture in the game exceeds that computed in Athena by a quantity of order $2\varepsilon$ plus the coverage error $\varepsilon_{\mathcal B}$.
+
+\paragraph{How a strategy wins.} Two quantities say how, not only how often. The \emph{value of information} is the best value with full access to the state minus the best value for a strategy that sees only what the player sees: how much of the advantage needs knowledge a human does not have. The \emph{reliance on the scripted computer players} is the value against them minus the value against opponents that adapt: how much of the advantage comes from predictability. Both are computable in Athena by changing only what the strategy observes and how the opponent behaves.
+
+The next step is the one Section~\ref{sec:hoi} describes: pass level~$0$, measure the noise of the real game, then run the loop against it. The code, the reference game and every figure of this paper are in the project's repository.

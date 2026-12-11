@@ -67,7 +67,7 @@
 \newcommand{\JA}{J_{\mathrm A}}
 \newcommand{\CVaR}{\mathrm{CVaR}}
 
-\title{Rebuilding a Strategy Game to Play It Better:\\ an Audited Simulator for \emph{Hearts of Iron IV}}
+\title{A White Box for a Black-Box Game:\\ Replicating \emph{Hearts of Iron IV} with an Audited Simulator}
 \author{Adrien Portier}
 \date{\today}
 
@@ -75,19 +75,22 @@
 \maketitle
 
 \begin{abstract}
-A campaign of \emph{Hearts of Iron IV} takes about an hour, its code is closed and its outcome is random, so the best strategy cannot be searched by playing it. We rebuild the game in a fast simulator, Athena, and recover at once its engine constants and a good strategy: the loop searches in Athena, plays a few strategies in the game, and recalibrates Athena on them. We show that the value lost by playing Athena's choice is at most twice the largest \emph{inversion} between the orders that Athena and the game give to the candidate strategies, a quantity blind to any increasing distortion of Athena's scores; that the loop converges down to twice the part of the game no calibration can reproduce, at a rate bounded in the number of games; and that when Athena misses a mechanism, its residuals say so and freeing the right constant repairs it. A reference game of $19$ continuous and $3$ discrete choices, whose best strategy is known and which the simulator cannot reproduce exactly, shows the three results at work. We describe where the application to \emph{Hearts of Iron IV} stands.
+Some systems can only be tested, not read: a closed-source game, played slowly and with noise, is a \emph{black box} that answers one question, what a given strategy scores, at the price of an hour per answer. We replicate such a black box, \emph{Hearts of Iron IV}, by a \emph{white box}: Athena, a fast simulator written from the game's readable rules, whose every mechanism and constant can be inspected and changed. The strategy is searched in the white box and checked in the black box, and the few games played there serve to recalibrate the white box where it matters. We show that the value lost by playing the white box's choice is at most twice the largest \emph{inversion} between the orders that the two boxes give to the candidate strategies, a quantity blind to any increasing distortion of the white box's scores; that the loop converges down to twice the part of the black box that no calibration reproduces, at a rate bounded in the number of games, with a certificate computed from the games alone at every iteration, correct but loose at the budgets used; and that when the white box misses a mechanism, its residuals say so, and both the white box and the space of strategies grow only when a test on the black box shows a gain. A reference game of $19$ continuous and $3$ discrete choices, whose best strategy is known and which the white box cannot reproduce exactly, shows these results at work. We describe where the replication of \emph{Hearts of Iron IV} stands.
 \end{abstract}
 
 
 \input{sections/numbers}
+{\small\setcounter{tocdepth}{1}\tableofcontents}
+\clearpage
 \input{sections/s1_intro}
-\input{sections/s2_setting}
-\input{sections/s3_method}
-\input{sections/s4_guarantees}
-\input{sections/s5_experiments}
-\input{sections/s6_hoi}
-\input{sections/s7_discussion}
-\input{sections/s8_appendix}
+\input{sections/p1_problem}
+\input{sections/p2_tools}
+\input{sections/p3_adjusted}
+\input{sections/p4_search}
+\input{sections/p5_loop}
+\input{sections/p6_experiments}
+\input{sections/p7_beyond}
+\input{sections/s11_appendix}
 \input{sections/12_bibliography}
 
 \end{document}

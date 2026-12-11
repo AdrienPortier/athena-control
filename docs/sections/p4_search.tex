@@ -1,0 +1,61 @@
+\part{How strategies are searched in Athena}\label{part:search}
+\section{The principle: propose, then evaluate on fresh seeds}\label{sec:search}
+Athena is much faster than the game, but a campaign still costs about $100$\,s, and the strategy space is huge and partly discrete: the search must spend simulations where they matter, and the value it reports must not be inflated by the selection. Giving many candidates a cheap evaluation and the survivors an expensive one is multi-fidelity selection, best known as successive halving \citep{karnin2013,jamieson2016,li2018}; scoring a partial decision by simulating a default continuation to the end is the rollout of dynamic programming and of Monte Carlo tree search \citep{bertsekas1997,chaslot2008}.
+
+Every search method has the same job: produce candidates from Athena at limited cost. None is trusted for the value it reports. The value of a returned strategy is always re-estimated on seeds that played no role in the selection, so that a search can miss the optimum, but cannot bias the reported value (Proposition~\ref{prop:curse}).
+
+
+\section{The multi-fidelity funnel}\label{sec:funnel}
+\begin{definition}[Funnel]\label{def:funnel}
+A funnel is a sequence of passes $p=1,\dots,P$ with horizons $H_1<\dots<H_P$ and candidate sets $C_1\supset\dots\supset C_P$. Pass $p$ plays each candidate of $C_p$ on common seeds up to date $H_p$, keeps the best fraction, and adds new candidates generated around the survivors (cross-entropy resampling, MAP-Elites). The last pass is played on seeds disjoint from all others.
+\end{definition}
+\begin{proposition}[Statistical meaning of a funnel]\label{prop:funnel}
+If the last pass plays its $K_P$ candidates on $n\ge\ln(2K_P/\gamma)/(2t^2)$ fresh seeds, the conclusions of Proposition~\ref{prop:select} hold on $C_P$ with probability at least $1-\gamma$, whatever the earlier passes did.
+\end{proposition}
+\noindent Early passes decide only \emph{which} candidates reach the last pass; they can lose the optimum but cannot bias the final values.
+
+
+\section{The rollout-scored tree}\label{sec:rtree}
+When the decisions of a campaign are sequential, a tree that saves the state of Athena at checkpoints and branches from it avoids replaying the common prefix (Figure~\ref{fig:rtree}). A beam ranked on an intermediate indicator at its checkpoint can discard the optimum: in earlier campaigns, branches that rushed early led at every checkpoint and collapsed at the deadline. The remedy is to score each node by what it leads to at the deadline.
+\begin{definition}[Rollout-scored tree]\label{def:rtree}
+Fix dates $t_0<t_1<\dots<t_m<T$ and a seed $\xi_0$ for the prefix. A \emph{node} $\chi$ of depth $k$ is a pair: the strategies of the first $k$ phases, and the saved state $s_k$ of Athena at $t_k$ reached by playing them under $\xi_0$. Its \emph{continuation value} $V(\chi)$ is the mean score at $T$ when, from $s_k$, all randomness is redrawn and a fixed default end is played after $t_k$; it is estimated by the mean $\hat V(\chi)$ of $R$ rollouts. A step expands each retained node into children $\theta^{(k+1)}=\theta^{(k)}+\Delta\theta$ drawn in a trust region, simulates each child to $t_{k+1}$ once, and retains the $b$ children of largest $\hat V$. At depth $m$, the retained path is replayed from $t_0$ on fresh seeds, and only this replay is reported.
+\end{definition}
+\begin{proposition}[Properties of the tree]\label{prop:rtree}
+(i) $\hat V(\chi)$ is unbiased for $V(\chi)$. (ii) If $R\ge\ln(2K/\gamma)/(2t^2)$ and $K$ nodes are scored at one step, the retained node has $V\ge\max V-2t$ among them with probability at least $1-\gamma$. (iii) Scoring $K_k$ nodes at depth $k$ costs $\sum_kK_k[(t_k-t_{k-1})+R(T-t_k)]$ of game time, against $n(T-t_0)$ per candidate for a flat search on $n$ seeds. (iv) $V(\chi)$ is conditional on the prefix seed and on the default end: it is a lower bound of the best continuation from $s_k$, not the value of the strategy.
+\end{proposition}
+\noindent Item (iv) is why the path is replayed from $t_0$ on fresh seeds. It also says that the default end matters for the \emph{ranking} of nodes: holding the phase strategy to the deadline gives a node that invests, whose value comes later, a score near $0$, and the beam drops it. On an earlier small game this failure cost a gap to the optimum of $0.26$--$0.29$, and a default end that turns everything to the final objective brought it down to $0.03$--$0.10$.
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=0.92cm,y=0.85cm]
+\draw[-{Stealth}, thick] (-0.3,-3.9) -- (14.2,-3.9) node[right, font=\scriptsize] {time};
+\foreach \x/\l in {0/t_0, 4.2/t_1, 8.4/t_2, 12.6/T}{\draw (\x,-3.8)--(\x,-4.0) node[below, font=\footnotesize]{$\l$};}
+\node[circle, draw, thick, fill=gray!20, minimum size=0.5cm, inner sep=0] (r) at (0,0) {};
+\foreach \i/\y in {1/1.8,2/0.9,3/0,4/-0.9,5/-1.8}{
+  \node[circle, draw, thick, minimum size=0.45cm, inner sep=0] (a\i) at (4.2,\y) {};
+  \draw[ar] (r)--(a\i);
+}
+\foreach \i/\y in {1/1.8,2/0.9,3/0,4/-0.9,5/-1.8}{
+  \draw[dashed, black!45] (a\i) -- (12.6,\y+0.35);
+  \draw[dashed, black!45] (a\i) -- (12.6,\y-0.35);
+}
+\node[lb] at (10.4,2.95) {$R$ rollouts from $s_1$ to $T$: $\hat V(\chi)$};
+\foreach \i in {1,3}{\node[circle, draw=green!50!black, fill=green!25, very thick, minimum size=0.45cm, inner sep=0] at (a\i) {};}
+\node[lb, text=green!40!black] at (4.2,2.95) {beam: best $b$ by $\hat V$};
+\foreach \n/\p/\y in {b1a/1/2.25, b1b/1/1.35, b3a/3/0.45, b3b/3/-0.45}{
+  \node[circle, draw, thick, minimum size=0.4cm, inner sep=0] (\n) at (8.4,\y) {};
+  \draw[ar] (a\p)--(\n);
+}
+\node[circle, draw=green!50!black, fill=green!25, very thick, minimum size=0.4cm, inner sep=0] at (b1a) {};
+\node[circle, draw=green!50!black, fill=green!25, very thick, minimum size=0.4cm, inner sep=0] at (b3a) {};
+\node[ob, text width=3.1cm] (rep) at (12.1,-2.4) {replay the path from $t_0$ on \textbf{fresh seeds}; report only this};
+\draw[ar, green!40!black] (b3a) -- (rep.west);
+\node[lb, anchor=north west] at (-0.4,-0.45) {shared prefix: simulated once};
+\node[lb, anchor=west] at (4.55,-2.85) {child: $\theta^{(k+1)}=\theta^{(k)}+\Delta\theta$ (trust region)};
+\end{tikzpicture}
+\caption{Rollout-scored tree. A node is a prefix of the strategy and a saved state of Athena; it is scored by continuing to the deadline $T$ on redrawn seeds, not by an intermediate indicator. Retained nodes (green) are expanded; the final path is replayed from $t_0$ on fresh seeds.}\label{fig:rtree}
+\end{figure}
+
+\paragraph{Random cut dates.} The date at which a strategy changes is itself a choice, and fixed checkpoints impose an arbitrary grid that may fall just before an event that matters (a declaration of war, the end of a research). Because nodes are scored at the deadline, they remain comparable when cut at different dates: each child can take over from its parent at a date drawn at random in a window $[t_k-w,t_k+w]$, independently of the randomness of the game. Conditionally on the dates, Proposition~\ref{prop:rtree} holds unchanged, and the returned path, replayed with its own dates on fresh seeds, is an ordinary strategy whose estimate obeys Proposition~\ref{prop:funnel}. On an earlier small game the window helped when the fixed dates missed the date that mattered, and cost a little otherwise.
+
+\section{Choosing a search method}\label{sec:choosesearch}
+The funnel needs only the ability to simulate a whole strategy, has an exact statistical meaning, and accepts any generator of candidates. The tree is preferable when decisions are sequential and the early phases matter: it shares prefixes, about $40\%$ cheaper than a flat search of equal candidates on the engine, at the price of $R$ rollouts per node; on an earlier small game it beat a flat search at every budget tested. Both are interchangeable in the double loop, which needs only candidates. On the reference game of Section~\ref{sec:experiments} neither is needed: the $23$ discrete combinations are enumerated and the continuous choices optimized by a gradient method.
+\FloatBarrier

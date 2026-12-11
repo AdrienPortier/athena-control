@@ -1,0 +1,58 @@
+\part{The problem and its objects}\label{part:problem}
+\section{Setting}\label{sec:setting}
+This section fixes the objects every later statement uses: the objective, the strategy and its value, Athena and its constants, and the audits.
+
+\paragraph{Objective.} The best strategy depends on what the player wants: which country, by which date, judged by which score. The method is run once per objective.
+\begin{definition}[Player objective and value]\label{def:value}
+An objective is a triple $\omega=(c,Z_\omega,T_\omega)$: a played country $c$, a deadline $T_\omega$, and a \emph{score} $Z_\omega\in[0,1]$ computed on the state of the game at $T_\omega$, with $Z_\omega=0$ if $c$ has capitulated. A \emph{strategy} $\theta\in\Pi$ is a complete plan of the player: discrete choices, continuous shares, and rules of reaction to what the player observes. One game is fixed by $\theta$ and a seed $\xi$, which draws all the randomness, including the behaviour of the other countries; its score is $Z$. The \emph{value} of $\theta$ is
+\[J(\theta)\triangleq(1-\eta)\,\Ex_\xi[Z]+\eta\,\CVaR_{\alpha_{\mathrm c}}(Z)\in[0,1],\]
+where $\CVaR_{\alpha_{\mathrm c}}$ is the mean of the worst fraction $\alpha_{\mathrm c}$ of the games \citep{rockafellar2000}: a player who cares about bad games puts a weight $\eta$ on them. The experiments use $\eta=0$, the plain mean.
+\end{definition}
+\noindent The score is evaluated at the deadline and never replaced by an intermediate indicator when strategies are ranked: an intermediate reward changes the optimum in general, and potential-based shaping is the only additive form that preserves it \citep{ng1999}. For Germany, $Z_\omega$ weighs the enemies defeated and how early the war ends (Section~\ref{sec:zger}).
+
+\paragraph{The black box and the white box.} The game $f_{\mathrm H}$, the \emph{black box}, plays a strategy and returns a score; its value $\JH(\theta)$ is known only through games. Athena $f_{\mathrm A}(\cdot;\psi)$, the \emph{white box}, plays the same strategies and returns a score of the same kind, with value $\JA(\theta;\psi)$; its mechanisms can be read and changed, and its games are cheap. Athena reproduces the mechanics of the game from its files, but some constants are not in the files; they are listed once, so that calibration acts on a known, finite set.
+\begin{definition}[Registry of constants]\label{def:registry}
+A \emph{registry} $\mathcal R$ is a finite set of entries, each with a nominal value read from the game's files or declared as an assumption of Athena, bounds, and a prior spread. The constant $\psi_j$ is the ratio of the value used to the nominal one, so that $\psi=\mathbf1$ is the uncalibrated engine. Only the constants of an \emph{active set} $\mathcal J\subset\mathcal R$ are calibrated, in a box $\Psi_{\mathcal J}$; the others are \emph{frozen} at their default.
+\end{definition}
+\noindent Calibrating every entry at once is hopeless with a few games; $\mathcal J$ starts small and grows by a stated rule (Section~\ref{sec:extension}).
+
+\paragraph{Audits.} Playing a strategy $a$ in the game $n$ times is an \emph{audit}; $\hat J_{\mathrm H}(a)$ is the mean of its $n$ scores, and $r_a(\psi)\triangleq\hat J_{\mathrm H}(a)-\JA(a;\psi)$ its \emph{residual}, what the game gave minus what Athena predicts. If $\sigma_{\mathrm H}$ is the standard deviation of one score, a residual smaller than about $\sigma_{\mathrm H}/\sqrt n$, the \emph{noise of an audit}, cannot be told from zero. The \emph{budget} $B$ is the total number of games played in the game: the only expensive quantity.
+
+\paragraph{What is measured.} A strategy $\hat\theta$ is judged by its \emph{gap to the optimum}, and, when a finite set $\mathcal C$ is meant, by the gap within $\mathcal C$:
+\[G^\star(\hat\theta)\triangleq\sup_{\theta\in\Pi}\JH(\theta)-\JH(\hat\theta)\ \ge0,\qquad G^\star_{\mathcal C}(\hat\theta)\triangleq\max_{\theta\in\mathcal C}\JH(\theta)-\JH(\hat\theta).\]
+$G^\star$ can be computed only when the game is known, which is what the reference game of Section~\ref{sec:experiments} provides; on the real game it is bounded by certificates. Athena is judged by its \emph{discrepancy} on a set $\mathcal C$ of strategies, $\delta(\mathcal C;\psi)\triangleq\max_{\theta\in\mathcal C}|\JH(\theta)-\JA(\theta;\psi)|$. Finally, $\nu\triangleq\inf_\psi\sup_\theta|\JH(\theta)-\JA(\theta;\psi)|$ is the \emph{model error}: the part of the game that no choice of the active constants reproduces. Noise makes the exact optimum impossible to single out, so some statements are about the \emph{$\varepsilon$-good set} $S^\star_\varepsilon\triangleq\{\theta:\JH(\theta)\ge\sup\JH-\varepsilon\}$.
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Symbol & Meaning\tabularnewline
+\midrule
+$f_{\mathrm H}$, $f_{\mathrm A}(\cdot;\psi)$ & the game; Athena with constants $\psi$\tabularnewline
+$\theta\in\Pi$, $\Pi_j$ & strategy; nested strategy spaces (Section~\ref{sec:extension})\tabularnewline
+$\JH$, $\JA$ & value in the game; value in Athena\tabularnewline
+$\mathcal J$, $\Psi_{\mathcal J}$ & active constants; their box\tabularnewline
+$\delta$, $\delta_{\mathrm{rank}}$, $\nu$ & discrepancy; rank discrepancy (Section~\ref{sec:transfer}); model error\tabularnewline
+$G^\star$, $G^\star_{\mathcal C}$ & gap to the optimum; the same within a finite set $\mathcal C$\tabularnewline
+$n$, $t$, $\gamma$ & games per audit; accuracy of an estimate; failure probability\tabularnewline
+$\mathcal C_k$, $\mathcal A_k$, $B$ & candidates; strategies audited up to iteration $k$; budget in games\tabularnewline
+\bottomrule
+\end{tabular}
+\end{center}
+
+
+\subsection{A running test case: the reference game}\label{sec:refgame}
+\paragraph{Why a reference game.} On \emph{Hearts of Iron IV} neither the best strategy nor the error of Athena can be measured, and one run of the loop takes weeks. The answers of the introduction are therefore checked on a black box built for the purpose: the method treats it as closed and only plays it, but we know its formula, so its best strategy is computed exactly, and its games take microseconds. Its white box is a simulator of the same structure from which four mechanisms are missing.
+
+\paragraph{The reference game.} Two kinds of units A and B, a capital that produces them, and an opponent of one of three types, one of which adapts to the player. A strategy has $19$ continuous choices (how to split output between investing, A and B in each of eight periods, plus a reaction rule triggered by how the war is going) and $3$ discrete choices among $23$ valid combinations. Units arrive with a delay, the opponent raids the capital, a balanced mix of A and B earns a bonus, and the score of a game has heavy-tailed noise. The simulator has the same structure but none of these four features; it has six free constants, and two frozen ones: $\psi_7$ turns the mix bonus on, $\psi_8$ is a decoy. No choice of constants makes it exact. The best strategy has value \numOptValue, and the game was accepted only after six tests fixed in advance (Appendix~\ref{app:refgame}): for instance, the best of $1\,000$ random strategies loses \numChkRandGap, so the optimum is not easy to stumble upon.
+
+\section{The objective for Germany}\label{sec:zger}
+For \emph{Hearts of Iron IV} the objective used in this work is that of a player of Germany until the end of the campaign. Its score is a composite: it is the objective, not a surrogate for another one.
+\begin{definition}[Composite score $Z_{\mathrm{GER}}$]\label{def:zger}
+Let $x_T$ be the state at the end of the game ($T$ the end date of the campaign). If Germany has capitulated, $Z_{\mathrm{GER}}=0$. Otherwise
+\[
+Z_{\mathrm{GER}}=0.10\,C_{\mathrm{tree}}(x_T)+0.45\,C_{\mathrm{maj}}(x_T)+\chi_{\mathrm{peace}}\bigl(0.20+0.10\,\varsigma\bigr)+0.15\,Q(x_T),
+\]
+with the following terms. $C_{\mathrm{tree}}\in[0,1]$ is the fraction of the nine territorial targets of the historical focus tree (Austria, Czechoslovakia, the Netherlands, Belgium, Luxembourg, Denmark, Norway, Yugoslavia, Greece) that no longer exist as independent countries at $T$, because they were conquered or capitulated. $C_{\mathrm{maj}}\in[0,1]$ weighs the major enemies of the focus tree: $\tfrac5{45}$ Poland, $\tfrac{10}{45}$ France, $\tfrac{15}{45}$ Britain, $\tfrac{15}{45}$ the Soviet Union, each by the larger of its capitulation indicator ($1$ if the country has capitulated or no longer exists, $0$ otherwise) and its victory-point progress (the share of its victory points that the player controls, a number in $[0,1]$ that rises as the country is conquered); the weights are the numbers of points of the focus tree attached to each enemy, divided by their sum $45$. $\chi_{\mathrm{peace}}$ is the indicator of total peace ($\chi_E=1$ if the event $E$ holds and $0$ otherwise): $\chi_{\mathrm{peace}}=1$ exactly when all required majors are defeated \emph{and} no enemy remains (including the United States if engaged), and $\varsigma\in[0,1]$ is the speed of that peace, $\varsigma\triangleq\min\bigl(1,\max\bigl(0,(T-\tau_{\mathrm{peace}})/\max(12,\,T-t_{\mathrm{war}})\bigr)\bigr)$ with $\tau_{\mathrm{peace}}$ the date of total peace and $t_{\mathrm{war}}$ the start of the war (September 1939), all in months; the floor of $12$ months keeps the denominator away from $0$ for short horizons. Without total peace the score is at most $0.70$. The quality term is $Q\triangleq0.40\,p_{\mathrm{ind}}+0.33\,p_{\mathrm{lives}}+0.15\,p_{\mathrm{core}}+0.12\,p_{\mathrm{health}}$: relative industry $p_{\mathrm{ind}}\triangleq\bigl(1+(F_{\mathrm{enemy}}/F_{\mathrm{GER}})^{3}\bigr)^{-1}$, with $F$ the number of factories of Germany and of the sum of its remaining belligerents (a logistic function of the log-ratio, equal to $1/2$ at parity and to $1$ if no enemy remains); casualties $p_{\mathrm{lives}}\triangleq\exp(-\text{casualties}/1.5\cdot10^{6})$; territorial integrity $p_{\mathrm{core}}\triangleq\exp(-\text{core provinces lost}/10)$; and the logistical health $p_{\mathrm{health}}\triangleq0.40\,\bar s+0.30\,(1-\bar\ell)+0.30\,\phi$, with $\bar s$ the mean strength of the divisions, $\bar\ell$ their mean equipment shortage and $\phi$ the fuel stock ratio, all in $[0,1]$.
+\end{definition}
+\noindent In particular, defeating one major alone gives about $0.22$, a one-front victory about $0.48$--$0.55$, a two-front victory about $0.68$--$0.70$, and a rapid total peace $0.85$--$1.00$, as measured on archived games. This score was chosen by the author; it is the objective, not a surrogate for another one. Its structure follows one rule: the weights $0.10+0.45+0.30+0.15=1$ give the largest share ($0.45$) to the defeat of the four major enemies, the second ($0.30$) to ending the war completely, rewarded more when it is early, and small shares to the minor conquests ($0.10$) and to the state in which the country ends ($0.15$). The numbers themselves are conventions: they encode the author's ordering of goals and are not estimated from data; another player would choose other weights.
+\FloatBarrier

@@ -1,14 +1,61 @@
 \section{Introduction}\label{sec:intro}
-\emph{Hearts of Iron IV} is a strategy game in which a player runs a country from 1936 to the end of the Second World War: research, industry, production, army, diplomacy, war. A strategy is a long list of choices, and whether it is good is only known at the end of a campaign. One campaign takes about an hour of computer time, the source code is closed, and the only way to know what a strategy is worth is to play it, several times, because the game is random. Searching the best strategy by playing the game is therefore out of reach: a search that needs ten thousand games would take more than a year.
+Some systems can be tested but not read. A closed-source game is the clearest case: its code is hidden, and the only way to know what a strategy is worth is to play it, several times, because the outcome is random. Such a system is a \emph{black box}: it answers one question, what a given strategy scores, and nothing else. When each answer is cheap, the black box can be optimized directly. When each answer costs an hour, it cannot.
 
-The idea of this project is to rebuild the game. \emph{Athena} is a simulator written from the game's own script files that plays a campaign in a fraction of the time. It cannot be exact: the engine's code is unknown, so Athena reproduces its rules from their visible effects, with constants $\psi$ (rates, weights, multipliers) that must be estimated. The method alternates two things: search the best strategy \emph{in Athena}, where games are cheap, and play a few strategies \emph{in the game}, to correct Athena's constants where it matters. Two kinds of unknowns are thus recovered at once: the strategy, and the constants of the engine.
+\emph{Hearts of Iron IV} is such a black box. A player runs a country from 1936 to the end of the Second World War: research, industry, production, army, diplomacy, war. A strategy is a long list of choices, and whether it is good is only known at the end of a campaign, which takes about an hour of computer time. A search that needs ten thousand games would take more than a year.
 
-Three questions decide whether this is worth doing, and each has an answer in this paper.
+The game is not entirely closed, though: its rules are written in plain-text script files that anyone can read. The idea of this project is to use them to \emph{replicate} the black box by a \emph{white box}. Athena is a simulator written from those files: every mechanism it contains can be read, tested in isolation and changed, and it plays a campaign in a fraction of the time. It cannot be exact: what the files do not say, the engine's code decides, so Athena reproduces those parts from their visible effects, with constants $\psi$ (rates, weights, multipliers) that must be estimated. The two boxes then work together. The strategy is searched \emph{in the white box}, where games are cheap; a few strategies are played \emph{in the black box}, the only authority on what they are worth; and those games recalibrate the white box where it matters. Two kinds of unknowns are thus recovered at once: the best strategy, and the constants of the engine. The white box is the means; the black box remains the judge.
+
+Replacing a black box by a white box raises three questions, and each has an answer in this paper.
 \begin{enumerate}
 \item[\textbf{A.}] \emph{What does one lose by playing in the game a strategy chosen in Athena?} At most twice the largest error of Athena on the candidate strategies, and in fact only twice the largest \emph{inversion} of their order (Theorem~\ref{thm:rank}): a simulator that is wrong by a constant, or by any increasing distortion, loses nothing.
-\item[\textbf{B.}] \emph{Does the loop converge, and how fast?} Yes, down to twice the part $\nu$ of the game that no choice of constants can reproduce, at a rate that the theory bounds in the number of games played (Theorem~\ref{thm:conv}, Proposition~\ref{prop:rate}).
-\item[\textbf{C.}] \emph{What if Athena misses a mechanism of the game?} Then the errors stay above the noise however $\psi$ is chosen. A test detects it, and freeing the right constant repairs it (Section~\ref{sec:extension}).
+\item[\textbf{B.}] \emph{Does the loop converge, and how fast?} Yes, down to twice the part $\nu$ of the game that no choice of constants can reproduce, at a rate that the theory bounds in the number of games played (Theorem~\ref{thm:conv}, Proposition~\ref{prop:rate}); at every iteration, a certificate computed from the audits alone bounds what the chosen strategy loses (Proposition~\ref{prop:certfinite}), and a stopping rule says when to stop (Theorem~\ref{thm:stop}).
+\item[\textbf{C.}] \emph{What if Athena misses a mechanism of the game?} Then the errors stay above the noise however $\psi$ is chosen. A test detects it, and freeing the right constant repairs it. The strategy space grows the same way: a group of choices is freed only when a paired test in the game shows a gain (Section~\ref{sec:extension}).
 \end{enumerate}
-Section~\ref{sec:experiments} checks the three answers on a reference game of $19$ continuous and $3$ discrete choices, built for the purpose, whose best strategy is known and which Athena-like simulators cannot reproduce exactly. Section~\ref{sec:hoi} describes where the application to \emph{Hearts of Iron IV} stands.
+\paragraph{The guarantees at a glance.} Table~\ref{tab:guar} lists every guarantee of the paper with what it assumes.
+\begin{table}[htbp]\centering\small
+\begin{tabular}{@{}p{3.4cm}p{5.8cm}p{5.4cm}@{}}
+\toprule
+Result & What it guarantees & What it assumes\\
+\midrule
+Prop.~\ref{prop:union}, \ref{prop:select} & all estimates, and the $\varepsilon$-good set, accurate to $t$ & independent games\\
+Thm.~\ref{thm:sim}, \ref{thm:both} & loss at most $2\delta$ (plus $2t$ if Athena is estimated) & discrepancy $\delta$ on the candidates\\
+Thm.~\ref{thm:rank}, Prop.~\ref{prop:certfinite}, \ref{prop:duelcert} & loss at most $2\delta_{\mathrm{rank}}$; certificates from audits, or from duels only & audits of the candidates; a noise model for duels\\
+Thm.~\ref{thm:conv} & loss at most $2\delta_k$, down to $2\nu$ in the limit & (H1)--(H4)\\
+Prop.~\ref{prop:fit}, Cor.~\ref{cor:finite} & accuracy after any fit; a certificate on the whole space; a bound at every iteration at once & (H2)--(H4)\\
+Prop.~\ref{prop:rate}, \ref{prop:paramconv} & rate $B^{-1/(D+2)}$; constants converge at the rate of $t_k$ & dimension $D$; identifiability\\
+Thm.~\ref{thm:stop} & what is certified when the loop stops & S1--S4\\
+Thm.~\ref{thm:growth} & growth terminates, and accepts a useless expansion with probability at most $\alpha$ & tests on fresh games\\
+Prop.~\ref{prop:opp}, \ref{prop:human} & transfer over opponent behaviours; against an unmodelled player & coverage error $\varepsilon_{\mathcal B}$\\
+\bottomrule
+\end{tabular}
+\caption{The guarantees of the paper, with what each assumes.}\label{tab:guar}
+\end{table}
 
-\paragraph{Related work.} Correcting a cheap model on a few expensive evaluations and re-optimizing in it is the loop of \emph{space mapping} in engineering design \citep{bandler2004} and of trust-region model management \citep{alexandrov1998}; calibrating a simulator on real runs before learning a controller in it is common in robotics \citep{chebotar2019}. The bound $2\delta$ of question A is the simulation lemma of reinforcement learning \citep{kearns2002}; its version by ranks is related to ordinal optimization \citep{ho1992}. The rate of question B is that of Lipschitz regression \citep{stone1982}. What is specific here is a closed, random game whose evaluations cost an hour, strategies that are mostly discrete, and the joint recovery of strategy and engine constants.
+\paragraph{Related work.} The method combines established lines; Table~\ref{tab:related} relates each component to them. (1) \emph{Calibrating a simulator on real runs, then optimizing in it}: identification for control, in which a model is fitted on data from the previous controller and the controller redesigned \citep{gevers2005}; in robotics, adapting the distribution of simulator parameters so that simulated rollouts match real ones \citep{chebotar2019}, randomizing them \citep{tobin2017}, or correcting the simulator's actions \citep{hanna2017}; a calibrated model with an explicit discrepancy term is the framework of \citet{kennedy2001}. (2) \emph{Value error of a wrong model}: the simulation lemma \citep{kearns2002}, extended to Lipschitz models \citep{asadi2018,luo2019}; optimizing on a slightly wrong simulator inflates the apparent value, which \citet{muratore2022} call simulation optimization bias. (3) \emph{Statistics}: Hoeffding's inequality \citep{hoeffding1963}, the winner's curse \citep{smith2006}, equivalence testing \citep{schuirmann1987}, screening of influential parameters \citep{morris1991}. (4) \emph{Rates and coverage}: Lipschitz approximation \citep{wendland2005}, the minimax rate of Lipschitz regression \citep{stone1982}, farthest-point covering \citep{gonzalez1985}, Lipschitz bandits \citep{kleinberg2019}. The closest existing method is space mapping: a cheap physics-based model is repeatedly re-fitted so that it reproduces the expensive one at the current design, the design is re-optimized in it, and the loop repeats \citep{bandler2004}; with a trust region and convergence guarantees this is the model management of \citet{alexandrov1998}, and multifidelity optimization is surveyed by \citet{peherstorfer2018}. Our double loop belongs to this family. In games, the closest published work on a commercial strategy game is build-order search \citep{churchill2011}; the present problem differs by its horizon (a whole campaign), by a second, authoritative evaluator, and by an objective that depends on the player.
+\begin{table}[htbp]\centering\small
+\begin{tabular}{@{}p{3.4cm}p{4.3cm}p{6.6cm}@{}}
+\toprule
+Component & Existing work & This paper\tabularnewline
+\midrule
+Correct a cheap model on expensive evaluations, then optimize in it & space mapping \citep{bandler2004}; trust-region model management \citep{alexandrov1998} & the same loop, for strategies that are mostly discrete, with noisy audits, and a second loop that enlarges both spaces\tabularnewline
+Value lost by optimizing a wrong model & simulation lemma, loss $2\delta$ \citep{kearns2002} & a rank-invariant version, with a closed form and certificates from audits (Section~\ref{sec:transfer})\tabularnewline
+Coverage of the strategies by audits & Lipschitz covering \citep{wendland2005,kleinberg2019} & a guarantee at every iteration, with an observed part and a covering part (Section~\ref{sec:conv})\tabularnewline
+Growth of the model & model selection & joint growth of constants and strategy choices, judged on games not used to choose (Section~\ref{sec:extension})\tabularnewline
+Opposing players & robust optimization \citep{bental2009} & the coverage error of the set of modelled behaviours (Section~\ref{sec:adv})\tabularnewline
+Test protocol & held-out evaluation & a reference game whose optimum is known and which the simulator cannot reproduce (Section~\ref{sec:experiments})\tabularnewline
+\bottomrule
+\end{tabular}
+\caption{Each component of the method and the work it comes from.}\label{tab:related}
+\end{table}
+
+\paragraph{Plan.} The paper follows this thread in seven parts.
+\begin{enumerate}
+\item[I.] \emph{The problem and its objects} (Sections~\ref{sec:setting}--\ref{sec:zger}): what is optimized, for which player, the black box and the white box, and the reference game used as a running test case.
+\item[II.] \emph{Mathematical tools} (Sections~\ref{sec:estimate}--\ref{sec:exist}): statistics for noisy scores, the inequalities that relate the white box to the black box (result A), the validation levels, the existence of an optimum.
+\item[III.] \emph{What is adjusted} (Section~\ref{sec:fit}): the engine constants $\psi$ that calibrate Athena, and the choices that describe a strategy.
+\item[IV.] \emph{How strategies are searched in Athena} (Sections~\ref{sec:search}--\ref{sec:choosesearch}): the funnel, the rollout-scored tree, and how to choose between them.
+\item[V.] \emph{How Athena is corrected and what is guaranteed} (Sections~\ref{sec:method}--\ref{sec:impl}): the double loop, its convergence (result B), when to stop, the growth of both spaces (result C), opposing players, the implementation.
+\item[VI.] \emph{Experiments} (Sections~\ref{sec:experiments}--\ref{sec:hoi}): five experiments on the reference game, whose truth is known, and where the replication of \emph{Hearts of Iron IV} stands.
+\item[VII.] \emph{Beyond this game} (Sections~\ref{sec:discussion}--\ref{sec:directions}): what is established, what transfers to other games, and directions.
+\end{enumerate}
+Each experiment has four parts: question, setting, expectation, result. Proofs and the details of the reference game are in the appendices.

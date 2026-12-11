@@ -1,0 +1,61 @@
+\part{What is adjusted: constants of the engine and choices of the strategy}\label{part:adjusted}
+\section{Two families of parameters}\label{sec:fit}
+Two families of parameters are adjusted, of different nature: the engine constants $\psi$, which make the white box behave like the black box, and the strategy $\theta$, which is what one wants in the end. Each lives in a space that may be too small, and both grow by a stated rule (Figure~\ref{fig:nested}).
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\begin{scope}[shift={(-4.2,0)}]
+\draw[rounded corners=6pt, thick, blue!60!black, fill=blue!4] (-3.0,-2.0) rectangle (3.0,2.0);
+\draw[rounded corners=6pt, thick, blue!60!black, fill=blue!9] (-2.3,-1.4) rectangle (2.3,1.35);
+\draw[rounded corners=6pt, thick, blue!60!black, fill=blue!16] (-1.6,-0.8) rectangle (1.6,0.7);
+\node[font=\footnotesize, align=center] at (0,-0.05) {$\Psi_{\mathcal J_0}$: $\psi_1,\dots,\psi_6$};
+\node[font=\footnotesize] at (0,1.02) {$\Psi_{\mathcal J_1}$: $+\psi_7$ (useful)};
+\node[font=\footnotesize] at (0,1.67) {$\Psi$: $+\psi_8$ (decoy, never freed)};
+\node[lb, text width=5.8cm, align=center] at (0,-2.55) {\textbf{engine}: free a constant if it lowers the error on audits \emph{not used to fit} (Proposition~\ref{prop:nest}); otherwise repair the code};
+\end{scope}
+\begin{scope}[shift={(4.2,0)}]
+\draw[rounded corners=6pt, thick, green!45!black, fill=green!3] (-3.0,-2.0) rectangle (3.0,2.0);
+\draw[rounded corners=6pt, thick, green!45!black, fill=green!7] (-2.45,-1.55) rectangle (2.45,1.5);
+\draw[rounded corners=6pt, thick, green!45!black, fill=green!11] (-1.9,-1.1) rectangle (1.9,1.0);
+\draw[rounded corners=6pt, thick, green!45!black, fill=green!17] (-1.35,-0.65) rectangle (1.35,0.5);
+\node[font=\footnotesize, align=center] at (0,-0.08) {$\Pi_0$: one split};
+\node[font=\footnotesize] at (0,0.75) {$\Pi_1$: a split per period};
+\node[font=\footnotesize] at (0,1.25) {$\Pi_2$: $+$ reaction rule};
+\node[font=\footnotesize] at (0,1.72) {$\Pi_3$: $+$ discrete choices};
+\node[lb, text width=5.8cm, align=center] at (0,-2.55) {\textbf{strategy}: free a group of choices if a paired test in the game shows a gain (Theorem~\ref{thm:growth})};
+\end{scope}
+\draw[ar, violet!70!black, very thick] (-1.05,0.1) -- node[lb, above, text width=1.75cm, align=center]{a choice is offered only if Athena models what it acts on}(1.05,0.1);
+\end{tikzpicture}
+\caption{The two families of parameters grow in nested spaces, here those of the reference game (Section~\ref{sec:experiments}). Left: the constants of Athena; the useful one is freed by the loop, the decoy never. Right: the strategy, from a single split of the resources repeated at every period up to the full plan of Appendix~\ref{app:refgame}. Because the fit and the best value can only improve on a larger space, a larger space is accepted only on data not used to choose it.}\label{fig:nested}
+\end{figure}
+
+\subsection{Constants of the engine}\label{sec:engineparams}
+Fitting the constants of a simulator to observed outputs is the calibration of computer models \citep{kennedy2001}, which also introduced an explicit discrepancy term for what no constant can reproduce, the $\nu$ of this paper; in control it is identification for control \citep{gevers2005}, in robotics the adaptation of simulator parameters so that simulated rollouts match real ones \citep{chebotar2019}, in engineering design the ``parameter extraction'' step of space mapping \citep{bandler2004}. This subsection says which criterion to fit and what the audits can identify; how the fit is computed when $\JA$ is a simulation rather than a formula is in Section~\ref{sec:psiupdate}.
+
+\paragraph{Three criteria.}
+Calibration acts on the residuals $r_a(\psi)$ of the audits. Three criteria are possible, each tied to one of the guarantees of the paper.
+\begin{itemize}
+\item \emph{Worst case}, $\min_\psi\max_{a\in\mathcal A_k}|r_a(\psi)|$: the one of Theorem~\ref{thm:conv}, which controls the discrepancy $\delta_k$ of the guarantee.
+\item \emph{Penalized least squares}, $\min_\psi\sum_ar_a(\psi)^2+\lambda\|\log\psi\|^2$: the one of Procedure~\ref{proc:loops}. It estimates $\psi$, uses all residuals and not only the largest, and has a unique minimizer even when the constants compensate each other (Proposition~\ref{prop:pen} below). With residuals of variance $s^2$ and a Gaussian prior of spread $\sigma_\pi$ on $\log\psi$, it is the maximum a posteriori estimate for $\lambda=s^2/\sigma_\pi^2$, which fixes $\lambda$ from the registry instead of leaving it free.
+\item \emph{By rank}, $\min_\psi\delta_{\mathrm{rank}}(\mathcal A_k;\psi)$: the criterion Theorem~\ref{thm:rank} actually uses. It depends on $\psi$ only through the order of the simulated values, so it is piecewise constant; it is replaced by a convex surrogate, the gap-weighted ordering defect $\sum_{\hat J_{\mathrm H}(a)>\hat J_{\mathrm H}(b)}(\hat J_{\mathrm H}(a)-\hat J_{\mathrm H}(b))\,(\JA(b;\psi)-\JA(a;\psi))^+$, which vanishes when Athena orders every pair as the game does.
+\end{itemize}
+\begin{example}[When the value criterion fails and the rank criterion does not]\label{ex:rankwins}
+Take a game $\JH(x)=0.5+0.3a^\star x-0.2b^\star x^2$ with $a^\star=1$, $b^\star=1.5$ (best strategy $x=0.5$), and an Athena of the same form with constants $(a,b)$ starting at $(1,1)$ but off by a level $-0.25$ that no constant can correct. Twelve strategies are audited. The value criterion tries to cancel the residuals, which requires raising all scores by $0.25$: it pushes $a$ to its bound and $b$ to $0.74$, Athena then prefers $x=1$, and the gap to the optimum rises from $0.019$ (no calibration) to $0.075$. The rank criterion ignores the level, finds $(a,b)=(0.72,1.00)$, which orders the audits as the game does, prefers $x=0.54$, and the gap falls to $0.0005$ (Figure~\ref{fig:rankex}). With a game whose best strategy lies at the border of the domain the contrast reverses: the value criterion distorts the constants in a harmless direction and the rank criterion stops at $G^\star=0.012$. The rank criterion is not better in general; it is protected from a level error, which the value criterion is not.
+\end{example}
+\begin{figure}[htbp]\centering\includegraphics[width=0.98\textwidth]{figures/rank_example.png}
+\caption{Example~\ref{ex:rankwins}. \emph{Left:} the game (black) and Athena with the starting constants (grey), after the value criterion (red) and after the rank criterion (blue). \emph{Middle:} value predicted by Athena against the value in the game on the audited strategies; a rising cloud means that Athena orders them as the game does. \emph{Right:} gap to the optimum of the strategy Athena picks ($0$: the best strategy of the game). Athena is off by a level $-0.25$ that no constant can correct.}\label{fig:rankex}
+\end{figure}
+
+\paragraph{What the audits identify.}
+Constants can compensate each other: two different $\psi$ may reproduce all audits equally well. Let $r(\psi)\in\mathbb R^N$ stack the residuals, $S=\partial r/\partial\psi$ its sensitivity (computed by finite differences with the \emph{same seeds} at both points, so that the noise cancels) and $H=S^\top S$.
+\begin{proposition}[Identifiability]\label{prop:ident}
+If $r$ is affine in $\psi$ and $\operatorname{rank}H=|\mathcal J|$, the least-squares fit is unique. If $\operatorname{rank}H<|\mathcal J|$, some direction $v\ne0$ leaves every residual unchanged, and the fit is not unique.
+\end{proposition}
+\begin{proposition}[Penalization restores uniqueness]\label{prop:pen}
+In the same setting, the penalized problem has a Hessian at least $2(H+\lambda I)\succ0$ near $\psi=\mathbf1$, hence a unique minimizer, even when $H$ is singular.
+\end{proposition}
+\noindent In a nonlinear model the same statements hold locally. This is why the theorems are stated on values and not on constants: Theorem~\ref{thm:conv} needs no identifiability, Proposition~\ref{prop:paramconv} does, and the penalty chooses among equivalent constants the one closest to the defaults.
+
+
+\subsection{Choices of the strategy}\label{sec:strategyparams}
+A strategy is a list of \emph{choices} generated from the menus the game offers: which focus at each step, which decision, which law, the production shares, the army templates, the rules of reaction, each with its type (a finite set, a share, a threshold, a date) and the conditions under which the game makes it available. Generating the choices from the menus guarantees that the white box never proposes a choice the black box does not offer. The choices are organized in \emph{groups} (a split per period, a reaction rule, a set of discrete options), and a chain of nested spaces $\Pi_0\subset\Pi_1\subset\cdots$ is formed by freeing groups one at a time, the others keeping a default value, for instance the historical one. Freeing can only help the best value, $\sup_{\Pi_j}\JH\le\sup_{\Pi_{j+1}}\JH$, and costs audits only logarithmically when candidates are evaluated (Proposition~\ref{prop:union}): the price of a larger space is in the search, not in the evaluation. A group is \emph{admissible} only if the white box models the mechanisms it acts on, as checked by the validation levels of Section~\ref{sec:valid}; otherwise the search would exploit a bug of the white box rather than a property of the game. On the reference game the chain is that of Figure~\ref{fig:nested}, from a single split repeated at every period to the full plan.
+\FloatBarrier
