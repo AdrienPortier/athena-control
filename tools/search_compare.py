@@ -28,7 +28,7 @@ import control_search as CS
 import search_ml as ML
 
 OUT = os.path.join(ROOT, 'output', 'control')
-BUDGETS = [1e4, 3e4, 1e5, 3e5, 1e6, 3e6]
+BUDGETS = [3e3, 1e4, 3e4, 1e5, 3e5, 1e6, 3e6]   # 3e3 ≈ 375 campagnes ≈ une journée sur HOI4 (1 période = 1/8 de campagne) ; à 1e3, quatre méthodes dépassent leur budget
 SEEDS = 20
 PAPER = ('funnel', 'tree', 'mix', 'flat')
 MLM = ('cmaes', 'vtree', 'bo')

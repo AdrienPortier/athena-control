@@ -134,16 +134,16 @@ Banc de la comparaison (consigne du 12/12) : **le moteur de jeu répliqué**, c'
 
 #### H2b. Méthodes inspirées de l'apprentissage automatique (à part, nouvelles)
 Ajoutées sur la question de l'auteur (12/12). Elles forment un groupe distinct, dans le code (`tools/search_ml.py`), dans les figures (couleur à part) et dans le papier (une sous-section à part de la Partie IV).
-- [~] **CMA-ES** (code écrit, `tools/search_ml.py`, essai à une graine) sur les choix continus, les combinaisons discrètes traitées en bandit par demi-réductions successives (successive halving). Référence des boîtes noires bruitées en dimension 10–100.
-- [~] **Arbre à fonction de valeur apprise** (code écrit, essai à une graine), à la manière d'AlphaZero : une régression (boosting d'arbres, scikit-learn) apprise sur les parties d'Athena prédit le score final depuis l'état à mi-partie, à la place de la fin par défaut.
-- [~] **Optimisation bayésienne** (processus gaussien + amélioration espérée ; code écrit, essai à une graine) pour les petits budgets.
+- [x] **CMA-ES** (code écrit, `tools/search_ml.py`, essai à une graine) sur les choix continus, les combinaisons discrètes traitées en bandit par demi-réductions successives (successive halving). Référence des boîtes noires bruitées en dimension 10–100.
+- [x] **Arbre à fonction de valeur apprise** (code écrit, essai à une graine), à la manière d'AlphaZero : une régression (boosting d'arbres, scikit-learn) apprise sur les parties d'Athena prédit le score final depuis l'état à mi-partie, à la place de la fin par défaut.
+- [x] **Optimisation bayésienne** (processus gaussien + amélioration espérée ; code écrit, essai à une graine) pour les petits budgets.
 
 **Stratégies flexibles (remarque de l'auteur, 13/12)** : sur le moteur répliqué, l'espace comparé n'est pas un plan figé. Il contient les règles de réaction déjà présentes (conscription sur seuil, production en boucle fermée, assaut sur seuil) et l'opérateur *raffiner dans le temps* : u ∈ [0,1]^42 par phase (4 phases → 168 coordonnées, ce qui donne à l'arbre son sens). Le papier dit à chaque fois quel vecteur, de quelle taille, et si l'on étend la dimension ou le domaine (section 6.3 du papier, « What grows: the dimension, never the domain »). Les stratégies tirées au hasard capitulent presque toutes (3 sur 3 premières campagnes de la mesure, z = 0) : les méthodes partent d'un voisinage de la stratégie historique (Π₀), pas d'un tirage uniforme.
 
 #### H2c. Comparaison et choix
-- [ ] Comparaison sur Forge d'abord (`tools/search_compare.py`, prédiction écrite) : 7 méthodes + oracle, 6 budgets, 20 graines, Athena par défaut et calibré ; ~1 h sur 12 cœurs. Sert à valider le code des méthodes avant le moteur répliqué.
+- [x] Comparaison sur Forge (`tools/search_compare.py` + `tools/search_refined.py`, prédictions écrites avant) : 9 méthodes + étalon, budgets 3·10³–3·10⁶, 20 graines, Athena par défaut et calibré ; 50 min + 2 min. Exp. 1 du papier (`exp:search`, fig. `search_compare.png`, échelles log). Résultat : l'arbre gagne au budget de HOI (0,10 contre 0,14–0,23), l'optimisation bayésienne au grand budget (0,053) ; aucune méthode sous 0,05 (étalon 0,022) ; valeur apprise inutile (erreur 0,07–0,10) ; raffinements : gain faible. Prédiction fausse sauf sur G*.
 - [ ] Comparaison de toutes les méthodes (H2a + H2b) sur le moteur répliqué : budgets croissants, 20 graines, moteur par défaut et calibré ; G* contre l'optimum connu de la copie cachée. Prédiction écrite avant.
-- [ ] Choisir la méthode par défaut. La section « Choosing a search method » et la ligne 3 de la Procédure « double loop » disent laquelle, avec le résultat qui la justifie.
+- [x] Méthode par défaut : l'arbre aux budgets du vrai jeu (quelques centaines de campagnes), l'optimisation bayésienne si le budget est cent fois plus grand ; le mélange pour un jeu non comparé. Écrit en « Choosing a search method » et ligne 3 de la double boucle. Le papier dit maintenant que les expériences de la boucle sur Forge cherchent avec l'étalon.
 
 ### H3. Partie VI refaite en comparaisons de méthodes (Forge)
 Chaque expérience compare les variantes qu'offre le papier, à budget de jeux égal, et finit par « sur HOI, on utilise X ».

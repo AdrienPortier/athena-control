@@ -13,9 +13,16 @@ import matplotlib.pyplot as plt
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 res = json.load(open(os.path.join(ROOT, 'output', 'control', 'search_all.json')))
+ref_p = os.path.join(ROOT, 'output', 'control', 'search_refined.json')
+if os.path.exists(ref_p):                                    # second run : l'entonnoir et l'arbre raffinés (tools/search_refined.py)
+    ref = json.load(open(ref_p))
+    for name in ('default', 'calibrated'):
+        if name in ref:
+            res[name]['runs'] += ref[name]['runs']
 STYLE = {  # méthodes du papier : bleus/verts pleins ; apprentissage automatique : orange/rouge/violet en tirets
     'funnel': ('#1f5fa8', '-', 'o', 'funnel'), 'tree': ('#2e8b57', '-', 's', 'tree'), 'mix': ('#5a3e9b', '-', 'D', 'mix'),
     'flat': ('#8a8a8a', ':', 'v', 'flat search (control)'),
+    'funnel_ce': ('#1f5fa8', '-', 'o', 'funnel + cross-entropy'), 'tree_pi': ('#2e8b57', '-', 's', 'tree + policy iteration'),
     'cmaes': ('#d9600b', '--', '^', 'CMA-ES'), 'vtree': ('#b8233a', '--', 'P', 'tree, learned value'), 'bo': ('#c28a00', '--', 'X', 'Bayesian opt.'),
 }
 
@@ -27,13 +34,23 @@ def panel(ax, name, game):
         med, lo, hi = [], [], []
         for b in B:
             g = np.array([gap(q) for q in r['runs'] if q['method'] == m and q['budget'] == b])
+            if len(g) == 0:
+                med.append(np.nan); lo.append(np.nan); hi.append(np.nan); continue
             med.append(np.median(g)); lo.append(np.quantile(g, .25)); hi.append(np.quantile(g, .75))
-        ax.plot(B, med, ls, color=col, marker=mk, ms=5, lw=1.6, label=lab)
-        ax.fill_between(B, lo, hi, color=col, alpha=0.10, lw=0)
+        if not med or np.isnan(med).all():
+            continue
+        base = m in ('funnel', 'tree') and any(q['method'] in ('funnel_ce', 'tree_pi') for q in r['runs'])
+        ax.plot(B, med, ls, color=col, marker=mk, ms=5, lw=1.0 if base else 1.6, alpha=0.55 if base else 1,
+                mfc='white' if base else col, label=lab)
+        ax.fill_between(B, np.maximum(lo, 3e-3), hi, color=col, alpha=0.08, lw=0)
     o = np.array([gap(q) for q in r['runs'] if q['method'] == 'oracle'])
     ax.axhline(np.median(o), color='black', lw=1, ls='-.', label='yardstick (enumeration + gradient)')
-    ax.axhline(0, color='black', lw=0.6)
-    ax.set_xscale('log'); ax.set_xlabel('budget (simulated periods of Athena)')
+    ax.axvspan(2.5e3, 4.5e3, color='#999999', alpha=0.15, lw=0, label='budget reachable on Hearts of Iron IV (a day of campaigns)')
+    ax.set_xscale('log'); ax.set_yscale('log'); ax.set_xlabel('budget (simulated periods of Athena)')
+    from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
+    ax.yaxis.set_major_locator(FixedLocator([0.005, 0.01, 0.02, 0.03, 0.05, 0.07, 0.1, 0.15, 0.2, 0.3, 0.4]))
+    ax.yaxis.set_minor_locator(NullLocator()); ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f'{v:g}'))
+    ax.set_ylim(0.005 if not game else 0.04, 0.5)
     ax.grid(alpha=0.25, lw=0.5)
 
 
@@ -44,7 +61,21 @@ panel(axs[1], 'calibrated', False); axs[1].set_title('(b) gap in Athena, calibra
 panel(axs[2], 'calibrated', True); axs[2].set_title(r'(c) gap to the optimum in the game $G^\star$, calibrated', fontsize=10)
 axs[2].set_ylabel(r'$G^\star=J_H^\star - J_H(\hat\theta)$')
 h, l = axs[0].get_legend_handles_labels()
-fig.legend(h, l, loc='lower center', ncol=8, fontsize=8.5, frameon=False)
-fig.tight_layout(rect=(0, 0.08, 1, 1))
+fig.legend(h, l, loc='lower center', ncol=6, fontsize=8.5, frameon=False)
+fig.tight_layout(rect=(0, 0.12, 1, 1))
 out = os.path.join(ROOT, 'docs', 'figures', 'search_compare.png')
 fig.savefig(out, dpi=170); print(out)
+
+# résumé chiffré pour le papier (tools/paper_numbers.py) : médianes par méthode et budget, Athena par défaut et calibré
+summ = {}
+for name in ('default', 'calibrated'):
+    r = res[name]; d = summ.setdefault(name, {})
+    for m in list(STYLE) + ['oracle']:
+        for b in (res['budgets'] if m != 'oracle' else [0]):
+            q = [x for x in r['runs'] if x['method'] == m and x['budget'] == b]
+            if q:
+                d[f'{m}_{int(b)}'] = dict(gapA=float(np.median([r['vA'] - x['ja'] for x in q])),
+                                         gstar=float(np.median([res['vopt'] - x['jh'] for x in q])))
+    e = [np.mean(x['value_rmse']) for x in r['runs'] if x['method'] == 'vtree' and x.get('value_rmse')]
+    d['vtree_rmse'] = float(np.median(e)) if e else None
+json.dump(summ, open(os.path.join(ROOT, 'output', 'control', 'search_summary.json'), 'w'), indent=1)

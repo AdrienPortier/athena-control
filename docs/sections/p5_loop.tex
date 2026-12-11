@@ -7,7 +7,7 @@ The two families of parameters are adjusted by a double loop (Figure~\ref{fig:lo
 \Require \parbox[t]{\dimexpr\linewidth-3.6em\relax}{\raggedright objective $\omega$; accuracy $t^\ast$, confidence $1-\gamma$, minimal gain $\varepsilon$, plateau length $r$, budget $B$; a small set $\mathcal J$ of free constants; a small strategy space $\Pi_0$}
 \State $\hat\psi_0\gets\mathbf1$, $j\gets0$, $k\gets0$
 \Repeat
-  \State $(\mathcal C_k,\hat\theta_k)\gets\textsc{Search}(\Pi_j,\hat\psi_k)$ \Comment{in Athena: the mix, Section~\ref{sec:choosesearch}}
+  \State $(\mathcal C_k,\hat\theta_k)\gets\textsc{Search}(\Pi_j,\hat\psi_k)$ \Comment{in Athena: chosen by budget, Section~\ref{sec:choosesearch}}
   \State play $\hat\theta_k$ and a few explorers $n$ times each in the game \Comment{the only games}
   \State $\hat\psi_{k+1}\in\arg\min_{\psi\in\Psi_{\mathcal J}}\sum_a r_a(\psi)^2+\lambda\|\log\psi\|^2$, all audits so far \Comment{Proc.~\ref{proc:psiupdate}}
   \State $R_k\gets\dfrac{\frac1N\sum_a r_a(\hat\psi_{k+1})^2}{\sigma_{\mathrm H}^2/n}$ \Comment{the alarm, over the $N$ audits}
