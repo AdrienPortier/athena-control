@@ -83,3 +83,13 @@ if len(sys.argv) <= 2 and os.path.exists(PB):
                 b_resid_sd=float(r3.std()), b_corr_sens=float(np.corrcoef(d3, sv)[0, 1]))
     json.dump(summ, open(os.path.join(ROOT, 'output', 'h4', 'summary.json'), 'w'), indent=1)
     print('b:', {k: v for k, v in summ.items() if k.startswith('b_')})
+
+# H4c : sensibilités h = 0,5, moyenne de 3 graines, linéarisées en ψ = 1 (output/h4/result_c.json)
+PC = os.path.join(ROOT, 'output', 'h4', 'result_c.json')
+if len(sys.argv) <= 2 and os.path.exists(PC):
+    C_ = json.load(open(PC, encoding='utf-8'))['cases']
+    summ.update(c_T_pos=C_['nupos']['scores']['industry.efficiency_gain'], c_T_zero=C_['nu0']['scores']['industry.efficiency_gain'],
+                c_T_three=C_['nupos3']['scores']['industry.efficiency_gain'], c_R_zero=C_['nu0']['R'], c_R_three=C_['nupos3']['R'],
+                c_passes=any(t['passes'] for c in C_.values() for t in c['tests'].values()))
+    json.dump(summ, open(os.path.join(ROOT, 'output', 'h4', 'summary.json'), 'w'), indent=1)
+    print('c:', {k: v for k, v in summ.items() if k.startswith('c_')})

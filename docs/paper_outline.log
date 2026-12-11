@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  11 DEC 2026 05:24
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  11 DEC 2026 07:39
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1353,18 +1353,18 @@ File: figures/ref_strategy.png Graphic file (type png)
 Package pdftex.def Info: figures/ref_strategy.png  used on input line 59.
 (pdftex.def)             Requested size: 455.24411pt x 319.16937pt.
  [32 <./figures/ref_discover.png>] [33 <./figures/ref_strategy.png>] [34]
-<figures/h4_discover.png, id=961, 750.70462pt x 391.16138pt>
+<figures/h4_discover.png, id=962, 750.70462pt x 391.16138pt>
 File: figures/h4_discover.png Graphic file (type png)
 <use figures/h4_discover.png>
 Package pdftex.def Info: figures/h4_discover.png  used on input line 81.
 (pdftex.def)             Requested size: 455.24411pt x 237.21143pt.
-<figures/calibration_progress.png, id=964, 975.645pt x 346.896pt>
+<figures/calibration_progress.png, id=965, 975.645pt x 346.896pt>
 File: figures/calibration_progress.png Graphic file (type png)
 <use figures/calibration_progress.png>
 Package pdftex.def Info: figures/calibration_progress.png  used on input line 8
 4.
 (pdftex.def)             Requested size: 418.82375pt x 148.91359pt.
- [35 <./figures/h4_discover.png>] [36 <./figures/calibration_progress.png>]) (s
+ [35] [36 <./figures/h4_discover.png> <./figures/calibration_progress.png>]) (s
 ections/p7_beyond.tex
 Underfull \hbox (badness 2245) in paragraph at lines 11--11
 []\T1/cmr/m/n/10 Audits reach ev-ery re-gion of
@@ -1435,13 +1435,13 @@ Package rerunfilecheck Info: File `paper_outline.out' has not changed.
 (rerunfilecheck)             Checksum: 6F54EF8C098EB66487B7F5BCF1588C08;6058.
  ) 
 Here is how much of TeX's memory you used:
- 35477 strings out of 467441
- 823341 string characters out of 5407591
- 1360604 words of memory out of 5000000
- 63906 multiletter control sequences out of 15000+600000
+ 35480 strings out of 467441
+ 823374 string characters out of 5407591
+ 1360622 words of memory out of 5000000
+ 63909 multiletter control sequences out of 15000+600000
  654148 words of font info for 102 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 92i,13n,94p,2471b,986s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 92i,13n,94p,2817b,986s stack positions out of 10000i,1000n,20000p,200000b,200000s
  <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ectt
 1095.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi60
 0\ecbi1440.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec
@@ -1490,9 +1490,9 @@ ograms/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy9.pfb><C:/Users/porti/AppData/
 Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/msam10.pfb><C:/Users/
 porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.
 pfb>
-Output written on paper_outline.pdf (45 pages, 2051895 bytes).
+Output written on paper_outline.pdf (45 pages, 2052515 bytes).
 PDF statistics:
- 2071 PDF objects out of 2073 (max. 8388607)
+ 2072 PDF objects out of 2073 (max. 8388607)
  271 named destinations out of 1000 (max. 500000)
  314 words of extra memory for PDF output out of 10000 (max. 10000000)
 

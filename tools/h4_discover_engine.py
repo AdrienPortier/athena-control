@@ -35,9 +35,9 @@ STAR = {"nupos": {"industry.speed_civ": 1.25, "industry.speed_mil": 1.15, "indus
         "nu0": {"industry.speed_civ": 1.25, "industry.speed_mil": 1.15},
         # H4b (ajouté après H4) : le même secret, assez fort pour dépasser le bruit une fois retiré ce que font les deux vitesses
         "nupos3": {"industry.speed_civ": 1.25, "industry.speed_mil": 1.15, "industry.efficiency_gain": 3.0}}
-H = 0.2
+H = float(sys.argv[sys.argv.index("--h") + 1]) if "--h" in sys.argv else 0.2
 GAME_SEEDS = (2, 3, 4)
-SIM_SEED = 1
+SIM_SEEDS = tuple(int(x) for x in sys.argv[sys.argv.index("--sim-seeds") + 1].split(",")) if "--sim-seeds" in sys.argv else (1,)
 
 
 def analyse(Y, V, J0, Sens, names):
@@ -45,7 +45,7 @@ def analyse(Y, V, J0, Sens, names):
     N = len(Y)
     ia = [names.index(k) for k in ACTIVE]
     cand = [i for i in range(len(names)) if i not in ia]
-    sig2 = float(np.mean(V)) / len(GAME_SEEDS) + float(np.mean(V))          # bruit de l'audit (3 graines) + graine unique du simulateur
+    sig2 = float(np.mean(V)) / len(GAME_SEEDS) + float(np.mean(V)) / len(SIM_SEEDS)   # bruit de l'audit + celui du simulateur (moyenne de ses graines)
     A = Sens[:, ia]
     Q, _ = np.linalg.qr(A)
     r0 = Y - J0
@@ -86,6 +86,10 @@ def main():
     out = os.path.join("output", "h4")
     os.makedirs(out, exist_ok=True)
     names = list(P.WIRED)
+    if "--live" in sys.argv:          # H4c : seulement les entrées qui ont un effet avant l'horizon (mesuré par H4, 32 audits)
+        R32 = json.load(open(os.path.join(out, "result_n32.json"), encoding="utf-8"))
+        S32 = np.array(R32["sens"])
+        names = [k for i, k in enumerate(R32["names"]) if np.abs(S32[:, i]).max() > 1e-12]
     rng = np.random.default_rng(4040)
     pols = [SS.sample_pi0(rng) for _ in range(n)]
     strat = [S.strategy_from_slots(p) for p in pols]
@@ -93,11 +97,12 @@ def main():
     with Progress("h4_discover", "H4 découverte d'une dimension sur le moteur") as prog, Pool(12) as pool:
         G = Games(pool, end, os.path.join(out, "cache.json"), prog)
         prog.stage_name = "simulateur"
-        jobs = [(s, SIM_SEED, None) for s in strat] + [(s, SIM_SEED, {k: 1.0 + H}) for k in names for s in strat]
+        jobs = [(s, g, None) for s in strat for g in SIM_SEEDS] + [(s, g, {k: 1.0 + H}) for k in names for s in strat for g in SIM_SEEDS]
         flat = np.array(G.run(jobs))
-        J0 = flat[:n]
-        Sens = ((flat[n:].reshape(len(names), n) - J0) / H).T
-        res = dict(n=n, end=end, names=names, J0=J0.tolist(), sens=Sens.tolist(), cases={})
+        m_ = len(SIM_SEEDS)
+        J0 = flat[:n * m_].reshape(n, m_).mean(1)
+        Sens = ((flat[n * m_:].reshape(len(names), n, m_).mean(2) - J0) / H).T
+        res = dict(n=n, end=end, h=H, sim_seeds=list(SIM_SEEDS), names=names, J0=J0.tolist(), sens=Sens.tolist(), cases={})
         cases = sys.argv[sys.argv.index("--cases") + 1].split(",") if "--cases" in sys.argv else ["nupos", "nu0"]
         for case, star in ((c, STAR[c]) for c in cases):
             prog.stage_name = "jeu " + case
