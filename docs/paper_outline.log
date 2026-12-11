@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  11 DEC 2026 01:08
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  11 DEC 2026 01:16
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1285,31 +1285,31 @@ Package mdframed Info: mdframed detected package amsthm
  changed the theorem header of amsthm
 (mdframed)              on input line 154.
 ) (sections/p6_experiments.tex [22]
-<figures/ref_rate.png, id=664, 785.03287pt x 298.11375pt>
+<figures/ref_rate.png, id=667, 785.03287pt x 298.11375pt>
 File: figures/ref_rate.png Graphic file (type png)
 <use figures/ref_rate.png>
 Package pdftex.def Info: figures/ref_rate.png  used on input line 13.
 (pdftex.def)             Requested size: 455.24411pt x 172.88335pt.
  [23 <./figures/ref_rate.png>]
-<figures/ref_error.png, id=675, 1112.05463pt x 313.01944pt>
+<figures/ref_error.png, id=679, 1112.05463pt x 313.01944pt>
 File: figures/ref_error.png Graphic file (type png)
 <use figures/ref_error.png>
 Package pdftex.def Info: figures/ref_error.png  used on input line 25.
 (pdftex.def)             Requested size: 455.24411pt x 128.14297pt.
  [24 <./figures/ref_error.png>]
-<figures/ref_extension.png, id=691, 1003.64963pt x 275.98106pt>
+<figures/ref_extension.png, id=694, 1003.64963pt x 275.98106pt>
 File: figures/ref_extension.png Graphic file (type png)
 <use figures/ref_extension.png>
 Package pdftex.def Info: figures/ref_extension.png  used on input line 46.
 (pdftex.def)             Requested size: 455.24411pt x 125.18414pt.
  [25 <./figures/ref_extension.png>]
-<figures/ref_strategy.png, id=703, 785.48456pt x 276.88443pt>
+<figures/ref_strategy.png, id=706, 785.48456pt x 276.88443pt>
 File: figures/ref_strategy.png Graphic file (type png)
 <use figures/ref_strategy.png>
 Package pdftex.def Info: figures/ref_strategy.png  used on input line 57.
 (pdftex.def)             Requested size: 455.24411pt x 160.47478pt.
  [26 <./figures/ref_strategy.png>]
-<figures/calibration_progress.png, id=720, 975.645pt x 346.896pt>
+<figures/calibration_progress.png, id=723, 975.645pt x 346.896pt>
 File: figures/calibration_progress.png Graphic file (type png)
 <use figures/calibration_progress.png>
 Package pdftex.def Info: figures/calibration_progress.png  used on input line 7
@@ -1430,7 +1430,7 @@ ams/MiKTeX/fonts/type1/public/amsfonts/symbols/msam10.pfb><C:/Users/porti/AppDa
 ta/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
 Output written on paper_outline.pdf (35 pages, 1707647 bytes).
 PDF statistics:
- 1726 PDF objects out of 1728 (max. 8388607)
+ 1729 PDF objects out of 2073 (max. 8388607)
  216 named destinations out of 1000 (max. 500000)
  309 words of extra memory for PDF output out of 10000 (max. 10000000)
 

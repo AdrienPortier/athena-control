@@ -19,7 +19,7 @@ Le papier s'améliore par retouches successives sur une base qui reste potable �
 ## Règles d'écriture
 1. **Aucune notion avant son introduction.** Chaque définition est précédée d'une phrase « pourquoi ». Le corps n'utilise aucune définition placée en annexe : l'annexe ne contient que des exemples, l'implémentation, l'historique et des outils que les énoncés n'utilisent pas.
 2. **Les sections théoriques s'ouvrent sur le bloc `opening`** : Why / Where it comes from (l'article d'origine, ce qu'il a fait et comment) / What is done here / What to expect.
-3. **Les expériences** utilisent `\exper{titre}{exp:label}`, puis quatre paragraphes : *Question* (avec le résultat testé, s'il y en a un), *Setting*, *Expectation* (écrite à la main **avant** de lire le résultat ; si elle a été écrite après coup, on met `$^\dagger$`), *Result* (le résultat, puis ce qu'il dit, et si l'attente était juste). Chaque nouvelle expérience a sa ligne dans `tab:explist`.
+3. **Les expériences** utilisent `\exper{titre}{exp:label}`, puis quatre paragraphes : *Question* (avec le résultat testé, s'il y en a un), *Setting*, *Prediction* (ce que la théorie prédit, écrit si possible **avant** le run ; pas de dague : une seule phrase du protocole dit quelles prédictions ont été écrites après coup), *Result* (le résultat, puis ce qu'il dit, et si la prédiction était juste). Chaque nouvelle expérience a sa ligne dans `tab:explist`.
 4. **Chaque figure** redéfinit ses quantités dans sa légende et montre une référence : 0, le bruit d'un audit, ou une borne.
 5. **Vocabulaire imposé.**
    - On dit *gap to the optimum*, noté $G^\star$, mesuré contre le vrai optimum. Jamais « regret », et jamais $\Delta^\star$ (car $\Delta$ désigne déjà $J_{\mathrm H}-J_{\mathrm A}$).

@@ -86,7 +86,7 @@ for i, m in enumerate(exps):
     nxt = [tex.find(BS + x, m.end()) for x in ('subsection', 'section')]
     end = exps[i + 1].start() if i + 1 < len(exps) else min(x for x in nxt if x > 0)
     block = tex[m.end():end]
-    for part in (r'\emph{Question.}', r'\emph{Setting.}', r'\emph{Expectation', r'\emph{Result'):
+    for part in (r'\emph{Question.}', r'\emph{Setting.}', r'\emph{Prediction.}', r'\emph{Result'):
         if part not in block:
             errors.append('experiment %s lacks %s' % (m.group(2), part))
     if tab and r'\ref{%s}' % m.group(2) not in tab:
