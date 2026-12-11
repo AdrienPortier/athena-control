@@ -134,6 +134,8 @@ Ajoutées sur la question de l'auteur (12/12). Elles forment un groupe distinct,
 - [ ] **Arbre à fonction de valeur apprise**, à la manière d'AlphaZero : une régression (boosting d'arbres, scikit-learn) apprise sur les parties d'Athena prédit le score final depuis l'état à mi-partie, à la place de la fin par défaut.
 - [ ] **Optimisation bayésienne** (TPE ou processus gaussien) pour les petits budgets.
 
+**Stratégies flexibles (remarque de l'auteur, 13/12)** : sur le moteur répliqué, l'espace comparé n'est pas un plan figé. Il contient les règles de réaction déjà présentes (conscription sur seuil, production en boucle fermée, assaut sur seuil) et l'opérateur *raffiner dans le temps* : u ∈ [0,1]^42 par phase (4 phases → 168 coordonnées, ce qui donne à l'arbre son sens). Le papier dit à chaque fois quel vecteur, de quelle taille, et si l'on étend la dimension ou le domaine (section « The vectors, their sizes, and what grows », tab:vectors).
+
 #### H2c. Comparaison et choix
 - [ ] Comparaison de toutes les méthodes (H2a + H2b) sur le moteur répliqué : budgets croissants, 20 graines, moteur par défaut et calibré ; G* contre l'optimum connu de la copie cachée. Prédiction écrite avant.
 - [ ] Choisir la méthode par défaut. La section « Choosing a search method » et la ligne 3 de la Procédure « double loop » disent laquelle, avec le résultat qui la justifie.

@@ -12,36 +12,37 @@
 \contentsline {section}{\numberline {8}Two families of parameters}{11}{section.8}%
 \contentsline {subsection}{\numberline {8.1}Constants of the engine}{11}{subsection.8.1}%
 \contentsline {subsection}{\numberline {8.2}Choices of the strategy}{13}{subsection.8.2}%
-\contentsline {part}{IV\hspace {1em}How strategies are searched in Athena}{14}{part.4}%
-\contentsline {section}{\numberline {9}The principle: propose, then evaluate on fresh seeds}{14}{section.9}%
-\contentsline {section}{\numberline {10}The multi-fidelity funnel}{14}{section.10}%
-\contentsline {section}{\numberline {11}The rollout-scored tree}{14}{section.11}%
-\contentsline {section}{\numberline {12}Three methods borrowed from machine learning}{16}{section.12}%
-\contentsline {section}{\numberline {13}Choosing a search method}{17}{section.13}%
-\contentsline {part}{V\hspace {1em}How Athena is corrected and what is guaranteed}{17}{part.5}%
-\contentsline {section}{\numberline {14}The double loop}{20}{section.14}%
-\contentsline {subsection}{\numberline {14.1}How the constants of the next iteration are computed}{22}{subsection.14.1}%
-\contentsline {section}{\numberline {15}Convergence of the calibrated simulator and near-optimality}{22}{section.15}%
-\contentsline {section}{\numberline {16}When to stop}{24}{section.16}%
-\contentsline {section}{\numberline {17}Growth of both spaces}{25}{section.17}%
-\contentsline {subsection}{\numberline {17.1}The engine: when a dimension is missing}{25}{subsection.17.1}%
-\contentsline {subsection}{\numberline {17.2}Discovering a dimension}{27}{subsection.17.2}%
-\contentsline {subsection}{\numberline {17.3}A special case: a constant already written}{30}{subsection.17.3}%
-\contentsline {subsection}{\numberline {17.4}The strategy: discovering choices}{30}{subsection.17.4}%
-\contentsline {subsection}{\numberline {17.5}Original and exploiting strategies}{31}{subsection.17.5}%
-\contentsline {section}{\numberline {18}Opposing players}{32}{section.18}%
-\contentsline {section}{\numberline {19}Implementation}{34}{section.19}%
-\contentsline {part}{VI\hspace {1em}Experiments}{35}{part.6}%
-\contentsline {section}{\numberline {20}Experiments on the reference game}{35}{section.20}%
-\contentsline {subsection}{\numberline {20.1}Experiment~1: Convergence and its floor}{35}{subsection.20.1}%
-\contentsline {subsection}{\numberline {20.2}Experiment~2: Analysis of the error}{35}{subsection.20.2}%
-\contentsline {subsection}{\numberline {20.3}Experiment~3: The certificate}{36}{subsection.20.3}%
-\contentsline {subsection}{\numberline {20.4}Experiment~4: Growing the engine space: discovering dimensions}{37}{subsection.20.4}%
-\contentsline {subsection}{\numberline {20.5}Experiment~5: Growing the strategy space}{38}{subsection.20.5}%
-\contentsline {section}{\numberline {21}\emph {Hearts of Iron IV}: where the replication stands}{40}{section.21}%
-\contentsline {part}{VII\hspace {1em}Beyond this game}{41}{part.7}%
-\contentsline {section}{\numberline {22}What is established}{43}{section.22}%
-\contentsline {section}{\numberline {23}What transfers to other games}{44}{section.23}%
-\contentsline {section}{\numberline {24}Directions}{44}{section.24}%
-\contentsline {section}{\numberline {A}Proofs}{45}{appendix.A}%
-\contentsline {section}{\numberline {B}The reference game}{47}{appendix.B}%
+\contentsline {subsection}{\numberline {8.3}The vectors, their sizes, and what grows}{14}{subsection.8.3}%
+\contentsline {part}{IV\hspace {1em}How strategies are searched in Athena}{15}{part.4}%
+\contentsline {section}{\numberline {9}The principle: propose, then evaluate on fresh seeds}{15}{section.9}%
+\contentsline {section}{\numberline {10}The multi-fidelity funnel}{15}{section.10}%
+\contentsline {section}{\numberline {11}The rollout-scored tree}{15}{section.11}%
+\contentsline {section}{\numberline {12}Three methods borrowed from machine learning}{17}{section.12}%
+\contentsline {section}{\numberline {13}Choosing a search method}{18}{section.13}%
+\contentsline {part}{V\hspace {1em}How Athena is corrected and what is guaranteed}{18}{part.5}%
+\contentsline {section}{\numberline {14}The double loop}{21}{section.14}%
+\contentsline {subsection}{\numberline {14.1}How the constants of the next iteration are computed}{23}{subsection.14.1}%
+\contentsline {section}{\numberline {15}Convergence of the calibrated simulator and near-optimality}{23}{section.15}%
+\contentsline {section}{\numberline {16}When to stop}{25}{section.16}%
+\contentsline {section}{\numberline {17}Growth of both spaces}{26}{section.17}%
+\contentsline {subsection}{\numberline {17.1}The engine: when a dimension is missing}{26}{subsection.17.1}%
+\contentsline {subsection}{\numberline {17.2}Discovering a dimension}{28}{subsection.17.2}%
+\contentsline {subsection}{\numberline {17.3}A special case: a constant already written}{31}{subsection.17.3}%
+\contentsline {subsection}{\numberline {17.4}The strategy: discovering choices}{31}{subsection.17.4}%
+\contentsline {subsection}{\numberline {17.5}Original and exploiting strategies}{32}{subsection.17.5}%
+\contentsline {section}{\numberline {18}Opposing players}{33}{section.18}%
+\contentsline {section}{\numberline {19}Implementation}{35}{section.19}%
+\contentsline {part}{VI\hspace {1em}Experiments}{36}{part.6}%
+\contentsline {section}{\numberline {20}Experiments on the reference game}{36}{section.20}%
+\contentsline {subsection}{\numberline {20.1}Experiment~1: Convergence and its floor}{36}{subsection.20.1}%
+\contentsline {subsection}{\numberline {20.2}Experiment~2: Analysis of the error}{36}{subsection.20.2}%
+\contentsline {subsection}{\numberline {20.3}Experiment~3: The certificate}{37}{subsection.20.3}%
+\contentsline {subsection}{\numberline {20.4}Experiment~4: Growing the engine space: discovering dimensions}{38}{subsection.20.4}%
+\contentsline {subsection}{\numberline {20.5}Experiment~5: Growing the strategy space}{39}{subsection.20.5}%
+\contentsline {section}{\numberline {21}\emph {Hearts of Iron IV}: where the replication stands}{41}{section.21}%
+\contentsline {part}{VII\hspace {1em}Beyond this game}{42}{part.7}%
+\contentsline {section}{\numberline {22}What is established}{44}{section.22}%
+\contentsline {section}{\numberline {23}What transfers to other games}{45}{section.23}%
+\contentsline {section}{\numberline {24}Directions}{45}{section.24}%
+\contentsline {section}{\numberline {A}Proofs}{46}{appendix.A}%
+\contentsline {section}{\numberline {B}The reference game}{48}{appendix.B}%
