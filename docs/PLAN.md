@@ -142,6 +142,7 @@ Ajoutées sur la question de l'auteur (12/12). Elles forment un groupe distinct,
 
 #### H2c. Comparaison et choix
 - [x] Comparaison sur Forge (`tools/search_compare.py` + `tools/search_refined.py`, prédictions écrites avant) : 9 méthodes + étalon, budgets 3·10³–3·10⁶, 20 graines, Athena par défaut et calibré ; 50 min + 2 min. Exp. 1 du papier (`exp:search`, fig. `search_compare.png`, échelles log). Résultat : l'arbre gagne au budget de HOI (0,10 contre 0,14–0,23), l'optimisation bayésienne au grand budget (0,053) ; aucune méthode sous 0,05 (étalon 0,022) ; valeur apprise inutile (erreur 0,07–0,10) ; raffinements : gain faible. Prédiction fausse sauf sur G*.
+- [~] Banc du moteur répliqué codé (`tools/h2_bench.py` : copie cachée à 6 facteurs secrets, entonnoir local, CMA-ES, optimisation bayésienne, arbre à 4 phases avec états sauvés ; lancement vérifié). Nuit du 13/12 : arbre puis optimisation bayésienne, 96 campagnes, graine 0. Échelle (graines, méthodes) à décider par l'auteur.
 - [ ] Comparaison de toutes les méthodes (H2a + H2b) sur le moteur répliqué : budgets croissants, 20 graines, moteur par défaut et calibré ; G* contre l'optimum connu de la copie cachée. Prédiction écrite avant.
 - [x] Méthode par défaut : l'arbre aux budgets du vrai jeu (quelques centaines de campagnes), l'optimisation bayésienne si le budget est cent fois plus grand ; le mélange pour un jeu non comparé. Écrit en « Choosing a search method » et ligne 3 de la double boucle. Le papier dit maintenant que les expériences de la boucle sur Forge cherchent avec l'étalon.
 
