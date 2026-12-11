@@ -1,5 +1,16 @@
 # Nuit du 11 au 12/12/2026 : journal des choix
 
+## Résumé pour le réveil
+1. **Papier (lot G, fini, poussé)** : expérience 4 en découverte (moteur 6 → 9,5 constantes puis arrêt dans 70 % des runs, G* 0,311 → 0,117 ; bonus de mélange 13/20, délai 10, adaptation 8, raids 0 ; prédiction juste sur la forme, fausse sur le détail) ; relecture complète (introduction, partie VII, une notion utilisée avant d'être définie) ; bibliographie vérifiée ; expériences numérotées 19.3 au lieu de 19.0.3. 45 pages.
+2. **Expérience HOI sur le moteur (sans lancer le jeu)** : H4, découverte d'une dimension sur le vrai moteur (jeu planté avec une constante secrète hors de l'ensemble actif). Le score de Rao classe la constante manquante **1re sur 18** dans tous les cas ; mais le moteur ne doit pas grandir, parce que 65 à 90 % de son effet est imité par les vitesses d'usine. Avec des sensibilités précises, le score donne aussi un **faux positif dans le contrôle**, venu de ma linéarisation en ψ = 1 au lieu du point ajusté ; le test hors échantillon a refusé partout. Ajouté au papier (section HOI, Fig. 12). **H4d** (score au point ajusté) finit vers 10h10.
+3. **Bug trouvé** : `legacy.supply_attrition_scale` et `legacy.industry_speed_scale` ne sont lus nulle part dans le moteur (deux des « six constantes actives » du papier). Non corrigé.
+
+## À décider ensemble
+- les fusions d'énoncés proposées plus bas (25 → ~20 résultats, sans perte) ;
+- le sort des deux constantes mortes (supprimer, ou brancher l'attrition) ;
+- la suite de H4 selon le résultat de H4d ; une expérience « exploit planté » pour la Prop. « No region is ignored forever » ;
+- lancer HOI4 ou non (je ne l'ai pas fait : la règle posée après le plantage du 8/12 exige ton accord explicite).
+
 L'auteur dort. Je suis le lot G de `PLAN.md`. Chaque choix fait sans lui est noté ici, avec sa raison, pour qu'il puisse le défaire le matin.
 
 ## Choix
