@@ -20,18 +20,20 @@ Demandes du 11/12/2026 : structure en parties de la version du 9/12, avec table 
 | Partie | Fichier | Sections |
 |---|---|---|
 | — | `sections/s1_intro.tex` | introduction, tableau des garanties, travaux liés, plan |
-| I | `sections/p1_problem.tex` | cadre ; banc de référence (cas fil rouge) ; objectif de l'Allemagne |
-| II | `sections/p2_tools.tex` | outils statistiques ; alignement simulateur–jeu (résultat A) ; niveaux de validation ; existence |
-| III | `sections/p3_adjusted.tex` | deux familles de paramètres : constantes du moteur, choix de la stratégie |
-| IV | `sections/p4_search.tex` | principe ; entonnoir ; arbre évalué par déroulés ; choix de la méthode |
+| I | `sections/p1_problem.tex` | cadre ; le jeu test **Forge** (cas fil rouge, macro `\Forge`) |
+| II | `sections/p2_tools.tex` | outils statistiques ; alignement simulateur–jeu (résultat A) ; existence |
+| III | `sections/p3_adjusted.tex` | deux familles de paramètres : constantes du moteur, choix de la stratégie ; ce qui grandit (la dimension, jamais le domaine) |
+| IV | `sections/p4_search.tex` | principe ; entonnoir ; arbre évalué par déroulés ; trois méthodes de l'apprentissage automatique ; choix de la méthode |
 | V | `sections/p5_loop.tex` | double boucle (+ calcul de ψ) ; convergence (B) ; arrêt ; croissance des deux espaces (C) ; adversaires ; implémentation |
-| VI | `sections/p6_experiments.tex` | 5 expériences sur le banc ; HOI4 : où en est la réplication |
+| VI | `sections/p6_experiments.tex` | 5 expériences sur Forge ; **une seule section pour tout ce qui est propre à HOI4** (moteur, objectif de l'Allemagne, niveaux de validation, stratégies, constantes et coût, ce qui a tourné, ce qui reste) |
 | VII | `sections/p7_beyond.tex` | ce qui est établi ; autres jeux ; directions |
 | A–B | `sections/s11_appendix.tex`, `sections/refgame.tex` | A : toutes les preuves, dans l'ordre des énoncés ; B : banc de référence. Sous chaque résultat du corps, une ligne « Proof: Appendix A, p. N » générée par `tools/paper_links.py` |
 
 Le banc unique est le **banc de référence** (`hoi/control_game.py`) : assez riche pour que les résultats ne soient pas triviaux, et rapide. Chaîne : `tools/control_check.py` (6 tests d'acceptation), `tools/control_loop.py` (3 variantes × 20 runs), `tools/control_strategy.py` (chaîne Π0 ⊂ … ⊂ Π3 et un leurre, 20 tests par extension), `tools/control_figures.py` (4 figures), puis `tools/paper_numbers.py`.
 
 ## Règles propres à la version courte
+- Tout ce qui est propre à *Hearts of Iron IV* va dans la section HOI4 de la Partie VI (demande de l'auteur, 13/12/2026) ; les Parties I à V restent générales et ne citent HOI4 que pour motiver ou renvoyer.
+- Le jeu de référence s'appelle **Forge** (macro `\Forge`), demande de l'auteur du 13/12/2026.
 - Un seul banc d'essai, présenté en cinq lignes dans le corps, en détail en annexe. Pas de second banc.
 - Au plus cinq figures dans la section des expériences. Chaque figure dit ce qu'elle montre dans son titre.
 - Aucune expérience qui ne serve pas A, B ou C (le certificat sert A et B, la croissance des stratégies sert C).

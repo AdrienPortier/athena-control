@@ -58,21 +58,5 @@ Assume that one game of $\theta$ scores $\JH(\theta)+\sigma\varepsilon$ with $\v
 \noindent The bound follows from the probit model of paired comparisons \citep{david1988}. Scores clipped to $[0,1]$ break the Gaussian form near the bounds; on an earlier small game, it held in every run and was about $2.5$ times larger than the certificate from scores.
 
 
-\section{Validation levels}\label{sec:valid}
-A constant cannot repair a missing rule, so Athena is checked against the game level by level, before any calibration (Table~\ref{tab:levels}); a gap smaller than the noise of the game is not a defect, and a larger one sends the work back to the code, never to a constant. Level~$0$ was measured on 8 December 2026: of $42$ counters of the seven major powers at the first day of 1936, six differ by more than $1\%$ (for instance $32$ civilian factories for Britain against $30$ in the game), all from the initial state, which is to be repaired in the code. Level~$0$ is therefore not passed yet.
-\begin{table}[htbp]\centering\small
-\begin{tabular}{@{}L{0.8cm}L{3.5cm}L{5.2cm}L{4.4cm}@{}}
-\toprule
-Level & Scope & Test & Acceptance\\\midrule
-0 & state on 1 Jan.\ 1936 & seven major powers, discrete counters & relative gap $<1\%$ on each\\
-1 & peace, 1936--1939 & same strategies: factories, stocks, research & gap $<5\%$; research dates $\pm3$ days\\
-2 & isolated combat and logistics & Poland 1939, air war over the Channel, submarines, occupation & duration $\pm20\%$; losses $\pm25$--$30\%$\\
-3 & full historical game, 1936--1943 & several real campaigns against many seeds of Athena & real campaigns inside Athena's $[P_{10},P_{90}]$ envelope\\
-4 & transfer of strategies & contrasting strategies replayed to 1939--1940 & Spearman $\rho\ge0.80$\\\bottomrule
-\end{tabular}
-\caption{Validation levels of Athena against the game, read from the game's plain-text saves and a monthly log. The thresholds were fixed once, before any comparison: counters are discrete, so $1\%$ is a few units; flows depend on rounding rules of the game, hence $5\%$; combat is random, hence $\pm20$--$30\%$; the envelope asks a real campaign to look like a typical draw of Athena; and $\rho\ge0.80$ asks Athena to order contrasting strategies as the game does, as Theorem~\ref{thm:rank} requires.}\label{tab:levels}
-\end{table}
-
-
 \section{Existence and non-uniqueness}\label{sec:exist}
 If $\Pi$ is finite, a best strategy exists. If $\Pi$ is a compact subset of $\mathbb R^p$ times a finite set of discrete choices and $J$ is upper semicontinuous in the continuous part, the maximum is attained (Weierstrass on each discrete choice, then the best of finitely many). A best strategy is not unique in general: choices that change no outcome (the order of two commuting decisions) give strategies of equal value, and the engine contains thresholds, so $J$ is neither concave nor continuous. For this reason the statements concern the $\varepsilon$-good set rather than a single strategy.
