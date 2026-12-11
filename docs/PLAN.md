@@ -117,6 +117,10 @@ Consignes de l'auteur du 12/12, toutes prises en compte ici :
 ### H1. Style (fait)
 - [x] Partie I, introduction.
 - [x] Parties II à VII, annexes, jeu de référence : les 30 `\paragraph{}` remplacés par des phrases de transition, une soixantaine de tics réécrits (résumé compris) ; les résultats à mi-1937 sont présentés comme horizon court.
+- [x] Mise en page : plus de sauts de page forcés ni de demi-pages blanches, procédures dans leur cadre, schémas alignés (points sur les courbes).
+- [x] Croissance du moteur : deux cas distincts, *libérer une constante écrite* (cas particulier) et *découvrir une dimension* (la méthode), tab:twocases.
+- [x] Section 6.3 « What grows: the dimension, never the domain » ; stratégies flexibles (règles de réaction) ; tableau des tailles retiré (13/12).
+- [x] Tout ce qui est propre à HOI4 regroupé dans sa section de la Partie VI (objectif, niveaux de validation, stratégies, constantes, coût) ; le jeu de référence s'appelle **Forge** (13/12).
 - [x] `paper_check` refuse `\paragraph{` et les tics « this/which is why », « the price of/is », « at no cost », « in other words », « two lessons », « X is what Y ».
 
 ### H2. Méthodes de recherche : toutes comparées sur le moteur répliqué
@@ -130,17 +134,18 @@ Banc de la comparaison (consigne du 12/12) : **le moteur de jeu répliqué**, c'
 
 #### H2b. Méthodes inspirées de l'apprentissage automatique (à part, nouvelles)
 Ajoutées sur la question de l'auteur (12/12). Elles forment un groupe distinct, dans le code (`tools/search_ml.py`), dans les figures (couleur à part) et dans le papier (une sous-section à part de la Partie IV).
-- [ ] **CMA-ES** sur les choix continus, les combinaisons discrètes traitées en bandit par demi-réductions successives (successive halving). Référence des boîtes noires bruitées en dimension 10–100.
-- [ ] **Arbre à fonction de valeur apprise**, à la manière d'AlphaZero : une régression (boosting d'arbres, scikit-learn) apprise sur les parties d'Athena prédit le score final depuis l'état à mi-partie, à la place de la fin par défaut.
-- [ ] **Optimisation bayésienne** (TPE ou processus gaussien) pour les petits budgets.
+- [~] **CMA-ES** (code écrit, `tools/search_ml.py`, essai à une graine) sur les choix continus, les combinaisons discrètes traitées en bandit par demi-réductions successives (successive halving). Référence des boîtes noires bruitées en dimension 10–100.
+- [~] **Arbre à fonction de valeur apprise** (code écrit, essai à une graine), à la manière d'AlphaZero : une régression (boosting d'arbres, scikit-learn) apprise sur les parties d'Athena prédit le score final depuis l'état à mi-partie, à la place de la fin par défaut.
+- [~] **Optimisation bayésienne** (processus gaussien + amélioration espérée ; code écrit, essai à une graine) pour les petits budgets.
 
-**Stratégies flexibles (remarque de l'auteur, 13/12)** : sur le moteur répliqué, l'espace comparé n'est pas un plan figé. Il contient les règles de réaction déjà présentes (conscription sur seuil, production en boucle fermée, assaut sur seuil) et l'opérateur *raffiner dans le temps* : u ∈ [0,1]^42 par phase (4 phases → 168 coordonnées, ce qui donne à l'arbre son sens). Le papier dit à chaque fois quel vecteur, de quelle taille, et si l'on étend la dimension ou le domaine (section « The vectors, their sizes, and what grows », tab:vectors).
+**Stratégies flexibles (remarque de l'auteur, 13/12)** : sur le moteur répliqué, l'espace comparé n'est pas un plan figé. Il contient les règles de réaction déjà présentes (conscription sur seuil, production en boucle fermée, assaut sur seuil) et l'opérateur *raffiner dans le temps* : u ∈ [0,1]^42 par phase (4 phases → 168 coordonnées, ce qui donne à l'arbre son sens). Le papier dit à chaque fois quel vecteur, de quelle taille, et si l'on étend la dimension ou le domaine (section 6.3 du papier, « What grows: the dimension, never the domain »). Les stratégies tirées au hasard capitulent presque toutes (3 sur 3 premières campagnes de la mesure, z = 0) : les méthodes partent d'un voisinage de la stratégie historique (Π₀), pas d'un tirage uniforme.
 
 #### H2c. Comparaison et choix
+- [ ] Comparaison sur Forge d'abord (`tools/search_compare.py`, prédiction écrite) : 7 méthodes + oracle, 6 budgets, 20 graines, Athena par défaut et calibré ; ~1 h sur 12 cœurs. Sert à valider le code des méthodes avant le moteur répliqué.
 - [ ] Comparaison de toutes les méthodes (H2a + H2b) sur le moteur répliqué : budgets croissants, 20 graines, moteur par défaut et calibré ; G* contre l'optimum connu de la copie cachée. Prédiction écrite avant.
 - [ ] Choisir la méthode par défaut. La section « Choosing a search method » et la ligne 3 de la Procédure « double loop » disent laquelle, avec le résultat qui la justifie.
 
-### H3. Partie VI refaite en comparaisons de méthodes (jeu de référence)
+### H3. Partie VI refaite en comparaisons de méthodes (Forge)
 Chaque expérience compare les variantes qu'offre le papier, à budget de jeux égal, et finit par « sur HOI, on utilise X ».
 - [ ] VI.1 Recherche dans Athena : entonnoir, arbre, mélange, à plat ; l'oracle comme étalon (H2).
 - [ ] VI.2 La boucle complète avec la recherche retenue, contre la boucle avec l'oracle : convergence et plancher. Reprend l'ancienne exp. 1.
@@ -164,7 +169,7 @@ Chaque expérience compare les variantes qu'offre le papier, à budget de jeux �
   - déclencheur de la découverte (R ou score) ;
   - exploit planté dans la copie cachée (une combinaison de choix rare qui paie beaucoup), et quelle méthode le trouve le plus vite.
 - [ ] Mesurer la durée d'une campagne 1936 → 1945 dans HOI4, HOI4 seul, la nuit. `-start_speed=4` est déjà la vitesse maximale (l'échelle commence à 0 ; c'est la « vitesse 5 » du joueur). Mesures actuelles, souvent sous charge : ~9 min par année de jeu (83 mois en 60 min), soit ~1 h 20 pour 1936 → 1945 ; fixe le nombre d'audits par nuit et le « about an hour » du papier.
-- [ ] Mesurer la durée d'une campagne 1936 → 1945 dans Athena avec le moteur actuel, seul sur la machine (les 25 min viennent de runs anciens, 6 en parallèle).
+- [~] Mesurer la durée d'une campagne 1936 → 1946 dans Athena avec le moteur actuel (`tools/h2_timing.py`, 12 en parallèle, en cours) : premières campagnes 16–20 min, finies par une capitulation en 1941–42.
 **Règle d'horizon (12/12)** : une partie arrêtée en 1937–1939 ne teste rien, puisque la guerre, qui fait l'essentiel du score, n'a pas commencé. Audits, bruit et calibration se font sur des **campagnes complètes, 1936 → fin** (1945 ou la date de l'objectif). Les parties courtes ne servent qu'à vérifier un lancement. Les résultats passés à horizon court (audits jusqu'à mi-1937 de H4d, niveau 0 à 1936) sont présentés comme tels dans le papier, sans conclusion sur la guerre.
 - [ ] Mesurer le bruit d'une partie σ_H dans le vrai jeu sur des campagnes complètes : stratégie fixée, graines différentes, HOI4 seul, la nuit. Le nombre de parties par nuit dépend de la durée mesurée (ligne suivante), de l'ordre de 5 à 6 par nuit de 8 h. Il faut σ_H pour l'alarme et les certificats.
 - [ ] Niveau 0 : réparer l'état initial (6 compteurs sur 42 au-dessus de 1 %).
