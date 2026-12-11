@@ -96,6 +96,70 @@ Demande du 11/12/2026 : le moteur part de n variables de base ; trouver une expl
 - [x] Figures : chaque légende définit ses quantités et montre une référence (règle 4).
 - [x] PLAN.md nettoyé (lot C périmé marqué comme remplacé par E), `paper_check` complet, commit, push, PDF.
 
+## H. Viser HOI : comparer les méthodes, écrire comme un article, brancher le jeu (12/12/2026)
+Consignes de l'auteur du 12/12, toutes prises en compte ici :
+- les expériences sur le jeu de référence et sur la copie cachée du moteur servent à **comparer les méthodes du papier qui tourneront sur HOI** ; le jeu de banc n'est pas un but, l'oracle n'est qu'un étalon ;
+- la double boucle **nomme la méthode** utilisée à chaque étape ;
+- procédures en encadrés de pseudo-code ;
+- **aucun style « IA »** (intertitres en ligne, tics) ; aucune notion avant sa définition ; outils classiques cités par un manuel ;
+- des runs longs sont permis (hors test de lancement du jeu) ;
+- HOI4 se lance **sans rien d'apparent** (bureau Windows caché).
+
+### H0. Déjà fait le 12/12
+- [x] Constantes mortes : registre 19 entrées, 6 actives, test « toute entrée est lue ».
+- [x] Fusions d'énoncés (thm:both, cor:finite, prop:pen).
+- [x] Citations par manuels (43 → 39 références).
+- [x] Alarme définie avant usage.
+- [x] Procédures en pseudo-code.
+- [x] Lancement silencieux de HOI4 : bureau caché, sans `-debug`, test réussi (aucune fenêtre, télémétrie complète).
+- [x] Première comparaison des recherches (`tools/control_search.py`) : entonnoir, arbre, mélange et recherche à plat plafonnent à 0,08 de l'optimum d'Athena, contre 0,01 pour l'oracle. La recherche limite le résultat.
+
+### H1. Style (en cours)
+- [x] Partie I, introduction.
+- [ ] Parties II à VII, annexes, jeu de référence : supprimer les 30 `\paragraph{}` restants et les tics (règle 7 ter).
+- [ ] `paper_check` : refuser `\paragraph{` et `\emph{Mot.}` en début de ligne.
+
+### H2. Méthodes de recherche pour HOI (jeu de référence, runs longs permis)
+- [ ] Ajouter un raffinement local à budget égal :
+  - entropie croisée itérée dans l'entonnoir ;
+  - raffinement du chemin retenu dans l'arbre (enfants tirés dans une région de confiance autour du parent, comme le dit la définition) ;
+  - mélange avec duel final.
+- [ ] Relancer la comparaison (budgets de 10⁴ à 3·10⁶ périodes, 20 graines, Athena par défaut et calibré). Prédiction écrite avant.
+- [ ] Choisir la méthode par défaut. La section « Choosing a search method » et la ligne 3 de la Procédure « double loop » disent laquelle, avec le résultat qui la justifie.
+
+### H3. Partie VI refaite en comparaisons de méthodes (jeu de référence)
+Chaque expérience compare les variantes qu'offre le papier, à budget de jeux égal, et finit par « sur HOI, on utilise X ».
+- [ ] VI.1 Recherche dans Athena : entonnoir, arbre, mélange, à plat ; l'oracle comme étalon (H2).
+- [ ] VI.2 La boucle complète avec la recherche retenue, contre la boucle avec l'oracle : convergence et plancher. Reprend l'ancienne exp. 1.
+- [ ] VI.3 Critères de calibration : pire cas, moindres carrés pénalisés, par rang ; G* et erreur selon les jeux joués.
+- [ ] VI.4 Bornes et certificats : simulation contre rang, Hoeffding contre sous-gaussien ; lequel sert de règle d'arrêt. Fusion des anciennes exp. 2 et 3.
+- [ ] VI.5 Croissance du moteur :
+  - candidats fixés (Procédure enggrowth) contre grammaire (Procédure discover) ;
+  - déclenchement par R contre par le plus grand score. Reprend l'exp. 4 et la piste de H4d.
+- [ ] VI.6 Exploit caché dans la boîte noire : **quelle méthode le trouve le plus vite ?** (souhait de l'auteur). Méthodes comparées :
+  - les méthodes de recherche (entonnoir, arbre, mélange) ;
+  - les règles d'audit (valeur + distance, uniformes, mélange) ;
+  - avec et sans le mécanisme dans Athena.
+
+  Mesures : itération et nombre de jeux avant le premier audit dans l'exploit, puis avant que la stratégie choisie y soit ; comparaison à la borne de la Prop. reach. Le code de l'exploit est déjà dans `hoi/control_game.py` (`EXPLOIT`). Remplace le run « exploit » arrêté, qui cherchait avec l'oracle.
+- [ ] VI.7 Croissance de la stratégie : classement par Γ_A contre ordre fixe, avec et sans ε. Reprend l'exp. 5.
+
+### H4. Côté HOI
+- [ ] Sur la copie cachée du vrai moteur (H2/H4), refaire les comparaisons qui coûtent cher en vrai :
+  - recherche (entonnoir, arbre, mélange) au coût d'une campagne de 100 s ;
+  - critères de calibration ;
+  - déclencheur de la découverte (R ou score) ;
+  - exploit planté dans la copie cachée (une combinaison de choix rare qui paie beaucoup), et quelle méthode le trouve le plus vite.
+- [ ] Mesurer le bruit d'une partie σ_H dans le vrai jeu : 20 lancements silencieux, jeu fixé, fin 1937 puis 1939. Il faut σ_H pour l'alarme et les certificats.
+- [ ] Niveau 0 : réparer l'état initial (6 compteurs sur 42 au-dessus de 1 %).
+- [ ] `tools/hoi_loop.py` : la double boucle sur HOI avec les méthodes retenues, audits par `run_hoi4_telemetry` (bureau caché, garde-fous). Essai à sec contre la copie cachée, puis une première itération réelle.
+- [ ] Test de rejeu en guerre instable sous charge (un des quatre rejeux diverge, au hasard) : trouver l'état global en cause.
+
+### H5. Papier
+- [ ] Table des matières avant/après montrée à l'auteur, puis la Partie VI réécrite selon H3, et les Parties IV et V selon H2 et H4.
+- [ ] Section HOI : ce qui a été comparé sur la copie cachée, σ_H mesuré, première itération réelle.
+- [ ] Partie VII : table de ce qui est établi, mise à jour.
+
 ## Mis de côté
 - J (banc complet) : finalement retenu comme banc unique du papier (voir C).
 - K, L et M : abandonnés avec la version longue.

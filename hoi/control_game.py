@@ -75,14 +75,37 @@ VALID = np.array([c for c in itertools.product(range(4), repeat=3) if _valid(*c)
 
 _DBG = {}
 
+# --- exploit planté (expérience « exploit », tools/control_exploit.py) -------------------------------------------------------
+# Une région étroite E de l'espace des stratégies où le jeu paie bien plus que ses règles ne le laissent attendre : la combinaison
+# discrète `c` jouée avec une règle de réaction poussée à l'extrême (u[16] >= u16). Le score moyen d'une partie y gagne `delta`
+# (en logit), avec une rampe de largeur `width` sur u[16]. Avec athena=True, Athena a le mécanisme (même bonus) ; sinon il lui manque.
+# None : aucun exploit (le jeu de référence du papier).
+EXPLOIT = None
+
+
+def in_exploit(U, C):
+    """Appartenance à E (seuil franc) : (P,) booléens ; tout faux sans exploit."""
+    U = np.atleast_2d(U); C = np.atleast_2d(C)
+    if not EXPLOIT:
+        return np.zeros(len(U), bool)
+    return (C == np.asarray(EXPLOIT['c'])).all(1) & (U[:, 16] >= EXPLOIT['u16'])
+
+
+def _exploit_bonus(U, C):
+    e = EXPLOIT
+    ramp = 1.0 / (1.0 + np.exp(-(U[:, 16] - e['u16']) / e.get('width', 0.03)))
+    return (e['delta'] * (C == np.asarray(e['c'])).all(1) * ramp)[:, None]
+
 
 def _stick(u0, u1):
     return u0, (1 - u0) * u1, (1 - u0) * (1 - u1)
 
 
-def _sim(U, C, typ, eta, game=True, psi=PSI0, ext=None):
+def _sim(U, C, typ, eta, game=True, psi=PSI0, ext=None, horizon=T):
     """U (P,19), C (P,3), typ et eta de forme diffusable vers (P,S). Renvoie (m, s) de forme (P,S).
-    ext (Athena seulement) : extensions de la grammaire, {nom: valeur}, chacune neutre à 0 (voir GRAMMAR)."""
+    ext (Athena seulement) : extensions de la grammaire, {nom: valeur}, chacune neutre à 0 (voir GRAMMAR).
+    horizon < T : partie arrêtée après `horizon` périodes et notée à cette date (passes courtes de l'entonnoir) ; les règles de fin
+    (unités en route, sursaut final) ne s'appliquent qu'à T."""
     ext = {} if (game or not ext) else ext
     U = np.atleast_2d(np.asarray(U, float)); C = np.atleast_2d(np.asarray(C, int))
     P = U.shape[0]
@@ -106,7 +129,7 @@ def _sim(U, C, typ, eta, game=True, psi=PSI0, ext=None):
     arrA = np.zeros((T + 3,) + shp); arrB = np.zeros((T + 3,) + shp)
     w = np.zeros(shp); g_obs = np.zeros(shp)
     shock = np.exp(eta) if game else 1.0
-    for t in range(T):
+    for t in range(horizon):
         i, a, b = i_pl[:, t:t + 1], a_pl[:, t:t + 1], b_pl[:, t:t + 1]
         if ext:
             Ot0 = OSC * O0[typ] * np.exp(R_O[typ] * t) * oscale
@@ -152,13 +175,14 @@ def _sim(U, C, typ, eta, game=True, psi=PSI0, ext=None):
             g_obs = np.log((A + B + LAM * K) / O3)
             w = 1.0 / (1.0 + np.exp(-(tau - g_obs) / 0.15))
             _DBG['g'] = g_obs
+    H = horizon
     if game:
-        A = A + arrA[T] + PEND * arrA[T + 1]; B = B + arrB[T] + PEND * arrB[T + 1]
+        A = A + arrA[H] + PEND * arrA[H + 1]; B = B + arrB[H] + PEND * arrB[H + 1]
     elif ext:
-        A = A + arrA[T] + 0.5 * arrA[T + 1]; B = B + arrB[T] + 0.5 * arrB[T + 1]
-    surge = 0.2 * (c3 == 1)
+        A = A + arrA[H] + 0.5 * arrA[H + 1]; B = B + arrB[H] + 0.5 * arrB[H + 1]
+    surge = 0.2 * (c3 == 1) * (H == T)
     A = A + surge * np.where(A >= B, A, 0.0); B = B + surge * np.where(B > A, B, 0.0)
-    OT = OSC * O0[typ] * np.exp(R_O[typ] * T) * oscale
+    OT = OSC * O0[typ] * np.exp(R_O[typ] * H) * oscale
     qx = QX[typ] * np.ones(shp)
     if game:
         adapt = ADAPT[typ] * (c3 != 2)
@@ -168,9 +192,11 @@ def _sim(U, C, typ, eta, game=True, psi=PSI0, ext=None):
     E = A * ((1 + cross) * qx + (1 - cross) * (1 - qx)) + B * ((1 - cross) * qx + (1 + cross) * (1 - qx))
     E = E * (1 + syn * 2 * np.sqrt(A * B) / (A + B + 1e-9))
     if ext:
-        E = E * _factor(ext, 'eff', _features(T, A, B, K, OT))
+        E = E * _factor(ext, 'eff', _features(min(H, T - 1), A, B, K, OT))
     E = E + LAM * K
     m = kappa * (np.log(np.maximum(E, 0.0) + 1e-6) - np.log(OT))
+    if EXPLOIT and (game or EXPLOIT.get('athena')):
+        m = m + _exploit_bonus(U, C)
     s = SD_EPS * (1 + 0.5 * np.abs(A - B) / (A + B + 1e-9))
     return m, s
 
@@ -228,6 +254,15 @@ def ja(U, C, psi=PSI0, ext=None):
     """J_A(θ;ψ) : Athena déterministe, espérance sur les seuls types d'adversaire : (P,). ext : extensions (GRAMMAR)."""
     m, _ = _sim(U, C, np.arange(3)[None, :], 0.0, game=False, psi=np.asarray(psi, float), ext=ext)
     return _sig(m) @ P_TYPE
+
+
+def ja_play(U, C, n, rng, psi=PSI0, horizon=T):
+    """n parties d'Athena par politique, notées à `horizon` : le seul hasard d'Athena est le type d'adversaire, tiré à chaque partie
+    (comme le moteur de HOI tire ses graines). Sert aux méthodes de recherche de la partie IV (entonnoir, arbre) : (P,n)."""
+    U = np.atleast_2d(U); P = U.shape[0]
+    typ = rng.choice(3, size=(P, n), p=P_TYPE)
+    m, _ = _sim(U, C, typ, 0.0, game=False, psi=np.asarray(psi, float), horizon=horizon)
+    return _sig(m)
 
 
 def play(U, C, n, rng):

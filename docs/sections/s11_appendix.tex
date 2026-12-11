@@ -3,7 +3,7 @@
 The proofs follow the order of the statements in the text.
 
 \begin{proof}[Proof of Proposition~\ref{prop:union}]\pflabel{prop:union}
-Hoeffding's inequality \citep{hoeffding1963} gives $\Pj[|\hat J-J|\ge t]\le2e^{-2nt^2}\le\gamma/K$ for each; a union bound over the $K$ strategies gives $\gamma$.
+Hoeffding's inequality \citep{boucheron2013} gives $\Pj[|\hat J-J|\ge t]\le2e^{-2nt^2}\le\gamma/K$ for each; a union bound over the $K$ strategies gives $\gamma$.
 \end{proof}
 
 \begin{proof}[Proof of Proposition~\ref{prop:select}]\pflabel{prop:select}
@@ -15,16 +15,13 @@ For each $j$, $\max_iX_i\ge X_j$ pointwise; take expectations, then the maximum 
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:sim}]\pflabel{thm:sim}
-For any $\theta\in\mathcal C$, $\JH(\hat\theta)\ge\JA(\hat\theta;\psi)-\delta\ge\JA(\theta;\psi)-\delta\ge\JH(\theta)-2\delta$.
-\end{proof}
-
-\begin{proof}[Proof of Theorem~\ref{thm:both}]\pflabel{thm:both}
-Proposition~\ref{prop:select} applied to the estimates of Athena gives $\JA(\hat\theta)\ge\max_{\mathcal C}\JA-2t$. For every $\theta\in\mathcal C$, $\JH(\hat\theta)\ge\JA(\hat\theta)-\delta\ge\JA(\theta)-2t-\delta\ge\JH(\theta)-2\delta-2t$.
+(i) For any $\theta\in\mathcal C$, $\JH(\hat\theta)\ge\JA(\hat\theta;\psi)-\delta\ge\JA(\theta;\psi)-\delta\ge\JH(\theta)-2\delta$.
+(ii) Proposition~\ref{prop:select} applied to the estimates of Athena gives $\JA(\hat\theta)\ge\max_{\mathcal C}\JA-2t$. For every $\theta\in\mathcal C$, $\JH(\hat\theta)\ge\JA(\hat\theta)-\delta\ge\JA(\theta)-2t-\delta\ge\JH(\theta)-2\delta-2t$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:rank}]\pflabel{thm:rank}
-\emph{Bound.} Take $g$ nondecreasing with error $\varepsilon$ on $\mathcal C$. For any $\theta\in\mathcal C$, $\JA(\hat\theta)\ge\JA(\theta)$ gives $g(\JA(\hat\theta))\ge g(\JA(\theta))$, hence $\JH(\hat\theta)\ge g(\JA(\hat\theta))-\varepsilon\ge g(\JA(\theta))-\varepsilon\ge\JH(\theta)-2\varepsilon$. Taking $g(x)=x$ gives $\delta_{\mathrm{rank}}\le\delta$.
-\emph{Closed form.} ($\ge$) If $g$ is nondecreasing with error $\varepsilon$ and $\JA(a)\le\JA(b)$, then $\JH(a)\le g(\JA(a))+\varepsilon\le g(\JA(b))+\varepsilon\le\JH(b)+2\varepsilon$. ($\le$) Let $\varepsilon^\star$ be the right-hand side, $u(x)=\max_{\JA(a)\le x}\JH(a)$ and $l(x)=\min_{\JA(b)\ge x}\JH(b)$, both nondecreasing. For $c\in\mathcal C$, $l(\JA(c))\le\JH(c)\le u(\JA(c))$ and $u-l\le2\varepsilon^\star$ at the points of $\mathcal C$, so $g=(u+l)/2$ is nondecreasing with error at most $\varepsilon^\star$.
+We first prove the bound. Take $g$ nondecreasing with error $\varepsilon$ on $\mathcal C$. For any $\theta\in\mathcal C$, $\JA(\hat\theta)\ge\JA(\theta)$ gives $g(\JA(\hat\theta))\ge g(\JA(\theta))$, hence $\JH(\hat\theta)\ge g(\JA(\hat\theta))-\varepsilon\ge g(\JA(\theta))-\varepsilon\ge\JH(\theta)-2\varepsilon$. Taking $g(x)=x$ gives $\delta_{\mathrm{rank}}\le\delta$.
+We then prove the closed form. ($\ge$) If $g$ is nondecreasing with error $\varepsilon$ and $\JA(a)\le\JA(b)$, then $\JH(a)\le g(\JA(a))+\varepsilon\le g(\JA(b))+\varepsilon\le\JH(b)+2\varepsilon$. ($\le$) Let $\varepsilon^\star$ be the right-hand side, $u(x)=\max_{\JA(a)\le x}\JH(a)$ and $l(x)=\min_{\JA(b)\ge x}\JH(b)$, both nondecreasing. For $c\in\mathcal C$, $l(\JA(c))\le\JH(c)\le u(\JA(c))$ and $u-l\le2\varepsilon^\star$ at the points of $\mathcal C$, so $g=(u+l)/2$ is nondecreasing with error at most $\varepsilon^\star$.
 \end{proof}
 
 \begin{proof}[Proof of Proposition~\ref{prop:certfinite}]\pflabel{prop:certfinite}
@@ -35,8 +32,8 @@ On the event of Hoeffding's union bound, an inversion $\JH(a)-\JH(b)$ with $\JA(
 A duel is won by $a$ with probability $p_{ab}=\Phi\bigl((\JH(a)-\JH(b))/(\sqrt2\sigma)\bigr)$, so $\JH(a)-\JH(b)=\sqrt2\sigma\Phi^{-1}(p_{ab})$, increasing in $p_{ab}$. Hoeffding's inequality and a union bound over the $K(K-1)$ ordered pairs give $p_{ab}\le\hat p_{ab}+t_{\mathrm d}$ for all pairs with probability at least $1-\gamma$; apply it to the best strategy of $\mathcal C$ against $\hat\theta$.
 \end{proof}
 
-\begin{proof}[Proof of Propositions~\ref{prop:ident} and~\ref{prop:pen}]\pflabel{prop:ident}\pflabel{prop:pen}
-With $r$ affine, the least-squares loss is a quadratic of Hessian $2H$: strictly convex, hence with a unique minimizer, if $H\succ0$. If $Hv=0$ with $v\ne0$, then $\|Sv\|^2=v^\top Hv=0$, so $r(\psi+sv)=r(\psi)$ for all $s$. The penalty $\lambda\|\log\psi\|^2$ has Hessian $2\lambda I$ at $\psi=\mathbf1$ and is smooth, so near $\mathbf1$ the penalized Hessian is close to $2(H+\lambda I)\succ0$.
+\begin{proof}[Proof of Proposition~\ref{prop:ident}]\pflabel{prop:ident}
+(i) With $r$ affine, the least-squares loss is a quadratic of Hessian $2H$: strictly convex, hence with a unique minimizer, if $H\succ0$. If $Hv=0$ with $v\ne0$, then $\|Sv\|^2=v^\top Hv=0$, so $r(\psi+sv)=r(\psi)$ for all $s$. (ii) The penalty $\lambda\|\log\psi\|^2$ has Hessian $2\lambda I$ at $\psi=\mathbf1$ and is smooth, so near $\mathbf1$ the penalized Hessian is close to $2(H+\lambda I)\succ0$.
 \end{proof}
 
 \begin{proof}[Proof of Propositions~\ref{prop:funnel} and~\ref{prop:rtree}]\pflabel{prop:funnel}\pflabel{prop:rtree}
@@ -53,10 +50,6 @@ Theorem~\ref{thm:sim} on the whole space with this $\delta_k$ gives $G^\star(\ha
 
 \begin{proof}[Proof of Proposition~\ref{prop:fit}]\pflabel{prop:fit}
 On the event of (H4), $|\JH(a)-\JA(a;\hat\psi)|\le\rho_k(\hat\psi)+t_k$ for every audited $a$; for any $\theta$ take an audit within $h_k$ and add $L_\Delta(\hat\psi)h_k$: this is the first bound, call it $\delta'$. For the second, for any $\theta^\star$, $\JH(\theta^\star)\le\JA(\theta^\star;\hat\psi)+\delta'\le\JA(\hat\theta_k;\hat\psi)+\varepsilon_k+\delta'$, and since $\hat\theta_k$ is audited, $\JA(\hat\theta_k;\hat\psi)\le\hat J_{\mathrm H}(\hat\theta_k)+\rho_k(\hat\psi)\le\JH(\hat\theta_k)+t_k+\rho_k(\hat\psi)$.
-\end{proof}
-
-\begin{proof}[Proof of Corollary~\ref{cor:finite}]\pflabel{cor:finite}
-Theorem~\ref{thm:conv} at iteration $k$ fails with probability at most $\gamma/(k(k+1))$, and $\sum_{k\ge1}\gamma/(k(k+1))=\gamma$; a union bound over $k$ gives the simultaneous statement, with $2\delta_k$ written out.
 \end{proof}
 
 \begin{proof}[Proof of Proposition~\ref{prop:rate}]\pflabel{prop:rate}
@@ -76,7 +69,7 @@ Every constant vector allowed by $\mathcal J$ is allowed by $\mathcal J'$, with 
 \end{proof}
 
 \begin{proof}[Proof of Proposition~\ref{prop:score}]\pflabel{prop:score}
-Write the linearized fit as a regression of the residual vector $r$ on the columns of $S$, the sensitivities of the free constants (the penalty, small, is neglected). At the current fit $r$ is orthogonal to the columns of $S$. Adding the column $s_g$ is, by the Frisch--Waugh--Lovell theorem \citep{lovell1963}, the same as regressing $r$ on $s_g^\perp$ alone: the coefficient is $r\cdot s_g^\perp/\|s_g^\perp\|^2$ and the sum of squares falls by $(r\cdot s_g^\perp)^2/\|s_g^\perp\|^2=\hat\sigma^2T_g$. If Athena reproduces the game up to a Gaussian noise $\epsilon$ of variance $\sigma^2$ per audit, then $r=(I-P_S)\epsilon$ and $r\cdot s_g^\perp=\epsilon\cdot s_g^\perp$ is normal with variance $\sigma^2\|s_g^\perp\|^2$; with $\hat\sigma=\sigma$, $T_g$ is the square of a standard normal.
+Write the linearized fit as a regression of the residual vector $r$ on the columns of $S$, the sensitivities of the free constants (the penalty, small, is neglected). At the current fit $r$ is orthogonal to the columns of $S$. Adding the column $s_g$ is, by the Frisch--Waugh--Lovell theorem \citep{davidson2004}, the same as regressing $r$ on $s_g^\perp$ alone: the coefficient is $r\cdot s_g^\perp/\|s_g^\perp\|^2$ and the sum of squares falls by $(r\cdot s_g^\perp)^2/\|s_g^\perp\|^2=\hat\sigma^2T_g$. If Athena reproduces the game up to a Gaussian noise $\epsilon$ of variance $\sigma^2$ per audit, then $r=(I-P_S)\epsilon$ and $r\cdot s_g^\perp=\epsilon\cdot s_g^\perp$ is normal with variance $\sigma^2\|s_g^\perp\|^2$; with $\hat\sigma=\sigma$, $T_g$ is the square of a standard normal.
 \end{proof}
 
 \begin{proof}[Proof of Proposition~\ref{prop:dimconv}]\pflabel{prop:dimconv}

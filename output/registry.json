@@ -1,0 +1,280 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "id": "legacy.land_casualty_scale",
+   "module": "combat",
+   "kind": "legacy",
+   "source": "hoi.calibration:land_casualty_scale",
+   "description": "pertes terrestres",
+   "nominal": 1.0,
+   "factor_bounds": [
+    0.5,
+    4.0
+   ],
+   "prior_sigma": 0.12,
+   "active": true
+  },
+  {
+   "id": "legacy.pocket_loss_scale",
+   "module": "war",
+   "kind": "legacy",
+   "source": "hoi.calibration:pocket_loss_scale",
+   "description": "pertes des poches",
+   "nominal": 1.0,
+   "factor_bounds": [
+    0.5,
+    2.5
+   ],
+   "prior_sigma": 0.1,
+   "active": true
+  },
+  {
+   "id": "legacy.air_loss_scale",
+   "module": "air",
+   "kind": "legacy",
+   "source": "hoi.calibration:air_loss_scale",
+   "description": "pertes aériennes",
+   "nominal": 1.0,
+   "factor_bounds": [
+    0.5,
+    2.0
+   ],
+   "prior_sigma": 0.15,
+   "active": true
+  },
+  {
+   "id": "legacy.sub_raid_scale",
+   "module": "navy",
+   "kind": "legacy",
+   "source": "hoi.calibration:sub_raid_scale",
+   "description": "raids de sous-marins",
+   "nominal": 1.0,
+   "factor_bounds": [
+    0.4,
+    2.5
+   ],
+   "prior_sigma": 0.15,
+   "active": true
+  },
+  {
+   "id": "combat.org_damage",
+   "module": "combat",
+   "kind": "define",
+   "source": "NMilitary.LAND_COMBAT_ORG_DAMAGE_MODIFIER",
+   "description": "dégâts d'organisation par touche",
+   "nominal": 0.053,
+   "factor_bounds": [
+    0.5,
+    2.0
+   ],
+   "prior_sigma": 0.2,
+   "active": false
+  },
+  {
+   "id": "combat.str_damage",
+   "module": "combat",
+   "kind": "define",
+   "source": "NMilitary.LAND_COMBAT_STR_DAMAGE_MODIFIER",
+   "description": "dégâts de force par touche",
+   "nominal": 0.06,
+   "factor_bounds": [
+    0.5,
+    2.0
+   ],
+   "prior_sigma": 0.2,
+   "active": false
+  },
+  {
+   "id": "combat.reinforce_chance",
+   "module": "combat",
+   "kind": "define",
+   "source": "NMilitary.REINFORCE_CHANCE",
+   "description": "chance horaire d'entrée des réserves",
+   "nominal": 0.02,
+   "factor_bounds": [
+    0.5,
+    3.0
+   ],
+   "prior_sigma": 0.3,
+   "active": false
+  },
+  {
+   "id": "combat.retreat_org",
+   "module": "combat",
+   "kind": "constant",
+   "source": "hoi.combat:RETREAT_ORG",
+   "description": "seuil d'organisation de retrait (ASSUMED)",
+   "nominal": 0.05,
+   "factor_bounds": [
+    0.5,
+    2.0
+   ],
+   "prior_sigma": 0.25,
+   "active": false
+  },
+  {
+   "id": "supply.base_mult",
+   "module": "supply",
+   "kind": "define",
+   "source": "NSupply.SUPPLY_BASE_MULT",
+   "description": "ravitaillement local de base",
+   "nominal": 0.2,
+   "factor_bounds": [
+    0.5,
+    2.0
+   ],
+   "prior_sigma": 0.2,
+   "active": false
+  },
+  {
+   "id": "supply.infra_to_supply",
+   "module": "supply",
+   "kind": "define",
+   "source": "NSupply.INFRA_TO_SUPPLY",
+   "description": "ravitaillement par niveau d'infrastructure",
+   "nominal": 0.3,
+   "factor_bounds": [
+    0.5,
+    2.0
+   ],
+   "prior_sigma": 0.2,
+   "active": false
+  },
+  {
+   "id": "supply.rail_flow_per_level",
+   "module": "supply",
+   "kind": "define",
+   "source": "NSupply.RAILWAY_FLOW_PER_LEVEL",
+   "description": "flux par niveau de rail",
+   "nominal": 5.0,
+   "factor_bounds": [
+    0.5,
+    2.0
+   ],
+   "prior_sigma": 0.2,
+   "active": false
+  },
+  {
+   "id": "supply.rail_base_flow",
+   "module": "supply",
+   "kind": "define",
+   "source": "NSupply.RAILWAY_BASE_FLOW",
+   "description": "flux de base des rails",
+   "nominal": 10.0,
+   "factor_bounds": [
+    0.5,
+    2.0
+   ],
+   "prior_sigma": 0.2,
+   "active": false
+  },
+  {
+   "id": "supply.river_penalty",
+   "module": "supply",
+   "kind": "define",
+   "source": "NSupply.SUPPLY_FLOW_PENALTY_CROSSING_RIVERS",
+   "description": "pénalité de flux aux rivières",
+   "nominal": 0.2,
+   "factor_bounds": [
+    0.5,
+    2.0
+   ],
+   "prior_sigma": 0.25,
+   "active": false
+  },
+  {
+   "id": "supply.out_of_supply_attrition",
+   "module": "supply",
+   "kind": "define",
+   "source": "NMilitary.OUT_OF_SUPPLY_ATTRITION",
+   "description": "attrition quotidienne hors ravitaillement",
+   "nominal": 0.2,
+   "factor_bounds": [
+    0.5,
+    2.0
+   ],
+   "prior_sigma": 0.12,
+   "active": true
+  },
+  {
+   "id": "industry.speed_civ",
+   "module": "industry",
+   "kind": "define",
+   "source": "NProduction.BASE_FACTORY_SPEED",
+   "description": "vitesse de construction d'une usine civile",
+   "nominal": 4.0,
+   "factor_bounds": [
+    0.7,
+    1.4
+   ],
+   "prior_sigma": 0.1,
+   "active": true
+  },
+  {
+   "id": "industry.speed_mil",
+   "module": "industry",
+   "kind": "define",
+   "source": "NProduction.BASE_FACTORY_SPEED_MIL",
+   "description": "vitesse de production d'une usine militaire",
+   "nominal": 3.5,
+   "factor_bounds": [
+    0.7,
+    1.4
+   ],
+   "prior_sigma": 0.1,
+   "active": false
+  },
+  {
+   "id": "industry.resource_lack_penalty",
+   "module": "industry",
+   "kind": "define",
+   "source": "NProduction.PRODUCTION_RESOURCE_LACK_PENALTY",
+   "description": "pénalité par unité de ressource manquante",
+   "nominal": -0.05,
+   "factor_bounds": [
+    0.5,
+    2.0
+   ],
+   "prior_sigma": 0.25,
+   "active": false
+  },
+  {
+   "id": "industry.efficiency_gain",
+   "module": "industry",
+   "kind": "literal",
+   "source": "hoi/industry.py:industry.efficiency_gain:0.001",
+   "description": "gain quotidien d'efficacité de ligne (ASSUMED)",
+   "nominal": 0.001,
+   "factor_bounds": [
+    0.5,
+    2.0
+   ],
+   "prior_sigma": 0.25,
+   "active": false
+  },
+  {
+   "id": "industry.model_change_keep",
+   "module": "industry",
+   "kind": "literal",
+   "source": "hoi/industry.py:industry.model_change_keep:0.7",
+   "description": "part d'efficacité gardée en changeant de modèle (ASSUMED)",
+   "nominal": 0.7,
+   "factor_bounds": [
+    0.5,
+    1.3
+   ],
+   "prior_sigma": 0.15,
+   "active": false
+  }
+ ],
+ "active": [
+  "legacy.land_casualty_scale",
+  "legacy.pocket_loss_scale",
+  "legacy.air_loss_scale",
+  "legacy.sub_raid_scale",
+  "supply.out_of_supply_attrition",
+  "industry.speed_civ"
+ ],
+ "note": "ψ_j = valeur / nominal ; ψ = 1 : moteur d'origine ; actifs = J_0, candidats = R \\ J_0"
+}

@@ -1,18 +1,19 @@
-"""Balayage de industry_speed_scale : quelle valeur rapproche Athena des usines du jeu à 1 an ? (sans lancer HOI4)"""
+"""Balayage de industry.speed_civ (ex-industry_speed_scale, jamais lu, retiré le 12/12) : quelle valeur rapproche Athena des usines du jeu à 1 an ? (sans lancer HOI4)"""
 import datetime as dt, sys
 from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0, ".")
 
 
 def one(scale):
-    from hoi import calibration
+    import types
+    from hoi import psi
     from hoi.ai import AI
     from hoi.engine import Engine
     from hoi.player import Player
     from hoi.setup import new_world
     from hoi.world import Settings
     w = new_world(Settings(seed=104729, historical=True), journal=False)
-    calibration.apply(w, {"industry_speed_scale": scale})
+    psi.apply(types.SimpleNamespace(w=w, theatre=None), {"industry.speed_civ": scale})
     ai = AI(w)
     e = Engine(w, ai, {"GER": Player(ai, {"refineries": 4, "refineries_from": "1936-03-01"})})
     e.start()

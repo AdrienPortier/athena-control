@@ -54,7 +54,11 @@
 \surroundwithmdframed[style=sidebar]{corollary}
 \surroundwithmdframed[style=sidebar]{definition}
 \surroundwithmdframed[style=sidebar]{assumption}
-\surroundwithmdframed[style=sidebar]{procedure}
+\mdfdefinestyle{codebox}{linewidth=0.6pt,linecolor=black!55,backgroundcolor=black!4,innerleftmargin=8pt,innerrightmargin=8pt,
+  innertopmargin=4pt,innerbottommargin=6pt,skipabove=0.9em,skipbelow=0.7em}
+\surroundwithmdframed[style=codebox]{procedure}
+\usepackage{algpseudocodex}
+\algrenewcommand\algorithmicrequire{\textbf{Input:}}
 \usepackage{fancyhdr}
 \pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\thepage}\fancyhead[R]{\small\nouppercase{\leftmark}}
 \renewcommand{\headrulewidth}{0.4pt}\setlength{\headheight}{14pt}

@@ -2,19 +2,25 @@
 \section{The double loop}\label{sec:method}
 The two families of parameters are adjusted by a double loop (Figure~\ref{fig:loopdiag}): an inner loop adjusts $\psi$ and $\theta$ inside the current spaces, an outer loop enlarges a space when a test shows that it is the limit. Only step~2 plays games in the black box.
 \begin{procedure}[The double loop, after \citealp{bandler2004,alexandrov1998}]\label{proc:loops}
-Start from $\hat\psi_0=\mathbf1$, a small set $\mathcal J$ of free constants and a small strategy space $\Pi_0$. At iteration $k=0,1,\dots$:
-\begin{enumerate}
-\item \emph{Search in Athena.} With the constants $\hat\psi_k$, find good strategies of the current space $\Pi_j$: a set $\mathcal C_k$ of candidates and the one Athena prefers, $\hat\theta_k$. This costs no game.
-\item \emph{Audit.} Play $\hat\theta_k$ and a few other strategies $n$ times each in the game. The others are taken among Athena's candidates and strategies drawn at random, each maximizing the sum of its value in Athena (rescaled to $[0,1]$) and of its distance to the strategies already audited, so that the audits spread out.
-\item \emph{Calibrate.} Choose $\hat\psi_{k+1}$ so that Athena reproduces all the audits made so far: least squares on the residuals, $\hat\psi_{k+1}\in\arg\min_{\psi\in\Psi_{\mathcal J}}\sum_a r_a(\psi)^2+\lambda\|\log\psi\|^2$, the small penalty keeping the constants near their defaults when the audits do not determine them.
-\item \emph{Extend, if needed} (outer loop, Section~\ref{sec:extension}).
-\begin{itemize}
-\item[(a)] \emph{Engine.} If the residuals stay above the noise of an audit at two consecutive iterations, Athena misses something: free the frozen constant that best predicts audits left out of the fit, or repair the code.
-\item[(b)] \emph{Strategy.} If the search stagnates while the engine does not, free a group of frozen choices, and keep the larger space only if a paired test in the game shows a gain.
-\end{itemize}
-\end{enumerate}
-The loop stops when the criteria of Section~\ref{sec:stop} hold; the answer is the last $\hat\theta_k$, with a certificate of its gap to the optimum.
+\begin{algorithmic}[1]
+\Require objective $\omega$; accuracy $t^\ast$, confidence $1-\gamma$, minimal gain $\varepsilon$, plateau length $r$, budget $B$; a small set $\mathcal J$ of free constants; a small strategy space $\Pi_0$
+\State $\hat\psi_0\gets\mathbf1$, $j\gets0$, $k\gets0$
+\Repeat
+  \State $(\mathcal C_k,\hat\theta_k)\gets\textsc{Search}(\Pi_j,\hat\psi_k)$ \Comment{in Athena, no game; the mix of Section~\ref{sec:choosesearch}}
+  \State play $\hat\theta_k$ and a few explorers $n$ times each in the game \Comment{the only games}
+  \State $\hat\psi_{k+1}\in\arg\min_{\psi\in\Psi_{\mathcal J}}\sum_a r_a(\psi)^2+\lambda\|\log\psi\|^2$ over all audits so far \Comment{Procedure~\ref{proc:psiupdate}}
+  \State $R_k\gets\dfrac{\frac1N\sum_a r_a(\hat\psi_{k+1})^2}{\sigma_{\mathrm H}^2/n}$ \Comment{the alarm, over the $N$ audits}
+  \If{$R_k>1+2\sqrt{2/N}$ at this and the previous iteration}
+    \State grow the engine: Procedure~\ref{proc:enggrowth} or~\ref{proc:discover}
+  \ElsIf{the search stagnates (Section~\ref{sec:stop})}
+    \State grow the strategy space: Procedure~\ref{proc:growth}, $j\gets j+1$ if accepted
+  \EndIf
+  \State $k\gets k+1$
+\Until{the stopping criteria of Section~\ref{sec:stop} hold, or the budget $B$ is spent}
+\State \Return $\hat\theta_k$ and the certificate of its gap to the optimum
+\end{algorithmic}
 \end{procedure}
+\noindent The explorers of line~4 are taken among Athena's candidates and strategies drawn at random, each maximizing the sum of its value in Athena (rescaled to $[0,1]$) and of its distance to the strategies already audited, so that the audits spread out. In line~5, $r_a(\psi)$ is the residual of audit $a$, the gap between its mean score in the game and Athena's prediction, and the small penalty keeps the constants near their defaults when the audits do not determine them. Line~6 is the \emph{alarm}: if Athena could reproduce the game, the fitted residuals would be pure noise, and their mean square divided by the squared noise of an audit, $\sigma_{\mathrm H}^2/n$, would be close to $1$, with standard deviation $\sqrt{2/N}$; Section~\ref{sec:enggrowth} uses it to grow the engine. The loop stops by the criteria of Section~\ref{sec:stop}.
 \begin{figure}[htbp]\centering
 \begin{tikzpicture}[x=1cm,y=1cm]
 \node[bx, text width=13.6cm] (fix) at (0,0) {\textbf{Fixed before any run:} the objective $\omega$ and the value $J(\theta;\omega)$; the accuracy $t^\ast$, the confidence $1-\gamma$, the minimal gain $\varepsilon$, the plateau length $r$, the budget $B$};
@@ -64,19 +70,23 @@ The loop stops when the criteria of Section~\ref{sec:stop} hold; the answer is t
 \subsection{How the constants of the next iteration are computed}\label{sec:psiupdate}
 On the reference game $\JA$ is a formula and the fit is a direct least-squares problem. On \emph{Hearts of Iron IV} each evaluation of $\JA$ is a campaign of Athena, and each step solves the criterion on a local affine model fitted on a few simulations, then checks it with true ones.
 \begin{procedure}[Computation of $\hat\psi_{k+1}$, after \citealp{alexandrov1998}]\label{proc:psiupdate}
-From the current $\hat\psi_k=x_0$, a step $h$ and a trust radius $\rho$:
-\begin{enumerate}
-\item \emph{Simulate} every audited strategy at $x_0$ and at $x_0\pm he_j$ for each active constant ($2|\mathcal J|+1$ points), with the same seeds at every point.
-\item \emph{Fit} for each audit an affine model of $\JA(a;\psi)$ on these points.
-\item \emph{Solve} the chosen criterion on the affine models inside $\|\psi-x_0\|_\infty\le\rho$: a linear program for the worst case and for the rank surrogate, a quadratic program for the penalized criterion.
-\item \emph{Verify} by re-simulating every audit at the solution: the residuals reported to the stopping tests are computed with true simulations, never with the affine model. If the true criterion did not decrease, halve $\rho$ and repeat.
-\end{enumerate}
+\begin{algorithmic}[1]
+\Require current constants $x_0=\hat\psi_k$; step $h$; trust radius $\rho$; the audits $\mathcal A_k$
+\Loop
+  \State simulate every audit at $x_0$ and at $x_0\pm he_j$, $j\in\mathcal J$, with the same seeds at every point \Comment{$2|\mathcal J|+1$ points}
+  \State fit for each audit an affine model of $\JA(a;\psi)$ on these points
+  \State $x\gets$ minimizer of the criterion on the affine models in $\|\psi-x_0\|_\infty\le\rho$ \Comment{LP: worst case, rank; QP: penalized}
+  \State re-simulate every audit at $x$ \Comment{true residuals, never the affine model}
+  \If{the true criterion decreased} \State \Return $\hat\psi_{k+1}\gets x$ \EndIf
+  \State $\rho\gets\rho/2$
+\EndLoop
+\end{algorithmic}
 \end{procedure}
 \noindent The values used are $h=0.15$ and $\rho=2h$: large enough for the change of $\JA$ to dominate the noise, small enough for the affine model to hold, and the step goes one design step beyond the points where the model was fitted, no further. The affine model saves simulations, about $|\mathcal A_k|(2|\mathcal J|+1)$ campaigns per step; it is not an assumption of the theorems, which concern the minimizer of the true residuals.
 
 
 \section{Convergence of the calibrated simulator and near-optimality}\label{sec:conv}
-\paragraph{Where the tools come from.} The alternation of search, audits and calibration is that of space mapping \citep{bandler2004} and of trust-region model management \citep{alexandrov1998}, surveyed with multifidelity optimization by \citet{peherstorfer2018}. The loss of a policy optimal in a wrong model is bounded by the simulation lemma of reinforcement learning \citep{kearns2002}, extended to Lipschitz models \citep{asadi2018,luo2019}; that only the \emph{order} of the strategies matters for a decision is the idea of ordinal optimization \citep{ho1992}. The terms of the convergence come from function approximation: a Lipschitz function observed on a set of points is known to within its constant times the covering radius of the set \citep{wendland2005}, the farthest-point rule reduces that radius \citep{gonzalez1985}, the minimax rate of Lipschitz regression is $N^{-1/(D+2)}$ \citep{stone1982}, and optimizing a Lipschitz function from noisy evaluations is the subject of Lipschitz bandits \citep{kleinberg2019}.
+\paragraph{Where the tools come from.} The alternation of search, audits and calibration is that of space mapping \citep{bandler2004} and of trust-region model management \citep{alexandrov1998}, surveyed with multifidelity optimization by \citet{peherstorfer2018}. The loss of a policy optimal in a wrong model is bounded by the simulation lemma of reinforcement learning \citep{kearns2002}, extended to Lipschitz models \citep{asadi2018,luo2019}; that only the \emph{order} of the strategies matters for a decision is the idea of ordinal optimization \citep{ho2007}. The terms of the convergence come from function approximation: a Lipschitz function observed on a set of points is known to within its constant times the covering radius of the set \citep{wendland2005}, the farthest-point rule reduces that radius \citep{gonzalez1985}, the minimax rate of Lipschitz regression is $N^{-1/(D+2)}$ \citep{tsybakov2009}, and optimizing a Lipschitz function from noisy evaluations is the subject of Lipschitz bandits \citep{kleinberg2019}.
 The loop of Procedure~\ref{proc:loops}, with fixed spaces, drives the loss down if four conditions hold.
 \begin{assumption}\label{ass:conv}
 Let $d$ be a distance on strategies, and $\mathcal A_k$ the $N_k$ strategies audited up to iteration $k$.
@@ -100,16 +110,12 @@ If moreover $\hat\theta_k$ is audited and maximizes $\JA(\cdot;\hat\psi)$ within
 \end{proposition}
 \stmtlinks{prop:fit}
 \noindent This is a certificate on the whole space: all its terms are observed except $L_\Delta h_k$, the price of the strategies that were never audited. With few audits in many dimensions this term makes the certificate correct but large, which is why Proposition~\ref{prop:certfinite}, on the audited set only, is the one used in practice.
-\begin{corollary}[Bound at every iteration at once]\label{cor:finite}
-If the accuracy of (H4) is computed at level $\gamma/(k(k+1))$ at iteration $k$, then with probability at least $1-\gamma$, for all $k\ge1$ simultaneously, $G^\star(\hat\theta_k)\le2\nu+4t_k+2(L_{\mathrm H}+L_{\mathrm A})h_k$.
-\end{corollary}
-\stmtlinks{cor:finite}
-\noindent The limit of Theorem~\ref{thm:conv} is thus not only asymptotic: the bound holds at each finite $k$, at the price of a factor $\ln(k(k+1))$ inside $t_k$. Its speed is that of $t_k$ and $h_k$ in the number of games.
-\begin{proposition}[Rate, after \citealp{stone1982,gonzalez1985}]\label{prop:rate}
+The limit of Theorem~\ref{thm:conv} is not only asymptotic. If the accuracy of (H4) is computed at level $\gamma/(k(k+1))$ at iteration $k$, Theorem~\ref{thm:conv} fails at iteration $k$ with probability at most $\gamma/(k(k+1))$, and these probabilities sum to $\gamma$; a union bound over $k$ then gives, with probability at least $1-\gamma$ and for all $k\ge1$ at once, $G^\star(\hat\theta_k)\le2\nu+4t_k+2(L_{\mathrm H}+L_{\mathrm A})h_k$. The price is a factor $\ln(k(k+1))$ inside $t_k$. Its speed is that of $t_k$ and $h_k$ in the number of games.
+\begin{proposition}[Rate, after \citealp{tsybakov2009,gonzalez1985}]\label{prop:rate}
 If strategies form a space of dimension $D$ and a budget of $B$ games is spread over $N=B^{D/(D+2)}$ audits placed by the farthest-point rule, then $\delta_k-\nu=\tilde O\bigl(B^{-1/(D+2)}\bigr)$.
 \end{proposition}
 \stmtlinks{prop:rate}
-\noindent The rate is the worst case for Lipschitz functions \citep{stone1982}; it is very slow for large $D$, because the audits must cover the whole space. When Athena has the right form and only a few constants are unknown, the constants themselves converge, at the rate of a parametric fit:
+\noindent The rate is the worst case for Lipschitz functions \citep{tsybakov2009}; it is very slow for large $D$, because the audits must cover the whole space. When Athena has the right form and only a few constants are unknown, the constants themselves converge, at the rate of a parametric fit:
 \begin{proposition}[Convergence of the constants]\label{prop:paramconv}
 Assume (H1), (H4), and that the audits identify the constants: $\max_{a\in\mathcal A_k}|\JA(a;\psi)-\JA(a;\psi')|\ge s\|\psi-\psi'\|$ for some $s>0$. If $\hat\psi_k$ minimizes $\rho_k$, then with probability at least $1-\gamma$, $\|\hat\psi_k-\psi^\star\|\le2(\nu+t_k)/s$.
 \end{proposition}
@@ -128,7 +134,7 @@ The loop stops at iteration $k$ when
 \begin{itemize}
 \item[S1] \emph{accuracy}: the margin $t_k$ of the audits is at most a target $t^\ast$;
 \item[S2] \emph{plateau}: the best audited value has not increased by more than $\varepsilon$ over the last $r$ iterations, by a paired test on common seeds, and independent restarts of the search return strategies of equal value by the same test;
-\item[S3] \emph{no alarm}: $R_k$ (Section~\ref{sec:extension}) is below its threshold, and no space was enlarged in the last $r$ iterations;
+\item[S3] \emph{no alarm}: the alarm $R_k$ of line~6 of Procedure~\ref{proc:loops} is below its threshold, and no space was enlarged in the last $r$ iterations;
 \item[S4] \emph{certificate}: $2(\hat\delta_{\mathrm{rank}}+t_k)\le g^\ast$ on the audited set (Proposition~\ref{prop:certfinite}).
 \end{itemize}
 \end{definition}
@@ -174,11 +180,23 @@ found by the search of step~1 on the new choices. Keep the best; $\theta'$ is it
 \end{figure}
 
 \subsection{The engine: freeing a constant}\label{sec:enggrowth}
-If $\nu$ is large, no calibration helps: the loop converges, but to a poor strategy. The symptom is visible on the residuals. If Athena could reproduce the game, the fitted residuals would be pure noise and their mean square, divided by the squared noise of an audit, would be close to $1$ (with standard deviation $\sqrt{2/N}$ over $N$ audits). The loop therefore computes
-\[R_k\triangleq\frac{\frac1N\sum_a r_a(\hat\psi_k)^2}{\sigma_{\mathrm H}^2/n},\]
+If $\nu$ is large, no calibration helps: the loop converges, but to a poor strategy. The symptom is visible on the residuals. If Athena could reproduce the game, the fitted residuals would be pure noise and their mean square, divided by the squared noise of an audit, would be close to $1$ (with standard deviation $\sqrt{2/N}$ over $N$ audits). The loop therefore computes, at line~6 of Procedure~\ref{proc:loops}, the alarm
+\[R_k\triangleq\frac{\frac1N\sum_a r_a(\hat\psi_{k+1})^2}{\sigma_{\mathrm H}^2/n},\]
 and declares that something is missing when $R_k>1+2\sqrt{2/N}$ at two consecutive iterations.
 \begin{procedure}[Growth of the engine space]\label{proc:enggrowth}
-On an alarm, free each frozen constant in turn. Split the audits into three parts, predict each by a fit on the two others, and keep the candidate with the smallest error on held-out audits if it beats the current model by more than two standard errors. A candidate that fails is not discarded: it is tested again at the next alarm, when there are more audits.
+\begin{algorithmic}[1]
+\Require an alarm; the frozen constants $\mathcal F$; the audits, split at random into three folds
+\State $e_0\gets$ held-out error of the current model \Comment{fit on two folds, predict the third, three times}
+\For{each $j\in\mathcal F$}
+  \State $e_j\gets$ held-out error of the model with $\mathcal J\cup\{j\}$ free
+\EndFor
+\State $j^\ast\gets\arg\min_je_j$
+\If{$e_0-e_{j^\ast}$ exceeds two standard errors}
+  \State $\mathcal J\gets\mathcal J\cup\{j^\ast\}$
+\Else
+  \State keep $j^\ast$ frozen \Comment{tested again at the next alarm, with more audits}
+\EndIf
+\end{algorithmic}
 \end{procedure}
 \noindent The held-out error is what protects against a constant that only absorbs noise:
 \begin{proposition}[Freeing constants]\label{prop:nest}
@@ -193,20 +211,32 @@ If $\mathcal J\subset\mathcal J'$, the best fit on $\mathcal J'$ is never worse 
 
 
 \subsection{Discovering a dimension}\label{sec:discover}
-The engine branch above chooses among constants someone has already written down. The harder case is the one where Athena starts from $n$ base constants and nothing else: no list of candidates, only the alarm that says something is missing. Growing from $n$ to $n+1$ then needs three things: a space of possible dimensions, a way to rank them without playing, and audits chosen to tell the best ones apart. Each comes from an old idea: generating candidate terms from a library, as in sparse identification of dynamics \citep{brunton2016}; the score test, which measures what a parameter would bring without fitting it \citep{rao1948}; and the design of experiments to discriminate between models \citep{box1967}.
+The engine branch above chooses among constants someone has already written down. The harder case is the one where Athena starts from $n$ base constants and nothing else: no list of candidates, only the alarm that says something is missing. Growing from $n$ to $n+1$ then needs three things: a space of possible dimensions, a way to rank them without playing, and audits chosen to tell the best ones apart. Each comes from an old idea: generating candidate terms from a library, as in sparse identification of dynamics \citep{brunton2016}; the score test, which measures what a parameter would bring without fitting it \citep{lehmann2005}; and the design of experiments to discriminate between models \citep{atkinson2007}.
 \begin{definition}[Grammar of neutral extensions, after \citealp{brunton2016}]\label{def:grammar}
 A \emph{grammar} $\mathcal G$ is a finite family of extensions of the white box, each adding one constant $\psi_g$ and \emph{neutral at zero}: $\JA(\theta;\psi,\psi_g=0)=\JA(\theta;\psi)$ for every $\theta$ and $\psi$. It is generated by operators applied to the sub-processes of the white box: multiply a sub-process (output, growth, wear, production of a unit, capital, final strength) by $1+\psi_g\,h(x)$, with $h$ a normalized feature of the state $x$ (time, mix, balance of the mix, pressure of the opponent, capital); delay a fraction $\psi_g$ of an output; let the opponent respond to the player's choices with weight $\psi_g$.
 \end{definition}
 \noindent Neutrality makes every extended space contain the current one, so Proposition~\ref{prop:nest} holds and the held-out test is still needed. To rank the candidates, let $r_a$ be the residual of audit $a$ at the current fit, $s_g(a)=\partial\JA(a)/\partial\psi_g$ at $\psi_g=0$, and $s_g^\perp$ its part orthogonal to the sensitivities of the constants already free. The \emph{score} of $g$ is
 \[T_g=\frac{\big(\sum_a r_a\,s_g^\perp(a)\big)^2}{\hat\sigma^2\sum_a s_g^\perp(a)^2},\]
 with $\hat\sigma^2$ the squared noise of an audit. It costs a few runs of Athena per candidate and no game.
-\begin{proposition}[What the score measures, \citealp{rao1948}]\label{prop:score}
+\begin{proposition}[What the score measures, \citealp{lehmann2005}]\label{prop:score}
 Linearize $\JA$ around the current fit. Then freeing $\psi_g$ lowers the sum of squared residuals of the fit by exactly $\hat\sigma^2T_g$. If moreover Athena reproduces the game up to noise and the noise is Gaussian, $T_g$ follows a $\chi^2_1$ law: a large score is evidence of a missing mechanism, not of noise.
 \end{proposition}
 \stmtlinks{prop:score}
 \noindent The score ranks; it does not decide, because the linearization ignores the curvature, because a distractor that stands in for a missing mechanism scores high too, and because on a stochastic engine the sensitivities are themselves estimated, with a noise the proposition does not count (Section~\ref{sec:hoi}). The audits then go where the candidates disagree:
-\begin{procedure}[Discovering a dimension, audits after \citealp{box1967}]\label{proc:discover}
-On an alarm, repeat at most $m$ times: (1) rank the extensions of $\mathcal G$ not yet active by their score $T_g$; (2) fit Athena extended by each of the $M$ best; (3) audit the strategies, among Athena's candidates and random ones, on which these fitted models and the current one disagree most; (4) apply the held-out test of Procedure~\ref{proc:enggrowth} to the best of the $M$; if it passes, add the dimension and continue, otherwise stop until the next alarm.
+\begin{procedure}[Discovering a dimension, audits after \citealp{atkinson2007}]\label{proc:discover}
+\begin{algorithmic}[1]
+\Require an alarm; the grammar $\mathcal G$; the number $M$ of finalists; at most $m$ additions per alarm
+\For{$i=1,\dots,m$}
+  \State rank the extensions of $\mathcal G$ not yet active by their score $T_g$ \Comment{no game}
+  \State fit Athena extended by each of the $M$ best
+  \State audit the strategies, among Athena's candidates and random ones, on which these models and the current one disagree most
+  \If{the best of the $M$ passes the held-out test of Procedure~\ref{proc:enggrowth}}
+    \State add it to the engine
+  \Else
+    \State \textbf{stop} until the next alarm
+  \EndIf
+\EndFor
+\end{algorithmic}
 \end{procedure}
 \begin{proposition}[Convergence in dimension]\label{prop:dimconv}
 Let $\mathcal G$ be finite, $\mathcal L_0$ the held-out error of the base engine, and suppose every accepted extension lowers the held-out error by at least $\mu>0$. Then the number of dimensions $n_k$ is non-decreasing and at most $n+\min(|\mathcal G|,\mathcal L_0/\mu)$, so it is constant after finitely many alarms. From then on, at every alarm, the extensions that the score ranks first fail the held-out test: the next iteration does not improve the engine by any dimension it tries.
@@ -221,7 +251,18 @@ The strategy space grows by the same steps, for the opposite reason. A large spa
 \[\Gamma_{\mathrm A}(g)=\max_{\theta\in\Pi_j+g}\JA(\theta;\hat\psi_k)-\JA(\hat\theta_k;\hat\psi_k)\;\ge0,\]
 computed by the search of step~1 on the new choices, at no cost in games. To first order, for a group of continuous choices, it is governed by the gradient of $\JA$ with respect to the new choices at their default, which plays the role of the score.
 \begin{procedure}[Growth of the strategy space]\label{proc:growth}
-When the search stagnates (S2) and the engine does not raise an alarm (S3): (1) rank the admissible groups of $\mathcal H_d$ not yet free by their gain in Athena $\Gamma_{\mathrm A}(g)$; (2) for the best, let $\theta'$ be Athena's best strategy in the larger space and $\theta$ the incumbent, and play both $n$ times on common seeds; (3) accept the larger space if the lower end of the one-sided interval of level $1-\alpha/m$ for $\JH(\theta')-\JH(\theta)$ exceeds a minimal gain $\varepsilon$, $m$ being the planned number of expansions; (4) otherwise record $g$ as tested without detectable gain and try the next group. When no group of $\mathcal H_d$ passes and the search still stagnates, move to $\mathcal H_{d+1}$.
+\begin{algorithmic}[1]
+\Require the search stagnates (S2) and the engine raises no alarm (S3); the grammar of choices $\mathcal H_d$; games $n$; level $\alpha$; planned number of expansions $m$; minimal gain $\varepsilon$
+\For{each admissible group $g\in\mathcal H_d$ not yet free, by decreasing gain in Athena $\Gamma_{\mathrm A}(g)$}
+  \State $\theta'\gets$ Athena's best strategy in $\Pi_j+g$; $\theta\gets$ the incumbent
+  \State play $\theta'$ and $\theta$ $n$ times each on common seeds
+  \If{the lower end of the one-sided interval of level $1-\alpha/m$ for $\JH(\theta')-\JH(\theta)$ exceeds $\varepsilon$}
+    \State \Return the larger space $\Pi_j+g$
+  \EndIf
+  \State record $g$ as tested without detectable gain
+\EndFor
+\State move to $\mathcal H_{d+1}$ if the search still stagnates
+\end{algorithmic}
 \end{procedure}
 \noindent The test is on values, not on predictions: what is asked of a group of choices is that it wins games, not that it explains them. The minimal gain $\varepsilon$ is what rejects a group that changes nothing; without it, differences of the order of rounding pass a test at level $\alpha$ as soon as the games are many (Experiment~\ref{exp:strategy}). On the reference game the four groups are tried in a fixed order rather than ranked, since there are only four.
 \begin{theorem}[Properties of growth]\label{thm:growth}

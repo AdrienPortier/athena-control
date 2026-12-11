@@ -1,0 +1,7 @@
+Launching: E:\SteamLibrary\steamapps\common\Hearts of Iron IV\hoi4.exe -hands_off -start_speed=4 -nolauncher -nosound
+[ 51.1s] game.log ATHENA lines=14, latest_date=1936-01-01
+[ 78.1s] game.log ATHENA lines=28, latest_date=1936-02-01
+Copied game.log -> output/hoi4_silent_test2.log (reached=True, lines=28, latest=1936-02-01)
+Terminated hoi4.exe cleanly.
+Restored original dlc_load.json.
+SILENT: polls=751 windows_hidden=1 game_had_foreground=0 (restored 0) sound=off

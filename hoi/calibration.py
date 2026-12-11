@@ -10,13 +10,14 @@ import json
 import os
 import random
 
+# Four multipliers, each read by the engine (calibration.get). Two former ones were never read and were removed on 2026-12-12:
+# supply attrition is now the game constant NMilitary.OUT_OF_SUPPLY_ATTRITION (hoi.psi, "supply.out_of_supply_attrition"), and
+# construction speed is NProduction.BASE/POWERED_FACTORY_SPEED ("industry.speed_civ"). tests/test_psi.py checks every entry is read.
 DEFAULT_PSI = {
     "land_casualty_scale": 1.0,    # multiplier on ground combat strength/manpower losses
     "pocket_loss_scale": 1.0,      # multiplier on encircled division surrender losses
     "air_loss_scale": 1.0,         # multiplier on air-to-air / AA aircraft losses
     "sub_raid_scale": 1.0,         # multiplier on submarine convoy raiding rate
-    "supply_attrition_scale": 1.0, # multiplier on low-supply attrition
-    "industry_speed_scale": 1.0,   # multiplier on civilian construction / production speed
 }
 
 PSI_BOUNDS = {
@@ -24,8 +25,6 @@ PSI_BOUNDS = {
     "pocket_loss_scale": (0.50, 2.50),
     "air_loss_scale": (0.50, 2.00),
     "sub_raid_scale": (0.40, 2.50),
-    "supply_attrition_scale": (0.50, 2.00),
-    "industry_speed_scale": (0.85, 1.15),
 }
 
 DEFAULT_SIGMA = {
@@ -33,8 +32,6 @@ DEFAULT_SIGMA = {
     "pocket_loss_scale": 0.10,
     "air_loss_scale": 0.15,
     "sub_raid_scale": 0.15,
-    "supply_attrition_scale": 0.12,
-    "industry_speed_scale": 0.04,
 }
 
 

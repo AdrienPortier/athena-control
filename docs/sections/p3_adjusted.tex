@@ -29,14 +29,14 @@ Two families of parameters are adjusted, of different nature: the engine constan
 \end{figure}
 
 \subsection{Constants of the engine}\label{sec:engineparams}
-Fitting the constants of a simulator to observed outputs is the calibration of computer models \citep{kennedy2001}, which also introduced an explicit discrepancy term for what no constant can reproduce, the $\nu$ of this paper; in control it is identification for control \citep{gevers2005}, in robotics the adaptation of simulator parameters so that simulated rollouts match real ones \citep{chebotar2019}, in engineering design the ``parameter extraction'' step of space mapping \citep{bandler2004}. This subsection says which criterion to fit and what the audits can identify; how the fit is computed when $\JA$ is a simulation rather than a formula is in Section~\ref{sec:psiupdate}.
+Fitting the constants of a simulator to observed outputs is the calibration of computer models \citep{kennedy2001}, which also introduced an explicit discrepancy term for what no constant can reproduce, the $\nu$ of this paper; in control it is identification for control \citep{ljung1999}, in robotics the adaptation of simulator parameters so that simulated rollouts match real ones \citep{chebotar2019}, in engineering design the ``parameter extraction'' step of space mapping \citep{bandler2004}. This subsection says which criterion to fit and what the audits can identify; how the fit is computed when $\JA$ is a simulation rather than a formula is in Section~\ref{sec:psiupdate}.
 
 \paragraph{Three criteria.}
 Calibration acts on the residuals $r_a(\psi)$ of the audits. Three criteria are possible, each tied to one of the guarantees of the paper.
 \begin{itemize}
-\item \emph{Worst case}, $\min_\psi\max_{a\in\mathcal A_k}|r_a(\psi)|$: the one of Theorem~\ref{thm:conv}, which controls the discrepancy $\delta_k$ of the guarantee.
-\item \emph{Penalized least squares}, $\min_\psi\sum_ar_a(\psi)^2+\lambda\|\log\psi\|^2$: the one of Procedure~\ref{proc:loops}. It estimates $\psi$, uses all residuals and not only the largest, and has a unique minimizer even when the constants compensate each other (Proposition~\ref{prop:pen} below). With residuals of variance $s^2$ and a Gaussian prior of spread $\sigma_\pi$ on $\log\psi$, it is the maximum a posteriori estimate for $\lambda=s^2/\sigma_\pi^2$, which fixes $\lambda$ from the registry instead of leaving it free.
-\item \emph{By rank}, $\min_\psi\delta_{\mathrm{rank}}(\mathcal A_k;\psi)$: the criterion Theorem~\ref{thm:rank} actually uses. It depends on $\psi$ only through the order of the simulated values, so it is piecewise constant; it is replaced by a convex surrogate, the gap-weighted ordering defect $\sum_{\hat J_{\mathrm H}(a)>\hat J_{\mathrm H}(b)}(\hat J_{\mathrm H}(a)-\hat J_{\mathrm H}(b))\,(\JA(b;\psi)-\JA(a;\psi))^+$, which vanishes when Athena orders every pair as the game does.
+\item The worst case, $\min_\psi\max_{a\in\mathcal A_k}|r_a(\psi)|$: the one of Theorem~\ref{thm:conv}, which controls the discrepancy $\delta_k$ of the guarantee.
+\item Penalized least squares, $\min_\psi\sum_ar_a(\psi)^2+\lambda\|\log\psi\|^2$: the one of Procedure~\ref{proc:loops}. It estimates $\psi$, uses all residuals and not only the largest, and has a unique minimizer even when the constants compensate each other (Proposition~\ref{prop:ident}\,(ii) below). With residuals of variance $s^2$ and a Gaussian prior of spread $\sigma_\pi$ on $\log\psi$, it is the maximum a posteriori estimate for $\lambda=s^2/\sigma_\pi^2$, which fixes $\lambda$ from the registry instead of leaving it free.
+\item By rank, $\min_\psi\delta_{\mathrm{rank}}(\mathcal A_k;\psi)$: the criterion Theorem~\ref{thm:rank} actually uses. It depends on $\psi$ only through the order of the simulated values, so it is piecewise constant; it is replaced by a convex surrogate, the gap-weighted ordering defect $\sum_{\hat J_{\mathrm H}(a)>\hat J_{\mathrm H}(b)}(\hat J_{\mathrm H}(a)-\hat J_{\mathrm H}(b))\,(\JA(b;\psi)-\JA(a;\psi))^+$, which vanishes when Athena orders every pair as the game does.
 \end{itemize}
 \begin{example}[When the value criterion fails and the rank criterion does not]\label{ex:rankwins}
 Take a game $\JH(x)=0.5+0.3a^\star x-0.2b^\star x^2$ with $a^\star=1$, $b^\star=1.5$ (best strategy $x=0.5$), and an Athena of the same form with constants $(a,b)$ starting at $(1,1)$ but off by a level $-0.25$ that no constant can correct. Twelve strategies are audited. The value criterion tries to cancel the residuals, which requires raising all scores by $0.25$: it pushes $a$ to its bound and $b$ to $0.74$, Athena then prefers $x=1$, and the gap to the optimum rises from $0.019$ (no calibration) to $0.075$. The rank criterion ignores the level, finds $(a,b)=(0.72,1.00)$, which orders the audits as the game does, prefers $x=0.54$, and the gap falls to $0.0005$ (Figure~\ref{fig:rankex}). With a game whose best strategy lies at the border of the domain the contrast reverses: the value criterion distorts the constants in a harmless direction and the rank criterion stops at $G^\star=0.012$. The rank criterion is not better in general; it is protected from a level error, which the value criterion is not.
@@ -47,15 +47,13 @@ Take a game $\JH(x)=0.5+0.3a^\star x-0.2b^\star x^2$ with $a^\star=1$, $b^\star=
 
 \paragraph{What the audits identify.}
 Constants can compensate each other: two different $\psi$ may reproduce all audits equally well. Let $r(\psi)\in\mathbb R^N$ stack the residuals, $S=\partial r/\partial\psi$ its sensitivity (computed by finite differences with the \emph{same seeds} at both points, so that the noise cancels) and $H=S^\top S$.
-\begin{proposition}[Identifiability, after \citealp{gevers2005}]\label{prop:ident}
-If $r$ is affine in $\psi$ and $\operatorname{rank}H=|\mathcal J|$, the least-squares fit is unique. If $\operatorname{rank}H<|\mathcal J|$, some direction $v\ne0$ leaves every residual unchanged, and the fit is not unique.
+\begin{proposition}[Identifiability and penalization, after \citealp{ljung1999}; \citealp{tikhonov1977}]\label{prop:ident}
+Let $r$ be affine in $\psi$.
+(i) If $\operatorname{rank}H=|\mathcal J|$, the least-squares fit is unique. If $\operatorname{rank}H<|\mathcal J|$, some direction $v\ne0$ leaves every residual unchanged, and the fit is not unique.
+(ii) The penalized problem has a Hessian at least $2(H+\lambda I)\succ0$ near $\psi=\mathbf1$, hence a unique minimizer, even when $H$ is singular.
 \end{proposition}
 \stmtlinks{prop:ident}
-\begin{proposition}[Penalization restores uniqueness, \citealp{tikhonov1977}]\label{prop:pen}
-In the same setting, the penalized problem has a Hessian at least $2(H+\lambda I)\succ0$ near $\psi=\mathbf1$, hence a unique minimizer, even when $H$ is singular.
-\end{proposition}
-\stmtlinks{prop:pen}
-\noindent In a nonlinear model Propositions~\ref{prop:ident} and~\ref{prop:pen} hold locally. This is why the theorems are stated on values and not on constants: Theorem~\ref{thm:conv} needs no identifiability, Proposition~\ref{prop:paramconv} does, and the penalty chooses among equivalent constants the one closest to the defaults.
+\noindent In a nonlinear model both points hold locally. This is why the theorems are stated on values and not on constants: Theorem~\ref{thm:conv} needs no identifiability, Proposition~\ref{prop:paramconv} does, and the penalty chooses among equivalent constants the one closest to the defaults.
 
 
 \subsection{Choices of the strategy}\label{sec:strategyparams}

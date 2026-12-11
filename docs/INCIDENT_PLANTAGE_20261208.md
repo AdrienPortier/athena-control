@@ -15,3 +15,5 @@
 3. `supported_version` modifié dans nos mods (annulé, peu probable).
 
 **Mesures** : verrou `output/NO_GAME_LAUNCH`, `tools/game_guard.py` (une instance, pas de relance après plantage, restauration de `dlc_load.json`), mods Athena retirés de `Documents`, modifications de lancement annulées. **Aucun nouveau lancement sans accord explicite.** Pour trancher entre les hypothèses il faudrait des lancements de test ; ils sont suspendus.
+
+**Levée (12 décembre 2026)** : l'utilisateur autorise à nouveau les lancements par les outils, à condition que le jeu s'ouvre **silencieusement**. `tools/run_hoi4_telemetry.py` coupe le son, cache chaque fenêtre du jeu dès qu'elle apparaît, rend le premier plan à la fenêtre qui l'avait, retire le mod de télémétrie de `Documents` après le run, et termine par un rapport d'une ligne (`SILENT: …`). Les garde-fous de `tools/game_guard.py` restent : une instance, 10 min entre deux lancements, pas de relance après un plantage, pas de nouvelle tentative automatique.

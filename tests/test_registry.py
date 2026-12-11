@@ -35,9 +35,9 @@ def test_nominals_are_nonzero_and_bounds_contain_identity(reg):
         assert e["prior_sigma"] > 0
 
 
-def test_active_set_is_the_six_existing_multipliers(reg):
+def test_active_set_is_the_six_constants(reg):
     from hoi import calibration as cal
-    assert set(reg["active"]) == {"legacy." + k for k in cal.DEFAULT_PSI}
+    assert set(reg["active"]) == {"legacy." + k for k in cal.DEFAULT_PSI} | br.ACTIVE_DEFINES
     assert len(reg["active"]) == 6
 
 

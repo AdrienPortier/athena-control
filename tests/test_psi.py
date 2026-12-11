@@ -84,3 +84,28 @@ def test_factory_speed_psi_scales_both_rates(world):
         assert base == pytest.approx(5.0) and powered == pytest.approx(world.c.defines["NProduction"]["POWERED_FACTORY_SPEED"] * 1.25)
     finally:
         psi.apply(eng(world), None)
+
+
+def test_every_registry_entry_is_read_by_the_engine():
+    """Constat H4 (12/12/2026) : deux multiplicateurs du registre n'étaient lus nulle part, d'où un ψ sans effet. Chaque entrée branchée
+    doit avoir une lecture dans le code du moteur : un define par son nom, un littéral par psi.literal, un multiplicateur par calibration.get."""
+    import glob
+    import re
+    src = "\n".join(open(p, encoding="utf-8").read() for p in glob.glob(os.path.join(ROOT, "hoi", "*.py"))
+                    if os.path.basename(p) not in ("psi.py", "calibration.py"))
+    for k, (block, names, _) in psi.DEFINES.items():
+        for name in ((names,) if isinstance(names, str) else names):
+            assert re.search(r"[\"']" + name + r"[\"']", src), f"{k} : {block}.{name} n'est lu nulle part"
+    for k in psi.LITERALS:
+        assert re.search(r"literal\([^)]*[\"']" + re.escape(k) + r"[\"']", src), f"{k} : jamais lu par psi.literal"
+    for k in calibration.DEFAULT_PSI:
+        assert re.search(r"calibration\.get\([^)]*[\"']" + k + r"[\"']", src), f"legacy.{k} : jamais lu par calibration.get"
+    assert "RETREAT_ORG" in src
+
+
+def test_out_of_supply_attrition_scales_the_define_read_by_war(world):
+    psi.apply(eng(world), {"supply.out_of_supply_attrition": 1.5})
+    try:
+        assert psi.defines(world, "NMilitary")["OUT_OF_SUPPLY_ATTRITION"] == pytest.approx(0.3)
+    finally:
+        psi.apply(eng(world), None)

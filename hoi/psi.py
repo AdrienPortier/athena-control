@@ -1,15 +1,15 @@
 """Branchement du registre ψ dans le moteur (lot B2 de PLAN_V8).
 
 ψ_j = v_j / v_j⁰ : facteur multiplicatif de la constante j (1 = valeur d'origine). `apply(engine, factors)` attache les facteurs au
-monde ; chaque lecture de constante passe par `defines(w, bloc)`, `literal(w, id, nominal)` ou `calibration.get` (les six
-multiplicateurs historiques). Sans facteur, `defines` renvoie l'objet d'origine : comportement strictement inchangé (porte GB :
+monde ; chaque lecture de constante passe par `defines(w, bloc)`, `literal(w, id, nominal)` ou `calibration.get` (les quatre
+multiplicateurs historiques encore lus). Sans facteur, `defines` renvoie l'objet d'origine : comportement strictement inchangé (porte GB :
 ψ = 1 donne la même empreinte).
 
 Entrées branchées (voir tools/build_registry.py ; `tests/test_psi.py` vérifie la correspondance avec le registre) :
   define    : une constante de common/defines, lue dans un bloc (NMilitary, NSupply, NProduction) ;
   constant  : RETREAT_ORG (combat numba : transmise dans le tableau de constantes c[12]) ;
   literal   : deux nombres de industry.py, devenus des lectures nommées ;
-  legacy    : les six multiplicateurs de hoi.calibration.
+  legacy    : les quatre multiplicateurs de hoi.calibration (les deux autres, jamais lus, sont devenus des defines le 12/12).
 """
 from __future__ import annotations
 
@@ -27,6 +27,7 @@ DEFINES = {
     "supply.rail_flow_per_level": ("NSupply", "RAILWAY_FLOW_PER_LEVEL", 5.0),
     "supply.rail_base_flow": ("NSupply", "RAILWAY_BASE_FLOW", 10.0),
     "supply.river_penalty": ("NSupply", "SUPPLY_FLOW_PENALTY_CROSSING_RIVERS", 0.2),
+    "supply.out_of_supply_attrition": ("NMilitary", "OUT_OF_SUPPLY_ATTRITION", 0.2),   # perte quotidienne hors ravitaillement (war.py)
     "industry.speed_civ": ("NProduction", ("BASE_FACTORY_SPEED", "POWERED_FACTORY_SPEED"), 4.0),   # le facteur porte sur les deux taux (voir note)
     "industry.speed_mil": ("NProduction", ("BASE_FACTORY_SPEED_MIL", "POWERED_FACTORY_SPEED_MIL"), 3.5),
     "industry.resource_lack_penalty": ("NProduction", "PRODUCTION_RESOURCE_LACK_PENALTY", -0.05),

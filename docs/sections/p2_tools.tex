@@ -1,7 +1,7 @@
 \part{Mathematical tools}\label{part:tools}
 \section{Statistical tools}\label{sec:estimate}
 Every statement of the paper rests on a few facts about means of bounded scores. Throughout, $X_1,\dots,X_n\in[0,1]$ are the scores of $n$ independent games of one strategy and $\hat J$ their mean.
-\begin{proposition}[Simultaneous accuracy of $K$ estimates, \citealp{hoeffding1963}]\label{prop:union}
+\begin{proposition}[Simultaneous accuracy of $K$ estimates, \citealp{boucheron2013}]\label{prop:union}
 Let $K$ strategies each be played $n$ times. If $n\ge\ln(2K/\gamma)/(2t^2)$, then with probability at least $1-\gamma$ all $K$ estimates are within $t$ of their values.
 \end{proposition}
 \stmtlinks{prop:union}
@@ -14,25 +14,22 @@ On the event of Proposition~\ref{prop:union}, the strategy $\hat\theta$ of large
 For random variables $X_1,\dots,X_K$ with finite means, $\Ex[\max_iX_i]\ge\max_i\Ex[X_i]$.
 \end{proposition}
 \stmtlinks{prop:curse}
-\noindent Hence the best of $K$ unbiased estimates is optimistic, the optimizer's curse of \citet{smith2006}: a selected strategy is always re-evaluated on seeds that did not serve to select it. Three tools compare strategies. \emph{Paired differences}: two strategies played on the same seeds have $\Var(A-B)=\Var A+\Var B-2\Cov(A,B)$, smaller than with independent seeds when the scores are positively correlated, which is why every comparison uses common seeds. \emph{Bonferroni}: $m$ tests of level $\alpha/m$ err together with probability at most $\alpha$ \citep{dunn1961}. \emph{Equivalence}: two strategies are declared equivalent at margin $\varepsilon$, fixed before the data, when a confidence interval of level $1-2\alpha$ for the difference of their values lies inside $(-\varepsilon,\varepsilon)$; if they differ by $\varepsilon$ or more, this is declared with probability at most $\alpha$ \citep{schuirmann1987}. A non-significant difference does not imply equivalence: the interval may simply be wide. The equivalence test errs only if its interval misses the true difference on the side of $\pm\varepsilon$, which has probability at most $\alpha$ for an equal-tailed interval of level $1-2\alpha$ \citep{schuirmann1987}; Bonferroni's inequality is the subadditivity of $\Pj$.
+\noindent Hence the best of $K$ unbiased estimates is optimistic, the optimizer's curse of \citet{smith2006}: a selected strategy is always re-evaluated on seeds that did not serve to select it. Three tools compare strategies. The first is paired differences: two strategies played on the same seeds have $\Var(A-B)=\Var A+\Var B-2\Cov(A,B)$, smaller than with independent seeds when the scores are positively correlated, which is why every comparison uses common seeds. The second is Bonferroni's inequality: $m$ tests of level $\alpha/m$ err together with probability at most $\alpha$ \citep{lehmann2005}. The third is the equivalence test: two strategies are declared equivalent at margin $\varepsilon$, fixed before the data, when a confidence interval of level $1-2\alpha$ for the difference of their values lies inside $(-\varepsilon,\varepsilon)$; if they differ by $\varepsilon$ or more, this is declared with probability at most $\alpha$ \citep{lehmann2005}. A non-significant difference does not imply equivalence: the interval may simply be wide. The equivalence test errs only if its interval misses the true difference on the side of $\pm\varepsilon$, which has probability at most $\alpha$ for an equal-tailed interval of level $1-2\alpha$ \citep{lehmann2005}; Bonferroni's inequality is the subadditivity of $\Pj$.
 
 \section{Alignment between the simulator and the game}\label{sec:transfer}
 The classical answer is the simulation lemma \citep{kearns2002}: if Athena errs by at most $\delta$ everywhere, its best strategy loses at most $2\delta$ in the game.
 \begin{theorem}[Simulation inequality, \citealp{kearns2002}]\label{thm:sim}
-Let $\mathcal C$ be a set of strategies, $\hat\theta\in\arg\max_{\mathcal C}\JA(\cdot;\psi)$ and $\delta=\delta(\mathcal C;\psi)$. Then $\JH(\hat\theta)\ge\max_{\mathcal C}\JH-2\delta$.
+Let $\mathcal C$ be a set of strategies and $\delta=\delta(\mathcal C;\psi)$.
+(i) If $\hat\theta\in\arg\max_{\mathcal C}\JA(\cdot;\psi)$, then $\JH(\hat\theta)\ge\max_{\mathcal C}\JH-2\delta$.
+(ii) In practice $\JA$ is itself estimated from simulations. If $|\hat J_{\mathrm A}-\JA|<t$ on $\mathcal C$ and $\hat\theta$ maximizes $\hat J_{\mathrm A}$, the inequality loses the accuracy of that estimate: $\JH(\hat\theta)\ge\max_{\mathcal C}\JH-2\delta-2t$.
 \end{theorem}
 \stmtlinks{thm:sim}
-In practice $\JA$ is itself estimated from simulations, and the inequality loses the accuracy of that estimate:
-\begin{theorem}[Selection from estimates]\label{thm:both}
-If moreover the scores of Athena are only estimated, $|\hat J_{\mathrm A}-\JA|<t$ on $\mathcal C$, and $\hat\theta$ maximizes $\hat J_{\mathrm A}$, then $\JH(\hat\theta)\ge\max_{\mathcal C}\JH-2\delta-2t$.
-\end{theorem}
-\stmtlinks{thm:both}
 \noindent This bound is pessimistic: Athena may be wrong by a large constant and still pick the right strategy. What matters is the \emph{order} Athena gives to strategies.
 \begin{definition}[Rank discrepancy]\label{def:rankdisc}
 The error of Athena up to any increasing change of scale is
 \[\delta_{\mathrm{rank}}(\mathcal C;\psi)\triangleq\inf_{g\ \text{nondecreasing}}\ \max_{\theta\in\mathcal C}\bigl|\JH(\theta)-g(\JA(\theta;\psi))\bigr|.\]
 \end{definition}
-\begin{theorem}[Transfer by rank, after \citealp{ho1992}]\label{thm:rank}
+\begin{theorem}[Transfer by rank, after \citealp{ho2007}]\label{thm:rank}
 With $\hat\theta$ as above, $\JH(\hat\theta)\ge\max_{\mathcal C}\JH-2\delta_{\mathrm{rank}}(\mathcal C;\psi)$, and $\delta_{\mathrm{rank}}\le\delta$. Moreover
 \[\delta_{\mathrm{rank}}(\mathcal C;\psi)=\tfrac12\max\bigl\{\JH(a)-\JH(b):\ a,b\in\mathcal C,\ \JA(a;\psi)\le\JA(b;\psi)\bigr\}^+,\]
 half the largest \emph{inversion}: the largest amount by which a strategy that Athena ranks lower is worth more in the game.
@@ -53,12 +50,12 @@ Let every strategy of $\mathcal C$ be audited, $\hat\theta$ maximize $\JA(\cdot;
 \end{figure}
 
 When the game reports only who won a duel between two strategies, not their scores, a certificate still exists, at the price of a model of the noise.
-\begin{proposition}[Certificate from duels only, after \citealp{thurstone1927}]\label{prop:duelcert}
+\begin{proposition}[Certificate from duels only, after \citealp{david1988}]\label{prop:duelcert}
 Assume that one game of $\theta$ scores $\JH(\theta)+\sigma\varepsilon$ with $\varepsilon$ standard normal and independent, $\sigma$ known. For each pair of a set $\mathcal C$ of $K$ strategies, play $n$ duels and let $\hat p_{ab}$ be the fraction won by $a$. With $t_{\mathrm d}=\sqrt{\ln(K(K-1)/\gamma)/(2n)}$, with probability at least $1-\gamma$ every $\hat\theta\in\mathcal C$ satisfies
 \[G^\star_{\mathcal C}(\hat\theta)\le\max_{b\ne\hat\theta}\bigl[\sqrt2\,\sigma\,\Phi^{-1}\bigl(\min(\hat p_{b\hat\theta}+t_{\mathrm d},1)\bigr)\bigr]^+ .\]
 \end{proposition}
 \stmtlinks{prop:duelcert}
-\noindent It is the probit model of paired comparisons \citep{thurstone1927} turned into a bound. Scores clipped to $[0,1]$ break the Gaussian form near the bounds; on an earlier small game, it held in every run and was about $2.5$ times larger than the certificate from scores.
+\noindent It is the probit model of paired comparisons \citep{david1988} turned into a bound. Scores clipped to $[0,1]$ break the Gaussian form near the bounds; on an earlier small game, it held in every run and was about $2.5$ times larger than the certificate from scores.
 
 
 \section{Validation levels}\label{sec:valid}

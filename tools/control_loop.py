@@ -24,6 +24,7 @@ from hoi import control_game as G
 OUT = os.path.join(ROOT, 'output', 'control')
 K_ITER, N_GAMES, N_EXPL, N_EXPL0, RUNS, ZETA, LAMBDA, POOL = 15, 40, 3, 7, 20, 1.0, 0.03, 200
 GAMMA = 0.05
+N_UNIFORM = 0          # audits de plus par itération, tirés au hasard uniforme dans le réservoir (expérience « exploit »)
 CANDIDATES = [6, 7]
 OPT = json.load(open(os.path.join(OUT, 'optimum.json')))
 VOPT = OPT['value']
@@ -101,6 +102,12 @@ def run(args):
             md = np.array([min(dist(Pu[j], Pc[j], a, b) for a, b in prev) for j in range(len(Pv))])
             md[sel] = -1
             sel.append(int(np.argmax(sc + ZETA * md / max(md.max(), 1e-9))))
+        for _ in range(N_UNIFORM):                  # tirage indépendant du passé : la condition de la Prop. reach
+            sel.append(len(Cv) + int(rng.integers(POOL)))
+        if G.EXPLOIT:
+            inE = G.in_exploit(Pu[sel], Pc[sel])
+            rec.update(audits_inE=int(inE.sum()), chosen_inE=bool(G.in_exploit(th_u[None], th_c[None])[0]),
+                       jh_chosen=float(jhC[ib]), resid_inE=[float(G.jh(Pu[j][None], Pc[j][None])[0] - Pv[j]) for j, e in zip(sel, inE) if e])
         for j in sel:
             z = G.play(Pu[j][None], Pc[j][None], N_GAMES, rng)[0]
             AU.append(Pu[j]); AC.append(Pc[j]); AY.append(z.mean()); AV.append(z.var(ddof=1))

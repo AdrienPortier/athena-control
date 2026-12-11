@@ -9,7 +9,7 @@ Règle de non-invention : chaque entrée doit avoir une valeur nominale **retrou
   - kind « constant » : une constante nommée d'un module d'Athena (marquée ASSUMED dans son commentaire) ;
   - kind « literal »  : un nombre écrit en dur à une ligne précise d'un module d'Athena (ASSUMED) ; le lot B2 le remplace par une
                         constante nommée avant de brancher ψ ;
-  - kind « legacy »   : un des six multiplicateurs déjà branchés (hoi/calibration.py), valeur nominale 1.
+  - kind « legacy »   : un des quatre multiplicateurs encore branchés (hoi/calibration.py), valeur nominale 1.
 Une entrée dont la source ne se retrouve pas fait échouer la construction.
 
 Liste initiale (décision utilisateur du 2026-12-08 : « on commence petit et on étend ») : actifs = les 6 multiplicateurs existants ;
@@ -34,9 +34,12 @@ LEGACY = [
     ("legacy.pocket_loss_scale", "war", "pertes des poches"),
     ("legacy.air_loss_scale", "air", "pertes aériennes"),
     ("legacy.sub_raid_scale", "navy", "raids de sous-marins"),
-    ("legacy.supply_attrition_scale", "supply", "attrition de ravitaillement"),
-    ("legacy.industry_speed_scale", "industry", "vitesse de construction et de production"),
 ]
+
+# Ensemble actif J_0 : six constantes (pertes terrestres, poches, pertes aériennes, raids, attrition, vitesse de construction).
+# Les deux dernières étaient des multiplicateurs « legacy » jamais lus par le moteur (trouvé par H4, 12/12/2026) ; elles sont
+# remplacées par les constantes du jeu qui portent le même mécanisme et que le moteur lit déjà.
+ACTIVE_DEFINES = {"supply.out_of_supply_attrition", "industry.speed_civ"}
 
 CANDIDATES = [
     # combat (NMilitary) : lues par combat.constants(w)
@@ -50,6 +53,7 @@ CANDIDATES = [
     ("supply.rail_flow_per_level", "supply", "define", "NSupply.RAILWAY_FLOW_PER_LEVEL", "flux par niveau de rail", 0.5, 2.0, 0.20),
     ("supply.rail_base_flow", "supply", "define", "NSupply.RAILWAY_BASE_FLOW", "flux de base des rails", 0.5, 2.0, 0.20),
     ("supply.river_penalty", "supply", "define", "NSupply.SUPPLY_FLOW_PENALTY_CROSSING_RIVERS", "pénalité de flux aux rivières", 0.5, 2.0, 0.25),
+    ("supply.out_of_supply_attrition", "supply", "define", "NMilitary.OUT_OF_SUPPLY_ATTRITION", "attrition quotidienne hors ravitaillement", 0.5, 2.0, 0.12),
     # industrie (NProduction) et deux nombres écrits en dur dans industry.py
     ("industry.speed_civ", "industry", "define", "NProduction.BASE_FACTORY_SPEED", "vitesse de construction d'une usine civile", 0.7, 1.4, 0.10),
     ("industry.speed_mil", "industry", "define", "NProduction.BASE_FACTORY_SPEED_MIL", "vitesse de production d'une usine militaire", 0.7, 1.4, 0.10),
@@ -116,7 +120,7 @@ def build(candidates=CANDIDATES, legacy=LEGACY, dfn: dict | None = None) -> dict
         if v0 == 0.0:
             raise ValueError(f"valeur nominale nulle (ψ = v/v⁰ indéfini) : {eid}")
         add(dict(id=eid, module=module, kind=kind, source=source, description=what, nominal=v0,
-                 factor_bounds=[lo, hi], prior_sigma=sig, active=False))
+                 factor_bounds=[lo, hi], prior_sigma=sig, active=eid in ACTIVE_DEFINES))
     return dict(version=1, entries=entries, active=[e["id"] for e in entries if e["active"]],
                 note="ψ_j = valeur / nominal ; ψ = 1 : moteur d'origine ; actifs = J_0, candidats = R \\ J_0")
 

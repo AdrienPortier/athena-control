@@ -82,7 +82,7 @@ def main():
             if os.path.exists(log_path):
                 os.remove(log_path)
             game_guard.mark_launched()
-            proc = subprocess.Popen([exe, "-hands_off", "-start_speed=4", "-debug", "-nolauncher", "-nosound"], cwd=g.path())
+            proc = subprocess.Popen([exe, "-hands_off", "-start_speed=4", "-nolauncher", "-nosound"], cwd=g.path())
             game_guard.hide_game_windows(proc.pid)
             t0 = time.monotonic()
             while time.monotonic() - t0 < a.timeout:

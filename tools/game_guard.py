@@ -62,10 +62,13 @@ def mark_launched() -> None:
         f.write(time.ctime())
 
 
-def hide_game_windows(pid: int, poll_s: float = 0.4):
+def hide_game_windows(pid: int, poll_s: float = 0.1, stats: dict | None = None):
     """Fantôme : cache (SW_HIDE) toute fenêtre de haut niveau du processus `pid`, donc aussi son bouton de barre des tâches.
 
-    Lance un thread démon qui tourne tant que le processus vit. Aucun effet hors Windows.
+    Lance un thread démon qui tourne tant que le processus vit. Si une fenêtre du jeu prend le premier plan, le premier plan est
+    rendu à la fenêtre qui l'avait avant le lancement. `stats` (facultatif) compte, pour vérifier que le lancement est silencieux :
+    `polls`, `hidden` (fenêtres cachées : chaque fenêtre a pu être visible au plus `poll_s`), `foreground` (tours où le jeu avait le
+    premier plan) et `focus_restored`. Aucun effet hors Windows.
     """
     import threading
     if os.name != "nt":
@@ -74,14 +77,23 @@ def hide_game_windows(pid: int, poll_s: float = 0.4):
     from ctypes import wintypes
     user32 = ctypes.windll.user32
     EnumProc = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    st = stats if stats is not None else {}
+    for k in ("polls", "hidden", "foreground", "focus_restored"):
+        st.setdefault(k, 0)
+    previous = user32.GetForegroundWindow()
+
+    def owner(hwnd):
+        p = wintypes.DWORD()
+        user32.GetWindowThreadProcessId(hwnd, ctypes.byref(p))
+        return p.value
 
     def loop():
         def cb(hwnd, _):
-            p = wintypes.DWORD()
-            user32.GetWindowThreadProcessId(hwnd, ctypes.byref(p))
-            if p.value == pid and user32.IsWindowVisible(hwnd):
+            if owner(hwnd) == pid and user32.IsWindowVisible(hwnd):
                 user32.ShowWindow(hwnd, 0)       # SW_HIDE
+                st["hidden"] += 1
             return True
+        cb_ref = EnumProc(cb)
         while True:
             h = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)   # PROCESS_QUERY_LIMITED_INFORMATION
             if not h:
@@ -91,8 +103,114 @@ def hide_game_windows(pid: int, poll_s: float = 0.4):
             ctypes.windll.kernel32.CloseHandle(h)
             if code.value != 259:                # STILL_ACTIVE
                 return
-            user32.EnumWindows(EnumProc(cb), 0)
+            st["polls"] += 1
+            user32.EnumWindows(cb_ref, 0)
+            if owner(user32.GetForegroundWindow()) == pid:
+                st["foreground"] += 1
+                if previous and user32.SetForegroundWindow(previous):
+                    st["focus_restored"] += 1
             time.sleep(poll_s)
     t = threading.Thread(target=loop, daemon=True)
     t.start()
+    threading.Thread(target=_show_hook, args=(pid, st), daemon=True).start()
     return t
+
+
+def _show_hook(pid: int, st: dict) -> None:
+    """Crochet WinEvent (EVENT_OBJECT_SHOW, hors contexte, limité au processus `pid`) : chaque fenêtre de haut niveau du jeu est cachée
+    dès qu'elle devient visible, avant que la barre des tâches n'ajoute son bouton. Exigence de l'utilisateur (12/12/2026) : l'icône
+    du jeu ne doit jamais apparaître. Le sondage de hide_game_windows reste en secours. Aucune injection dans le processus du jeu."""
+    import ctypes
+    from ctypes import wintypes
+    user32 = ctypes.windll.user32
+    EVENT_OBJECT_SHOW, OBJID_WINDOW, WINEVENT_OUTOFCONTEXT = 0x8002, 0, 0
+    Proc = ctypes.WINFUNCTYPE(None, wintypes.HANDLE, wintypes.DWORD, wintypes.HWND, wintypes.LONG, wintypes.LONG,
+                              wintypes.DWORD, wintypes.DWORD)
+    GA_ROOT = 2
+
+    def cb(_hook, _event, hwnd, id_object, _child, _thread, _time):
+        if id_object == OBJID_WINDOW and hwnd and user32.GetAncestor(hwnd, GA_ROOT) == hwnd:
+            user32.ShowWindow(hwnd, 0)           # SW_HIDE
+            st["hooked"] = st.get("hooked", 0) + 1
+    ref = Proc(cb)
+    hook = user32.SetWinEventHook(EVENT_OBJECT_SHOW, EVENT_OBJECT_SHOW, None, ref, pid, 0, WINEVENT_OUTOFCONTEXT)
+    if not hook:
+        st["hook_failed"] = True
+        return
+    msg = wintypes.MSG()
+    while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:      # le crochet hors contexte a besoin d'une boucle de messages
+        user32.TranslateMessage(ctypes.byref(msg)); user32.DispatchMessageW(ctypes.byref(msg))
+
+
+class HiddenProcess:
+    """Processus lancé sur un bureau Windows séparé (CreateDesktop) : ses fenêtres n'apparaissent jamais dans la barre des tâches de
+    l'utilisateur et ne peuvent pas prendre le premier plan (exigence de l'utilisateur, 12/12/2026 : « je ne veux pas voir l'icône
+    même apparaître »). Interface minimale de subprocess.Popen : pid, poll(), wait(), terminate(), kill(), returncode."""
+
+    DESKTOP = "athena_hidden"
+
+    def __init__(self, cmd, cwd):
+        import ctypes
+        from ctypes import wintypes
+        k32, u32 = ctypes.windll.kernel32, ctypes.windll.user32
+        self._k32 = k32
+        GENERIC_ALL = 0x10000000
+        u32.CreateDesktopW.restype = wintypes.HANDLE
+        self._desk = u32.CreateDesktopW(self.DESKTOP, None, None, 0, GENERIC_ALL, None)
+        if not self._desk:
+            raise SystemExit("Lancement refusé : bureau caché impossible à créer (le jeu ne se lance jamais visible).")
+
+        class STARTUPINFO(ctypes.Structure):
+            _fields_ = [("cb", wintypes.DWORD), ("lpReserved", wintypes.LPWSTR), ("lpDesktop", wintypes.LPWSTR),
+                        ("lpTitle", wintypes.LPWSTR), ("dwX", wintypes.DWORD), ("dwY", wintypes.DWORD), ("dwXSize", wintypes.DWORD),
+                        ("dwYSize", wintypes.DWORD), ("dwXCountChars", wintypes.DWORD), ("dwYCountChars", wintypes.DWORD),
+                        ("dwFillAttribute", wintypes.DWORD), ("dwFlags", wintypes.DWORD), ("wShowWindow", wintypes.WORD),
+                        ("cbReserved2", wintypes.WORD), ("lpReserved2", ctypes.c_void_p), ("hStdInput", wintypes.HANDLE),
+                        ("hStdOutput", wintypes.HANDLE), ("hStdError", wintypes.HANDLE)]
+
+        class PROCESS_INFORMATION(ctypes.Structure):
+            _fields_ = [("hProcess", wintypes.HANDLE), ("hThread", wintypes.HANDLE), ("dwProcessId", wintypes.DWORD),
+                        ("dwThreadId", wintypes.DWORD)]
+        si = STARTUPINFO(); si.cb = ctypes.sizeof(si); si.lpDesktop = self.DESKTOP
+        pi = PROCESS_INFORMATION()
+        line = subprocess.list2cmdline(cmd)
+        k32.CreateProcessW.argtypes = [wintypes.LPCWSTR, wintypes.LPWSTR, ctypes.c_void_p, ctypes.c_void_p, wintypes.BOOL,
+                                       wintypes.DWORD, ctypes.c_void_p, wintypes.LPCWSTR, ctypes.c_void_p, ctypes.c_void_p]
+        ok = k32.CreateProcessW(None, ctypes.create_unicode_buffer(line), None, None, False, 0, None, cwd,
+                                ctypes.byref(si), ctypes.byref(pi))
+        if not ok:
+            u32.CloseDesktop(self._desk)
+            raise OSError(f"CreateProcessW a échoué ({ctypes.GetLastError()})")
+        k32.CloseHandle(pi.hThread)
+        self._h, self.pid, self.returncode = pi.hProcess, pi.dwProcessId, None
+
+    def poll(self):
+        if self.returncode is None:
+            import ctypes
+            from ctypes import wintypes
+            code = wintypes.DWORD()
+            self._k32.GetExitCodeProcess(self._h, ctypes.byref(code))
+            if code.value != 259:
+                self.returncode = code.value
+                self._close()
+        return self.returncode
+
+    def wait(self, timeout=None):
+        WAIT_TIMEOUT = 0x102
+        r = self._k32.WaitForSingleObject(self._h, 0xFFFFFFFF if timeout is None else int(timeout * 1000)) if self._h else 0
+        if r == WAIT_TIMEOUT:
+            raise subprocess.TimeoutExpired("hoi4.exe", timeout)
+        return self.poll()
+
+    def terminate(self):
+        if self.poll() is None:
+            self._k32.TerminateProcess(self._h, 1)
+
+    kill = terminate
+
+    def _close(self):
+        import ctypes
+        if self._h:
+            self._k32.CloseHandle(self._h); self._h = None
+        if self._desk:
+            ctypes.windll.user32.CloseDesktop(self._desk); self._desk = None

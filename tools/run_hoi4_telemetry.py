@@ -2,9 +2,14 @@
 
 Installs `athena_telemetry`, temporarily activates ONLY `mod/athena_telemetry.mod` in
 `dlc_load.json` (always restoring the original file in a `finally:` block), launches
-`hoi4.exe -hands_off -start_speed=5 -debug`, watches `logs/game.log` until the target
+`hoi4.exe -hands_off -start_speed=4` (no `-debug`: in debug mode the game opens error.log in the default text editor at every launch), watches `logs/game.log` until the target
 date `--until` is logged (or `--timeout` expires), copies the captured log to `sim/output/`,
 and cleanly terminates `hoi4.exe`.
+
+Silent by construction (user's condition for any launch, 2026-12-12): the game runs on a separate, invisible Windows desktop
+(`game_guard.HiddenProcess`), so no window or taskbar icon can appear; `-nosound`; as a fallback every game window is hidden as soon as it appears
+(`game_guard.hide_game_windows`, which also hands the foreground back), the telemetry mod removed from Documents afterwards, and
+`dlc_load.json` backed up on disk before it is changed. The run ends with a one-line report of what the user could have noticed.
 """
 import argparse
 import datetime as dt
@@ -83,7 +88,9 @@ def main():
     install_mod(doc_dir)
 
     orig_dlc = open(dlc_path, "r", encoding="utf-8").read() if os.path.exists(dlc_path) else None
+    game_guard.backup_dlc(doc_dir)            # restaurée au prochain lancement si ce processus est tué avant le finally
     proc = None
+    silent = {}
     try:
         dlc_data = json.loads(orig_dlc.lstrip("﻿")) if orig_dlc else {"enabled_mods": [], "disabled_dlcs": []}
         dlc_data["enabled_mods"] = ["mod/athena_telemetry.mod"]
@@ -97,11 +104,11 @@ def main():
             except OSError:
                 pass
 
-        cmd = [exe, "-hands_off", "-start_speed=4", "-debug", "-nolauncher", "-nosound"]
+        cmd = [exe, "-hands_off", "-start_speed=4", "-nolauncher", "-nosound"]
         print("Launching:", " ".join(cmd), flush=True)
         game_guard.mark_launched()
-        proc = subprocess.Popen(cmd, cwd=hoi_root)
-        game_guard.hide_game_windows(proc.pid)
+        proc = game_guard.HiddenProcess(cmd, cwd=hoi_root)     # bureau Windows séparé : rien n'apparaît chez l'utilisateur
+        game_guard.hide_game_windows(proc.pid, stats=silent)
         t0 = time.monotonic()
         reached = False
         last_seen = None
@@ -137,6 +144,16 @@ def main():
             with open(dlc_path, "w", encoding="utf-8") as f:
                 f.write(orig_dlc)
             print("Restored original dlc_load.json.", flush=True)
+        game_guard.release_dlc(doc_dir)
+        for p in (os.path.join(doc_dir, "mod", "athena_telemetry"), os.path.join(doc_dir, "mod", "athena_telemetry.mod")):
+            if os.path.isdir(p):
+                shutil.rmtree(p, ignore_errors=True)
+            elif os.path.exists(p):
+                os.remove(p)
+        if silent:
+            print(f"SILENT: polls={silent['polls']} windows_hidden={silent['hidden']} "
+                  f"game_had_foreground={silent['foreground']} (restored {silent['focus_restored']}) "
+                  f"hidden_by_hook={silent.get('hooked', 0)} hook_failed={silent.get('hook_failed', False)} sound=off", flush=True)
 
 
 if __name__ == "__main__":

@@ -5,7 +5,13 @@
 2. **Expérience HOI sur le moteur (sans lancer le jeu)** : H4, découverte d'une dimension sur le vrai moteur (jeu planté avec une constante secrète hors de l'ensemble actif). Le score de Rao classe la constante manquante **1re sur 18** dans tous les cas ; mais le moteur ne doit pas grandir, parce que 65 à 90 % de son effet est imité par les vitesses d'usine. Avec des sensibilités précises, le score donne aussi un **faux positif dans le contrôle**, venu de ma linéarisation en ψ = 1 au lieu du point ajusté ; le test hors échantillon a refusé partout. Ajouté au papier (section HOI, Fig. 12). **H4d** (score au point ajusté, fini à 09h59) : le faux positif disparaît (contrôle : score max 1,3), la constante manquante obtient 11,0 (×1,6) et 12,4 (×3), au-dessus de Bonferroni ; R et le test hors échantillon ne se déclenchent pas. Le score voit donc ce que l'alarme globale ne voit pas : piste, déclencher la recherche sur le plus grand score plutôt que sur R seul.
 3. **Bug trouvé** : `legacy.supply_attrition_scale` et `legacy.industry_speed_scale` ne sont lus nulle part dans le moteur (deux des « six constantes actives » du papier). Non corrigé.
 
-## À décider ensemble
+## Décisions du matin (12/12, « décide la solution la plus élégante », puis « implémenter le tout »)
+- **Constantes mortes** : `legacy.industry_speed_scale` supprimée (doublon de `industry.speed_civ`) ; `legacy.supply_attrition_scale` remplacée par la constante du jeu `NMilitary.OUT_OF_SUPPLY_ATTRITION` (`supply.out_of_supply_attrition`), que `war.py` lit déjà. Raison : chaque entrée du registre est une constante des fichiers du jeu ou un multiplicateur réellement lu ; l'ensemble actif garde ses six mécanismes. Registre : 19 entrées, 6 actives. Test ajouté : toute entrée doit être lue dans `hoi/`.
+- **Fusions** : thm:both devient le point (ii) de thm:sim ; cor:finite devient une phrase après la Prop. fit ; prop:pen devient le point (ii) de prop:ident. **Gardés** : prop:nest (garantie citée par la Fig. de croissance et la table « One method »), prop:duelcert (HOI4 contre des humains), entonnoir et arbre, adversaires (signalés non testés dans la table de la partie VII).
+- **HOI4** : blocage levé par l'utilisateur, à condition d'un lancement silencieux ; mémoire mise à jour.
+- **Exploit planté** : expérience lancée sur le jeu de référence (`tools/control_exploit.py`, prédiction dans l'en-tête).
+
+## À décider ensemble (état de la nuit)
 - les fusions d'énoncés proposées plus bas (25 → ~20 résultats, sans perte) ;
 - le sort des deux constantes mortes (supprimer, ou brancher l'attrition) ;
 - la suite de H4 selon le résultat de H4d ; une expérience « exploit planté » pour la Prop. « No region is ignored forever » ;
