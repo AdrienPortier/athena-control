@@ -93,3 +93,13 @@ if len(sys.argv) <= 2 and os.path.exists(PC):
                 c_passes=any(t['passes'] for c in C_.values() for t in c['tests'].values()))
     json.dump(summ, open(os.path.join(ROOT, 'output', 'h4', 'summary.json'), 'w'), indent=1)
     print('c:', {k: v for k, v in summ.items() if k.startswith('c_')})
+
+# H4d : sensibilités au point ajusté (output/h4/result_d.json)
+PD = os.path.join(ROOT, 'output', 'h4', 'result_d.json')
+if len(sys.argv) <= 2 and os.path.exists(PD):
+    D_ = json.load(open(PD, encoding='utf-8'))['cases']
+    summ.update(d_T_pos=D_['nupos']['scores']['industry.efficiency_gain'], d_T_three=D_['nupos3']['scores']['industry.efficiency_gain'],
+                d_T0_max=max(D_['nu0']['scores'].values()), d_R_pos=D_['nupos']['R'], d_R_three=D_['nupos3']['R'],
+                d_passes=any(t['passes'] for c in D_.values() for t in c['tests'].values()))
+    json.dump(summ, open(os.path.join(ROOT, 'output', 'h4', 'summary.json'), 'w'), indent=1)
+    print('d:', {k: v for k, v in summ.items() if k.startswith('d_')})
