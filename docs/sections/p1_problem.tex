@@ -6,11 +6,11 @@ An objective is a triple $\omega=(c,Z_\omega,T_\omega)$: a played country $c$, a
 \[J(\theta)\triangleq(1-\eta)\,\Ex_\xi[Z]+\eta\,\CVaR_{\alpha_{\mathrm c}}(Z)\in[0,1],\]
 where $\CVaR_{\alpha_{\mathrm c}}$ is the mean of the worst fraction $\alpha_{\mathrm c}$ of the games \citep{rockafellar2000}: a player who cares about bad games puts a weight $\eta$ on them. The experiments use $\eta=0$, the plain mean.
 \end{definition}
-\noindent Strategies are always ranked on the score at the deadline, never on an intermediate indicator, since an intermediate reward changes the optimum in general; potential-based shaping is the only additive form that preserves it \citep{ng1999}.
+\noindent Strategies are always ranked on the score at the deadline, never on an intermediate indicator, since an intermediate reward changes the optimum in general; only potential-based shaping preserves it \citep{ng1999}.
 
 The game $f_{\mathrm H}$, which we call the \emph{black box}, plays a strategy and returns a score; its value $\JH(\theta)$ is known only through games. Athena $f_{\mathrm A}(\cdot;\psi)$, the \emph{white box}, plays the same strategies and returns a score of the same kind, with value $\JA(\theta;\psi)$; its mechanisms can be read and changed, and its games are cheap. Athena reproduces the mechanics of the game from its files. Some constants do not appear in the files, and we list them once so that calibration acts on a known finite set.
 \begin{definition}[Registry of constants]\label{def:registry}
-A \emph{registry} $\mathcal R$ is a finite set of entries, each with a nominal value read from the game's files or declared as an assumption of Athena, bounds, and a prior spread. The constant $\psi_j$ is the ratio of the value used to the nominal one, so that $\psi=\mathbf1$ is the uncalibrated engine. Only the constants of an \emph{active set} $\mathcal J\subset\mathcal R$ are calibrated, in a box $\Psi_{\mathcal J}$; the others are \emph{frozen} at their default.
+A \emph{registry} $\mathcal R$ is a finite list of constants, each with a starting value read from the game's files or set as an assumption of Athena, bounds, and a prior range. The constant $\psi_j$ is the ratio of the value used to its starting value, so $\psi=\mathbf1$ is the uncalibrated engine. Only the constants in an \emph{active set} $\mathcal J\subset\mathcal R$ are calibrated, in a box $\Psi_{\mathcal J}$; the others stay \emph{frozen} at their default.
 \end{definition}
 \noindent A few games cannot calibrate every entry at once, so $\mathcal J$ starts small and grows by the rule of Section~\ref{sec:extension}.
 
@@ -18,7 +18,7 @@ Playing a strategy $a$ in the game $n$ times is an \emph{audit}; $\hat J_{\mathr
 
 A strategy $\hat\theta$ is judged by its \emph{gap to the optimum}, and, when a finite set $\mathcal C$ is meant, by the gap within $\mathcal C$:
 \[G^\star(\hat\theta)\triangleq\sup_{\theta\in\Pi}\JH(\theta)-\JH(\hat\theta)\ \ge0,\qquad G^\star_{\mathcal C}(\hat\theta)\triangleq\max_{\theta\in\mathcal C}\JH(\theta)-\JH(\hat\theta).\]
-$G^\star$ can be computed only when the game is known, as for \Forge{} of Section~\ref{sec:experiments}; on the real game it is bounded by certificates. Athena is judged by its \emph{discrepancy} on a set $\mathcal C$ of strategies, $\delta(\mathcal C;\psi)\triangleq\max_{\theta\in\mathcal C}|\JH(\theta)-\JA(\theta;\psi)|$. Finally, $\nu\triangleq\inf_\psi\sup_\theta|\JH(\theta)-\JA(\theta;\psi)|$ is the \emph{model error}, the part of the game that no choice of the active constants reproduces. Noise makes the exact optimum impossible to single out, so some statements are about the \emph{$\varepsilon$-good set} $S^\star_\varepsilon\triangleq\{\theta:\JH(\theta)\ge\sup\JH-\varepsilon\}$.
+$G^\star$ can be computed only when the game is known, as for \Forge{} of Section~\ref{sec:experiments}; on the real game it is bounded by certificates. Athena is judged by its largest error (its \emph{discrepancy}) on a set $\mathcal C$ of strategies, $\delta(\mathcal C;\psi)\triangleq\max_{\theta\in\mathcal C}|\JH(\theta)-\JA(\theta;\psi)|$. Finally, $\nu\triangleq\inf_\psi\sup_\theta|\JH(\theta)-\JA(\theta;\psi)|$ is the \emph{model error}, the part of the game that no choice of the active constants can reproduce. Noise makes the exact optimum impossible to single out, so some statements are about the \emph{$\varepsilon$-good set} $S^\star_\varepsilon\triangleq\{\theta:\JH(\theta)\ge\sup\JH-\varepsilon\}$.
 
 \begin{center}\small
 \begin{tabular}{@{}ll@{}}

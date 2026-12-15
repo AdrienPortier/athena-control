@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  15 DEC 2026 19:52
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  15 DEC 2026 19:55
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1210,10 +1210,12 @@ Package mdframed Info: mdframed detected package amsthm
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 28.
-[8]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 32.
+Package mdframed Info: Not enough space on this page on input line 36.
+[8]
+Package mdframed Info: Not enough space on this page on input line 36.
 <figures/rank_shift.png, id=495, 867.24pt x 260.172pt>
 File: figures/rank_shift.png Graphic file (type png)
 <use figures/rank_shift.png>
@@ -1230,10 +1232,9 @@ Package pdftex.def Info: figures/certificate_games.png  used on input line 48.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 53.
- [9 <./figures/rank_shift.png>]
-Package mdframed Info: Not enough space on this page on input line 56.
-) (sections/p3_adjusted.tex [10 <./figures/certificate_games.png>] [11]
-<figures/rank_example.png, id=569, 1011.78pt x 332.442pt>
+ [9 <./figures/rank_shift.png>]) (sections/p3_adjusted.tex [10 <./figures/certi
+ficate_games.png>] [11]
+<figures/rank_example.png, id=570, 1011.78pt x 332.442pt>
 File: figures/rank_example.png Graphic file (type png)
 <use figures/rank_example.png>
 Package pdftex.def Info: figures/rank_example.png  used on input line 43.
@@ -1259,48 +1260,46 @@ Package mdframed Info: mdframed detected package amsthm
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 26.
-Package mdframed Info: Box was splittet wrong
- starting loop to iterate the splitting point
-(mdframed)              on input line 28.
- [14]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 29.
- [15]
+ [14] [15]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 70.
- [16]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 76.
+ [16]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 82.
 
 (figures/schemes/cmaes.tex) (figures/schemes/vtree.tex) (figures/schemes/bo.tex
-)
+) [17] [18]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 102.
- [17] [18] (figures/schemes/qdllm.tex) (figures/schemes/mix.tex) [19])
-(sections/p5_loop.tex [20]
+ (figures/schemes/qdllm.tex) (figures/schemes/mix.tex) [19])
+(sections/p5_loop.tex
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 4.
 \c@algpx@indentEndPage-0=\count395
 \c@algpx@indentEndPage-1=\count396
 \c@algpx@indentEndPage-2=\count397
- [21] [22]
+ [20]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 73.
 \c@algpx@indentEndPage-3=\count398
 \c@algpx@indentEndPage-4=\count399
- (figures/schemes/psiupdate.tex) [23]
+ [21] [22] (figures/schemes/psiupdate.tex)
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 98.
+ [23]
+Package mdframed Info: Not enough space on this page on input line 104.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 105.
@@ -1310,12 +1309,12 @@ Package mdframed Info: mdframed detected package amsthm
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 121.
-
-[24]
-Package mdframed Info: Not enough space on this page on input line 123.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 126.
+
+[24]
+Package mdframed Info: Not enough space on this page on input line 128.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 139.
@@ -1323,7 +1322,6 @@ Package mdframed Info: mdframed detected package amsthm
  changed the theorem header of amsthm
 (mdframed)              on input line 148.
  [25]
-Package mdframed Info: Not enough space on this page on input line 150.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 210.
@@ -1338,10 +1336,12 @@ Package mdframed Info: mdframed detected package amsthm
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 242.
- [28]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 248.
+Package mdframed Info: Not enough space on this page on input line 250.
+ [28]
+Package mdframed Info: Not enough space on this page on input line 250.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 253.
@@ -1384,36 +1384,36 @@ Package mdframed Info: mdframed detected package amsthm
 (mdframed)              on input line 383.
  [35])
 (sections/p6_experiments.tex [36] [37]
-<figures/search_compare.png, id=1071, 1084.05pt x 476.982pt>
+<figures/search_compare.png, id=1074, 1084.05pt x 476.982pt>
 File: figures/search_compare.png Graphic file (type png)
 <use figures/search_compare.png>
 Package pdftex.def Info: figures/search_compare.png  used on input line 17.
 (pdftex.def)             Requested size: 455.24411pt x 200.30923pt.
-<figures/ref_rate.png, id=1077, 785.93625pt x 321.14981pt>
+<figures/ref_rate.png, id=1080, 785.93625pt x 321.14981pt>
 File: figures/ref_rate.png Graphic file (type png)
 <use figures/ref_rate.png>
 Package pdftex.def Info: figures/ref_rate.png  used on input line 29.
 (pdftex.def)             Requested size: 455.24411pt x 186.02689pt.
  [38 <./figures/search_compare.png>]
-<figures/ref_error.png, id=1086, 1112.05463pt x 313.01944pt>
+<figures/ref_error.png, id=1089, 1112.05463pt x 313.01944pt>
 File: figures/ref_error.png Graphic file (type png)
 <use figures/ref_error.png>
 Package pdftex.def Info: figures/ref_error.png  used on input line 41.
 (pdftex.def)             Requested size: 455.24411pt x 128.14297pt.
 
 [39 <./figures/ref_rate.png>] [40 <./figures/ref_error.png>]
-<figures/ref_discover.png, id=1107, 1075.46794pt x 299.01712pt>
+<figures/ref_discover.png, id=1110, 1075.46794pt x 299.01712pt>
 File: figures/ref_discover.png Graphic file (type png)
 <use figures/ref_discover.png>
 Package pdftex.def Info: figures/ref_discover.png  used on input line 64.
 (pdftex.def)             Requested size: 455.24411pt x 126.57642pt.
-<figures/ref_strategy.png, id=1112, 743.47763pt x 521.24738pt>
+<figures/ref_strategy.png, id=1115, 743.47763pt x 521.24738pt>
 File: figures/ref_strategy.png Graphic file (type png)
 <use figures/ref_strategy.png>
 Package pdftex.def Info: figures/ref_strategy.png  used on input line 75.
 (pdftex.def)             Requested size: 455.24411pt x 319.16937pt.
  [41]
-<figures/exp_vi6_forge.png, id=1120, 801.29362pt x 329.28018pt>
+<figures/exp_vi6_forge.png, id=1123, 801.29362pt x 329.28018pt>
 File: figures/exp_vi6_forge.png Graphic file (type png)
 <use figures/exp_vi6_forge.png>
 Package pdftex.def Info: figures/exp_vi6_forge.png  used on input line 87.
@@ -1426,13 +1426,13 @@ Package mdframed Info: Box was splittet wrong
  starting loop to iterate the splitting point
 (mdframed)              on input line 104.
  [44 <./figures/exp_vi6_forge.png>] [45]
-<figures/h4_discover.png, id=1157, 750.70462pt x 391.16138pt>
+<figures/h4_discover.png, id=1160, 750.70462pt x 391.16138pt>
 File: figures/h4_discover.png Graphic file (type png)
 <use figures/h4_discover.png>
 Package pdftex.def Info: figures/h4_discover.png  used on input line 132.
 (pdftex.def)             Requested size: 455.24411pt x 237.21143pt.
  [46] [47 <./figures/h4_discover.png>]
-<figures/calibration_progress.png, id=1178, 867.24pt x 310.761pt>
+<figures/calibration_progress.png, id=1181, 867.24pt x 310.761pt>
 File: figures/calibration_progress.png Graphic file (type png)
 <use figures/calibration_progress.png>
 Package pdftex.def Info: figures/calibration_progress.png  used on input line 1
@@ -1456,7 +1456,7 @@ Package rerunfilecheck Info: File `paper_outline.out' has not changed.
 Here is how much of TeX's memory you used:
  39169 strings out of 467441
  898294 string characters out of 5407591
- 1487000 words of memory out of 5000000
+ 1495455 words of memory out of 5000000
  67520 multiletter control sequences out of 15000+600000
  659996 words of font info for 111 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
@@ -1518,9 +1518,9 @@ s/cm/cmsy6.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public
 nts/type1/public/amsfonts/cm/cmsy9.pfb><C:/Users/porti/AppData/Local/Programs/M
 iKTeX/fonts/type1/public/amsfonts/symbols/msam10.pfb><C:/Users/porti/AppData/Lo
 cal/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
-Output written on paper_outline.pdf (57 pages, 2583978 bytes).
+Output written on paper_outline.pdf (57 pages, 2583468 bytes).
 PDF statistics:
- 2389 PDF objects out of 2487 (max. 8388607)
+ 2393 PDF objects out of 2487 (max. 8388607)
  271 named destinations out of 1000 (max. 500000)
  324 words of extra memory for PDF output out of 10000 (max. 10000000)
 

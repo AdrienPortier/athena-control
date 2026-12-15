@@ -93,7 +93,7 @@ On \Forge{} $\JA$ is a formula and the fit is a direct least-squares problem. Wh
 
 
 \section{Convergence of the calibrated simulator and near-optimality}\label{sec:conv}
-The alternation of search, audits and calibration is that of space mapping \citep{bandler2004} and of trust-region model management \citep{alexandrov1998}, surveyed with multifidelity optimization by \citet{peherstorfer2018}. The loss of a policy optimal in a wrong model is bounded by the simulation lemma of reinforcement learning \citep{kearns2002}, extended to Lipschitz models \citep{asadi2018,luo2019}; that only the \emph{order} of the strategies matters for a decision is the idea of ordinal optimization \citep{ho2007}. The terms of the convergence come from function approximation. A Lipschitz function observed on a set of points is known to within its constant times the covering radius of the set \citep{wendland2005}, the farthest-point rule reduces that radius \citep{gonzalez1985}, the minimax rate of Lipschitz regression is $N^{-1/(D+2)}$ \citep{tsybakov2009}, and optimizing a Lipschitz function from noisy evaluations is the subject of Lipschitz bandits \citep{kleinberg2019}.
+Alternating search, audits and calibration is the idea of space mapping \citep{bandler2004} and trust-region model management \citep{alexandrov1998,peherstorfer2018}. Bounding the loss of a wrong model comes from the simulation lemma \citep{kearns2002,asadi2018,luo2019} and ordinal optimization \citep{ho2007}, while the covering and rate terms come from standard Lipschitz approximation \citep{wendland2005,gonzalez1985,tsybakov2009,kleinberg2019}.
 The loop of Procedure~\ref{proc:loops}, with fixed spaces, drives the loss down if four conditions hold.
 \begin{assumption}\label{ass:conv}
 Let $d$ be a distance on strategies, and $\mathcal A_k$ the $N_k$ strategies audited up to iteration $k$.
@@ -389,7 +389,7 @@ For every $\beta_{\mathrm h}$ and every $\theta$, $\JH(\theta,\beta_{\mathrm h})
 On \Forge{}, the opponent is of one of three types, drawn at random, one of which adapts its mix of units to the player's. Athena models the three types but not the adaptation, and the reaction rule of the strategy is precisely a response to the observed course of the war. Experiment~\ref{exp:strategy} shows what this costs: the reaction rule is worth $0.05$ in the game, but Athena's best rule recovers less than a third of it, because what the rule reacts to depends on the adaptation that Athena does not model.
 
 \section{Implementation}\label{sec:impl}
-A guarantee is only as good as the code that realizes its hypotheses, and each property stated in this section is checked by a test of the repository.
+A guarantee is only as good as the code that matches its assumptions, and each property below is checked by a test in the repository.
 
 The double loop is implemented once and knows neither Athena nor the game. It receives the search, the value in Athena, the play of games in the evaluator, the calibration and the generator of exploration candidates. The same driver runs on evaluators of increasing cost, namely closed-form black boxes and \Forge{} (microseconds per game), a hidden copy of Athena with secret constants (hours per run), and the real game. A failure on a cheap evaluator rules the method out before an expensive one is attempted.
 
