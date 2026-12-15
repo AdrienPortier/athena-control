@@ -1,42 +1,54 @@
-\part{The problem and its objects}\label{part:problem}
-\section{Setting}\label{sec:setting}
-We first fix the objects used by every later statement. The best strategy depends on what the player wants, namely which country, by which date and judged by which score, and the method is run once for each such objective.
-\begin{definition}[Player objective and value, risk term after \citealp{rockafellar2000}]\label{def:value}
-An objective is a triple $\omega=(c,Z_\omega,T_\omega)$: a played country $c$, a deadline $T_\omega$, and a \emph{score} $Z_\omega\in[0,1]$ computed on the state of the game at $T_\omega$, with $Z_\omega=0$ if $c$ has capitulated. A \emph{strategy} $\theta\in\Pi$ is a complete plan of the player: discrete choices, continuous shares, and rules of reaction to what the player observes. One game is fixed by $\theta$ and a seed $\xi$, which draws all the randomness, including the behaviour of the other countries; its score is $Z$. The \emph{value} of $\theta$ is
+\section{The calibrated double loop: a cheap white box and a slow judge}\label{sec:setting}
+\subsection{Objects}\label{sec:objects}
+The best strategy depends on what the player wants. We therefore fix an objective first, and run the method once per objective.
+\begin{definition}[Objective and value, risk term after \citealp{rockafellar2000}]\label{def:value}
+An \emph{objective} $\omega=(c,Z_\omega,T_\omega)$ is a country $c$, a deadline $T_\omega$ and a score $Z_\omega\in[0,1]$ of the state of the game at the deadline, equal to $0$ if $c$ has capitulated. A \emph{strategy} $\theta\in\Pi$ is a complete plan: discrete choices, continuous shares, and rules that react to what the player observes. A game is determined by $\theta$ and a seed $\xi$, which draws all the randomness, opponents included. The \emph{value} of $\theta$ is
 \[J(\theta)\triangleq(1-\eta)\,\Ex_\xi[Z]+\eta\,\CVaR_{\alpha_{\mathrm c}}(Z)\in[0,1],\]
-where $\CVaR_{\alpha_{\mathrm c}}$ is the mean of the worst fraction $\alpha_{\mathrm c}$ of the games \citep{rockafellar2000}: a player who cares about bad games puts a weight $\eta$ on them. The experiments use $\eta=0$, the plain mean.
+where $\CVaR_{\alpha_{\mathrm c}}$ is the mean score of the worst fraction $\alpha_{\mathrm c}$ of the games.
 \end{definition}
-\noindent Strategies are always ranked on the score at the deadline, never on an intermediate indicator, since an intermediate reward changes the optimum in general; only potential-based shaping preserves it \citep{ng1999}.
+\noindent The weight $\eta$ expresses aversion to bad games; all experiments use $\eta=0$, the plain mean. Strategies are ranked on the score at the deadline only, because rewarding an intermediate indicator changes the optimum in general \citep{ng1999}.
 
-The game $f_{\mathrm H}$, which we call the \emph{black box}, plays a strategy and returns a score; its value $\JH(\theta)$ is known only through games. Athena $f_{\mathrm A}(\cdot;\psi)$, the \emph{white box}, plays the same strategies and returns a score of the same kind, with value $\JA(\theta;\psi)$; its mechanisms can be read and changed, and its games are cheap. Athena reproduces the mechanics of the game from its files. Some constants do not appear in the files, and we list them once so that calibration acts on a known finite set.
+The game $f_{\mathrm H}$ is the \emph{black box}, and $\JH(\theta)$ is the value of $\theta$ in it, known only by playing. Athena $f_{\mathrm A}(\cdot;\psi)$ is the \emph{white box}. It plays the same strategies, and its value $\JA(\theta;\psi)$ depends on constants that the game's files do not give. We list these constants once, so that calibration acts on a known finite set.
 \begin{definition}[Registry of constants]\label{def:registry}
-A \emph{registry} $\mathcal R$ is a finite list of constants, each with a starting value read from the game's files or set as an assumption of Athena, bounds, and a prior range. The constant $\psi_j$ is the ratio of the value used to its starting value, so $\psi=\mathbf1$ is the uncalibrated engine. Only the constants in an \emph{active set} $\mathcal J\subset\mathcal R$ are calibrated, in a box $\Psi_{\mathcal J}$; the others stay \emph{frozen} at their default.
+The \emph{registry} is a finite list of constants, each with a default, bounds and a prior range. The entry $\psi_j$ is the ratio of the value used to the default, so $\psi=\mathbf1$ is the uncalibrated engine. Only an \emph{active set} $\mathcal J$ is calibrated, in a box $\Psi_{\mathcal J}$; the other entries stay frozen.
 \end{definition}
-\noindent A few games cannot calibrate every entry at once, so $\mathcal J$ starts small and grows by the rule of Section~\ref{sec:extension}.
 
-Playing a strategy $a$ in the game $n$ times is an \emph{audit}; $\hat J_{\mathrm H}(a)$ is the mean of its $n$ scores, and $r_a(\psi)\triangleq\hat J_{\mathrm H}(a)-\JA(a;\psi)$ is its \emph{residual}. If $\sigma_{\mathrm H}$ is the standard deviation of one score, a residual smaller than about $\sigma_{\mathrm H}/\sqrt n$, the \emph{noise of an audit}, cannot be told from zero. The \emph{budget} $B$ is the total number of games played in the game; games in Athena are cheap by comparison and are not counted.
+An \emph{audit} plays a strategy $a$ in the game $n$ times. Its mean score is $\hat J_{\mathrm H}(a)$ and its \emph{residual} is $r_a(\psi)\triangleq\hat J_{\mathrm H}(a)-\JA(a;\psi)$. With $\sigma_{\mathrm H}$ the standard deviation of one score, residuals below the \emph{noise of an audit}, $\sigma_{\mathrm H}/\sqrt n$, cannot be told from zero. The \emph{budget} $B$ counts the games played in the black box, and only those.
 
-A strategy $\hat\theta$ is judged by its \emph{gap to the optimum}, and, when a finite set $\mathcal C$ is meant, by the gap within $\mathcal C$:
-\[G^\star(\hat\theta)\triangleq\sup_{\theta\in\Pi}\JH(\theta)-\JH(\hat\theta)\ \ge0,\qquad G^\star_{\mathcal C}(\hat\theta)\triangleq\max_{\theta\in\mathcal C}\JH(\theta)-\JH(\hat\theta).\]
-$G^\star$ can be computed only when the game is known, as for \Forge{} of Section~\ref{sec:experiments}; on the real game it is bounded by certificates. Athena is judged by its largest error (its \emph{discrepancy}) on a set $\mathcal C$ of strategies, $\delta(\mathcal C;\psi)\triangleq\max_{\theta\in\mathcal C}|\JH(\theta)-\JA(\theta;\psi)|$. Finally, $\nu\triangleq\inf_\psi\sup_\theta|\JH(\theta)-\JA(\theta;\psi)|$ is the \emph{model error}, the part of the game that no choice of the active constants can reproduce. Noise makes the exact optimum impossible to single out, so some statements are about the \emph{$\varepsilon$-good set} $S^\star_\varepsilon\triangleq\{\theta:\JH(\theta)\ge\sup\JH-\varepsilon\}$.
+Three errors recur. The \emph{gap to the optimum} of a strategy $\hat\theta$, over the whole space or within a finite set $\mathcal C$, is
+\[G^\star(\hat\theta)\triangleq\sup_{\theta\in\Pi}\JH(\theta)-\JH(\hat\theta)\ge0,\qquad G^\star_{\mathcal C}(\hat\theta)\triangleq\max_{\theta\in\mathcal C}\JH(\theta)-\JH(\hat\theta).\]
+The \emph{discrepancy} of Athena on $\mathcal C$ is $\delta(\mathcal C;\psi)\triangleq\max_{\theta\in\mathcal C}|\JH(\theta)-\JA(\theta;\psi)|$. The \emph{model error} $\nu\triangleq\inf_\psi\sup_\theta|\JH(\theta)-\JA(\theta;\psi)|$ is the part of the game that no value of the active constants reproduces. When $\Pi$ is a compact set times finitely many discrete choices and $\JH$ is upper semicontinuous, a best strategy exists, but it is seldom unique. Our statements therefore bear on values.
 
-\begin{center}\small
-\begin{tabular}{@{}ll@{}}
-\toprule
-Symbol & Meaning\tabularnewline
-\midrule
-$f_{\mathrm H}$, $f_{\mathrm A}(\cdot;\psi)$ & the game; Athena with constants $\psi$\tabularnewline
-$\theta\in\Pi$, $\Pi_j$ & strategy; nested strategy spaces (Section~\ref{sec:extension})\tabularnewline
-$\JH$, $\JA$ & value in the game; value in Athena\tabularnewline
-$\mathcal J$, $\Psi_{\mathcal J}$ & active constants; their box\tabularnewline
-$\delta$, $\delta_{\mathrm{rank}}$, $\nu$ & discrepancy; rank discrepancy (Section~\ref{sec:transfer}); model error\tabularnewline
-$G^\star$, $G^\star_{\mathcal C}$ & gap to the optimum; the same within a finite set $\mathcal C$\tabularnewline
-$n$, $t$, $\gamma$ & games per audit; accuracy of an estimate; failure probability\tabularnewline
-$\mathcal C_k$, $\mathcal A_k$, $B$ & candidates; strategies audited up to iteration $k$; budget in games\tabularnewline
-\bottomrule
-\end{tabular}
-\end{center}
+\subsection{The loop}\label{sec:method}
+Both the constants $\psi$ and the strategy $\theta$ live in spaces that start small. The inner loop adjusts $\psi$ and $\theta$ within fixed spaces, and the outer loop enlarges a space when a test shows that it is the limiting factor (Figure~\ref{fig:loopdiag}).
+\begin{procedure}[The double loop, after \citealp{bandler2004,alexandrov1998}]\label{proc:loops}
+\hfill\mbox{}
+\begin{algorithmic}[1]
+\Require \parbox[t]{\dimexpr\linewidth-3.6em\relax}{\raggedright objective $\omega$; confidence $1-\gamma$; minimal gain $\varepsilon$; budget $B$; a small active set $\mathcal J$; a small strategy space $\Pi_0$}
+\State $\hat\psi_0\gets\mathbf1$, $j\gets0$, $k\gets0$
+\Repeat
+  \State $\hat\theta_k\gets$ best strategy of $\Pi_j$ found in Athena with constants $\hat\psi_k$ \Comment{Section~\ref{sec:search}}
+  \State play $\hat\theta_k$ and a few explorers $n$ times each in the game \Comment{the only real games}
+  \State $\hat\psi_{k+1}\in\arg\min_{\psi\in\Psi_{\mathcal J}}\,\min_{c}\sum_a(r_a(\psi)-c)^2+\lambda\|\log\psi\|^2$ over all audits \Comment{Section~\ref{sec:conv}}
+  \State $R_k\gets\dfrac{\text{mean squared residual at }\hat\psi_{k+1}}{\sigma_{\mathrm H}^2/n}$ \Comment{the alarm; close to $1$ if Athena is right}
+  \If{the alarm is high at this and the previous iteration}
+    \State try to add a rule to Athena \Comment{Section~\ref{sec:enggrowth}}
+  \ElsIf{the search stagnates}
+    \State try to add choices to the strategy, $j\gets j+1$ if accepted \Comment{Section~\ref{sec:stratgrowth}}
+  \EndIf
+  \State $k\gets k+1$
+\Until{the stopping criteria of Section~\ref{sec:stop} hold, or the budget $B$ is spent}
+\State \Return $\hat\theta_k$ and the certificate of its gap
+\end{algorithmic}
+\end{procedure}
+\begin{figure}[htbp]\centering
+\resizebox{\textwidth}{!}{\input{figures/schemes/loop_clean}}
+\caption{\textbf{Takeaway: only step~2 plays real games.} The double loop of Procedure~\ref{proc:loops}. Steps 1--3 repeat in fixed spaces; step~4 enlarges a space after a test on games that did not suggest the enlargement.}\label{fig:loopdiag}
+\end{figure}
 
+Each step protects against a specific failure. An uncalibrated search finds strategies that exploit Athena's errors, and auditing $\hat\theta_k$ exposes them. Auditing only Athena's favourites would fit $\psi$ exactly where Athena is most misleading, so some audits go to \emph{explorers}, chosen among Athena's candidates and random strategies to have a high value in Athena and to lie far from earlier audits. No constant can stand in for a missing rule, which is the role of step~4.
 
-\subsection{A running test case: \texorpdfstring{\Forge}{Forge}}\label{sec:refgame}
-On \emph{Hearts of Iron IV} neither the true optimum nor Athena's error is known, and one run of the loop takes weeks. We therefore test the methods on a fast synthetic black box, \Forge{} (detailed in Appendix~\ref{app:refgame}), whose formula and optimum (\numOptValue) are known: $19$ continuous choices (resource splits over eight periods plus a reaction rule) and $3$ discrete choices ($23$ valid combinations), with four rules omitted from its white box (production delay, enemy raids, an A--B mix bonus, and an adaptive opponent) plus heavy-tailed noise. Its white box has $6$ free constants and $2$ frozen ones ($\psi_7$ for the mix bonus and a decoy $\psi_8$), and passed six acceptance tests before any experiment (best of $1\,000$ random strategies loses \numChkRandGap).
+\subsection{\texorpdfstring{\Forge}{Forge}: a test game with a known answer}\label{sec:refgame}
+On \emph{Hearts of Iron IV} we know neither the optimum nor Athena's error, and one run of the loop takes weeks. We therefore test every mechanism on \Forge{}, a synthetic war economy that costs two microseconds per game. Over eight periods the player splits output between investing, producing unit A and producing unit B, may switch to a fallback plan when behind after period~3, and takes three upgrades among $23$ valid combinations. A strategy has $19$ continuous and $3$ discrete choices, and the best one is worth \numOptValue.
+
+The white box of \Forge{} is wrong on purpose. It ignores four rules of the game: a two-period production delay, enemy raids on capital, a bonus for mixing A and B, and an opponent who adapts. It has six free constants and two frozen ones, $\psi_7$, which switches on the mix bonus, and $\psi_8$, a decoy that corresponds to nothing in the game. Appendix~\ref{app:refgame} gives the equations and the six acceptance tests that \Forge{} passed before any experiment.

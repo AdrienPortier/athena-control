@@ -1,37 +1,15 @@
 \begin{tikzpicture}[x=1cm,y=1cm]
-% Left: Fast White Box (Athena)
-\node[wb, text width=4.1cm, minimum height=2.2cm] (wb) at (0,0) {
-  \textbf{Fast White Box (Athena)}\\
-  readable rules + constants $\psi$\\
-  \emph{search:} prefix trees \&\\
-  archive + local LLM (\texttt{Qwen-7B})
-};
-
-% Middle: Slow Black Box (Game)
-\node[bb, text width=3.8cm, minimum height=2.2cm] (bb) at (5.7,0) {
-  \textbf{Slow Black Box (Game)}\\
-  $>1\,$h / campaign, noisy\\
-  \emph{plays only few audits:}\\
-  top choice $\hat\theta_k$ + explorers
-};
-
-% Right: Certified Output
-\node[ob, text width=3.8cm, minimum height=2.2cm] (out) at (11.2,0) {
-  \textbf{Certified Strategy $\hat\theta_k$}\\
-  loss $\le 2\delta_{\mathrm{rank}}$ (order only)\\
-  paired Empirical-Bernstein\\
-  certificate from audits
-};
-
-% Bottom: Outer Growth Loop
-\node[gr, text width=9.8cm, minimum height=0.95cm] (outer) at (2.85,-2.35) {
-  \textbf{Outer growth (held-out tests only):} hybrid alarm $\to$ add rule from $\mathcal G_d$ (or patch code at $t^\star$); stagnation $\to$ free choices in $\mathcal H_d$
-};
-
-% Arrows
-\draw[ar] ([yshift=4mm]wb.east) -- node[lb, above]{candidates} ([yshift=4mm]bb.west);
-\draw[ar, orange!80!black] ([yshift=-4mm]bb.west) -- node[lb, below, text=orange!60!black]{centered fit $(\psi, c_0^\star)$} ([yshift=-4mm]wb.east);
-\draw[ar] (bb.east) -- node[lb, above]{common seeds} (out.west);
-\draw[da, violet!75!black] (bb.south) -- node[lb, right]{alarm / plateau} (bb.south |- outer.north);
-\draw[da, violet!75!black] (wb.south |- outer.north) -- node[lb, left]{grow $\Psi_{\mathcal J}, \Pi_j$} (wb.south);
+\node[wb, text width=3.9cm, minimum height=1.9cm] (wb) at (0,0) {
+  \textbf{Athena} (white box)\\ readable rules, constants $\psi$\\ sixteen campaigns per hour};
+\node[bb, text width=3.9cm, minimum height=1.9cm] (bb) at (7.4,0) {
+  \textbf{The game} (black box)\\ closed and random\\ less than one campaign per hour};
+\node[ob, text width=3.1cm, minimum height=1.9cm] (out) at (13.6,0) {
+  \textbf{Strategy} $\hat\theta$\\ with a certificate\\ on its loss};
+\node[gr, text width=8.4cm, minimum height=0.9cm] (outer) at (3.7,-2.4) {
+  \textbf{Growth:} a missing rule enters Athena, or a new choice\\ enters the strategy, if new games confirm it};
+\draw[ar] ([yshift=4.5mm]wb.east) -- node[lb, above]{best strategies} ([yshift=4.5mm]bb.west);
+\draw[ar, orange!80!black] ([yshift=-4.5mm]bb.west) -- node[lb, below, text=orange!60!black]{audits correct $\psi$} ([yshift=-4.5mm]wb.east);
+\draw[ar] (bb.east) -- node[lb, above]{stop} (out.west);
+\draw[da, violet!75!black] (bb.south) -- node[lb, right]{errors above noise} (bb.south |- outer.north);
+\draw[da, violet!75!black] (wb.south |- outer.north) -- node[lb, left]{larger model} (wb.south);
 \end{tikzpicture}

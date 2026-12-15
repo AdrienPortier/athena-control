@@ -1,3 +1,5 @@
+> **Terminé le 16/12/2026** : le papier fait 25 pages en 6 sections (voir `SPEC_PAPIER.md`).
+
 # Plan de resserrement du papier (53 pages -> 30–40 pages)
 
 Cible : ramener le **corps principal** (`s1_intro` à `p7_beyond`, hors `s11_appendix` et bibliographie) dans la fourchette **30–40 pages** sans perdre aucun théorème, aucune preuve, ni aucun label LaTeX (`paper_check` à 0 erreur).

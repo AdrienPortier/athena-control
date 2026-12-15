@@ -1,49 +1,69 @@
-\part{Beyond this game}\label{part:beyond}
-\section{What is established and why not direct self-play}\label{sec:discussion}
-Table~\ref{tab:established} lists what is proved, what is observed, and where.
-\begin{table}[htbp]\centering\footnotesize
-\begin{tabular}{@{}L{6.0cm}L{5.8cm}L{3.5cm}@{}}
+\section{\emph{Hearts of Iron IV}: current state, limits and extensions}\label{sec:hoi}
+\subsection{The replica and its objective}\label{sec:hoiengine}
+Athena is written from the script files of the game (focus trees, decisions, technologies, production, supply, land, air and naval combat, peace conferences) and from measurements where the files are silent. It plays one major power against the computer players of the game. A strategy is a list of $58$ decisions generated from the menus, in seven groups: economy, production, army, operations, doctrine, research and intelligence. Some are already rules, such as raising conscription when manpower falls below a threshold.
+
+The score is a parameter of the method and is chosen by the player. We use the following form, which applies to any country.
+\begin{definition}[Campaign score]\label{def:score}
+Let a country have strategic goals $i$ with weights $w_i$. If it has capitulated by the deadline, $Z=0$. Otherwise
+\[Z=\textstyle\sum_iw_i\,C_i+w_{\mathrm{end}}\,E+w_{\mathrm{state}}\,Q,\qquad \sum_iw_i+w_{\mathrm{end}}+w_{\mathrm{state}}=1,\]
+where $C_i\in[0,1]$ is the progress on goal $i$, $E\in[0,1]$ rewards an end of the war before the deadline, and $Q\in[0,1]$ measures the state of the country (industry relative to its enemies, casualties, territory kept, supply of its army).
+\end{definition}
+\noindent For a country on the defensive, the goals are to remain in the war until a given date and to keep its core territory. The runs reported below use $\sum_iw_i=0.55$, $w_{\mathrm{end}}=0.30$ and $w_{\mathrm{state}}=0.15$. The weights are conventions, not estimates, and other weights give other strategies.
+
+A full campaign takes more than an hour in the game. In Athena it takes $38$ to $47$ minutes, but twelve run in parallel on a six-core processor, which gives about sixteen campaigns per hour. Audits are the bottleneck, since one audit of $40$ games takes about $40$ hours of the game.
+
+\subsection{How far Athena is from the game}\label{sec:valid}
+A constant cannot replace a missing rule, so Athena is compared with the game level by level before any calibration (Table~\ref{tab:levels}). Level~$0$ is not passed yet. Of $42$ counters describing the seven major powers on the first day, six differ by more than $1\%$. Over the first quarter of 1936, repairing the rules brought the mean error on the played country from $0.44$ to $0.31$, close to the noise floor of $0.26$ between two runs of the game. Over a campaign from 1936 to 1942, the error is still $0.70$ to $0.74$ against a floor of $0.42$ (Figure~\ref{fig:progress}). Athena is close to the game in peace and far from it in war.
+\begin{table}[htbp]\centering\small
+\begin{tabular}{@{}L{0.8cm}L{4.2cm}L{5.0cm}L{4.8cm}@{}}
 \toprule
-Result & Status & Where\tabularnewline
-\midrule
-Rank transfer $2\delta_{\mathrm{rank}}$, audit/duel certificates, convergence to $2\nu$, rate, stopping, safe growth, opponent transfer & proved under stated assumptions (H1--H4 not checked on real game) & Sec.~\ref{sec:transfer}, \ref{sec:conv}--\ref{sec:adv}\tabularnewline
-Search budget regimes, fast convergence with extension, tight rank bound, loose finite-sample certificates at $40$ games/audit & observed on \Forge{} ($20$ runs) & Exp.~\ref{exp:search}--\ref{exp:error}\tabularnewline
-Grammar-based engine discovery and paired-test strategy growth (decoy rejected) & observed on \Forge{} ($20$ runs) & Exp.~\ref{exp:extension}--\ref{exp:strategy}\tabularnewline
-Planted exploits (in Athena and hidden outside Athena): archive, local language model and random explorers & observed on \Forge{} ($20$ runs) & Exp.~\ref{exp:exploit}--\ref{exp:hidden}\tabularnewline
-Hidden-constant recovery ($<2\%$) and score-based dimension ranking & observed on real Athena engine (mid-1937 horizon) & Sec.~\ref{sec:hoi}\tabularnewline
-Athena matches real \emph{Hearts of Iron IV} full campaigns & not established: Level~0 ($6/42$ counters off) and $\sigma_{\mathrm H}$ on full games remain open & Sec.~\ref{sec:hoi}\tabularnewline
-\bottomrule
+Level & Scope & Compared & Acceptance\\\midrule
+0 & first day, 1 Jan.\ 1936 & counters of the seven major powers & gap $<1\%$ on each\\
+1 & peace, 1936--1939 & factories, stocks, research & gap $<5\%$; dates $\pm3$ days\\
+2 & isolated combat and logistics & one land campaign, air war, submarines & duration $\pm20\%$; losses $\pm25$--$30\%$\\
+3 & full campaign, 1936--1943 & several real campaigns & inside Athena's $10$--$90\%$ envelope\\
+4 & ranking of strategies & contrasting strategies & rank correlation $\ge0.80$\\\bottomrule
 \end{tabular}
-\caption{Summary of what is proved, observed, or still open.}\label{tab:established}
+\caption{Validation levels of Athena. Thresholds were fixed before any comparison. Level~4 is the one closest to the hypothesis of Theorem~\ref{thm:rank}.}\label{tab:levels}
 \end{table}
+\begin{figure}[htbp]\centering\includegraphics[width=0.86\textwidth]{figures/calibration_progress.png}
+\caption{Mean relative error between indicators of Athena and of the game, clipped at $1$, measured before the method of this paper. Horizontal lines: the same measure between two runs of the game. (a) First quarter of 1936. (b) Campaign from 1936 to 1942.}\label{fig:progress}
+\end{figure}
 
-The guarantees hold under assumptions that can only be checked on a game whose truth is known. On the real game only the residuals of the audits are measured, and the claims must stay within them. The worst-case rate of Proposition~\ref{prop:rate} is very slow when strategies have many dimensions: in practice the guarantee is local to the region the audits cover, which is the region of good strategies, or to small deviations from a reference strategy. The grammar of extensions only proposes what it can generate: a rule outside it is detected (the alarm stays up) but not named, and is handled by editing Athena's code (Section~\ref{sec:code_evolution}). And an opponent who changes its behaviour in response to ours is only partly captured by a simulator calibrated on the opponents of the audits (Section~\ref{sec:adv}).
+\subsection{The method on a hidden copy of Athena}\label{sec:hoidone}
+To test the method on the full engine without the cost of the game, we let a copy of Athena with secret constants play the role of the game. With two secret constants ($1.25$ and $1.15$), four iterations of four audits recover both within $2\%$, and the error on unaudited strategies falls by a factor of three to six.
 
-\subsection{Why not AlphaZero or AlphaStar directly?}\label{sec:why_not_rl}
-Self-play systems such as AlphaZero \citep{silver2018}, MuZero and AlphaStar \citep{vinyals2019} are natural comparisons, yet four facts prevent applying them directly here:
-\begin{enumerate}\setlength{\itemsep}{1pt}
-\item Self-play requires $10^5$--$10^8$ games, whereas in \emph{Hearts of Iron IV} one real game takes over an hour ($10^4$ games exceed a year on one machine), and even Athena runs at tens of games per hour, far below the budget where self-play converges.
-\item AlphaZero assumes exact game rules, and MuZero learns its model from millions of real transitions that do not exist here; training a policy directly inside an imperfect simulator (Athena) overfits simulator bugs with no transfer guarantee, whereas our double loop bounds transfer loss by $2\delta_{\mathrm{rank}}$ and audits.
-\item A campaign lasts about $3650$ days of mixed discrete choices (focuses, laws, wars) and continuous shares (industry, production), with an all-or-nothing outcome (capitulation versus victory) where decisions in 1936 pay off years later.
-\item League training from AlphaStar and double-oracle methods \citep{lanctot2017} still fit \emph{above} the double loop (Section~\ref{sec:directions}), using our calibrated search as the best-response step rather than raw self-play on the closed game.
-\end{enumerate}
+We then hid a third constant, the efficiency gain of production lines, and left it out of the active set. The alarm stayed silent ($R=\numHfRpos$, threshold \numHfThr), because the two active factory speeds absorb \numHfCollinear\% of its effect on these audits, which stop in mid-1937. The held-out test then refused to add anything. The score nevertheless ranked the hidden constant first (Figure~\ref{fig:h4}). With sensitivities averaged over three seeds and taken at the fitted constants, it is \numHfdTpos, against at most \numHfdTzeroMax\ in a control where nothing is hidden. The test also revealed that two constants of the registry were never read by the code.
+\begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{figures/h4_discover.png}
+\caption{Score of the frozen constants on \numHfAudits\ audits against a hidden copy of Athena, with sensitivities from one seed. (a) One constant is hidden (green). (b) Control, nothing is hidden. Dotted: $95\%$ quantile of the score when nothing is missing; dashed: the same corrected for the number of candidates.}\label{fig:h4}
+\end{figure}
 
-\section{What transfers to other games}\label{sec:othergames}
-The method applies to any black box with a readable counterpart: readable rules from scripts or tables, a slow noisy authoritative game, a player-defined score, choices generated from game menus, and seed-controlled randomness in the simulator. Natural candidates (not tested here) include other Paradox grand-strategy games, turn-based series such as \emph{Civilization}, real-time strategy games with official interfaces such as \emph{StarCraft II} \citep{vinyals2019}, tabletop wargames \citep{perla1990,sabin2012}, and pairs of detailed versus aggregated campaign models. The last case is closest to our setting: keeping a detailed model and a fast aggregated one consistent is the subject of multiresolution modelling \citep{davis1998}, and the rank discrepancy measures that consistency for choosing a strategy. What is independent of the game: the double loop, the statistics, the transfer by rank, the growth rule, the treatment of opponents, and \Forge{} as a test protocol. What is specific: the rules, the score, the list of choices and the validation levels. Most of the porting effort goes into writing the simulator.
+Three steps remain before the loop can run against the real game: passing Level~$0$, measuring the noise $\sigma_{\mathrm H}$ of full campaigns, known so far from two campaigns only, and passing the war levels. Ten iterations of four audits will then take weeks of computer time. Nothing in this section is a claim about the best strategy of \emph{Hearts of Iron IV}.
 
-Real conflicts are not a case of the method. There, the authoritative evaluator is reality: a single realization and no seed, so the audits of H4 (the same strategy played many times) do not exist; the adversary adapts, so the constants drift and calibration is never finished. Part of the system can be written down (the physics of weapons, the arithmetic of logistics), part cannot (the decisions of the adversary, the cohesion of forces). For this reason the paper is confined to games.
+\subsection{Opponents who change}\label{sec:adv}
+So far the opponents belong to the seed. Against human players, or in a non-historical game, their behaviour is something the value depends on. We then optimize over a set of behaviours, as in robust optimization.
+\begin{definition}[Opponent behaviours, after \citealp{bental2009}]\label{def:opp}
+Let $\mathcal B$ be a set of behaviours, each fixing the decision rules of the other countries, and $J(\theta,\beta)$ the value against $\beta\in\mathcal B$. The mean criterion is $\Ex_{\beta\sim\mu}J(\theta,\beta)$ for a law $\mu$ on $\mathcal B$, and the robust one is $J^{\mathrm{rob}}(\theta)\triangleq\min_{\beta\in\mathcal B}J(\theta,\beta)$.
+\end{definition}
+\begin{proposition}[Transfer over behaviours]\label{prop:opp}
+If $|\JH(\theta,\beta)-\JA(\theta,\beta;\psi)|\le\delta$ for all $\theta$ and all $\beta\in\mathcal B$, the strategy that maximizes either criterion in Athena loses at most $2\delta$ in the game for that criterion.
+\end{proposition}
+\stmtlinks{prop:opp}
+\begin{definition}[Coverage error]\label{def:cover}
+For a behaviour $\beta_{\mathrm h}\notin\mathcal B$, $\varepsilon_{\mathcal B}(\beta_{\mathrm h})\triangleq\min_{\beta\in\mathcal B}\sup_\theta|\JH(\theta,\beta_{\mathrm h})-\JH(\theta,\beta)|$.
+\end{definition}
+\begin{proposition}[Guarantee against an unmodelled player]\label{prop:human}
+For every $\theta$, $\JH(\theta,\beta_{\mathrm h})\ge J^{\mathrm{rob}}_{\mathrm H}(\theta)-\varepsilon_{\mathcal B}(\beta_{\mathrm h})$. The strategy chosen in Athena for the robust criterion therefore obtains at least $\sup_\theta J^{\mathrm{rob}}_{\mathrm H}-2\delta-\varepsilon_{\mathcal B}(\beta_{\mathrm h})$ against $\beta_{\mathrm h}$.
+\end{proposition}
+\stmtlinks{prop:human}
+\noindent These guarantees are defensive, and diversity is paid for in audits, since an audit is now a pair of a strategy and a behaviour. The coverage error of a human player can be measured only by playing against humans.
 
-\section{Directions}\label{sec:directions}
-A first direction is to spend the audits on the ranking. By Theorem~\ref{thm:rank} only the order matters, so that games should go where the order is uncertain instead of being spread evenly, as in optimal computing budget allocation \citep{chen2000}: more games for the candidates close to the best and for the noisiest. Expected: a rule that reaches a given certificate with fewer games, and a bound on the probability of selecting a strategy more than $\varepsilon$ below the best.
+\subsection{Why not self-play?}\label{sec:discussion}
+AlphaZero \citep{silver2018} and AlphaStar \citep{vinyals2019} learn from a number of games that neither the real game nor Athena can supply at these speeds. AlphaZero also assumes exact rules. A policy trained inside an imperfect Athena could learn to exploit its errors, as the uncalibrated search of Experiment~\ref{exp:search} does, and would come without a bound on its loss in the game. The two approaches can be combined. A league of opponents \citep{lanctot2017} needs a best response at every step, and the calibrated search can compute it.
 
-A second direction is to audit what Athena underestimates. The gap of the returned strategy is at most $\sup\Delta-\Delta(\hat\theta)$ with $\Delta=\JH-\JA$, since Athena prefers $\hat\theta$. The term $\Delta(\hat\theta)$ is measured when $\hat\theta$ is audited; only the \emph{underestimation} of the best strategy by Athena must be bounded. Expected: audits chosen to maximize an upper confidence bound on $\Delta$, rather than the distance to earlier audits, tighten the certificate with fewer games.
+\subsection{Limits and next steps}\label{sec:directions}
+The guarantees rest on assumptions that can be checked only when the truth is known. On a real game we observe residuals, and our claims are local to the region that the audits cover. A rule outside the grammar is detected but not named. Distribution-free certificates remain loose at $40$ games per audit.
 
-Human limits can be made a constraint. A human cannot change fifty choices, and the question behind this project is the probability of winning under such limits. The guarantee local to small deviations (Section~\ref{sec:conv}) is reachable with a few hundred audits for $\kappa=1$; the best value as a function of $\kappa$ would measure what each extra decision is worth.
+The method applies to other games with readable rules, a slow authoritative engine and a score chosen by the player, such as other grand-strategy games, \emph{StarCraft II} \citep{vinyals2019} or computer wargames \citep{perla1990,sabin2012}. Writing the simulator is most of the work. A pair made of a detailed model and a fast aggregated one \citep{davis1998} is a close relative. Real conflicts are not: reality is played once, so there is nothing to audit, and we make no claim about them.
 
-Adaptive opponents call for a league. A league of opponents, as in AlphaStar \citep{vinyals2019} and the double-oracle family \citep{lanctot2017}, computes a best response in the simulator, adds it to the population and iterates. Expected, not derived: if each best response is computed in Athena with rank discrepancy at most $\varepsilon$, the exploitability of the final mixture in the game exceeds that computed in Athena by a quantity of order $2\varepsilon$ plus the coverage error $\varepsilon_{\mathcal B}$.
-
-Experiments~\ref{exp:exploit} and~\ref{exp:hidden} test planted exploits on \Forge{} both when Athena models the rule and when it does not. Extending this end-to-end test to \emph{Hearts of Iron IV} (combining the local LLM archive search with real-game audits) remains the main empirical step ahead.
-
-Finally, two quantities would say how a strategy wins, and not only how often. The \emph{value of information} is the best value with full access to the state minus the best value for a strategy that sees only what the player sees; it measures how much of the advantage needs knowledge a human does not have. The \emph{reliance on the scripted computer players} is the value against them minus the value against opponents that adapt: how much of the advantage comes from predictability. Both are computable in Athena by changing only what the strategy observes and how the opponent behaves.
-
-The next step is the one Section~\ref{sec:hoi} describes: pass level~$0$, measure the noise of the real game, then run the loop against it. The code, \Forge{} and every figure of this paper are in the project's repository.
+Two improvements follow from the theory. Since only the order matters, games should go where the order is uncertain, as in optimal computing budget allocation \citep{chen2000}, and not be spread evenly. And since the loss is controlled by the strategies that Athena \emph{underestimates}, explorers should be chosen to bound that underestimation. The main empirical step is a full run of the loop on \emph{Hearts of Iron IV}.

@@ -1,6 +1,16 @@
 \appendix
 \section{Proofs}\label{app:proofs}
-The proofs follow the order of the statements in the text.
+The proofs follow the order of the statements; those of Appendix~\ref{app:extra} come last.
+
+\begin{proof}[Proof of Theorem~\ref{thm:sim}]\pflabel{thm:sim}
+(i) For any $\theta\in\mathcal C$, $\JH(\hat\theta)\ge\JA(\hat\theta;\psi)-\delta\ge\JA(\theta;\psi)-\delta\ge\JH(\theta)-2\delta$.
+(ii) Proposition~\ref{prop:select} applied to the estimates of Athena gives $\JA(\hat\theta)\ge\max_{\mathcal C}\JA-2t$. For every $\theta\in\mathcal C$, $\JH(\hat\theta)\ge\JA(\hat\theta)-\delta\ge\JA(\theta)-2t-\delta\ge\JH(\theta)-2\delta-2t$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:rank}]\pflabel{thm:rank}
+We first prove the bound. Take $g$ nondecreasing with error $\varepsilon$ on $\mathcal C$. For any $\theta\in\mathcal C$, $\JA(\hat\theta)\ge\JA(\theta)$ gives $g(\JA(\hat\theta))\ge g(\JA(\theta))$, hence $\JH(\hat\theta)\ge g(\JA(\hat\theta))-\varepsilon\ge g(\JA(\theta))-\varepsilon\ge\JH(\theta)-2\varepsilon$. Taking $g(x)=x$ gives $\delta_{\mathrm{rank}}\le\delta$.
+We then prove the closed form. ($\ge$) If $g$ is nondecreasing with error $\varepsilon$ and $\JA(a)\le\JA(b)$, then $\JH(a)\le g(\JA(a))+\varepsilon\le g(\JA(b))+\varepsilon\le\JH(b)+2\varepsilon$. ($\le$) Let $\varepsilon^\star$ be the right-hand side, $u(x)=\max_{\JA(a)\le x}\JH(a)$ and $l(x)=\min_{\JA(b)\ge x}\JH(b)$, both nondecreasing. For $c\in\mathcal C$, $l(\JA(c))\le\JH(c)\le u(\JA(c))$ and $u-l\le2\varepsilon^\star$ at the points of $\mathcal C$, so $g=(u+l)/2$ is nondecreasing with error at most $\varepsilon^\star$.
+\end{proof}
 
 \begin{proof}[Proof of Proposition~\ref{prop:union}]\pflabel{prop:union}
 Hoeffding's inequality \citep{boucheron2013} gives $\Pj[|\hat J-J|\ge t]\le2e^{-2nt^2}\le\gamma/K$ for each; a union bound over the $K$ strategies gives $\gamma$.
@@ -14,34 +24,12 @@ On the event, for a best strategy $\theta^\star$, $J(\hat\theta)>\hat J(\hat\the
 For each $j$, $\max_iX_i\ge X_j$ pointwise; take expectations, then the maximum over $j$.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:sim}]\pflabel{thm:sim}
-(i) For any $\theta\in\mathcal C$, $\JH(\hat\theta)\ge\JA(\hat\theta;\psi)-\delta\ge\JA(\theta;\psi)-\delta\ge\JH(\theta)-2\delta$.
-(ii) Proposition~\ref{prop:select} applied to the estimates of Athena gives $\JA(\hat\theta)\ge\max_{\mathcal C}\JA-2t$. For every $\theta\in\mathcal C$, $\JH(\hat\theta)\ge\JA(\hat\theta)-\delta\ge\JA(\theta)-2t-\delta\ge\JH(\theta)-2\delta-2t$.
-\end{proof}
-
-\begin{proof}[Proof of Theorem~\ref{thm:rank}]\pflabel{thm:rank}
-We first prove the bound. Take $g$ nondecreasing with error $\varepsilon$ on $\mathcal C$. For any $\theta\in\mathcal C$, $\JA(\hat\theta)\ge\JA(\theta)$ gives $g(\JA(\hat\theta))\ge g(\JA(\theta))$, hence $\JH(\hat\theta)\ge g(\JA(\hat\theta))-\varepsilon\ge g(\JA(\theta))-\varepsilon\ge\JH(\theta)-2\varepsilon$. Taking $g(x)=x$ gives $\delta_{\mathrm{rank}}\le\delta$.
-We then prove the closed form. ($\ge$) If $g$ is nondecreasing with error $\varepsilon$ and $\JA(a)\le\JA(b)$, then $\JH(a)\le g(\JA(a))+\varepsilon\le g(\JA(b))+\varepsilon\le\JH(b)+2\varepsilon$. ($\le$) Let $\varepsilon^\star$ be the right-hand side, $u(x)=\max_{\JA(a)\le x}\JH(a)$ and $l(x)=\min_{\JA(b)\ge x}\JH(b)$, both nondecreasing. For $c\in\mathcal C$, $l(\JA(c))\le\JH(c)\le u(\JA(c))$ and $u-l\le2\varepsilon^\star$ at the points of $\mathcal C$, so $g=(u+l)/2$ is nondecreasing with error at most $\varepsilon^\star$.
-\end{proof}
-
 \begin{proof}[Proof of Proposition~\ref{prop:certfinite}]\pflabel{prop:certfinite}
 On the event of Hoeffding's union bound, an inversion $\JH(a)-\JH(b)$ with $\JA(a)\le\JA(b)$ differs by less than $2t$ from the same inversion computed on the audit means, so $\delta_{\mathrm{rank}}\le\hat\delta_{\mathrm{rank}}+t$. Theorem~\ref{thm:rank} applied to $\mathcal C$ concludes. It uses no property of $\JA$ other than being the score that $\hat\theta$ maximizes, so the certificate holds for whatever scoring the search actually used.
 \end{proof}
 
 \begin{proof}[Proof of Proposition~\ref{prop:certpaired}]\pflabel{prop:certpaired}
-For each $b\ne\hat\theta$, $(D^b_i+1)/2\in[0,1]$ are i.i.d., so the empirical Bernstein inequality of \citet{maurer2009} gives $\Ex[D^b]\le\bar D^b+\sqrt{2\hat V^b\ell/n}+14\ell/(3(n-1))$ with probability at least $1-\gamma/(N-1)$ (after rescaling by $2$), and a union bound over the $N-1$ pairs gives $\gamma$. Then $G^\star_{\mathcal A}(\hat\theta)=\max_b\Ex[D^b]^+$.
-\end{proof}
-
-\begin{proof}[Proof of Proposition~\ref{prop:duelcert}]\pflabel{prop:duelcert}
-A duel is won by $a$ with probability $p_{ab}=\Phi\bigl((\JH(a)-\JH(b))/(\sqrt2\sigma)\bigr)$, so $\JH(a)-\JH(b)=\sqrt2\sigma\Phi^{-1}(p_{ab})$, increasing in $p_{ab}$. Hoeffding's inequality and a union bound over the $K(K-1)$ ordered pairs give $p_{ab}\le\hat p_{ab}+t_{\mathrm d}$ for all pairs with probability at least $1-\gamma$; apply it to the best strategy of $\mathcal C$ against $\hat\theta$.
-\end{proof}
-
-\begin{proof}[Proof of Proposition~\ref{prop:ident}]\pflabel{prop:ident}
-(i) With $r$ affine, the least-squares loss is a quadratic of Hessian $2H$: strictly convex, hence with a unique minimizer, if $H\succ0$. If $Hv=0$ with $v\ne0$, then $\|Sv\|^2=v^\top Hv=0$, so $r(\psi+sv)=r(\psi)$ for all $s$. (ii) The penalty $\lambda\|\log\psi\|^2$ has Hessian $2\lambda I$ at $\psi=\mathbf1$ and is smooth, so near $\mathbf1$ the penalized Hessian is close to $2(H+\lambda I)\succ0$.
-\end{proof}
-
-\begin{proof}[Proof of Propositions~\ref{prop:funnel} and~\ref{prop:rtree}]\pflabel{prop:funnel}\pflabel{prop:rtree}
-The seeds of the last pass, and the rollout seeds, are independent of how the candidates or nodes were selected; conditionally on them, Proposition~\ref{prop:union} applies, then Proposition~\ref{prop:select}. The rollouts are independent continuations from $s_k$, each of mean $V(\chi)$, hence (i). The cost (iii) counts the game time simulated: each child once over its segment, then $R$ continuations to $T$. (iv) holds because the expectation is over the seeds after $t_k$ with the prefix fixed, and the default end is one admissible continuation among others.
+Fix an ordered pair $(a,b)$. The $n$ differences of their scores, $b$ minus $a$, are independent, lie in $[-1,1]$ and have mean $\JH(b)-\JH(a)$. Hoeffding's inequality on an interval of length $2$ bounds this mean by $\bar D+\sqrt{2\ln(1/\gamma')/n}$ with probability at least $1-\gamma'$. The empirical Bernstein inequality of \citet{maurer2009}, applied to $(D_i+1)/2\in[0,1]$ and rescaled by $2$, bounds it by $\bar D+\sqrt{2\hat V\ln(2/\gamma')/n}+14\ln(2/\gamma')/(3(n-1))$ with the same probability. Take $\gamma'=\gamma/M$. If $\hat\theta$ does not depend on the games, a union bound over the $N-1$ pairs $(\hat\theta,b)$ suffices. Otherwise we take it over all $N(N-1)$ ordered pairs, and the bound holds for every possible choice of $\hat\theta$. Finally $G^\star_{\mathcal A}(\hat\theta)=\max_{b\ne\hat\theta}[\JH(b)-\JH(\hat\theta)]^+$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:conv}]\pflabel{thm:conv}
@@ -68,16 +56,16 @@ On the event of (H4), $\rho_k(\hat\psi_k)\le\rho_k(\psi^\star)\le\nu+t_k$, so fo
 S4 and Proposition~\ref{prop:certfinite} on the audited set, which contains $\hat\theta_k$, give the first claim; $\hat\theta_k$ is Athena's favourite on that set because it is Athena's favourite on the whole space. The second claim is Proposition~\ref{prop:fit}.
 \end{proof}
 
-\begin{proof}[Proof of Proposition~\ref{prop:nest}]\pflabel{prop:nest}
-Every constant vector allowed by $\mathcal J$ is allowed by $\mathcal J'$, with the extra constants at their frozen values.
-\end{proof}
-
 \begin{proof}[Proof of Proposition~\ref{prop:score}]\pflabel{prop:score}
 Write the linearized fit as a regression of the residual vector $r$ on the columns of $S$, the sensitivities of the free constants (the penalty, small, is neglected). At the current fit $r$ is orthogonal to the columns of $S$. Adding the column $s_g$ is, by the Frisch--Waugh--Lovell theorem \citep{davidson2004}, the same as regressing $r$ on $s_g^\perp$ alone: the coefficient is $r\cdot s_g^\perp/\|s_g^\perp\|^2$ and the sum of squares falls by $(r\cdot s_g^\perp)^2/\|s_g^\perp\|^2=\hat\sigma^2T_g$. If Athena reproduces the game up to a Gaussian noise $\epsilon$ of variance $\sigma^2$ per audit, then $r=(I-P_S)\epsilon$ and $r\cdot s_g^\perp=\epsilon\cdot s_g^\perp$ is normal with variance $\sigma^2\|s_g^\perp\|^2$; with $\hat\sigma=\sigma$, $T_g$ is the square of a standard normal.
 \end{proof}
 
+\begin{proof}[Proof of Proposition~\ref{prop:nest}]\pflabel{prop:nest}
+Every constant vector allowed by $\mathcal J$ is allowed by $\mathcal J'$, with the extra constants at their frozen values.
+\end{proof}
+
 \begin{proof}[Proof of Proposition~\ref{prop:dimconv}]\pflabel{prop:dimconv}
-Each accepted extension lowers the held-out error, which starts at $\mathcal L_0$ and stays non-negative, by at least $\mu$: at most $\mathcal L_0/\mu$ are accepted. Each extension of $\mathcal G$ is added at most once: at most $|\mathcal G|$. An integer sequence that never decreases and is bounded is constant from some point on. After that point nothing is added, which by Procedure~\ref{proc:discover} means that at every alarm the best of the ranked extensions fails the test.
+Each accepted extension lowers the held-out error, which starts at $\mathcal L_0$ and stays non-negative, by at least $\mu$: at most $\mathcal L_0/\mu$ are accepted. Each extension of $\mathcal G$ is added at most once: at most $|\mathcal G|$. After the last addition nothing is added, which by Procedure~\ref{proc:discover} means that at every alarm the best of the ranked extensions fails the test.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:growth}]\pflabel{thm:growth}
@@ -88,9 +76,92 @@ Each accepted extension lowers the held-out error, which starts at $\mathcal L_0
 Each draw falls in $E$ with probability at least $c\,\mu(E)$, independently of the past, so all $k$ miss it with probability at most $(1-c\,\mu(E))^k$. For the first audit $a$ in $E$, Proposition~\ref{prop:union} gives $|\hat J_{\mathrm H}(a)-\JH(a)|\le t$ with probability at least $1-\gamma$, hence $r_a=\hat J_{\mathrm H}(a)-\JA(a)\ge\JH(a)-t-\JA(a)\ge\Delta-t$.
 \end{proof}
 
+\begin{proof}[Proof of Propositions~\ref{prop:funnel} and~\ref{prop:rtree}]\pflabel{prop:funnel}\pflabel{prop:rtree}
+The seeds of the last pass, and the rollout seeds, are independent of how the candidates or nodes were selected; conditionally on them, Proposition~\ref{prop:union} applies, then Proposition~\ref{prop:select}. The rollouts are independent continuations from $s_k$, each of mean $V(\chi)$, hence (i). The cost (iii) counts the game time simulated: each child once over its segment, then $R$ continuations to $T$. (iv) holds because the expectation is over the seeds after $t_k$ with the prefix fixed, and the default end is one admissible continuation among others.
+\end{proof}
+
 \begin{proof}[Proof of Propositions~\ref{prop:opp} and~\ref{prop:human}]\pflabel{prop:opp}\pflabel{prop:human}
 A mean over $\mu$ is linear and a minimum over $\mathcal B$ is $1$-Lipschitz in the sup norm, so both criteria inherit the discrepancy $\delta$; Theorem~\ref{thm:sim} applied to the criterion gives the transfer. For the second, let $\beta^\circ$ attain $\varepsilon_{\mathcal B}(\beta_{\mathrm h})$: $\JH(\theta,\beta_{\mathrm h})\ge\JH(\theta,\beta^\circ)-\varepsilon_{\mathcal B}\ge J^{\mathrm{rob}}_{\mathrm H}(\theta)-\varepsilon_{\mathcal B}$.
 \end{proof}
 
+\begin{proof}[Proof of Proposition~\ref{prop:duelcert}]\pflabel{prop:duelcert}
+A duel is won by $a$ with probability $p_{ab}=\Phi\bigl((\JH(a)-\JH(b))/(\sqrt2\sigma)\bigr)$, so $\JH(a)-\JH(b)=\sqrt2\sigma\Phi^{-1}(p_{ab})$, increasing in $p_{ab}$. Hoeffding's inequality and a union bound over the $K(K-1)$ ordered pairs give $p_{ab}\le\hat p_{ab}+t_{\mathrm d}$ for all pairs with probability at least $1-\gamma$; apply it to the best strategy of $\mathcal C$ against $\hat\theta$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:ident}]\pflabel{prop:ident}
+(i) With $r$ affine, the least-squares loss is a quadratic of Hessian $2H$: strictly convex, hence with a unique minimizer, if $H\succ0$. If $Hv=0$ with $v\ne0$, then $\|Sv\|^2=v^\top Hv=0$, so $r(\psi+sv)=r(\psi)$ for all $s$. (ii) The penalty $\lambda\|\log\psi\|^2$ has Hessian $2\lambda I$ at $\psi=\mathbf1$ and is smooth, so near $\mathbf1$ the penalized Hessian is close to $2(H+\lambda I)\succ0$.
+\end{proof}
+
 \section{The game \texorpdfstring{\Forge}{Forge}}\label{app:refgame}
 \input{sections/refgame}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\begin{scope}[shift={(-4.2,0)}]
+\draw[rounded corners=6pt, thick, blue!60!black, fill=blue!4] (-3.0,-2.0) rectangle (3.0,2.0);
+\draw[rounded corners=6pt, thick, blue!60!black, fill=blue!9] (-2.3,-1.4) rectangle (2.3,1.35);
+\draw[rounded corners=6pt, thick, blue!60!black, fill=blue!16] (-1.6,-0.8) rectangle (1.6,0.7);
+\node[font=\footnotesize, align=center] at (0,-0.05) {$\Psi_{\mathcal J_0}$: $\psi_1,\dots,\psi_6$};
+\node[font=\footnotesize] at (0,1.02) {$\Psi_{\mathcal J_1}$: $+\psi_7$ (useful)};
+\node[font=\footnotesize] at (0,1.67) {$\Psi$: $+\psi_8$ (decoy, never freed)};
+\end{scope}
+\begin{scope}[shift={(4.2,0)}]
+\draw[rounded corners=6pt, thick, green!45!black, fill=green!3] (-3.0,-2.0) rectangle (3.0,2.0);
+\draw[rounded corners=6pt, thick, green!45!black, fill=green!7] (-2.45,-1.55) rectangle (2.45,1.5);
+\draw[rounded corners=6pt, thick, green!45!black, fill=green!11] (-1.9,-1.1) rectangle (1.9,1.0);
+\draw[rounded corners=6pt, thick, green!45!black, fill=green!17] (-1.35,-0.65) rectangle (1.35,0.5);
+\node[font=\footnotesize, align=center] at (0,-0.08) {$\Pi_0$: one split};
+\node[font=\footnotesize] at (0,0.75) {$\Pi_1$: a split per period};
+\node[font=\footnotesize] at (0,1.25) {$\Pi_2$: $+$ reaction rule};
+\node[font=\footnotesize] at (0,1.72) {$\Pi_3$: $+$ discrete choices};
+\end{scope}
+\end{tikzpicture}
+\caption{The nested spaces of \Forge{}. Left: constants of Athena. Right: choices of the strategy, in the order of Experiment~\ref{exp:strategy}.}\label{fig:nested}
+\end{figure}
+
+\section{Additional results and details}\label{app:extra}
+\subsection{A certificate from duels}\label{app:duel}
+Suppose that the game reports only which of two strategies won. A certificate still exists if the noise is modelled.
+\begin{proposition}[Certificate from duels only, after \citealp{david1988}]\label{prop:duelcert}
+Assume that one game of $\theta$ scores $\JH(\theta)+\sigma\varepsilon$ with $\varepsilon$ standard normal and independent, $\sigma$ known. For each pair of a set $\mathcal C$ of $K$ strategies, play $n$ duels and let $\hat p_{ab}$ be the fraction won by $a$. With $t_{\mathrm d}=\sqrt{\ln(K(K-1)/\gamma)/(2n)}$, with probability at least $1-\gamma$ every $\hat\theta\in\mathcal C$ satisfies
+\[G^\star_{\mathcal C}(\hat\theta)\le\max_{b\ne\hat\theta}\bigl[\sqrt2\,\sigma\,\Phi^{-1}\bigl(\min(\hat p_{b\hat\theta}+t_{\mathrm d},1)\bigr)\bigr]^+ .\]
+\end{proposition}
+\stmtlinks{prop:duelcert}
+\noindent Scores clipped to $[0,1]$ break the Gaussian form near the bounds. On an earlier small game the certificate held in every run and was about $2.5$ times larger than the one from scores.
+
+\subsection{Why the fit must ignore the level}\label{app:criteria}
+Three calibration criteria correspond to three guarantees. Minimizing the largest residual is the criterion of Theorem~\ref{thm:conv}. Least squares uses all residuals and is the one of the loop. Minimizing $\delta_{\mathrm{rank}}$ on the audits matches Theorem~\ref{thm:rank}, but it is flat almost everywhere, so the example below replaces it by the penalty
+\[\sum_{\hat J_{\mathrm H}(a)>\hat J_{\mathrm H}(b)}\bigl(\hat J_{\mathrm H}(a)-\hat J_{\mathrm H}(b)\bigr)\bigl(\JA(b;\psi)-\JA(a;\psi)\bigr)^+,\]
+which vanishes when Athena orders the audits as the game does.
+\begin{example}[When the value criterion fails and the rank criterion does not]\label{ex:rankwins}
+Take a game $\JH(x)=0.5+0.3a^\star x-0.2b^\star x^2$ with $a^\star=1$, $b^\star=1.5$ (best strategy $x=0.5$), and an Athena of the same form with constants $(a,b)$ starting at $(1,1)$ but off by a level $-0.25$ that no constant can correct. Twelve strategies are audited. The value criterion tries to cancel the residuals, which requires raising all scores by $0.25$; it pushes $a$ to its bound and $b$ to $0.74$, Athena then prefers $x=1$, and the gap to the optimum rises from $0.019$ (no calibration) to $0.075$. The rank criterion ignores the level, finds $(a,b)=(0.72,1.00)$, which orders the audits as the game does, prefers $x=0.54$, and the gap falls to $0.0005$ (Figure~\ref{fig:rankex}). With a game whose best strategy lies at the border of the domain the contrast reverses: the value criterion distorts the constants in a harmless direction and the rank criterion stops at $G^\star=0.012$. Neither criterion is better in general, but only the rank criterion is protected from an error of level. The free offset of Procedure~\ref{proc:loops} gives least squares the same protection.
+\end{example}
+\begin{figure}[htbp]\centering\includegraphics[width=0.98\textwidth]{figures/rank_example.png}
+\caption{Example~\ref{ex:rankwins}. (a) The game (black) and Athena with the starting constants (grey), after the value criterion (red) and after the rank criterion (blue). (b) Value predicted by Athena against the value in the game on the audited strategies; a rising cloud means that Athena orders them as the game does. (c) Gap to the optimum of the strategy Athena picks ($0$: the best strategy of the game). Athena is off by a level $-0.25$ that no constant can correct.}\label{fig:rankex}
+\end{figure}
+On \Forge{} with all scores of the game shifted by $-0.28$, adding the offset to least squares lowers the median gap to the optimum from \numRefGapUnc\ to \numRefGapCen\ over $20$ runs.
+
+\subsection{What the audits identify}\label{app:ident}
+Two different $\psi$ may reproduce all audits equally well. Let $r(\psi)\in\mathbb R^N$ stack the residuals, $S=\partial r/\partial\psi$ and $H=S^\top S$.
+\begin{proposition}[Identifiability and penalization, after \citealp{ljung1999}; \citealp{tikhonov1977}]\label{prop:ident}
+Let $r$ be affine in $\psi$.
+(i) If $\operatorname{rank}H=|\mathcal J|$, the least-squares fit is unique. If $\operatorname{rank}H<|\mathcal J|$, some direction $v\ne0$ leaves every residual unchanged, and the fit is not unique.
+(ii) The penalized problem has a Hessian at least $2(H+\lambda I)\succ0$ near $\psi=\mathbf1$, hence a unique minimizer, even when $H$ is singular.
+\end{proposition}
+\stmtlinks{prop:ident}
+\noindent In a nonlinear model both points hold locally. For this reason the theorems of the paper bear on values and not on constants, Proposition~\ref{prop:paramconv} excepted.
+
+\subsection{The three standard optimizers}\label{app:ml}
+These definitions fix the variants compared in Experiment~\ref{exp:search}. The learned value is a regression by gradient-boosted trees \citep{hastie2009}.
+\begin{definition}[CMA-ES with successive halving, after \citealp{hansen2016,li2018}]\label{def:cmaes}
+Each discrete combination $c$ still in play carries a Gaussian distribution $\mathcal N(m_c,\sigma_c^2C_c)$ over the continuous choices. A \emph{generation} draws $\lambda$ strategies from it, plays them in Athena on common seeds, moves $m_c$ to the weighted mean of the best $\mu<\lambda$, updates $C_c$ from the steps that succeeded and $\sigma_c$ from the length of the path of the mean. The search runs in rounds. In each round every combination in play receives the same number of generations, after which the half with the lower best value is dropped. The best strategy of each remaining combination is replayed on fresh seeds, and the best of these is returned.
+\end{definition}
+\begin{definition}[Tree with a learned value, after \citealp{silver2018}]\label{def:vtree}
+The tree of Definition~\ref{def:rtree} in which the continuation value of a node $\chi$ of depth $k$ is $\hat V(\chi)=g_k(\phi(s_k))$, with $\phi(s_k)$ a vector of features of the saved state and $g_k$ a regression fitted on all the pairs $(\phi(s_k),Z)$ observed so far, $Z$ the score at $T$. A fraction of the nodes is still scored by $R$ rollouts; these rollouts refit $g_k$ and measure its error. The retained path is replayed from $t_0$ on fresh seeds.
+\end{definition}
+\begin{definition}[Bayesian optimization, after \citealp{garnett2023}]\label{def:bo}
+For each discrete combination, a Gaussian process with mean $\mu_k(\theta)$ and standard deviation $s_k(\theta)$ after $k$ evaluations models $\JA$ on the continuous choices. The next strategy maximizes the expected improvement $\mathrm{EI}_k(\theta)=\Ex\bigl[\max(0,\JA(\theta)-y_k^\ast)\bigr]$ under the model, $y_k^\ast$ the best mean observed; it is played on $n$ seeds and the model is updated. The best strategy found is replayed on fresh seeds.
+\end{definition}
+
+\subsection{Implementation}\label{sec:impl}
+The double loop is implemented once, independently of the game. The same code runs on \Forge{}, on a hidden copy of Athena and on the real game, so that a failure on a cheap evaluator rules a method out before an expensive one is tried. Every random draw is a function of an integer seed, and the seeds used for search, selection and test are disjoint. Setting $\psi=\mathbf1$ reproduces the uncalibrated engine bit for bit. Each of these properties is checked by a test in the repository.

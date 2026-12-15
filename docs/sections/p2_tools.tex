@@ -1,67 +1,53 @@
-\part{Mathematical tools}\label{part:tools}
-\section{Statistical tools}\label{sec:estimate}
-Every statement of the paper rests on a few facts about means of bounded scores. Throughout, $X_1,\dots,X_n\in[0,1]$ are the scores of $n$ independent games of one strategy and $\hat J$ their mean.
+\section{Guarantees: what the loop can promise}\label{sec:guarantees}
+\subsection{Only the order of the scores matters}\label{sec:transfer}
+Suppose we play Athena's favourite strategy in the game. The classical bound on the loss is the simulation lemma.
+\begin{theorem}[Simulation inequality, \citealp{kearns2002}]\label{thm:sim}
+Let $\mathcal C$ be a set of strategies and $\delta=\delta(\mathcal C;\psi)$.
+(i) If $\hat\theta\in\arg\max_{\mathcal C}\JA(\cdot;\psi)$, then $\JH(\hat\theta)\ge\max_{\mathcal C}\JH-2\delta$.
+(ii) If $\hat\theta$ maximizes estimates of $\JA$ that are accurate to within $t$ on $\mathcal C$, then $\JH(\hat\theta)\ge\max_{\mathcal C}\JH-2\delta-2t$.
+\end{theorem}
+\stmtlinks{thm:sim}
+\noindent This is pessimistic. An Athena that overrates every strategy by $0.2$ has $\delta=0.2$ and still picks the right one. The relevant error is the one that remains after any increasing change of scale.
+\begin{definition}[Rank discrepancy]\label{def:rankdisc}
+$\displaystyle\delta_{\mathrm{rank}}(\mathcal C;\psi)\triangleq\inf_{g\ \text{nondecreasing}}\ \max_{\theta\in\mathcal C}\bigl|\JH(\theta)-g(\JA(\theta;\psi))\bigr|.$
+\end{definition}
+\begin{theorem}[Transfer by rank, after \citealp{ho2007}]\label{thm:rank}
+Let $\hat\theta\in\arg\max_{\mathcal C}\JA(\cdot;\psi)$. Then $\JH(\hat\theta)\ge\max_{\mathcal C}\JH-2\delta_{\mathrm{rank}}(\mathcal C;\psi)$, with $\delta_{\mathrm{rank}}\le\delta$. Moreover
+\[\delta_{\mathrm{rank}}(\mathcal C;\psi)=\tfrac12\max\bigl\{\JH(a)-\JH(b):\ a,b\in\mathcal C,\ \JA(a;\psi)\le\JA(b;\psi)\bigr\}^+.\]
+\end{theorem}
+\stmtlinks{thm:rank}
+\noindent The second formula is half the largest \emph{inversion}, the most that a strategy ranked lower by Athena can be worth in excess of one ranked higher. A shift or an increasing distortion of Athena's scores creates no inversion and costs nothing (Figure~\ref{fig:rankshift}). The formula can also be computed from audits, and this leads to a certificate.
+\begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{figures/rank_shift.png}
+\caption{\textbf{Takeaway: a large error is harmless if it preserves the order.} Black: the game; blue: Athena, on a one-dimensional strategy; dotted: best strategy of the game; dashed: Athena's choice. \emph{Left:} shift by $0.2$; \emph{middle:} increasing distortion; in both, $\delta_{\mathrm{rank}}=0$ and the loss is $0$. \emph{Right:} Athena invents a peak; $\delta_{\mathrm{rank}}>0$ and the loss is $0.26$.}\label{fig:rankshift}
+\end{figure}
+
+\subsection{Certificates from a few games}\label{sec:estimate}
+We first recall how many games an estimate needs. Let $\hat J$ be the mean score of $n$ independent games.
 \begin{proposition}[Simultaneous accuracy of $K$ estimates, \citealp{boucheron2013}]\label{prop:union}
-Let $K$ strategies each be played $n$ times. If $n\ge\ln(2K/\gamma)/(2t^2)$, then with probability at least $1-\gamma$ all $K$ estimates are within $t$ of their values.
+Play $K$ strategies $n\ge\ln(2K/\gamma)/(2t^2)$ times each. With probability at least $1-\gamma$, all $K$ estimates are within $t$ of their values.
 \end{proposition}
 \stmtlinks{prop:union}
-\noindent Halving $t$ multiplies $n$ by four, while multiplying $K$ by ten adds only $\ln10/(2t^2)$ games. At $\gamma=0.05$, $K=10$ and $t=0.12$, this is $209$ games per strategy, more than eight days of the real game, so that certified statements can be made only on few strategies.
-\begin{proposition}[Selection accuracy]\label{prop:select}
-On the event of Proposition~\ref{prop:union}, the strategy $\hat\theta$ of largest estimate satisfies $J(\hat\theta)\ge\max_kJ(\theta_k)-2t$, and the set $\hat S$ of strategies whose estimate is within $2t$ of the largest contains every best strategy and is contained in $S^\star_{4t}$ of the $K$.
+\begin{proposition}[Selection]\label{prop:select}
+On that event, the strategy $\hat\theta$ of largest estimate satisfies $J(\hat\theta)\ge\max_kJ(\theta_k)-2t$, and the set $\hat S$ of strategies whose estimate is within $2t$ of the largest contains every best strategy and only strategies within $4t$ of the best value.
 \end{proposition}
 \stmtlinks{prop:select}
 \begin{proposition}[Winner's curse, \citealp{smith2006}]\label{prop:curse}
 For random variables $X_1,\dots,X_K$ with finite means, $\Ex[\max_iX_i]\ge\max_i\Ex[X_i]$.
 \end{proposition}
 \stmtlinks{prop:curse}
-\noindent Hence the best of $K$ unbiased estimates is optimistic, which \citet{smith2006} call the optimizer's curse, and any selected strategy is replayed on fresh seeds. Three standard tools compare strategies. First, playing two strategies on the same seeds reduces variance when their scores move together, since $\Var(A-B)=\Var A+\Var B-2\Cov(A,B)$; every comparison therefore uses common seeds. Second, by Bonferroni's inequality (the union bound), $m$ tests of level $\alpha/m$ err together with probability at most $\alpha$ \citep{lehmann2005}. Third, two strategies are declared equivalent within a margin $\varepsilon$, fixed in advance, when a confidence interval of level $1-2\alpha$ for their difference lies inside $(-\varepsilon,\varepsilon)$ \citep{lehmann2005}; a non-significant difference is not enough, since the interval may simply be wide.
+\noindent Accuracy is expensive. With $\gamma=0.05$, $K=10$ and $t=0.12$, Proposition~\ref{prop:union} asks for $209$ games per strategy, more than eight days of the real game, so only a few strategies can be certified. By Proposition~\ref{prop:curse}, the score that won a selection is optimistic, and every selected strategy is replayed on fresh seeds.
 
-\section{Alignment between the simulator and the game}\label{sec:transfer}
-The classical answer is the simulation lemma \citep{kearns2002}: if Athena errs by at most $\delta$ everywhere, its best strategy loses at most $2\delta$ in the game.
-\begin{theorem}[Simulation inequality, \citealp{kearns2002}]\label{thm:sim}
-Let $\mathcal C$ be a set of strategies and $\delta=\delta(\mathcal C;\psi)$.
-(i) If $\hat\theta\in\arg\max_{\mathcal C}\JA(\cdot;\psi)$, then $\JH(\hat\theta)\ge\max_{\mathcal C}\JH-2\delta$.
-(ii) In practice $\JA$ is itself estimated from simulations. If $|\hat J_{\mathrm A}-\JA|<t$ on $\mathcal C$ and $\hat\theta$ maximizes $\hat J_{\mathrm A}$, the inequality loses the accuracy of that estimate: $\JH(\hat\theta)\ge\max_{\mathcal C}\JH-2\delta-2t$.
-\end{theorem}
-\stmtlinks{thm:sim}
-\noindent This bound is pessimistic, since Athena may be wrong by a large constant and still pick the right strategy. Only the \emph{order} that Athena gives to strategies matters.
-\begin{definition}[Rank discrepancy]\label{def:rankdisc}
-The error of Athena up to any increasing change of scale is
-\[\delta_{\mathrm{rank}}(\mathcal C;\psi)\triangleq\inf_{g\ \text{nondecreasing}}\ \max_{\theta\in\mathcal C}\bigl|\JH(\theta)-g(\JA(\theta;\psi))\bigr|.\]
-\end{definition}
-\begin{theorem}[Transfer by rank, after \citealp{ho2007}]\label{thm:rank}
-With $\hat\theta$ as above, $\JH(\hat\theta)\ge\max_{\mathcal C}\JH-2\delta_{\mathrm{rank}}(\mathcal C;\psi)$, and $\delta_{\mathrm{rank}}\le\delta$. Moreover
-\[\delta_{\mathrm{rank}}(\mathcal C;\psi)=\tfrac12\max\bigl\{\JH(a)-\JH(b):\ a,b\in\mathcal C,\ \JA(a;\psi)\le\JA(b;\psi)\bigr\}^+,\]
-half the largest \emph{inversion}, the largest amount by which a strategy that Athena ranks lower is worth more in the game.
-\end{theorem}
-\stmtlinks{thm:rank}
-\begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{figures/rank_shift.png}
-\caption{Theorem~\ref{thm:rank} on a one-dimensional strategy. Black: the game; blue: Athena; dotted: best strategy of the game; dashed: strategy Athena prefers. \emph{Left:} Athena is the game shifted by $0.2$; \emph{middle:} an increasing distortion of the game. In both the value error is large, the rank discrepancy is $0$, and the loss is $0$. \emph{Right:} Athena is exact except in one region, where it invents a peak; the value error is $0.35$, the rank discrepancy is positive, and the loss is $0.26$.}\label{fig:rankshift}
-\end{figure}
-\noindent By the closed form, calibration should aim at the order of the good strategies rather than at the level of every score. The closed form also makes $\delta_{\mathrm{rank}}$ computable from audits, which gives a certificate. If each strategy of $\mathcal C$ is audited $n$ times, Proposition~\ref{prop:union} gives $|\hat J_{\mathrm H}-\JH|<t\triangleq\sqrt{\ln(2|\mathcal C|/\gamma)/(2n)}$ on all of $\mathcal C$ with probability at least $1-\gamma$.
+Combining the accuracy of the audits with Theorem~\ref{thm:rank} gives a bound in which every term is observed.
 \begin{proposition}[Certificate on audited strategies]\label{prop:certfinite}
-Let every strategy of $\mathcal C$ be audited, $\hat\theta$ maximize $\JA(\cdot;\psi)$ on $\mathcal C$, and $\hat\delta_{\mathrm{rank}}$ be the closed form of Theorem~\ref{thm:rank} computed with the audit means $\hat J_{\mathrm H}$ in place of $\JH$. With probability at least $1-\gamma$,
-\[\max_{\mathcal C}\JH-\JH(\hat\theta)\ \le\ 2\bigl(\hat\delta_{\mathrm{rank}}+t\bigr).\]
+Let every strategy of $\mathcal C$ be audited $n$ times, $\hat\theta$ maximize $\JA(\cdot;\psi)$ on $\mathcal C$, and $\hat\delta_{\mathrm{rank}}$ be the formula of Theorem~\ref{thm:rank} with $\hat J_{\mathrm H}$ in place of $\JH$. With $t=\sqrt{\ln(2|\mathcal C|/\gamma)/(2n)}$ and probability at least $1-\gamma$,
+\[G^\star_{\mathcal C}(\hat\theta)\le2\bigl(\hat\delta_{\mathrm{rank}}+t\bigr).\]
 \end{proposition}
 \stmtlinks{prop:certfinite}
-\noindent Everything on the right is observed. If $\hat\theta$ is the best strategy of Athena over the whole space and is itself audited, as in step~2, it is also the best of Athena on the audited set, and the certificate applies to the answer of the loop. Hoeffding's margin uses only the range $[0,1]$ of a score; if one assumes lighter tails ($\sigma$-sub-Gaussian scores), the same argument gives the smaller margin $t_\sigma=\sigma\sqrt{2\ln(2|\mathcal C|/\gamma)/n}$ (for $36$ audits and $\sigma=0.14$, at $50$ games per audit this drops the margin from $0.27$ to $0.076$).
-
-The union bound over all pairs wastes games, since only comparisons against the chosen strategy matter. Comparing each audited strategy with $\hat\theta$ on the same seeds uses only $N-1$ differences, bounded in $[-1,1]$, and an empirical-variance margin.
-\begin{proposition}[Direct paired certificate, concentration after \citealp{maurer2009}]\label{prop:certpaired}
-Let $\mathcal A$ be audited on $n$ common seeds, $\hat\theta\in\mathcal A$, and for $b\ne\hat\theta$ let $D^b_i=X^b_i-X^{\hat\theta}_i\in[-1,1]$, with mean $\bar D^b$ and sample variance $\hat V^b$. With $\ell=\ln(2(N-1)/\gamma)$, with probability at least $1-\gamma$,
-\[G^\star_{\mathcal A}(\hat\theta)\le\max_{b\ne\hat\theta}\Bigl[\bar D^b+\sqrt{2\hat V^b\ell/n}+\tfrac{14\,\ell}{3(n-1)}\Bigr]^+ .\]
+\noindent Comparing each strategy with $\hat\theta$ on the \emph{same} seeds does better, since the noise common to both scores cancels and only one margin is paid.
+\begin{proposition}[Paired certificate, concentration after \citealp{boucheron2013,maurer2009}]\label{prop:certpaired}
+Let $\mathcal A$ be a set of $N$ strategies played on $n$ common seeds, $\hat\theta\in\mathcal A$, and $\bar D^b$, $\hat V^b$ the mean and the sample variance of the $n$ score differences between $b$ and $\hat\theta$. Put $M=N-1$ if $\hat\theta$ was chosen without using these games, and $M=N(N-1)$ otherwise. Take for $m^b$ one of the two margins
+\[\sqrt{\frac{2\ln(M/\gamma)}{n}}\qquad\text{or}\qquad\sqrt{\frac{2\hat V^b\ln(2M/\gamma)}{n}}+\frac{14\ln(2M/\gamma)}{3(n-1)},\]
+the choice depending on $n$ only. With probability at least $1-\gamma$, $G^\star_{\mathcal A}(\hat\theta)\le\max_{b\ne\hat\theta}\bigl[\bar D^b+m^b\bigr]^+$.
 \end{proposition}
 \stmtlinks{prop:certpaired}
-\noindent The margin of each pair uses its own variance, which is small when two strategies move together. A racing version stops early on the arms whose paired deficit is already large, at the same total number of games.
-
-When the game reports only who won a duel between two strategies, not their scores, a certificate still exists, provided the noise is modelled.
-\begin{proposition}[Certificate from duels only, after \citealp{david1988}]\label{prop:duelcert}
-Assume that one game of $\theta$ scores $\JH(\theta)+\sigma\varepsilon$ with $\varepsilon$ standard normal and independent, $\sigma$ known. For each pair of a set $\mathcal C$ of $K$ strategies, play $n$ duels and let $\hat p_{ab}$ be the fraction won by $a$. With $t_{\mathrm d}=\sqrt{\ln(K(K-1)/\gamma)/(2n)}$, with probability at least $1-\gamma$ every $\hat\theta\in\mathcal C$ satisfies
-\[G^\star_{\mathcal C}(\hat\theta)\le\max_{b\ne\hat\theta}\bigl[\sqrt2\,\sigma\,\Phi^{-1}\bigl(\min(\hat p_{b\hat\theta}+t_{\mathrm d},1)\bigr)\bigr]^+ .\]
-\end{proposition}
-\stmtlinks{prop:duelcert}
-\noindent The bound follows from the probit model of paired comparisons \citep{david1988}. Scores clipped to $[0,1]$ break the Gaussian form near the bounds; on an earlier small game, it held in every run and was about $2.5$ times larger than the certificate from scores.
-
-
-\section{Existence and non-uniqueness}\label{sec:exist}
-If $\Pi$ is finite, a best strategy exists. If $\Pi$ is a compact subset of $\mathbb R^p$ times a finite set of discrete choices and $J$ is upper semicontinuous in the continuous part, the maximum is attained (Weierstrass on each discrete choice, then the best of finitely many). A best strategy is not unique in general: choices that change no outcome (the order of two commuting decisions) give strategies of equal value, and the engine contains thresholds, so $J$ is neither concave nor continuous. For this reason the statements concern the $\varepsilon$-good set rather than a single strategy.
+\noindent The larger $M$ is the relevant one inside the loop, where the audits that certify $\hat\theta_k$ also calibrated the Athena that chose it. The first margin is the smaller one below about $90$ games, and the second exploits a small variance when games are many. A \emph{racing} variant plays the seeds in rounds and stops playing the strategies that are already far behind, so that the games go to the close contenders. If the game reports only the winner of a duel and no score, a certificate still exists (Appendix~\ref{app:duel}).

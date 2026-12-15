@@ -55,7 +55,7 @@
 
 % Visual framing reserved strictly for pillar theorems and algorithmic procedures (Scroll-First layout)
 \usepackage[framemethod=default]{mdframed}
-\mdfdefinestyle{sidebar}{topline=false,bottomline=false,rightline=false,linewidth=0.9pt,linecolor=blue!55!black,
+\mdfdefinestyle{sidebar}{nobreak=true,topline=false,bottomline=false,rightline=false,linewidth=0.9pt,linecolor=blue!55!black,
   innerleftmargin=9pt,innerrightmargin=0pt,innertopmargin=2pt,innerbottommargin=2pt,skipabove=0.75em,skipbelow=0.5em,leftmargin=0pt}
 \surroundwithmdframed[style=sidebar]{theorem}
 \mdfdefinestyle{codebox}{linewidth=0.6pt,linecolor=black!55,backgroundcolor=black!4,innerleftmargin=8pt,innerrightmargin=8pt,
@@ -86,13 +86,11 @@
 \maketitle
 
 \begin{abstract}
-Closed-source grand-strategy games such as \emph{Hearts of Iron IV} are slow, noisy \emph{black boxes}: evaluating a single campaign takes more than an hour, making direct black-box optimization or self-play infeasible. Because the game's data and script files are readable plain text, we build a fast \emph{white-box} replica, Athena, whose rules can be inspected and edited, with free constants $\psi$ for mechanics left unspecified by the scripts.
+A campaign of the strategy game \emph{Hearts of Iron IV} takes more than an hour, its outcome is random and its engine is closed, so neither black-box optimization nor self-play is affordable. The rules, however, are largely readable. We write a replica of the game, Athena, search for strategies inside it, and play only a few of them in the real game. These games correct the constants of Athena and, when the remaining errors exceed noise, trigger the addition of a missing rule or of a new kind of choice. An addition is kept only if games not used to propose it confirm it.
 
-The method combines a calibrated double loop with iterative white-box search. In the \emph{inner loop}, Athena searches for candidate strategies, the real game audits only the top candidate and a few explorers on common seeds, and level-invariant centered least squares updates $(\psi,c_0^\star)$ on all audit residuals so global level offsets never distort strategy rankings. Inside Athena, alongside prefix-sharing rollout trees and Bayesian optimization, a behavioral archive (MAP-Elites) works in closed loop with a \emph{local open-weights language model} (\texttt{Qwen2.5-Coder-7B}): each simulated campaign writes a three-milestone causal diagnostic report (entry state, turning-point bottleneck, end state, and structural diff from its parent), which is fed back with stored elites so the local model proposes coordinated edits and reactive \texttt{when/then} rules in a typed choice grammar $\mathcal H$ (validated with up to two syntax repairs and logged for deterministic replay). When a hybrid residual alarm stays above audit noise, the \emph{outer loop} grows the simulator in two steps (first automatically from neutral extensions $\mathcal G_d$ tested on held-out folds, then by targeted code patches at the earliest divergence date $t^\star$) and grows $\mathcal H_d$ by paired game tests.
+We prove that playing Athena's favourite strategy loses at most twice the largest inversion between the two rankings, whatever the error on the scores themselves, and we derive certificates computed from the games alone. Calibration brings the bound on the loss down to twice the error that no constant can remove, and the growth of the strategy accepts useless choices with a controlled probability.
 
-We establish three guarantees. Playing Athena's favourite strategy in the black box loses at most twice the largest \emph{inversion} of their rankings ($2\delta_{\mathrm{rank}}$), invariant to any increasing score distortion, with tight finite-sample certificates from $N-1$ paired Empirical-Bernstein comparisons and tiered racing on common seeds. Centered calibration converges down to twice the irreducible model error ($2\nu$) at a bounded rate in game evaluations. Both simulator and strategy growth stop finitely with controlled false-positive probability. Because every LLM proposal is re-evaluated on fresh seeds and audited in the black box, the local LLM acts strictly as a candidate generator and leaves all guarantees intact.
-
-Seven experiments on a test game, \Forge{} ($19$ continuous and $3$ discrete choices, known optimum \numOptValue, four rules hidden from its white box), test each mechanism: rollout trees win at realistic HOI4 budgets and Bayesian optimization at $100\times$ larger budgets, whereas searching harder without calibration worsens real-game performance; calibration with automatic rule extension cuts the gap to the optimum from \numGapStart\ to \numGapEndAuto; $2\delta_{\mathrm{rank}}$ is $2.5\times$ tighter than $2\delta$, and direct paired racing tightens $95\%$ audit certificates from \numRefCertHoeff\ to \numRefCertPairDf\ (distribution-free) and \numRefCertRaceSg\ (sub-Gaussian) at equal game budget; grammar discovery recovers three of four hidden rules without a candidate list; on two planted exploits with zero coordinate hints, rollout trees find \numExpDiscTree\% and \numExpMultiTree\%, while random search, Bayesian optimization, the archive and a real local \texttt{Qwen2.5-Coder-7B} loop find \numExpMultiArch--\numExpDiscBo\% of them; with only \numExpLlmSeeds\ LLM runs, diagnostic reports show no detectable benefit; and when an exploit is absent from Athena, equal-budget random explorers catch it in \numHidExpRate\% of runs (median gap \numHidExpGap\ versus \numHidGreedyGap\ for greedy audits). We conclude with the current status of the \emph{Hearts of Iron IV} replica.
+On \Forge{}, a synthetic game with a known optimum and four rules hidden from its replica, the loop cuts the gap to the optimum from \numGapStart\ to \numGapEndAuto\ with \numBudget\ games when the missing rule is among its candidates, while calibration alone makes the choice worse. Without a list of candidates it recovers three of the four rules across runs. Searching harder in an uncalibrated replica also worsens the result. A local language model used to propose strategies does no better than simpler methods, and distribution-free certificates remain loose at this budget. On \emph{Hearts of Iron IV} itself, the method recovers constants hidden in a copy of Athena, but Athena does not yet reproduce a full war, and we state what is missing.
 \end{abstract}
 
 \input{sections/links}
@@ -104,8 +102,8 @@ Seven experiments on a test game, \Forge{} ($19$ continuous and $3$ discrete cho
 \input{sections/p1_problem}
 \input{sections/p2_tools}
 \input{sections/p3_adjusted}
-\input{sections/p4_search}
 \input{sections/p5_loop}
+\input{sections/p4_search}
 \input{sections/p6_experiments}
 \input{sections/p7_beyond}
 \input{sections/s11_appendix}

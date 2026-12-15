@@ -105,10 +105,12 @@ def run_certificate_and_calibration_bench(seeds: int = 20, k_iter: int = 15) -> 
 
     cert_h_hist = np.zeros((seeds, k_iter))
     cert_eb40_hist = np.zeros((seeds, k_iter))
+    cert_all40_hist = np.zeros((seeds, k_iter))   # union over all ordered pairs: valid although the same games calibrate psi
     cert_eb2s_hist = np.zeros((seeds, k_iter))
     cert_sg2s_hist = np.zeros((seeds, k_iter))
     loss_aud_hist = np.zeros((seeds, k_iter))
     valid_h, valid_eb40, valid_eb2s, valid_sg2s = [], [], [], []
+    valid_all40 = []
 
     gap_uncentered_shift = []
     gap_centered_shift = []
@@ -163,6 +165,13 @@ def run_certificate_and_calibration_bench(seeds: int = 20, k_iter: int = 15) -> 
             c_eb40 = max(0.0, eb_40)
             cert_eb40_hist[s, k] = c_eb40
             valid_eb40.append(true_loss <= c_eb40 + 1e-12)
+            # i_fav depends on psi, fitted on these same games, so the proved certificate takes the union over the
+            # NA (NA - 1) ordered pairs instead of the NA - 1 pairs of a favourite fixed in advance.
+            c_all40 = max([0.0] + [float((paired_40[j] - paired_40[i_fav]).mean())
+                                   + _upper_margin_deterministic_n(paired_40[j] - paired_40[i_fav], gamma / (NA * (NA - 1)))
+                                   for j in range(NA) if j != i_fav])
+            cert_all40_hist[s, k] = c_all40
+            valid_all40.append(true_loss <= c_all40 + 1e-12)
 
             # 3) Tiered Paired Racing (Successive Elimination on common seeds) at STRICTLY <= 40 * NA games:
             #    r_grid = (16, 48, 140, 420), dropping arms whose empirical deficit already guarantees UCB <= target!
@@ -264,6 +273,9 @@ def run_certificate_and_calibration_bench(seeds: int = 20, k_iter: int = 15) -> 
         "refinement_B_certificates": {
             "hoeffding_end_median": round(float(np.median(cert_h_hist[:, -1])), 3),
             "paired_eb40_end_median": round(float(np.median(cert_eb40_hist[:, -1])), 3),
+            "paired_all40_end_median": round(float(np.median(cert_all40_hist[:, -1])), 3),
+            "valid_paired_all40": round(float(np.mean(valid_all40)), 4),
+            "q50_paired_all40": np.median(cert_all40_hist, axis=0).round(4).tolist(),
             "twostage_eb_end_median": round(float(np.median(cert_eb2s_hist[:, -1])), 3),
             "twostage_sg_end_median": round(float(np.median(cert_sg2s_hist[:, -1])), 3),
             "actual_loss_end_median": round(float(np.median(loss_aud_hist[:, -1])), 4),

@@ -22,12 +22,12 @@ plt.rcParams.update({'axes.spines.top': False, 'axes.spines.right': False})
 fig, ax = plt.subplots(1, 2, figsize=(12, 4.3), gridspec_kw=dict(width_ratios=[2, 3]), sharey=True)
 for a, d, title in ((ax[0], PEACE, '(a) Peace, first quarter of 1936'), (ax[1], WAR, '(b) Full campaign, 1936 to 1942')):
     x = np.arange(len(d['labels'])); w = 0.36
-    b1 = a.bar(x - w / 2, d['ger'], w, color=BLUE, label='Germany (26 indicators)')
+    b1 = a.bar(x - w / 2, d['ger'], w, color=BLUE, label='played country (26 indicators)')
     b2 = a.bar(x + w / 2, d['all'], w, color=ORANGE, label='seven major powers (182 indicators)')
     for bars in (b1, b2):
         for r in bars:
             a.text(r.get_x() + r.get_width() / 2, r.get_height() + 0.012, f'{r.get_height() + 1e-9:.2f}', ha='center', fontsize=8.5)
-    a.axhline(d['floor_ger'], color='#0b2e4f', ls='--', lw=1.4, zorder=3, label='noise floor of the game, Germany')
+    a.axhline(d['floor_ger'], color='#0b2e4f', ls='--', lw=1.4, zorder=3, label='noise floor of the game, played country')
     if d['floor_all']:
         a.axhline(d['floor_all'], color='#8a4b08', ls=':', lw=1.8, zorder=3, label='noise floor of the game, seven powers')
     a.set_xticks(x); a.set_xticklabels(d['labels'], fontsize=9)

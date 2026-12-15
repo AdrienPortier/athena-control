@@ -1,70 +1,73 @@
-\part{What is adjusted: constants of the engine and choices of the strategy}\label{part:adjusted}
-\section{Two families of parameters}\label{sec:fit}
-Two families of parameters are adjusted, of different nature: the engine constants $\psi$, which make the white box behave like the black box, and the strategy $\theta$, which is the object of the search. Each lives in a space that may be too small, and both grow by a stated rule (Figure~\ref{fig:nested}).
-\begin{figure}[htbp]\centering
-\begin{tikzpicture}[x=1cm,y=1cm]
-\begin{scope}[shift={(-4.2,0)}]
-\draw[rounded corners=6pt, thick, blue!60!black, fill=blue!4] (-3.0,-2.0) rectangle (3.0,2.0);
-\draw[rounded corners=6pt, thick, blue!60!black, fill=blue!9] (-2.3,-1.4) rectangle (2.3,1.35);
-\draw[rounded corners=6pt, thick, blue!60!black, fill=blue!16] (-1.6,-0.8) rectangle (1.6,0.7);
-\node[font=\footnotesize, align=center] at (0,-0.05) {$\Psi_{\mathcal J_0}$: $\psi_1,\dots,\psi_6$};
-\node[font=\footnotesize] at (0,1.02) {$\Psi_{\mathcal J_1}$: $+\psi_7$ (useful)};
-\node[font=\footnotesize] at (0,1.67) {$\Psi$: $+\psi_8$ (decoy, never freed)};
-\node[lb, text width=5.8cm, align=center] at (0,-2.55) {\textbf{engine}: add a dimension, written or generated, if it lowers the error on audits \emph{not used to fit} (Proposition~\ref{prop:nest}); otherwise repair the code};
-\end{scope}
-\begin{scope}[shift={(4.2,0)}]
-\draw[rounded corners=6pt, thick, green!45!black, fill=green!3] (-3.0,-2.0) rectangle (3.0,2.0);
-\draw[rounded corners=6pt, thick, green!45!black, fill=green!7] (-2.45,-1.55) rectangle (2.45,1.5);
-\draw[rounded corners=6pt, thick, green!45!black, fill=green!11] (-1.9,-1.1) rectangle (1.9,1.0);
-\draw[rounded corners=6pt, thick, green!45!black, fill=green!17] (-1.35,-0.65) rectangle (1.35,0.5);
-\node[font=\footnotesize, align=center] at (0,-0.08) {$\Pi_0$: one split};
-\node[font=\footnotesize] at (0,0.75) {$\Pi_1$: a split per period};
-\node[font=\footnotesize] at (0,1.25) {$\Pi_2$: $+$ reaction rule};
-\node[font=\footnotesize] at (0,1.72) {$\Pi_3$: $+$ discrete choices};
-\node[lb, text width=5.8cm, align=center] at (0,-2.55) {\textbf{strategy}: free a group of choices if a paired test in the game shows a gain (Theorem~\ref{thm:growth})};
-\end{scope}
-\draw[ar, violet!70!black, very thick] (-1.05,0.1) -- node[lb, above, text width=1.75cm, align=center]{a choice is offered only if Athena models what it acts on}(1.05,0.1);
-\end{tikzpicture}
-\caption{The two families of parameters grow in nested spaces, here those of \Forge{} (Section~\ref{sec:experiments}). Left: the constants of Athena; the useful one is freed by the loop, the decoy never. Right: the strategy, from a single split of the resources repeated at every period up to the full plan of Appendix~\ref{app:refgame}. Because the fit and the best value can only improve on a larger space, a larger space is accepted only on data not used to choose it.}\label{fig:nested}
-\end{figure}
+\subsection{Calibration converges to the model error}\label{sec:conv}
+The calibration step fits the constants to all audits by penalized least squares. Two details of the criterion matter. The free offset $c$ absorbs a constant error of level, which Theorem~\ref{thm:rank} shows to be harmless. Without it, the fit bends the constants to remove that error and can damage the ranking (Appendix~\ref{app:criteria} gives an example). Its optimal value is the mean residual, so it costs no simulation. The penalty $\lambda\|\log\psi\|^2$ keeps the constants near their defaults when the audits do not determine them, and makes the solution unique near the defaults even when two constants compensate each other (Appendix~\ref{app:ident}).
 
-\subsection{Constants of the engine}\label{sec:engineparams}
-Fitting the constants of a simulator to observed games is standard in computer-model calibration \citep{kennedy2001}, control \citep{ljung1999}, robotics \citep{chebotar2019} and engineering space mapping \citep{bandler2004}; \citet{kennedy2001} also keep an explicit term for what no constant can reproduce, our $\nu$. Below we state which criterion to fit and what the audits can identify; Section~\ref{sec:psiupdate} explains how the fit is computed when $\JA$ is a simulation rather than a formula.
+When $\JA$ is a simulation and not a formula, the criterion is minimized on local models.
+\begin{procedure}[Computation of $\hat\psi_{k+1}$, after \citealp{alexandrov1998}]\label{proc:psiupdate}
+\hfill\mbox{}
+\begin{algorithmic}[1]
+\Require \parbox[t]{\dimexpr\linewidth-3.6em\relax}{\raggedright current constants $x_0=\hat\psi_k$; step $h$ (we use $0.15$); trust radius $\rho$ (initially $2h$); the audits}
+\Loop
+  \State simulate every audit at $x_0$ and $x_0\pm he_j$, $j\in\mathcal J$, with common seeds
+  \State fit for each audit an affine model of $\JA(a;\psi)$ on these points
+  \State $x\gets$ minimizer of the modelled criterion in $\|\psi-x_0\|_\infty\le\rho$
+  \State simulate every audit at $x$
+  \If{the true criterion decreased} \State \Return $\hat\psi_{k+1}\gets x$ \EndIf
+  \State $\rho\gets\rho/2$
+\EndLoop
+\end{algorithmic}
+\end{procedure}
 
-Calibration acts on the residuals $r_a(\psi)$ of the audits. Three criteria are possible, each tied to one of the guarantees of the paper.
-\begin{itemize}
-\item The worst case, $\min_\psi\max_{a\in\mathcal A_k}|r_a(\psi)|$, is the criterion of Theorem~\ref{thm:conv}, which controls the discrepancy $\delta_k$ of the guarantee.
-\item Penalized least squares, $\min_\psi\sum_ar_a(\psi)^2+\lambda\|\log\psi\|^2$, is the criterion of Procedure~\ref{proc:loops}. It estimates $\psi$, uses all residuals and not only the largest, and has a unique minimizer even when the constants compensate each other (Proposition~\ref{prop:ident}\,(ii) below). With residuals of variance $s^2$ and a Gaussian prior of spread $\sigma_\pi$ on $\log\psi$, it is the maximum a posteriori estimate for $\lambda=s^2/\sigma_\pi^2$, which fixes $\lambda$ from the registry instead of leaving it free.
-\item The rank criterion, $\min_\psi\delta_{\mathrm{rank}}(\mathcal A_k;\psi)$, matches Theorem~\ref{thm:rank} directly. Because it depends on $\psi$ only through the order of simulated scores, it is flat almost everywhere; we replace it by a convex penalty that sums, over every pair Athena orders wrong, the size of the gap: $\sum_{\hat J_{\mathrm H}(a)>\hat J_{\mathrm H}(b)}(\hat J_{\mathrm H}(a)-\hat J_{\mathrm H}(b))\,(\JA(b;\psi)-\JA(a;\psi))^+$, which is zero when Athena orders every pair as the game does.
-\end{itemize}
-\begin{example}[When the value criterion fails and the rank criterion does not]\label{ex:rankwins}
-Take a game $\JH(x)=0.5+0.3a^\star x-0.2b^\star x^2$ with $a^\star=1$, $b^\star=1.5$ (best strategy $x=0.5$), and an Athena of the same form with constants $(a,b)$ starting at $(1,1)$ but off by a level $-0.25$ that no constant can correct. Twelve strategies are audited. The value criterion tries to cancel the residuals, which requires raising all scores by $0.25$; it pushes $a$ to its bound and $b$ to $0.74$, Athena then prefers $x=1$, and the gap to the optimum rises from $0.019$ (no calibration) to $0.075$. The rank criterion ignores the level, finds $(a,b)=(0.72,1.00)$, which orders the audits as the game does, prefers $x=0.54$, and the gap falls to $0.0005$ (Figure~\ref{fig:rankex}). With a game whose best strategy lies at the border of the domain the contrast reverses: the value criterion distorts the constants in a harmless direction and the rank criterion stops at $G^\star=0.012$. Neither criterion is better in general, but only the rank criterion is protected from an error of level.
-\end{example}
-\begin{figure}[htbp]\centering\includegraphics[width=0.98\textwidth]{figures/rank_example.png}
-\caption{Example~\ref{ex:rankwins}. (a) The game (black) and Athena with the starting constants (grey), after the value criterion (red) and after the rank criterion (blue). (b) Value predicted by Athena against the value in the game on the audited strategies; a rising cloud means that Athena orders them as the game does. (c) Gap to the optimum of the strategy Athena picks ($0$: the best strategy of the game). Athena is off by a level $-0.25$ that no constant can correct.}\label{fig:rankex}
-\end{figure}
+How good can the result be? Four conditions are needed.
+\begin{assumption}\label{ass:conv}
+Let $d$ be a distance on strategies and $\mathcal A_k$ the $N_k$ strategies audited up to iteration $k$.
+(H1) Some $\psi^\star$ satisfies $\sup_\theta|\JH(\theta)-\JA(\theta;\psi^\star)|\le\nu$.
+(H2) $\JH$ and every $\JA(\cdot;\psi)$ are Lipschitz in $\theta$, with constants $L_{\mathrm H}$ and $L_{\mathrm A}$.
+(H3) Every strategy is within $h_k$ of $\mathcal A_k$.
+(H4) Each audit has $n_k\ge\ln(2N_k/\gamma)/(2t_k^2)$ games, so that all audit means are within $t_k$ of the values with probability $1-\gamma$.
+\end{assumption}
+\begin{theorem}[Convergence]\label{thm:conv}
+Let $\hat\psi_k$ minimize the largest audited residual and $\hat\theta_k$ maximize $\JA(\cdot;\hat\psi_k)$. Under Assumption~\ref{ass:conv}, with probability at least $1-\gamma$,
+\[\sup_\theta|\JH(\theta)-\JA(\theta;\hat\psi_k)|\le\delta_k\triangleq\nu+2t_k+(L_{\mathrm H}+L_{\mathrm A})h_k,\qquad G^\star(\hat\theta_k)\le2\delta_k.\]
+If $t_k\to0$ and $h_k\to0$, the bound on the gap to the optimum falls to $2\nu$.
+\end{theorem}
+\stmtlinks{thm:conv}
+\noindent The theorem also covers the offset. Adding a constant $c$ to $\JA$ changes neither the Lipschitz constants nor the maximizer, so it applies to the family $\JA(\cdot;\psi)+c$, whose model error is at most $\nu$. More audits cannot go below $2\nu$; only a richer model can (Section~\ref{sec:enggrowth}).
 
-It remains to see what the audits identify. Constants can compensate each other, and two different $\psi$ may reproduce all audits equally well. Let $r(\psi)\in\mathbb R^N$ stack the residuals, $S=\partial r/\partial\psi$ its sensitivity (computed by finite differences with the \emph{same seeds} at both points, so that the noise cancels) and $H=S^\top S$.
-\begin{proposition}[Identifiability and penalization, after \citealp{ljung1999}; \citealp{tikhonov1977}]\label{prop:ident}
-Let $r$ be affine in $\psi$.
-(i) If $\operatorname{rank}H=|\mathcal J|$, the least-squares fit is unique. If $\operatorname{rank}H<|\mathcal J|$, some direction $v\ne0$ leaves every residual unchanged, and the fit is not unique.
-(ii) The penalized problem has a Hessian at least $2(H+\lambda I)\succ0$ near $\psi=\mathbf1$, hence a unique minimizer, even when $H$ is singular.
+Theorem~\ref{thm:conv} concerns one particular fit. The next bound holds for any fit, least squares included. Let $\rho_k(\psi)$ be the largest audited residual in absolute value and $L_\Delta(\psi)\le L_{\mathrm H}+L_{\mathrm A}$ the Lipschitz constant of $\JH-\JA(\cdot;\psi)$.
+\begin{proposition}[Accuracy after any fit]\label{prop:fit}
+Under (H3) and (H4), for any $\hat\psi$, with probability at least $1-\gamma$,
+\[\sup_\theta\bigl|\JH(\theta)-\JA(\theta;\hat\psi)\bigr|\le\rho_k(\hat\psi)+t_k+L_\Delta(\hat\psi)\,h_k .\]
+If moreover $\hat\theta_k$ is audited and maximizes $\JA(\cdot;\hat\psi)$ within $\varepsilon_k$, then
+\[G^\star(\hat\theta_k)\le\varepsilon_k+2\bigl(\rho_k(\hat\psi)+t_k\bigr)+L_\Delta(\hat\psi)\,h_k\triangleq\mathrm{cert}_k .\]
 \end{proposition}
-\stmtlinks{prop:ident}
-\noindent In a nonlinear model both points hold locally. For this reason the theorems are stated on values and not on constants; Theorem~\ref{thm:conv} needs no identifiability, Proposition~\ref{prop:paramconv} does, and the penalty chooses among equivalent constants the one closest to the defaults.
+\stmtlinks{prop:fit}
+\noindent Everything in $\mathrm{cert}_k$ is observed except $L_\Delta h_k$, the contribution of the strategies far from any audit. In many dimensions this term is large, as the rate of convergence shows.
+\begin{proposition}[Rate, after \citealp{tsybakov2009,gonzalez1985}]\label{prop:rate}
+If strategies form a space of dimension $D$ and $B$ games are spread over $N=B^{D/(D+2)}$ audits placed by the farthest-point rule, then $\delta_k-\nu=\tilde O\bigl(B^{-1/(D+2)}\bigr)$.
+\end{proposition}
+\stmtlinks{prop:rate}
+\begin{proposition}[Convergence of the constants]\label{prop:paramconv}
+Assume (H1), (H4), and $\max_{a\in\mathcal A_k}|\JA(a;\psi)-\JA(a;\psi')|\ge s\|\psi-\psi'\|$ for some $s>0$. If $\hat\psi_k$ minimizes $\rho_k$, then with probability at least $1-\gamma$, $\|\hat\psi_k-\psi^\star\|\le2(\nu+t_k)/s$.
+\end{proposition}
+\stmtlinks{prop:paramconv}
+\noindent The first rate is the worst case over Lipschitz functions \citep{tsybakov2009} and is hopeless for large $D$. The second is the favourable case: when Athena has the right rules and only a few numbers are unknown, the error falls like $t_k$, that is like $B^{-1/2}$ for a fixed set of audits. Experiment~\ref{exp:conv} shows which regime applies.
 
+A useful middle ground is to ask only for the best strategy near a reference one. Theorem~\ref{thm:conv} holds on any subset of $\Pi$. The strategies that differ from a reference in one choice out of $58$, with three options each, are $117$ in number; auditing all of them gives $h_k=0$, with no term left to pay for coverage.
 
-\subsection{Choices of the strategy}\label{sec:strategyparams}
-A strategy is a list of \emph{choices} generated from the menus the game offers: which focus at each step, which decision, which law, the production shares, the army templates, the rules of reaction, each with its type (a finite set, a share, a threshold, a date) and the conditions under which the game makes it available. Generating the choices from the menus guarantees that the white box never proposes a choice the black box does not offer. The choices are organized in \emph{groups}, and the groups are not listed by hand: they are generated by a grammar, as the constants of the engine will be (Section~\ref{sec:discover}).
-\begin{definition}[Grammar of choices]\label{def:choicegrammar}
-A \emph{group of choices} adds to the current strategy a few free choices and has a \emph{default value} at which it reproduces the current strategy exactly. The grammar $\mathcal H$ generates the groups by four operators applied to the menus of the game: \emph{refine in time} (one value for the whole game, then one per period, then free cut dates); \emph{condition} (if an observed quantity crosses a threshold $\tau$, play a fallback; by default the threshold is never crossed); \emph{option} (a discrete choice the game offers, by default the current one); \emph{compose} (two groups freed together, a rule inside a rule). Groups of complexity at most $d$ form $\mathcal H_d$, with $\mathcal H_1\subset\mathcal H_2\subset\cdots$.
+\subsection{When to stop}\label{sec:stop}
+The optimum is unknown, so the loop stops on tests that do not refer to it.
+\begin{definition}[Stopping criteria]\label{def:stop}
+The loop stops at iteration $k$ when
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item[S1] the margin $t_k$ of the audits is at most a target $t^\ast$;
+\item[S2] over the last $r$ iterations the best audited value has not increased by more than $\varepsilon$ in a paired test, and independent restarts of the search return strategies of equivalent value;
+\item[S3] the alarm $R_k$ is below its threshold and no space was enlarged over the last $r$ iterations;
+\item[S4] the certificate of Proposition~\ref{prop:certfinite} on the audited strategies is at most a target $g^\ast$.
+\end{itemize}
 \end{definition}
-\noindent A chain of nested spaces $\Pi_0\subset\Pi_1\subset\cdots$ is formed by freeing groups one at a time, the others keeping their default, for instance the historical choices. Freeing can only help the best value, $\sup_{\Pi_j}\JH\le\sup_{\Pi_{j+1}}\JH$, and costs audits only logarithmically when candidates are evaluated (Proposition~\ref{prop:union}), so that a larger space costs mainly in the search. A group is allowed (\emph{admissible}) only if Athena models the rules it acts on, as checked by validation tests before any calibration; otherwise the search would exploit a bug of Athena rather than a property of the game. On \Forge{} the chain is that of Figure~\ref{fig:nested}, from a single split repeated at every period to the full plan: refining in time gives $\Pi_1$, conditioning gives $\Pi_2$ (the reaction rule: if behind at the end of period~3, play the fallback), the options give $\Pi_3$.
-
-\subsection{What grows: the dimension, never the domain}\label{sec:vectors}
-Both families are finite vectors, and at every point of the paper it must be clear what the loop is allowed to change in them.
-
-Two operations must be kept apart. Growing the \emph{dimension} adds coordinates to the vector that is fitted or searched. On the engine side, a frozen entry of the registry joins the active set $\mathcal J$, or a generated constant $\psi_g$ is appended at the value $0$, at which it changes nothing (Section~\ref{sec:discover}). On the strategy side, a group of choices leaves its default and becomes free. Growing the \emph{domain} would let an existing coordinate take values it could not take before. The loop never does this. Each coordinate keeps the domain it was given, the menus of the game for a choice and a plausible interval for a constant, and a value outside it enters only as a new coordinate (an option of the grammar of choices, or a generated constant), so that it passes the same test as any other enlargement. The trust region of the calibration step (Section~\ref{sec:psiupdate}) restricts the domain at one step and is not a growth. Finally, the grammars themselves grow, from $\mathcal G_d$ to $\mathcal G_{d+1}$ and from $\mathcal H_d$ to $\mathcal H_{d+1}$; this enlarges the family of \emph{candidate} coordinates, and the vector grows only when one of them passes its test.
-
-
-A strategy is a policy and need not be a fixed build order. A choice may depend on what the player observes, and such strategies are often the ones that generalize, because the same rule answers several opponents. On \Forge{} the reaction rule plays a fallback when the player is behind at the end of period~3. The grammar of choices makes any fixed choice a candidate rule, by its operators \emph{condition} (a threshold on an observed quantity and a fallback, inactive by default) and \emph{refine in time} (one value per phase of the game instead of one for the whole game). A flexible strategy is therefore a candidate like any other. It is kept when the paired test in the game shows that it wins more games, and the gain is measured over the draws of the opponent, so that a rule which adapts to several opponents is credited for it.
+\noindent Two values are \emph{equivalent} when a confidence interval for their difference lies inside $(-\varepsilon,\varepsilon)$ \citep{lehmann2005}; a non-significant difference is not enough.
+\begin{theorem}[What is certified at stopping]\label{thm:stop}
+If the loop stops at iteration $k$ and $\hat\theta_k$ is audited, then with probability at least $1-\gamma$, $\hat\theta_k$ is within $g^\ast$ of the best audited strategy. If Assumption~\ref{ass:conv} also holds, $G^\star(\hat\theta_k)\le\mathrm{cert}_k$.
+\end{theorem}
+\stmtlinks{thm:stop}
+\noindent The probability refers to one fixed iteration. For a statement valid at all iterations at once, the audits of iteration $k$ use the level $\gamma/(k(k+1))$, which only adds a factor $\ln(k(k+1))$ inside $t_k$. Nothing is claimed outside the current spaces.

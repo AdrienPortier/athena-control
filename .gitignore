@@ -29,3 +29,9 @@ venv/
 .DS_Store
 Thumbs.db
 state/
+
+# fichiers auxiliaires LaTeX
+docs/*.aux
+docs/*.log
+docs/*.out
+docs/*.toc

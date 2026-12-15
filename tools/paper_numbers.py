@@ -177,7 +177,7 @@ NUMBERS = [
     ('numRefGapUnc', 'output/control/refinements.json', lambda d: d['refinement_A_level_shift']['median_gap_uncentered'], '{:.3f}'),
     ('numRefGapCen', 'output/control/refinements.json', lambda d: d['refinement_A_level_shift']['median_gap_centered'], '{:.3f}'),
     ('numRefCertHoeff', 'output/control/refinements.json', lambda d: d['refinement_B_certificates']['hoeffding_end_median'], '{:.2f}'),
-    ('numRefCertPairDf', 'output/control/refinements.json', lambda d: d['refinement_B_certificates']['paired_eb40_end_median'], '{:.2f}'),
+    ('numRefCertPairDf', 'output/control/refinements.json', lambda d: d['refinement_B_certificates']['paired_all40_end_median'], '{:.2f}'),
     ('numRefCertRaceSg', 'output/control/refinements.json', lambda d: d['refinement_B_certificates']['twostage_sg_end_median'], '{:.2f}'),
     ('numRefAlarmNull', 'output/control/refinements.json', lambda d: 100 * d['refinement_C_hybrid_alarm']['null_false_alarm_rate'], '{:.1f}'),
     ('numRefAlarmGlob', 'output/control/refinements.json', lambda d: 100 * d['refinement_C_hybrid_alarm']['pocket_detected_global_only'], '{:.0f}'),

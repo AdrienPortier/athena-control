@@ -117,7 +117,7 @@ def main() -> int:
     ax.set_title("(b) Evaluations to first hit (hatched = 0% found)", fontsize=9.8)
 
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.suptitle("Takeaway: Rollout trees find 0% of both exploits; archive, BO and the local LLM find 25-40%, and 8 LLM seeds cannot show that reports help.",
+    fig.suptitle("Takeaway: Rollout trees find 0% of both exploits; archive, BO and the local LLM find 20-40%, with no measurable gain from the LLM or its reports.",
                  fontsize=9.5, fontweight="bold", y=1.01)
     fig.legend(handles, labels, loc="lower center", ncol=4, fontsize=8.0, frameon=False, bbox_to_anchor=(0.5, -0.10))
     fig.tight_layout()

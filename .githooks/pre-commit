@@ -1,7 +1,7 @@
 #!/bin/sh
 # Vérifications rapides du papier quand un de ses fichiers est indexé (règles : docs/CLAUDE.md).
 if git diff --cached --name-only | grep -qE '^(docs/paper_outline\.tex|docs/sections/.*\.tex|tools/paper_numbers\.py)$'; then
-  PYTHONIOENCODING=utf-8 python tools/paper_check.py --fast || {
+  PYTHONIOENCODING=utf-8 python tools/paper_check.py --fast ${PAPER_REFONTE:+--refonte} || {
     echo "pre-commit: paper_check a échoué (python tools/paper_check.py --fast pour le détail)."
     exit 1
   }
