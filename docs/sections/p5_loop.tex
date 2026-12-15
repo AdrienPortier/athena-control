@@ -23,52 +23,15 @@ The two families of parameters are adjusted by a double loop (Figure~\ref{fig:lo
 \end{procedure}
 \noindent The explorers of line~4 are taken among Athena's candidates and strategies drawn at random, each maximizing the sum of its value in Athena (rescaled to $[0,1]$) and of its distance to the strategies already audited, so that the audits spread out. In line~5, $r_a(\psi)$ is the residual of audit $a$, the gap between its mean score in the game and Athena's prediction, and the small penalty keeps the constants near their defaults when the audits do not determine them. Line~6 is the \emph{alarm}: if Athena could reproduce the game, the fitted residuals would be pure noise, and their mean square divided by the squared noise of an audit, $\sigma_{\mathrm H}^2/n$, would be close to $1$, with standard deviation $\sqrt{2/N}$; Section~\ref{sec:enggrowth} uses it to grow the engine. The loop stops by the criteria of Section~\ref{sec:stop}.
 \begin{figure}[htbp]\centering
-\begin{tikzpicture}[x=1cm,y=1cm]
-\node[bx, text width=13.6cm] (fix) at (0,0) {\textbf{Fixed before any run:} the objective $\omega$ and the value $J(\theta;\omega)$; the accuracy $t^\ast$, the confidence $1-\gamma$, the minimal gain $\varepsilon$, the plateau length $r$, the budget $B$};
-\node[wb, text width=4.3cm, minimum height=1.35cm, anchor=north] (E) at (-4.55,-0.95) {\textbf{engine} (white box)\\ constants $\psi\in\Psi_{\mathcal J_0}\subset\Psi_{\mathcal J_1}\subset\cdots$};
-\node[bb, text width=3.4cm, minimum height=1.35cm, anchor=north] (H) at (0,-0.95) {\textbf{the game} $f_{\mathrm H}$ (black box)\\ closed, slow, the judge};
-\node[ob, text width=4.3cm, minimum height=1.35cm, anchor=north] (P) at (4.55,-0.95) {\textbf{strategy}\\ $\theta\in\Pi_0\subset\Pi_1\subset\cdots$};
-\foreach \n in {E,H,P} \draw[ar] (fix.south -| \n) -- (\n);
-\node[ob, text width=5.0cm, minimum height=1.3cm] (s1) at (-3.4,-3.85) {\textbf{1. Search} in Athena\\ $\hat\theta_k\in\arg\max_{\Pi_j}\JA(\cdot;\hat\psi_k)$, candidates $\mathcal C_k$};
-\node[au, text width=5.0cm, minimum height=1.3cm, very thick] (s2) at (3.4,-3.85) {\textbf{2. Audit} in the game\\ play $\hat\theta_k$ and explorers, $n$ games each};
-\node[wb, text width=4.6cm] (s3) at (0,-5.55) {\textbf{3. Calibrate} $\hat\psi_{k+1}$ in $\Psi_{\mathcal J}$\\ least squares on all audits};
-\begin{scope}[on background layer]
-\node[draw=black!45, dashed, rounded corners=6pt, fill=black!2, fit=(s1)(s2)(s3), inner sep=8pt] (fr) {};
-\end{scope}
-\node[lb, font=\scriptsize\itshape, fill=none, anchor=south east, text width=3.3cm, align=right] at ($(fr.south east)+(-0.12,0.08)$) {inner loop, iteration $k$:\\ spaces $\Psi_{\mathcal J}$ and $\Pi_j$ fixed};
-\draw[ar] (E.south) -- node[lb,left]{$\Psi_{\mathcal J}$}(E.south |- s1.north);
-\draw[ar] (P.south) -- ++(0,-0.45) -| node[lb,pos=0.2,above]{$\Pi_j$}([xshift=12mm]s1.north);
-\draw[da] (H.south) -- ++(0,-0.3) -| node[lb,pos=0.75,right]{plays}([xshift=-10mm]s2.north);
-\draw[ar] (s1)--node[lb,above]{$\hat\theta_k$, explorers}(s2);
-\draw[ar] (s2.south) |- node[lb,pos=0.25,right]{audit means}(s3.east);
-\draw[ar] (s3.west) -| node[lb,pos=0.75,left]{$\hat\psi_{k+1}$}(s1.south);
-\node[gr, text width=5.6cm, minimum height=2.4cm] (ge) at (-3.4,-7.85) {\textbf{4(a) Growth of the engine.} If the residuals stay above the noise ($R_k$ above its threshold twice): free the constant that best predicts audits not used to fit; if none helps, write the mechanism into the code};
-\node[gr, text width=5.6cm, minimum height=2.4cm] (gs) at (3.4,-7.85) {\textbf{4(b) Growth of the strategy.} If the search stagnates and the engine does not: free the next admissible group of choices; keep it if the paired test in the game shows a gain above $\varepsilon$};
-\draw[ar] (fr.south -| ge.north) -- node[lb,left]{residuals}(ge.north);
-\draw[ar] (fr.south -| gs.north) -- node[lb,right]{stagnation}(gs.north);
-\draw[da, violet!70!black] (ge.west) -- ++(-0.95,0) |- node[lb,pos=0.4,rotate=90,anchor=south]{enlarges $\Psi$}(E.west);
-\draw[da, violet!70!black] (gs.east) -- ++(0.95,0) |- node[lb,pos=0.4,rotate=90,anchor=north]{enlarges $\Pi$}(P.east);
-\node[bx, draw=red!60!black, fill=red!5, text width=13.6cm] (st) at (0,-10.05) {\textbf{Stopping test} at the end of iteration $k$ (Section~\ref{sec:stop}): all four must hold};
-\draw[ar] (ge.south) -- (ge.south |- st.north); \draw[ar] (gs.south) -- (gs.south |- st.north);
-\foreach \x/\l/\t in {-5.25/S1/{\textbf{S1 accuracy}: margin of the audits $t_k\le t^\ast$},-1.75/S2/{\textbf{S2 plateau}: no gain above $\varepsilon$ over $r$ iterations, restarts agree},1.75/S3/{\textbf{S3 no alarm}: $R_k$ below threshold, no space enlarged for $r$ iterations},5.25/S4/{\textbf{S4 certificate}: $2(\hat\delta_{\mathrm{rank}}+t_k)\le g^\ast$ on the audits}} {
-  \node[bx, draw=red!60!black, text width=3.05cm, minimum height=1.75cm] (\l) at (\x,-11.6) {\t};
-  \draw[ar] (st.south -| \l) -- (\l.north);
-}
-\node[bx, draw=red!60!black, font=\footnotesize\bfseries] (all) at (0,-13.05) {all of S1--S4 hold?};
-\foreach \l in {S1,S2,S3,S4} \draw[thick, red!60!black] (\l.south) |- ($(all.north)+(0,0.3)$);
-\draw[ar, red!60!black] ($(all.north)+(0,0.3)$) -- (all.north);
-\draw[ar] (all.east) -- (7.75,-13.05) |- node[lb,pos=0.25,rotate=90,anchor=north]{no: iteration $k+1$, more audits}(fr.east);
-\node[ob, text width=6.3cm, minimum height=2.45cm, anchor=north] (yes) at (-3.4,-13.75) {\textbf{Yes: what is certified.} With probability $\ge1-\gamma$, $\hat\theta_k$ is within $g^\ast$ of the best audited strategy; under the assumptions of Section~\ref{sec:conv}, its gap to the optimum is at most $\mathrm{cert}_k$. Returned with $\hat\psi_k$ and the spaces reached};
-\node[bb, text width=6.3cm, minimum height=2.45cm, anchor=north] (no) at (3.4,-13.75) {\textbf{What is not claimed.} Optimality outside the spaces reached and for another objective; a stop says that the loop can no longer tell an improvement from noise, not that nothing better exists};
-\draw[ar] (all.west) -| node[lb,pos=0.3,above]{yes}(yes.north);
-\end{tikzpicture}
-\caption{The method at a glance (Procedure~\ref{proc:loops}). Top: what is fixed before the run, and the two families of parameters, each in a chain of nested spaces. Middle: the inner loop (dashed frame) adjusts $\theta$ and $\psi$ inside fixed spaces; Athena proposes, the game measures, calibration repairs. Below it, the outer loop: a space grows only when a test on games not used to choose it shows a gain (Section~\ref{sec:extension}). Bottom: the stopping test; if it fails, the loop goes on with more audits; if it holds, what is certified and what is not. Only step~2 plays games; the budget $B$ counts them.}\label{fig:loopdiag}
+\resizebox{\textwidth}{!}{\input{figures/schemes/loop_clean}}
+\caption{\textbf{Takeaway: only step~2 plays real games; Athena proposes, the game measures, calibration repairs, and a space grows only after a held-out test.} The double loop of Procedure~\ref{proc:loops}. The stopping test S1--S4 of Section~\ref{sec:stop} ends the loop and returns the strategy with its certificate.}\label{fig:loopdiag}
 \end{figure}
 
 Each step of the loop answers a failure of a simpler option. Searching directly in the game costs too many games. Searching in an uncalibrated Athena finds strategies that exploit Athena's errors, and playing $\hat\theta_k$ in the game exposes them; for this reason $\hat\theta_k$ is always audited. Calibrating only where Athena's favourite strategies lie is worse than it seems, because with wrong constants these favourites are precisely where Athena errs most, and fitting them alone distorts the constants everywhere else. Calibration cannot fix a missing mechanism, and step 4(a) handles that case. Finally, fixing both spaces in advance would either limit Athena and the strategy to what was foreseen, or let the search exploit what Athena does not model; both spaces therefore grow, and only when a test says so (Figure~\ref{fig:nested}). The search of step~1 can be any of the methods of Part~\ref{part:search}; the loop uses the mix of Section~\ref{sec:choosesearch} until the experiments fix one.
 
 
 \subsection{How the constants of the next iteration are computed}\label{sec:psiupdate}
+Two practical choices precede the computation. First, the fit is \emph{centered}: since only the order of scores matters (Theorem~\ref{thm:rank}), the residuals are taken after subtracting their mean, which profiles out in closed form an additive level $c_0^\star(\psi)$ at no simulation cost, so that a global offset of Athena is not absorbed by bending the constants (on a game shifted by $-0.28$, the median gap falls from \numRefGapUnc\ to \numRefGapCen). Second, the alarm combines the global statistic $R_k$ with the largest standardized residual, each at a Bonferroni level, so that a rule active on a small region is not averaged away (the score $T_g$ of Section~\ref{sec:discover} can be added as a third test, which our simulation does not include): on a simulated pocket of one audit in $45$, the global test alone detects it in \numRefAlarmGlob\% of the trials and the hybrid in \numRefAlarmHyb\%, at a false-alarm rate of \numRefAlarmNull\%.
 On \Forge{} $\JA$ is a formula and the fit is a direct least-squares problem. When $\JA$ is itself a simulation, each evaluation is a campaign of Athena, and each step solves the criterion on a local affine model fitted on a few simulations, then checks it with true ones.
 \begin{procedure}[Computation of $\hat\psi_{k+1}$, after \citealp{alexandrov1998}]\label{proc:psiupdate}
 \hfill\mbox{}
@@ -84,11 +47,7 @@ On \Forge{} $\JA$ is a formula and the fit is a direct least-squares problem. Wh
 \EndLoop
 \end{algorithmic}
 \end{procedure}
-\noindent The values used are $h=0.15$ and $\rho=2h$: large enough for the change of $\JA$ to dominate the noise, small enough for the affine model to hold, and the step goes one design step beyond the points where the model was fitted, no further. The affine model saves simulations, about $|\mathcal A_k|(2|\mathcal J|+1)$ campaigns per step; it is not an assumption of the theorems, which concern the minimizer of the true residuals. Figure~\ref{fig:psiupdate} draws one step for a single constant.
-\begin{figure}[htbp]\centering
-\resizebox{\textwidth}{!}{\input{figures/schemes/psiupdate}}
-\caption{One step of Procedure~\ref{proc:psiupdate}, drawn for one constant. The criterion (solid) is known only through campaigns of Athena. Its model (dashed) comes from the affine fits of every audit at $x_0$ and $x_0\pm h$; the minimizer $x$ of the model in the trust region is accepted only if a true re-simulation puts the criterion below its value at $x_0$ (dotted); otherwise the radius $\rho$ is halved and the step is solved again.}\label{fig:psiupdate}
-\end{figure}
+\noindent The values used are $h=0.15$ and $\rho=2h$: large enough for the change of $\JA$ to dominate the noise, small enough for the affine model to hold, and the step goes one design step beyond the points where the model was fitted, no further. The affine model saves simulations, about $|\mathcal A_k|(2|\mathcal J|+1)$ campaigns per step; it is not an assumption of the theorems, which concern the minimizer of the true residuals.
 
 
 
@@ -108,7 +67,7 @@ Let $\hat\psi_k$ minimize the largest audited residual and $\hat\theta_k$ maximi
 If $t_k\to0$ and $h_k\to0$, the gap to the optimum falls to at most $2\nu$.
 \end{theorem}
 \stmtlinks{thm:conv}
-\noindent The convergence is of values, not of constants: $\hat\psi_k$ need not converge, and $2\nu$ cannot be reduced by more audits, only by a larger model (part C). The theorem asks for one particular fit; the next result holds for \emph{any} fit, least squares included, and says that at every iteration the error of Athena is controlled by what has been observed, plus one term that only more audits reduce. Write $\rho_k(\psi)\triangleq\max_{a\in\mathcal A_k}|r_a(\psi)|$ for the largest audited residual and $L_\Delta(\psi)$ for the Lipschitz constant of $\JH-\JA(\cdot;\psi)$, at most $L_{\mathrm H}+L_{\mathrm A}$ and often much less, since what Athena reproduces cancels.
+\noindent The convergence is of values, not of constants: $\hat\psi_k$ need not converge, and $2\nu$ cannot be reduced by more audits, only by a larger model (Section~\ref{sec:enggrowth}). The theorem asks for one particular fit; the next result holds for \emph{any} fit, least squares included, and says that at every iteration the error of Athena is controlled by what has been observed, plus one term that only more audits reduce. Write $\rho_k(\psi)\triangleq\max_{a\in\mathcal A_k}|r_a(\psi)|$ for the largest audited residual and $L_\Delta(\psi)$ for the Lipschitz constant of $\JH-\JA(\cdot;\psi)$, at most $L_{\mathrm H}+L_{\mathrm A}$ and often much less, since what Athena reproduces cancels.
 \begin{proposition}[Accuracy after each fit]\label{prop:fit}
 Under (H3) and (H4), for any $\hat\psi$, with probability at least $1-\gamma$,
 \[\sup_\theta\bigl|\JH(\theta)-\JA(\theta;\hat\psi)\bigr|\ \le\ \rho_k(\hat\psi)+t_k+L_\Delta(\hat\psi)\,h_k .\]
@@ -155,35 +114,8 @@ If the loop stops at iteration $k$ and $\hat\theta_k$ is audited, then with prob
 \section{Growth of both spaces and editing the simulator}\label{sec:extension}
 One technique serves both spaces: start small, watch for a symptom, propose the smallest enlargement, and keep it only if a test in the black box, on games not used to choose it, shows a gain. The test must be outside the white box because inside it a larger space always looks at least as good (Proposition~\ref{prop:nest}). Figure~\ref{fig:growth} shows the two branches side by side. The rest of the section states them: the engine (Sections~\ref{sec:enggrowth}--\ref{sec:discover}), the strategy (Section~\ref{sec:stratgrowth}), exploiting strategies (Section~\ref{sec:original}), and editing Athena's code when the grammar runs out (Section~\ref{sec:code_evolution}).
 \begin{figure}[htbp]\centering
-\resizebox{\textwidth}{!}{\begin{tikzpicture}[x=1cm,y=1cm, node distance=0.42cm, every node/.append style={text width=6.9cm}]
-\node[au, minimum height=1.4cm] (e1) at (-3.8,0) {\textbf{1. Symptom.} The residuals stay above the noise of an audit: \mbox{$R_k>1+2\sqrt{2/N}$} at two consecutive iterations.};
-\node[au, minimum height=1.4cm] (s1) at (3.8,0) {\textbf{1. Symptom.} The search stagnates (S2) and the engine raises no alarm (S3).};
-\node[font=\small\bfseries, text=blue!60!black, align=center, above=0.12cm of e1] {engine: which dimension $j$ to add?};
-\node[font=\small\bfseries, text=green!40!black, align=center, above=0.12cm of s1 |- e1.north] {strategy: which group $g$ to free?};
-\node[wb, below=of e1, minimum height=4.7cm] (e2) {\textbf{2. Rank without playing.} For every candidate $j$ generated by the grammar (Sec.~\ref{sec:discover}; a constant already written is one more candidate), its score
-\[T_j=\frac{\big(\sum_a r_a\,s_j^\perp(a)\big)^2}{\hat\sigma^2\sum_a s_j^\perp(a)^2},\]
-$r_a$ the residual of audit $a$, $s_j^\perp$ the sensitivity of $\JA$ to $\psi_j$ minus what the free constants already do. $\hat\sigma^2T_j$ is the drop of the fitted error that $\psi_j$ would bring (Prop.~\ref{prop:score}). Keep the $M=3$ best.};
-\node[wb, below=of s1 |- e1.south, minimum height=4.7cm] (s2) {\textbf{2. Rank without playing.} For every group $g$ of the grammar of choices (refine in time, condition, option, compose) that is admissible, i.e. acts only on what Athena models, its gain in Athena
-\[\Gamma_{\mathrm A}(g)=\max_{\Pi_j+g}\JA-\JA(\hat\theta_k)\ \ge0,\]
-found by the search of step~1 on the new choices. Keep the best; $\theta'$ is its best strategy, $\theta$ the incumbent.};
-\node[au, below=of e2, minimum height=1.35cm] (e3) {\textbf{3. Discriminating audits.} Fit Athena extended by each of the $M$; play the strategies on which these models disagree most.};
-\node[au, below=of s2 |- e2.south, minimum height=1.35cm] (s3) {\textbf{3. Paired audits.} Play $\theta'$ and $\theta$ $n$ times each on the same seeds.};
-\node[bb, below=of e3, minimum height=1.95cm] (e4) {\textbf{4. Choose and test.} $j$ is the candidate with the lowest error on audits \emph{not used to fit} (3 folds); it is kept if that error is below the current model's by more than $2$ standard errors.};
-\node[bb, below=of s3 |- e3.south, minimum height=1.95cm] (s4) {\textbf{4. Test.} Keep $g$ if the lower end of the one-sided interval of level $1-\alpha/m$ for $\JH(\theta')-\JH(\theta)$ exceeds $\varepsilon$.};
-\node[ob, text width=3.05cm, below=0.6cm of e4.south west, anchor=north west, minimum height=1.35cm] (e5) {\textbf{yes:} $\mathcal J\leftarrow\mathcal J\cup\{j\}$; rank again and try another (up to $m$)};
-\node[gr, text width=3.05cm, below=0.6cm of e4.south east, anchor=north east] (e6) {\textbf{no (Step~1 $\to$ 2):} grow grammar $\mathcal G_d\to\mathcal G_{d+1}$; if alarm stays, \textbf{edit code}: find $t^\star$ in logs, patch behind off-switch, check identity \& audit (Sec.~\ref{sec:code_evolution})};
-\node[ob, text width=3.05cm, below=0.6cm of s4.south west |- e4.south, anchor=north west, minimum height=1.35cm, minimum height=1.35cm] (s5) {\textbf{yes:} $\Pi_j\to\Pi_{j+1}$; the incumbent becomes $\theta'$; rank again};
-\node[gr, text width=3.05cm, below=0.6cm of s4.south east |- e4.south, anchor=north east] (s6) {\textbf{no:} record $g$, try the next group; if none passes, grow the grammar ($\mathcal H_d\to\mathcal H_{d+1}$)};
-\foreach \a/\b in {e1/e2,e2/e3,e3/e4} \draw[ar] (\a) -- (\b);
-\draw[ar] (s1.south) -- (s1.south |- s2.north); \draw[ar] (s2.south) -- (s2.south |- s3.north); \draw[ar] (s3.south) -- (s3.south |- s4.north);
-\draw[ar] (e5.north |- e4.south) -- (e5.north); \draw[ar] (e6.north |- e4.south) -- (e6.north);
-\draw[ar] (s5.north |- s4.south) -- (s5.north); \draw[ar] (s6.north |- s4.south) -- (s6.north);
-\draw[da, blue!60!black] (e5.west) -- ++(-0.3,0) |- node[lb,pos=0.25,rotate=90,anchor=south]{next $j$}(e2.west);
-\draw[da, green!40!black] (s6.east) -- ++(0.3,0) |- node[lb,pos=0.25,rotate=90,anchor=north]{next $g$}(s2.east);
-\node[lb, align=center, anchor=north] at ($(e4.south |- e6.south)+(0,-0.15)$) {guarantees: Prop.~\ref{prop:nest}, \ref{prop:score}, \ref{prop:dimconv}; Thm.~\ref{thm:growth}\,(i)};
-\node[lb, align=center, anchor=north] at ($(s4.south |- e6.south)+(0,-0.15)$) {guarantees: Thm.~\ref{thm:growth}\,(ii--iii); Prop.~\ref{prop:reach}};
-\end{tikzpicture}}
-\caption{How each space grows, step by step. Left, the engine: the candidates are ranked by their score without any game (step~2), the games go where the best ones disagree (step~3), and $j$ is the one that best predicts audits not used to fit it, kept only if it beats the current engine (step~4); the loop then ranks again, so that several dimensions can enter at one alarm, and stops adding when the best-ranked candidates fail the test (Proposition~\ref{prop:dimconv}). Right, the strategy, by the same steps: the groups of the grammar of choices are ranked by what they would gain in Athena, without any game (step~2), the best one is played against the incumbent on the same seeds (step~3), and kept only if it wins more games by at least $\varepsilon$ (step~4). Only steps~3--4 play games; a space never grows on the strength of the white box alone. On \Forge{}, Experiment~\ref{exp:extension} runs the left branch from $6$ base constants and $43$ candidate extensions, Experiment~\ref{exp:strategy} the right one from a single split ($2$ numbers) to the full plan ($19$ numbers and $3$ discrete choices).}\label{fig:growth}
+\resizebox{0.92\textwidth}{!}{\input{figures/schemes/growth_clean}}
+\caption{\textbf{Takeaway: both spaces grow by the same four steps, and games are played only in the audit and the test.} Left, the engine: candidates are ranked by $T_g$ without any game, games go where the best ones disagree, and a candidate is kept only if it predicts held-out audits better (Proposition~\ref{prop:dimconv}). Right, the strategy: groups of the grammar of choices are ranked by their gain in Athena, then tested against the incumbent on common seeds. When the grammar $\mathcal G_d$ is exhausted, the engine branch hands over to a code patch at the date $t^\star$ (Section~\ref{sec:code_evolution}). Experiments~\ref{exp:extension} and~\ref{exp:strategy} run the two branches on \Forge{}.}\label{fig:growth}
 \end{figure}
 
 \subsection{The engine: when a dimension is missing}\label{sec:enggrowth}
@@ -298,11 +230,7 @@ An \emph{exploit} is a strategy whose value comes from a rule used in a way its 
 Suppose that at every iteration one explorer is drawn, independently of the past, from a distribution with density at least $c>0$ on $\Pi_j$ with respect to a reference measure $\mu$. Let $E\subset\Pi_j$ with $\mu(E)>0$. Then the probability that no audit falls in $E$ during $k$ iterations is at most $(1-c\,\mu(E))^k$. If moreover $\JH$ exceeds Athena's prediction by at least $\Delta$ on $E$, the first audit in $E$ has a residual above $\Delta-t$ with probability at least $1-\gamma$, which raises $R_k$ and feeds the calibration and the growth of the engine.
 \end{proposition}
 \stmtlinks{prop:reach}
-\noindent The bound is slow for small regions: an exploit that fills a fraction $10^{-3}$ of the space is hit with probability $0.95$ by random audits alone only after about $3000$ iterations. The fidelity of the white box therefore matters more than exploration. When Athena models the mechanism of the exploit, a local search such as a rollout tree can still miss rare choices or early-loss/late-gain plays; the archive with a language model (Section~\ref{sec:qdllm}) handles this case directly, as Experiment~\ref{exp:exploit} shows on two planted exploits on \Forge{}. When Athena lacks the mechanism, audits find the exploit only by chance, after which the engine must grow (by grammar or by editing the code) to keep it. On \Forge{} the explorers are chosen by value plus distance in a pool of random strategies, which spreads the audits without being the independent draw that the proposition needs; one independent draw per iteration costs one audit. Figure~\ref{fig:explorers} draws how the explorers are chosen and why a small region is hard to hit.
-\begin{figure}[htbp]\centering
-\input{figures/schemes/explorers}
-\caption{Explorers at line~4 of Procedure~\ref{proc:loops}. Audits (squares) gather where $\JA$ is high; explorers add distance to spread audits so a hidden region $E$ is eventually hit (Proposition~\ref{prop:reach}).}\label{fig:explorers}
-\end{figure}
+\noindent The bound is slow for small regions: an exploit that fills a fraction $10^{-3}$ of the space is hit with probability $0.95$ by random audits alone only after about $3000$ iterations. The fidelity of the white box therefore matters more than exploration. When Athena models the mechanism of the exploit, a local search such as a rollout tree can still miss rare choices or early-loss/late-gain plays; the archive, alone or with a language model (Section~\ref{sec:qdllm}), and Bayesian optimization can find it, which Experiment~\ref{exp:exploit} measures on two planted exploits on \Forge{}. When Athena lacks the mechanism, audits find the exploit only by chance, after which the engine must grow (by grammar or by editing the code) to keep it. On \Forge{} the explorers are chosen by value plus distance in a pool of random strategies, which spreads the audits without being the independent draw that the proposition needs; one independent draw per iteration costs one audit.
 
 \subsection{Editing the simulator when the grammar runs out}\label{sec:code_evolution}
 When Athena fails to match the game, the simulator is updated in two steps so that it never has to be rewritten all at once.
