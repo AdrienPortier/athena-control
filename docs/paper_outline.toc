@@ -3,25 +3,25 @@
 \contentsline {section}{\numberline {2}Setting}{5}{section.2}%
 \contentsline {subsection}{\numberline {2.1}A running test case: \textsc {Forge}}{7}{subsection.2.1}%
 \contentsline {part}{II\hspace {1em}Mathematical tools}{7}{part.2}%
-\contentsline {section}{\numberline {3}Statistical tools}{8}{section.3}%
+\contentsline {section}{\numberline {3}Statistical tools}{7}{section.3}%
 \contentsline {section}{\numberline {4}Alignment between the simulator and the game}{8}{section.4}%
 \contentsline {section}{\numberline {5}Existence and non-uniqueness}{10}{section.5}%
 \contentsline {part}{III\hspace {1em}What is adjusted: constants of the engine and choices of the strategy}{10}{part.3}%
-\contentsline {section}{\numberline {6}Two families of parameters}{11}{section.6}%
+\contentsline {section}{\numberline {6}Two families of parameters}{10}{section.6}%
 \contentsline {subsection}{\numberline {6.1}Constants of the engine}{11}{subsection.6.1}%
-\contentsline {subsection}{\numberline {6.2}Choices of the strategy}{13}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.2}Choices of the strategy}{12}{subsection.6.2}%
 \contentsline {subsection}{\numberline {6.3}What grows: the dimension, never the domain}{13}{subsection.6.3}%
-\contentsline {part}{IV\hspace {1em}Searching for strategies in Athena: trees, machine learning, and report-guided LLM evolution}{14}{part.4}%
+\contentsline {part}{IV\hspace {1em}Searching for strategies in Athena: trees, machine learning, and report-guided LLM evolution}{13}{part.4}%
 \contentsline {section}{\numberline {7}The principle: propose, then evaluate on fresh seeds}{14}{section.7}%
 \contentsline {section}{\numberline {8}The multi-fidelity funnel}{14}{section.8}%
 \contentsline {section}{\numberline {9}The rollout-scored tree}{14}{section.9}%
 \contentsline {section}{\numberline {10}Three methods borrowed from machine learning}{16}{section.10}%
 \contentsline {section}{\numberline {11}Behavioral QD archive and report-guided LLM mutations}{17}{section.11}%
 \contentsline {section}{\numberline {12}Choosing a search method}{20}{section.12}%
-\contentsline {part}{V\hspace {1em}How Athena is corrected and what is guaranteed}{21}{part.5}%
+\contentsline {part}{V\hspace {1em}How Athena is corrected and what is guaranteed}{20}{part.5}%
 \contentsline {section}{\numberline {13}The double loop}{21}{section.13}%
 \contentsline {subsection}{\numberline {13.1}How the constants of the next iteration are computed}{23}{subsection.13.1}%
-\contentsline {section}{\numberline {14}Convergence of the calibrated simulator and near-optimality}{23}{section.14}%
+\contentsline {section}{\numberline {14}Convergence of the calibrated simulator and near-optimality}{24}{section.14}%
 \contentsline {section}{\numberline {15}When to stop}{25}{section.15}%
 \contentsline {section}{\numberline {16}Growth of both spaces and two-level engine evolution}{26}{section.16}%
 \contentsline {subsection}{\numberline {16.1}The engine: when a dimension is missing}{26}{subsection.16.1}%
