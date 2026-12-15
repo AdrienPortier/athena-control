@@ -19,14 +19,14 @@ Une partie de Hearts of Iron IV prend des heures. On reconstruit le jeu dans un 
 Demandes du 11/12/2026 : structure en parties de la version du 9/12, avec table des matières ; idée directrice : une boîte blanche (Athena, lisible) réplique une boîte noire testable (le jeu) ; concis.
 | Partie | Fichier | Sections |
 |---|---|---|
-| — | `sections/s1_intro.tex` | introduction, tableau des garanties, travaux liés, plan |
+| — | `sections/s1_intro.tex` | introduction (scope complet A–D), tableau des garanties, tableau des résultats empiriques majeurs, travaux liés, plan |
 | I | `sections/p1_problem.tex` | cadre ; le jeu test **Forge** (cas fil rouge, macro `\Forge`) |
 | II | `sections/p2_tools.tex` | outils statistiques ; alignement simulateur–jeu (résultat A) ; existence |
 | III | `sections/p3_adjusted.tex` | deux familles de paramètres : constantes du moteur, choix de la stratégie ; ce qui grandit (la dimension, jamais le domaine) |
-| IV | `sections/p4_search.tex` | principe ; entonnoir ; arbre évalué par déroulés ; trois méthodes de l'apprentissage automatique ; choix de la méthode |
-| V | `sections/p5_loop.tex` | double boucle (+ calcul de ψ) ; convergence (B) ; arrêt ; croissance des deux espaces (C) ; adversaires ; implémentation |
-| VI | `sections/p6_experiments.tex` | 5 expériences sur Forge ; **une seule section pour tout ce qui est propre à HOI4** (moteur, objectif de l'Allemagne, niveaux de validation, stratégies, constantes et coût, ce qui a tourné, ce qui reste) |
-| VII | `sections/p7_beyond.tex` | ce qui est établi ; autres jeux ; directions |
+| IV | `sections/p4_search.tex` | principe ; entonnoir ; arbre évalué par déroulés ; trois méthodes ML ; archive comportementale QD + mutations LLM guidées par les rapports sur $\mathcal H$ ; choix de la méthode |
+| V | `sections/p5_loop.tex` | double boucle (+ calcul de ψ) ; convergence (B) ; arrêt ; croissance des deux espaces et évolution moteur à deux niveaux (C, Niv. 1 / Niv. 2) ; adversaires ; implémentation |
+| VI | `sections/p6_experiments.tex` | 7 expériences sur Forge (dont exploits plantés, Exp. VI.6) ; **une seule section pour tout ce qui est propre à HOI4** (moteur, objectif de l'Allemagne, niveaux de validation, stratégies & grammaire $\mathcal H$, constantes et coût, ce qui a tourné, ce qui reste) |
+| VII | `sections/p7_beyond.tex` | ce qui est établi et pourquoi pas AlphaZero/AlphaStar directement ; autres jeux ; directions |
 | A–B | `sections/s11_appendix.tex`, `sections/refgame.tex` | A : toutes les preuves, dans l'ordre des énoncés ; B : banc de référence. Sous chaque résultat du corps, une ligne « Proof: Appendix A, p. N » générée par `tools/paper_links.py` |
 
 Le banc unique est le **banc de référence** (`hoi/control_game.py`) : assez riche pour que les résultats ne soient pas triviaux, et rapide. Chaîne : `tools/control_check.py` (6 tests d'acceptation), `tools/control_loop.py` (3 variantes × 20 runs), `tools/control_strategy.py` (chaîne Π0 ⊂ … ⊂ Π3 et un leurre, 20 tests par extension), `tools/control_figures.py` (4 figures), puis `tools/paper_numbers.py`.

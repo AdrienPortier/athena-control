@@ -1,5 +1,5 @@
 \part{Beyond this game}\label{part:beyond}
-\section{What is established}\label{sec:discussion}
+\section{What is established and why not direct self-play RL}\label{sec:discussion}
 Table~\ref{tab:established} sums up what is proved, what is observed, and where.
 \begin{table}[htbp]\centering\small
 \begin{tabular}{@{}L{5.0cm}L{5.6cm}L{3.4cm}@{}}
@@ -30,10 +30,10 @@ The guarantees hold under assumptions that can only be checked on a game whose t
 \subsection{Why not AlphaZero or AlphaStar directly?}\label{sec:why_not_rl}
 Self-play reinforcement learning systems such as AlphaZero \citep{silver2018}, MuZero, and AlphaStar \citep{vinyals2019} are natural points of comparison, yet four structural obstacles prevent applying them directly to our setting:
 \begin{enumerate}\setlength{\itemsep}{1pt}
-\item \emph{Sample-budget mismatch}: self-play RL requires $10^5$--$10^8$ episodes or environment steps. In \emph{Hearts of Iron IV}, the authoritative black box costs more than an hour per campaign on a single instance ($10^4$ games exceed a year), and even the replicated white box runs at tens of campaigns per hour on standard hardware---three to five orders of magnitude below the regime where model-free RL or deep MCTS converges.
-\item \emph{No exact simulator and simulation optimization bias}: AlphaZero assumes exact, bias-free game rules, whereas MuZero learns a latent dynamics model from millions of real transitions that are unavailable here. Training a high-capacity RL policy directly inside an imperfect simulator (Athena) invites severe reward hacking of simulator artefacts with no transfer guarantee to the real game; our double loop explicitly bounds this transfer loss via $2\delta_{\mathrm{rank}}$ and audits.
-\item \emph{Mixed action space and multi-year bimodal credit assignment}: a campaign spans roughly $3650$ days of coupled discrete choices (focus orders, laws, diplomacy) and continuous allocations (industry, production), with a bimodal terminal outcome (capitulation vs.\ victory) where early-game decisions in 1936 pay off years later.
-\item \emph{Complementarity}: league training from AlphaStar and double-oracle methods \citep{lanctot2017} remain applicable \emph{above} our framework (Section~\ref{sec:directions}), using our calibrated white-box search as the best-response oracle rather than raw self-play on the closed game.
+\item Self-play RL requires $10^5$--$10^8$ episodes or environment steps, whereas in \emph{Hearts of Iron IV} the authoritative black box costs more than an hour per campaign on a single instance ($10^4$ games exceed a year), and even the replicated white box runs at tens of campaigns per hour on standard hardware---three to five orders of magnitude below the regime where model-free RL or deep MCTS converges.
+\item AlphaZero assumes exact, bias-free game rules, and MuZero learns a latent dynamics model from millions of real transitions that are unavailable here; training a high-capacity RL policy directly inside an imperfect simulator (Athena) invites severe reward hacking of simulator artefacts with no transfer guarantee to the real game, whereas our double loop explicitly bounds transfer loss via $2\delta_{\mathrm{rank}}$ and audits.
+\item A campaign spans roughly $3650$ days of coupled discrete choices (focus orders, laws, diplomacy) and continuous allocations (industry, production), with a bimodal terminal outcome (capitulation versus victory) where early-game decisions in 1936 pay off years later.
+\item League training from AlphaStar and double-oracle methods \citep{lanctot2017} remain complementary \emph{above} our framework (Section~\ref{sec:directions}), using our calibrated white-box search as the best-response oracle rather than raw self-play on the closed game.
 \end{enumerate}
 
 \section{What transfers to other games}\label{sec:othergames}
@@ -64,7 +64,7 @@ Human limits can be made a constraint. A human cannot change fifty choices, and 
 
 Adaptive opponents call for a league. A league of opponents, as in AlphaStar \citep{vinyals2019} and the double-oracle family \citep{lanctot2017}, computes a best response in the simulator, adds it to the population and iterates. Expected, not derived: if each best response is computed in Athena with rank discrepancy at most $\varepsilon$, the exploitability of the final mixture in the game exceeds that computed in Athena by a quantity of order $2\varepsilon$ plus the coverage error $\varepsilon_{\mathcal B}$.
 
-An exploit can be planted in \Forge{}, which has none so far. Planting one, a narrow region of strategies where the game pays far more than its rules suggest, with or without its mechanism in Athena, would measure what Section~\ref{sec:original} only argues, namely that the search finds it at once when Athena models it, and that random audits and the growth of the engine find it, slowly, when Athena does not.
+Experiment~\ref{exp:exploit} tests two planted exploits on \Forge{} when Athena already models their mechanism, showing that behavioral QD with coupled mutations finds both where rollout trees fail. The complementary case---an exploit whose mechanism is \emph{absent} from Athena and must first be hit by black-box audits (Proposition~\ref{prop:reach}) and then absorbed by Level~1 grammar discovery or Level~2 code modification---remains to be measured end-to-end.
 
 Finally, two quantities would say how a strategy wins, and not only how often. The \emph{value of information} is the best value with full access to the state minus the best value for a strategy that sees only what the player sees; it measures how much of the advantage needs knowledge a human does not have. The \emph{reliance on the scripted computer players} is the value against them minus the value against opponents that adapt: how much of the advantage comes from predictability. Both are computable in Athena by changing only what the strategy observes and how the opponent behaves.
 

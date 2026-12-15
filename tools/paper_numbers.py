@@ -141,6 +141,19 @@ NUMBERS = [
     ('numSrchFunCeMid', 'output/control/search_summary.json', lambda d: d['default']['funnel_ce_300000']['gapA'], '{:.3f}'),
     ('numSrchMixSmallCal', 'output/control/search_summary.json', lambda d: d['calibrated']['mix_3000']['gapA'], '{:.2f}'),
     ('numBudget', 'output/control/loop.json', lambda d: d['runs'][0]['hist'][-1]['games'] + 4 * d['n_games'], '{:d}'),
+    # Expérience VI.6 : exploits plantés sur Forge, tools/exp_vi6_exploit_compare.py
+    ('numExpDiscRand', 'output/exp_vi6_forge.json', lambda d: 100 * d['discrete_rare']['random']['found_rate'], '{:.0f}'),
+    ('numExpDiscTree', 'output/exp_vi6_forge.json', lambda d: 100 * d['discrete_rare']['tree']['found_rate'], '{:.0f}'),
+    ('numExpDiscBo', 'output/exp_vi6_forge.json', lambda d: 100 * d['discrete_rare']['bo']['found_rate'], '{:.0f}'),
+    ('numExpDiscQd', 'output/exp_vi6_forge.json', lambda d: 100 * d['discrete_rare']['qd_structured']['found_rate'], '{:.0f}'),
+    ('numExpDiscBoHit', 'output/exp_vi6_forge.json', lambda d: d['discrete_rare']['bo']['median_first_hit'], '{:.0f}'),
+    ('numExpDiscQdHit', 'output/exp_vi6_forge.json', lambda d: d['discrete_rare']['qd_structured']['median_first_hit'], '{:.0f}'),
+    ('numExpMultiRand', 'output/exp_vi6_forge.json', lambda d: 100 * d['multiphase']['random']['found_rate'], '{:.0f}'),
+    ('numExpMultiTree', 'output/exp_vi6_forge.json', lambda d: 100 * d['multiphase']['tree']['found_rate'], '{:.0f}'),
+    ('numExpMultiBo', 'output/exp_vi6_forge.json', lambda d: 100 * d['multiphase']['bo']['found_rate'], '{:.0f}'),
+    ('numExpMultiQd', 'output/exp_vi6_forge.json', lambda d: 100 * d['multiphase']['qd_structured']['found_rate'], '{:.0f}'),
+    ('numExpMultiBoHit', 'output/exp_vi6_forge.json', lambda d: d['multiphase']['bo']['median_first_hit'], '{:.0f}'),
+    ('numExpMultiQdHit', 'output/exp_vi6_forge.json', lambda d: d['multiphase']['qd_structured']['median_first_hit'], '{:.1f}'),
 ]
 
 

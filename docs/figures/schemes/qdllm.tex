@@ -1,0 +1,63 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+% Left: Behavioral QD archive grid (niches + episode reports)
+\begin{scope}[shift={(0,0.4)}]
+\draw[black!65, thick, rounded corners=3pt, fill=green!4] (-0.25,-0.55) rectangle (3.55,2.95);
+\node[font=\footnotesize\bfseries, text=green!45!black] at (1.65,2.65) {1. Behavioral QD archive};
+\foreach \ix in {0,1,2,3}{
+  \foreach \iy in {0,1,2}{
+    \draw[black!35, fill=white] (0.1+0.78*\ix, 0.25+0.68*\iy) rectangle ++(0.68,0.58);
+  }
+}
+% Populated elite cells (some stepping stones, some top elites)
+\fill[green!22] (0.1+0.78*0, 0.25+0.68*0) rectangle ++(0.68,0.58);
+\fill[green!35] (0.1+0.78*1, 0.25+0.68*1) rectangle ++(0.68,0.58);
+\fill[green!55] (0.1+0.78*2, 0.25+0.68*2) rectangle ++(0.68,0.58);
+\fill[blue!20]  (0.1+0.78*3, 0.25+0.68*1) rectangle ++(0.68,0.58);
+\fill[green!28] (0.1+0.78*2, 0.25+0.68*0) rectangle ++(0.68,0.58);
+\fill[orange!30] (0.1+0.78*0, 0.25+0.68*2) rectangle ++(0.68,0.58);
+% Highlight selected parents
+\draw[red!70!black, very thick] (0.1+0.78*2, 0.25+0.68*2) rectangle ++(0.68,0.58);
+\draw[red!70!black, very thick] (0.1+0.78*0, 0.25+0.68*2) rectangle ++(0.68,0.58);
+\node[font=\tiny] at (0.44+0.78*2, 0.54+0.68*2) {elite};
+\node[font=\tiny] at (0.44+0.78*0, 0.54+0.68*2) {stone};
+\node[font=\scriptsize, text=black!75, align=center] at (1.65,-0.15) {niches store $(\text{program}, Z, \text{report})$};
+\end{scope}
+
+% Top-middle: Local LLM mutation operator
+\node[au, text width=3.9cm, minimum height=1.75cm] (llm) at (6.5,2.45) {
+  \textbf{2. Local LLM operator}\\
+  prompt with parent elites\\
+  \& failure diagnostics;\\
+  logged in \texttt{llm\_trace.jsonl}
+};
+
+% Top-right: Grammar validation & bounded repair
+\node[gr, text width=3.5cm, minimum height=1.75cm] (gram) at (11.55,2.45) {
+  \textbf{3. Grammar $\mathcal H$ check}\\
+  validate \texttt{PolicyProgram}\\
+  \& reactive rules;\\
+  at most $2$ syntax repairs
+};
+
+% Bottom-right: Athena simulation + diagnostic report
+\node[wb, text width=4.3cm, minimum height=1.55cm] (sim) at (11.15,-0.55) {
+  \textbf{4. White-box evaluation}\\
+  optional two-head pre-filter;\\
+  simulate in Athena $\to (Z, y, \text{report})$
+};
+
+% Bottom-middle: Fresh-seed replay & black-box audit
+\node[bb, text width=3.7cm, minimum height=1.2cm] (aud) at (6.2,-0.55) {
+  \textbf{Certification unchanged}\\
+  replay on fresh seeds\\
+  \& audit in the black box
+};
+
+% Arrows
+\draw[ar] (3.55,2.45) -- node[lb, above]{parents + reports} (llm.west);
+\draw[ar] (llm.east) -- node[lb, above]{JSON} (gram.west);
+\draw[da, orange!75!black] (gram.north) .. controls (10.2,3.85) and (7.8,3.85) .. node[lb, above]{validation errors ($\le 2$)} (llm.north);
+\draw[ar] (gram.south) -- node[lb, right]{valid $\theta\in\mathcal H$} (gram.south |- sim.north);
+\draw[ar] (sim.west) -- ++(-0.35,0) -- ++(0,-1.15) -| node[lb, pos=0.25, below]{insert into behavioral niche (if better elite)} (1.65,-0.15);
+\draw[da, black!70] (3.55,0.5) -- ++(0.65,0) |- node[lb, pos=0.75, above]{top elites} (aud.west);
+\end{tikzpicture}
