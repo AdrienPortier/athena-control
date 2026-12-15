@@ -19,7 +19,7 @@ The prediction was wrong on most points. Bayesian optimization does not lead at 
 \end{figure}
 
 \exper{Convergence and its floor}{exp:conv}
-\noindent Does the loop converge, how fast, and to what (Theorem~\ref{thm:conv}, Proposition~\ref{prop:rate})?
+\noindent Does the loop converge, how fast, and to what? (Theorem~\ref{thm:conv}, Proposition~\ref{prop:rate}.)
 
 The error of the calibrated Athena near the optimum (the mean of $|\JH-\JA|$ over $200$ strategies around the best one, never audited) and the gap to the optimum $G^\star$ of the strategy it chooses, against the budget, for the three variants.
 
@@ -52,7 +52,7 @@ Hoeffding's certificate must hold, but with $40$ games per audit and up to $60$ 
 Both certificates hold at every point (Figure~\ref{fig:error}c) (\numCertValid\% and \numCertValidSub\%), but neither falls along the loop: Hoeffding's goes from \numCertHStart\ to \numCertHEnd\ and the sub-Gaussian one from \numCertSStart\ to \numCertSEnd, while the actual loss against the best audited strategy falls to \numGapAEnd\ and the gap to the optimum to about $0.02$. Two effects make them grow. The margin $t$ grows like $\sqrt{\ln N}$ as audits accumulate, since it must hold on all of them at once. And $\hat\delta_{\mathrm{rank}}$ is computed on noisy means, so every new audit adds pairs whose order the noise can invert: the estimated inversion measures the noise of the audits as much as the errors of Athena. The sub-Gaussian margin helps less than expected, because the largest standard deviation measured on an audit is close to the worst case allowed by the range. Athena's favourite among the audits is the strategy it chose over the whole space in \numFavTheta\% of the iterations; in the others the search of step~1, with two starts per combination, had missed a strategy that Athena prefers. The prediction was right on validity and on size, wrong on the sub-Gaussian gain. The certificate is correct and, at $40$ games per audit, uninformative: it is set by the noise of the audits, not by the quality of the strategy, and a certificate of a few hundredths would need several hundred games per audit on the few strategies that matter; Section~\ref{sec:directions} returns to this point.
 
 \exper{Growing the engine space: discovering dimensions}{exp:extension}
-\noindent Starting from its $6$ base constants, with no list of candidates, does the engine find by itself the dimensions it misses, and does the number of dimensions stop growing once one more no longer helps (Procedure~\ref{proc:discover}, Proposition~\ref{prop:dimconv})? This experiment and the next are the two branches of step~4: the engine here, the strategy next.
+\noindent Starting from its $6$ base constants, with no list of candidates, does the engine find by itself the dimensions it misses, and does the number of dimensions stop growing once one more no longer helps? This tests Procedure~\ref{proc:discover} and Proposition~\ref{prop:dimconv}, and with the next experiment covers the two branches of step~4: the engine here, the strategy next.
 
 The registry holds only $\psi_1,\dots,\psi_6$; $\psi_7$ and $\psi_8$ are not offered. The grammar is $\mathcal G_1$, with $43$ extensions: $6$ sub-processes times $6$ features, $4$ features on the final strength, two delays and the response of the opponent. Four of them are mechanisms that the game has and Athena lacks: the mix bonus (final strength times the balance of the mix), the raids (capital times the pressure of the opponent), the delay of two periods and the adaptation of one opponent type; the other $39$ are distractors. Fitted on the test strategies, the $6$ constants reach an error of \numDiscFloorBase, and with the four true extensions \numDiscFloorTruth. The loop runs $20$ iterations, five more than in the protocol to let the number of dimensions settle, and at each alarm tries up to $3$ additions, each with the $3$ best-scored candidates and $3$ discriminating audits of $40$ games; $20$ runs, against $20$ runs with the $6$ constants only.
 
@@ -65,7 +65,7 @@ The prediction was right on the shape and wrong on the details. Right: the engin
 \caption{Growing the engine space by discovery, from $6$ base constants and $43$ candidate extensions, $20$ runs. (a) Number of constants of the engine along the loop (thin: each run; thick: median); dashed: $6$ plus the $4$ mechanisms the game has and Athena lacks. (b) Mean error of Athena on $200$ test strategies near the optimum, never audited, with discovery and with the $6$ constants only (medians and quartiles); dotted: the best fit of the $6$ constants and of the $6$ plus the $4$ true extensions on these strategies (oracles, not reachable by the loop). (c) In how many runs each extension is added (the $12$ most frequent); green: a mechanism the game has.}\label{fig:discover}
 \end{figure}
 \exper{Growing the strategy space}{exp:strategy}
-\noindent Does the strategy space grow in the right order, and does the paired test of Procedure~\ref{proc:growth} accept the useful groups of choices and reject a useless one (Theorem~\ref{thm:growth})?
+\noindent Does the strategy space grow in the right order, and does the paired test of Procedure~\ref{proc:growth} accept the useful groups of choices and reject a useless one? This tests Theorem~\ref{thm:growth}.
 
 The chain of Figure~\ref{fig:nested}, whose dimension grows at each step: $\Pi_0$, a single split of output (invest, produce A, produce B: $2$ numbers) repeated at every period, no reaction rule, no discrete option; $\Pi_1$, a split per period ($16$ numbers); $\Pi_2$, plus the reaction rule, a threshold and a fallback split ($19$); $\Pi_3$, plus the three discrete choices ($19$ continuous and $3$ discrete, $23$ valid combinations: the full game). A decoy group is also tried from $\Pi_1$: the fallback split alone, without its trigger, which can never act. Athena uses the constants at the end of the loop with extension. In each space, the best value of the game is computed exactly, and Athena's best strategy is played in the game. Each expansion is tested $20$ times by the paired test, $200$ games per strategy on common seeds, minimal gain $\varepsilon=0.01$, level $\alpha/m$ with $\alpha=0.05$ and $m=4$.
 
@@ -77,7 +77,7 @@ Panel~(a) of Figure~\ref{fig:strategy} shows what each space adds. In $\Pi_0$ th
 \end{figure}
 
 \exper{Planted exploits}{exp:exploit}
-\noindent When an exploit is present in Athena, do local methods such as the rollout tree or CMA-ES find it at small budgets, and how much does an archive with coupled edits add over the archive alone (Section~\ref{sec:qdllm}, Section~\ref{sec:original})?
+\noindent When an exploit is present in Athena, do local methods such as the rollout tree or CMA-ES find it at small budgets, and how much does an archive with coupled edits add over the archive alone? This tests Sections~\ref{sec:qdllm} and~\ref{sec:original}.
 
 Two exploits are planted into \Forge{} (active in Athena, isolating search from engine discovery): Case~A (\emph{rare choice}) rewards $c^\star=(1,3,3)$ paired with $u_{16}\approx 0.90$; Case~B (\emph{early loss, late switch}) rewards heavy early investment ($u_0,u_2\ge 0.78$) paired with a late switch ($u_{16}\ge 0.85$, $u_{17}\le 0.25$) and $c_1=1$. Six methods receive the same budget of $256$ evaluations across $20$ seeds per case: random search, rollout tree, CMA-ES, Bayesian optimization, the behavioral archive alone with local Gaussian mutations (ablation), and the archive with coupled early--late edits (the \Forge{} analogue of the local language model on \emph{Hearts of Iron IV}).
 
@@ -89,7 +89,7 @@ Figure~\ref{fig:exploit} confirms the prediction. On Case~A, rollout trees find 
 \end{figure}
 
 \exper{Hidden exploit outside Athena}{exp:hidden}
-\noindent When an exploit exists in the game but is \emph{absent} from Athena, do random explorers find it, trigger the alarm, and collapse the gap $G^\star$ once the rule is added (Proposition~\ref{prop:reach}, Section~\ref{sec:original})?
+\noindent When an exploit exists in the game but is \emph{absent} from Athena, do random explorers find it, trigger the alarm, and collapse the gap $G^\star$ once the rule is added? This tests Proposition~\ref{prop:reach} and Section~\ref{sec:original}.
 
 An exploit ($c^\star=(1,3,3)$, $u_{16}\ge 0.60$) is active in \Forge{} (`game=True`) and disabled in Athena (`athena=False`). Over $20$ seeds and $25$ iterations ($4$ audits of $40$ games per iteration), we compare a greedy audit policy (auditing only Athena's top candidates) against adding two uniform random explorers per iteration. When an audit lands in the exploit region and produces a residual above $4\sigma_{\mathrm{audit}}$, the missing rule is added to Athena.
 
