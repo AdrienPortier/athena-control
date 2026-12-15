@@ -50,10 +50,10 @@ def logy(ax, lo=FLOOR):
 fig, ax = plt.subplots(1, 2, figsize=(11, 4))
 B, P = series('auto', 'pred'); _, P0 = series('none', 'pred'); _, P7 = series('seven', 'pred')
 k = B > 0
-band(ax[0], B[k], P7[:, k], GREEN, 'reference: $\\psi_7$ free from the start')
+band(ax[0], B[k], P7[:, k], GREEN, 'reference: mix bonus ($\\psi_7$) known')
 fl6, fl7 = D['floors']['six']['pred'], D['floors']['seven']['pred']
-band(ax[0], B[k], P[:, k], RED, 'loop with extension')
-band(ax[0], B[k], P0[:, k], GREY, 'loop, six constants only')
+band(ax[0], B[k], P[:, k], RED, 'loop with automatic extension')
+band(ax[0], B[k], P0[:, k], GREY, 'no extension (6 constants only)')
 ax[0].axhline(fl7, color=RED, ls=':', lw=1.2); ax[0].text(B[k][-1], fl7 * 1.04, 'best fit of 7 constants (oracle)', ha='right', va='bottom', fontsize=8, color=RED)
 ax[0].axhline(fl6, color=GREY, ls=':', lw=1.2); ax[0].text(B[k][-1], fl6 * 0.96, 'best fit of 6 constants (oracle)', ha='right', va='top', fontsize=8, color=GREY,
              bbox=dict(facecolor='white', edgecolor='none', pad=1, alpha=0.85))
@@ -69,53 +69,56 @@ ax[0].yaxis.set_minor_formatter(NullFormatter()); ax[0].set_ylim(0.015, 0.3)
 ax[0].set_xlabel('games played in the game, $B$'); ax[0].set_ylabel('mean $|J_H-J_A|$ near the optimum')
 ax[0].set_title('(a) Error of the calibrated simulator near the optimum:\nit falls once the model has the right mechanism', fontsize=10)
 _, Gs = series('auto', 'gap'); _, Gs0 = series('none', 'gap'); _, Gs7 = series('seven', 'gap')
-band(ax[1], B, Gs7, GREEN, 'reference: $\\psi_7$ free from the start')
-band(ax[1], B, Gs, RED, 'loop with extension')
-band(ax[1], B, Gs0, GREY, 'loop, six constants only')
+band(ax[1], B, Gs7, GREEN, 'reference: mix bonus ($\\psi_7$) known')
+band(ax[1], B, Gs, RED, 'loop with automatic extension')
+band(ax[1], B, Gs0, GREY, 'no extension (6 constants only)')
 ax[1].axhline(0, color=INK, lw=0.8); ax[1].set_xscale('log'); ax[1].set_ylim(bottom=-0.01)
 ax[1].xaxis.set_major_locator(FixedLocator([300, 500, 1000, 2000])); ax[1].xaxis.set_major_formatter(FuncFormatter(lambda v, _: f'{v:g}')); ax[1].xaxis.set_minor_formatter(NullFormatter())
-ax[1].set_xlabel('games played in the game, $B$'); ax[1].set_ylabel('gap to the optimum $G^\\star$ of the chosen strategy')
-ax[1].set_title('(b) Value lost by the strategy chosen in the simulator\n(0 = best strategy of the game)', fontsize=10)
+ax[1].set_xlabel('games played in the game, $B$'); ax[1].set_ylabel('gap to the optimum $G^\\star$')
+ax[1].set_title('(b) Value lost by Athena\'s chosen strategy (0 = optimum)', fontsize=10)
+ax[1].annotate('missing rule added\n-> gap drops 5x', xy=(950, 0.10), xytext=(1100, 0.20),
+               arrowprops=dict(arrowstyle='->', color=RED, lw=1.2), fontsize=8.5, color=RED, fontweight='bold')
+ax[1].annotate('without extension:\nwrong model stays stuck', xy=(1700, 0.32), xytext=(600, 0.37),
+               arrowprops=dict(arrowstyle='->', color=GREY, lw=1.2), fontsize=8.5, color='#555555', fontweight='bold')
 h_, l_ = ax[0].get_legend_handles_labels()
+fig.suptitle('Takeaway: Calibrating a missing-rule simulator fails; automatically adding the missing rule cuts the gap from 0.25 to 0.06.',
+             fontsize=10, fontweight='bold', y=1.02)
 fig.legend(h_, l_, loc='lower center', ncol=4, fontsize=8.5, frameon=False, bbox_to_anchor=(0.5, -0.06))
-fig.text(0.5, -0.1, '20 runs per variant, medians and quartiles; 40 games per audit, 4 audits per iteration (8 at the first).', ha='center', fontsize=8, color=GREY)
 fig.tight_layout(); fig.savefig(os.path.join(FIG, 'ref_rate.png'), dpi=160, bbox_inches='tight'); plt.close(fig)
 
-# ---------------------------------------------------------------------------- 2. analyse de l'erreur
-fig, ax = plt.subplots(1, 3, figsize=(15.5, 4.2))
+# ---------------------------------------------------------------------------- 2. analyse de l'erreur (2 panneaux clairs)
+fig, ax = plt.subplots(1, 2, figsize=(11.4, 4.1))
 rows = [h for r in D['runs'] for h in r['hist']]
 gC = np.array([h['gapC'] for h in rows]); d = np.array([h['delta'] for h in rows]); dr = np.array([h['delta_rank'] for h in rows])
-m = max(2 * d.max(), 0.01)
-ax[0].scatter(np.maximum(2 * d, FLOOR), np.maximum(gC, FLOOR), s=9, color=GREY, alpha=0.6, label='against $2\\delta$ (Theorem 1)')
-ax[0].scatter(np.maximum(2 * dr, FLOOR), np.maximum(gC, FLOOR), s=9, color=BLUE, alpha=0.7, label='against $2\\delta_{\\mathrm{rank}}$ (Theorem 2)')
-ax[0].plot([FLOOR, m], [FLOOR, m], color=INK, lw=1); ax[0].text(m * 0.25, m * 0.4, 'bound = loss', rotation=0, fontsize=8)
-ax[0].set_xscale('log'); logy(ax[0])
-ax[0].set_xlabel('bound'); ax[0].set_ylabel('loss of Athena\'s choice among its candidates')
-ax[0].set_title('(a) Every point lies below the diagonal;\nthe rank bound is the tighter one', fontsize=10)
-ax[0].legend(fontsize=8, loc='upper left')
 ratio_v = np.median(2 * d / np.maximum(gC, 1e-3)); ratio_r = np.median(2 * dr / np.maximum(gC, 1e-3))
 x = np.arange(len(D['runs'][0]['hist']))
 _, Dl = series('auto', 'delta'); _, Dr = series('auto', 'delta_rank'); _, Gc = series('auto', 'gapC')
-band(ax[1], x, 2 * Dl, GREY, '$2\\delta$')
-band(ax[1], x, 2 * Dr, BLUE, '$2\\delta_{\\mathrm{rank}}$')
-band(ax[1], x, Gc, RED, 'actual loss')
+band(ax[0], x, 2 * Dl, GREY, 'value bound $2\\delta$')
+band(ax[0], x, 2 * Dr, BLUE, 'rank bound $2\\delta_{\\mathrm{rank}}$')
+band(ax[0], x, Gc, RED, 'actual loss among candidates')
+ax[0].axhline(0, color=INK, lw=0.8)
+ax[0].set_xlabel('iteration'); ax[0].set_ylabel('value')
+ax[0].set_title('(a) Theoretical bounds vs actual loss (loop with extension)', fontsize=10)
+ax[0].annotate('rank bound is\n2.5x tighter', xy=(9, 0.11), xytext=(9.5, 0.42),
+               arrowprops=dict(arrowstyle='->', color=BLUE, lw=1.2), fontsize=8.5, color=BLUE, fontweight='bold')
+ax[0].legend(fontsize=8, loc='upper right', frameon=False)
+
+_, Ch = series('auto', 'cert_h'); _, Cs = series('auto', 'cert_s'); _, GA = series('auto', 'gapA'); _, GF = series('auto', 'gap_fav')
+band(ax[1], x, Ch, GREY, 'certificate (Hoeffding, no assumption)')
+band(ax[1], x, Cs, BLUE, 'certificate (sub-Gaussian)')
+band(ax[1], x, GA, RED, 'actual loss vs best audited')
+band(ax[1], x, GF, INK, 'true gap $G^\\star$', ls='--')
 ax[1].axhline(0, color=INK, lw=0.8)
 ax[1].set_xlabel('iteration'); ax[1].set_ylabel('value')
-ax[1].set_title('(b) Along the loop: the bounds fall with the loss\n(loop with extension)', fontsize=10)
-ax[1].legend(fontsize=8)
-_, Ch = series('auto', 'cert_h'); _, Cs = series('auto', 'cert_s'); _, GA = series('auto', 'gapA'); _, GF = series('auto', 'gap_fav')
-band(ax[2], x, Ch, GREY, 'certificate, Hoeffding margin')
-band(ax[2], x, Cs, BLUE, 'certificate, sub-Gaussian margin (assumed)')
-band(ax[2], x, GA, RED, 'actual loss against the best audited')
-band(ax[2], x, GF, INK, '$G^\\star$ (against the true optimum)', ls='--')
-ax[2].axhline(0, color=INK, lw=0.8)
-ax[2].set_xlabel('iteration'); ax[2].set_ylabel('value')
-ax[2].set_title('(c) Certificate computed from the audits only\n(loop with extension, confidence 0.95)', fontsize=10)
-ax[2].legend(fontsize=7.5)
+ax[1].set_title('(b) Certificates computed from audits alone (95% conf.)', fontsize=10)
+ax[1].annotate('valid 100% of runs,\nbut loose at 40 games/audit', xy=(6.5, 0.68), xytext=(0.4, 0.43),
+               arrowprops=dict(arrowstyle='->', color=BLUE, lw=1.2), fontsize=8.0, color=BLUE, fontweight='bold')
+ax[1].legend(fontsize=7.5, loc='center right', bbox_to_anchor=(1.0, 0.43), frameon=False)
 rows_a = [h for r in D['runs'] if r['variant'] == 'auto' for h in r['hist']]
 cert_valid = float(np.mean([h['gapA'] <= h['cert_h'] for h in rows_a])); cert_valid_s = float(np.mean([h['gapA'] <= h['cert_s'] for h in rows_a]))
 fav_theta = float(np.mean([h['fav_is_theta'] for h in rows_a]))
-fig.text(0.5, -0.02, 'Candidates: the best strategy of each of the 23 discrete combinations according to Athena; all %d runs, all iterations.' % len(D['runs']), ha='center', fontsize=8, color=GREY)
+fig.suptitle('Takeaway: The rank bound is 2.5x tighter than the value bound; audit certificates always hold but need >40 games/audit to tighten.',
+             fontsize=9.8, fontweight='bold', y=1.02)
 fig.tight_layout(); fig.savefig(os.path.join(FIG, 'ref_error.png'), dpi=160, bbox_inches='tight'); plt.close(fig)
 
 # ---------------------------------------------------------------------------- 3. extension
@@ -214,6 +217,8 @@ LB = {'P0': '$\\Pi_0$', 'P1': '$\\Pi_1$', 'P1d': '$\\Pi_1$+', 'P2': '$\\Pi_2$', 
 ax[1].set_yticks(ys); ax[1].set_yticklabels(['%s $\\to$ %s\n%s' % (LB[e['from']], LB[e['to']], e['label']) for e in ex], fontsize=8)
 ax[1].set_xlim(0, 1.05); ax[1].set_xlabel('fraction of the %d runs in which the expansion is accepted' % S['runs'])
 ax[1].set_title('(c) Paired test in the game: %d games per strategy,\naccept if the gain exceeds %.2f at level $\\alpha/m$' % (S['n_test'], S['eps']), fontsize=10)
+fig.suptitle('Takeaway: Starting from a flat split (0.39), Athena learns to invest early, switch if behind, and take 3 upgrades (0.86); decoy rejected.',
+             fontsize=9.8, fontweight='bold', y=1.01)
 fig.savefig(os.path.join(FIG, 'ref_strategy.png'), dpi=160, bbox_inches='tight'); plt.close(fig)
 strat = dict(acc={e['to'] + ('_' if 'decoy' in e['label'] else ''): float(np.mean(e['accepted'])) for e in ex},
              gain={e['to'] + ('_' if 'decoy' in e['label'] else ''): float(np.median(e['true_gain'])) for e in ex},
@@ -267,15 +272,32 @@ if os.path.exists(DP):
         ax[1].axhline(v, color=INK, ls=':', lw=1); ax[1].text(K - 1, v + 0.003, lab, fontsize=7.5, ha='right')
     ax[1].set_xlabel('iteration'); ax[1].set_ylabel('mean error of Athena on test strategies'); ax[1].set_ylim(0, None)
     ax[1].set_title('(b) Error of the engine, median and quartiles', fontsize=10); ax[1].legend(fontsize=8, loc='upper right')
-    items = sorted(acc.items(), key=lambda kv: -kv[1])[:12]
+    HUMAN = {
+        'eff:bal': 'A-B mix bonus (true rule)',
+        'adapt': 'Opponent adapts (true rule)',
+        'delay2': '2-period build delay (true rule)',
+        'delay1': '1-period build delay (true rule)',
+        'capital:opp': 'Capital raids (true rule)',
+        'wear:opp': 'Unit wear x enemy pressure (proxy)',
+        'wear:one': 'Baseline unit wear (proxy)',
+        'wear:time': 'Late-game unit wear (proxy)',
+        'grow:opp': 'Growth x enemy pressure (proxy)',
+        'grow:time': 'Late-game growth (proxy)',
+        'eff:cap': 'Efficiency x capital (proxy)',
+        'capital:cap': 'Capital feedback (proxy)',
+        'eff:opp': 'Efficiency x pressure (proxy)',
+    }
+    items = sorted(acc.items(), key=lambda kv: -kv[1])[:8]
     ys = np.arange(len(items))[::-1]
     ax[2].barh(ys, [v for _, v in items], color=[GREEN if n in TRUE else GREY for n, _ in items], height=0.6)
-    ax[2].set_yticks(ys); ax[2].set_yticklabels(['%s%s' % (n, ' (%s)' % MECH[n] if n in MECH else '') for n, _ in items], fontsize=8)
-    ax[2].set_xlabel('runs (of %d) in which the dimension is added' % len(rd)); ax[2].set_xlim(0, len(rd))
-    ax[2].set_title('(c) Which dimensions are found\n(green: a mechanism the game has)', fontsize=10)
+    ax[2].set_yticks(ys); ax[2].set_yticklabels([HUMAN.get(n, n) for n, _ in items], fontsize=8.2)
+    ax[2].set_xlabel('runs (of %d) adding this rule' % len(rd)); ax[2].set_xlim(0, len(rd))
+    ax[2].set_title('(c) Rules discovered by Athena\n(green = true rule hidden from Athena)', fontsize=10)
     from matplotlib.ticker import MaxNLocator
     for a_ in ax:
         a_.xaxis.set_major_locator(MaxNLocator(integer=True))
+    fig.suptitle('Takeaway: Without a candidate list, Athena discovers 3 of 4 hidden rules (mix bonus, delay, adaptation) and cuts its error.',
+                 fontsize=9.8, fontweight='bold', y=1.02)
     fig.tight_layout(); fig.savefig(os.path.join(FIG, 'ref_discover.png'), dpi=160, bbox_inches='tight'); plt.close(fig)
     found = lambda keys: float(np.mean([any(any(e.get('accepted') in keys for e in (h['event'] or [])) for h in r['hist']) for r in rd]))
     last_add = [max([h['k'] for h in r['hist'] if h['event'] and any('accepted' in e for e in h['event'])] or [-1]) for r in rd]

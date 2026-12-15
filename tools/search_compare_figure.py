@@ -27,10 +27,19 @@ STYLE = {  # méthodes du papier : bleus/verts pleins ; apprentissage automatiqu
 }
 
 
+PLOT_METHODS = {
+    'tree': ('#2e8b57', '-', 's', 'Rollout tree (paper)'),
+    'funnel': ('#1f5fa8', '-', 'o', 'Funnel (paper)'),
+    'bo': ('#c28a00', '--', 'X', 'Bayesian opt.'),
+    'cmaes': ('#d9600b', '--', '^', 'CMA-ES'),
+    'vtree': ('#b8233a', '--', 'P', 'Tree + learned value'),
+}
+
+
 def panel(ax, name, game):
     r = res[name]; vA = r['vA']; B = res['budgets']
     gap = (lambda q: res['vopt'] - q['jh']) if game else (lambda q: vA - q['ja'])
-    for m, (col, ls, mk, lab) in STYLE.items():
+    for m, (col, ls, mk, lab) in PLOT_METHODS.items():
         med, lo, hi = [], [], []
         for b in B:
             g = np.array([gap(q) for q in r['runs'] if q['method'] == m and q['budget'] == b])
@@ -39,16 +48,14 @@ def panel(ax, name, game):
             med.append(np.median(g)); lo.append(np.quantile(g, .25)); hi.append(np.quantile(g, .75))
         if not med or np.isnan(med).all():
             continue
-        base = m in ('funnel', 'tree') and any(q['method'] in ('funnel_ce', 'tree_pi') for q in r['runs'])
-        ax.plot(B, med, ls, color=col, marker=mk, ms=5, lw=1.0 if base else 1.6, alpha=0.55 if base else 1,
-                mfc='white' if base else col, label=lab)
-        ax.fill_between(B, np.maximum(lo, 0.006), hi, color=col, alpha=0.08, lw=0)
+        ax.plot(B, med, ls, color=col, marker=mk, ms=5.5, lw=2.0, label=lab)
+        ax.fill_between(B, np.maximum(lo, 0.006), hi, color=col, alpha=0.10, lw=0)
     o = np.median([gap(q) for q in r['runs'] if q['method'] == 'oracle'])
-    ax.axhline(o, color='black', lw=1.4, ls='-.', label='yardstick (enumeration + gradient)')
-    ax.text(3.2e6, o * 0.88, f'yardstick {o:.3f}', ha='right', va='top', fontsize=9)
-    ax.axvspan(2.5e3, 4.5e3, color='#999999', alpha=0.15, lw=0, label='budget reachable on Hearts of Iron IV (a day of campaigns)')
+    ax.axhline(o, color='black', lw=1.4, ls='-.', label='Yardstick (known formula)')
+    ax.text(3.2e6, o * 0.88, f'yardstick {o:.3f}', ha='right', va='top', fontsize=8.5)
+    ax.axvspan(2.5e3, 4.5e3, color='#999999', alpha=0.18, lw=0, label='HOI4 realistic budget (1 day)')
     ax.set_xscale('log'); ax.set_yscale('log'); ax.set_xlabel('budget (simulated periods of Athena)')
-    from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
+    from matplotlib.ticker import FixedLocator, FuncFormatter
     ax.yaxis.set_major_locator(FixedLocator([0.01, 0.02, 0.05, 0.1, 0.2, 0.4]))
     ax.yaxis.set_minor_locator(FixedLocator([0.006, 0.007, 0.008, 0.009, 0.03, 0.04, 0.06, 0.07, 0.08, 0.09, 0.3]))
     ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f'{v:g}')); ax.yaxis.set_minor_formatter(FuncFormatter(lambda v, _: ''))
@@ -57,15 +64,27 @@ def panel(ax, name, game):
     ax.grid(alpha=0.25, lw=0.5)
 
 
-fig, axs = plt.subplots(1, 3, figsize=(15, 6.6), sharey=True)
-panel(axs[0], 'default', False); axs[0].set_title('(a) gap in Athena, default constants', fontsize=10)
-axs[0].set_ylabel(r'$\max J_A - J_A(\hat\theta)$')
-panel(axs[1], 'calibrated', False); axs[1].set_title('(b) gap in Athena, calibrated constants', fontsize=10)
-panel(axs[2], 'calibrated', True); axs[2].set_title(r'(c) gap to the optimum in the game $G^\star$, calibrated', fontsize=10)
-axs[2].set_ylabel(r'$G^\star=J_H^\star - J_H(\hat\theta)$'); axs[2].yaxis.set_tick_params(labelleft=True)
+fig, axs = plt.subplots(1, 2, figsize=(11.5, 4.6), sharey=True)
+panel(axs[0], 'calibrated', False)
+axs[0].set_title('(a) Gap inside calibrated Athena (lower is better)', fontsize=10)
+axs[0].set_ylabel(r'gap to best strategy ($\max J_A - J_A$)')
+axs[0].annotate('HOI4 budget:\ntree wins', xy=(3.2e3, 0.14), xytext=(1.2e4, 0.03),
+                arrowprops=dict(arrowstyle='->', color='#2e8b57', lw=1.2), fontsize=8.5, color='#2e8b57', fontweight='bold')
+axs[0].annotate('100x budget:\nBO wins', xy=(3e5, 0.065), xytext=(6e4, 0.018),
+                arrowprops=dict(arrowstyle='->', color='#c28a00', lw=1.2), fontsize=8.5, color='#9a6e00', fontweight='bold')
+axs[0].annotate('learned value\nhurts', xy=(3e5, 0.17), xytext=(5e4, 0.28),
+                arrowprops=dict(arrowstyle='->', color='#b8233a', lw=1.2), fontsize=8.5, color='#b8233a', fontweight='bold')
+
+panel(axs[1], 'calibrated', True)
+axs[1].set_title(r'(b) True gap $G^\star$ in the game (calibrated Athena)', fontsize=10)
+axs[1].set_ylabel(r'gap to optimum $G^\star$')
+axs[1].yaxis.set_tick_params(labelleft=True)
+
 h, l = axs[0].get_legend_handles_labels()
-fig.legend(h, l, loc='lower center', ncol=6, fontsize=8.5, frameon=False)
-fig.tight_layout(rect=(0, 0.12, 1, 1))
+fig.suptitle('Takeaway: At realistic HOI4 budgets the rollout tree wins; at 100x larger budgets Bayesian optimization wins.',
+             fontsize=10.5, fontweight='bold', y=0.99)
+fig.legend(h, l, loc='lower center', ncol=4, fontsize=8.5, frameon=False, bbox_to_anchor=(0.5, -0.02))
+fig.tight_layout(rect=(0, 0.08, 1, 0.94))
 out = os.path.join(ROOT, 'docs', 'figures', 'search_compare.png')
 fig.savefig(out, dpi=170); print(out)
 

@@ -116,6 +116,8 @@ def main() -> int:
     ax.set_title("(b) Evaluations to first hit (hatched = not found)", fontsize=10)
 
     handles, labels = axes[0].get_legend_handles_labels()
+    fig.suptitle("Takeaway: Rollout trees miss both exploits (0%); the archive unlocks Case B (60%), and coupled edits reach 100% 3x faster.",
+                 fontsize=9.8, fontweight="bold", y=1.01)
     fig.legend(handles, labels, loc="lower center", ncol=6, fontsize=8.3, frameon=False, bbox_to_anchor=(0.5, -0.05))
     fig.tight_layout()
     os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)

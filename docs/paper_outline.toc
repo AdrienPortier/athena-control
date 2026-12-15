@@ -36,12 +36,11 @@
 \contentsline {section}{\numberline {19}Experiments on \textsc {Forge}: search, convergence, growth, and planted exploits}{25}{section.19}%
 \contentsline {subsection}{\numberline {19.1}Experiment~1: Comparing the search methods}{25}{subsection.19.1}%
 \contentsline {subsection}{\numberline {19.2}Experiment~2: Convergence and its floor}{26}{subsection.19.2}%
-\contentsline {subsection}{\numberline {19.3}Experiment~3: Analysis of the error}{26}{subsection.19.3}%
-\contentsline {subsection}{\numberline {19.4}Experiment~4: The certificate}{27}{subsection.19.4}%
-\contentsline {subsection}{\numberline {19.5}Experiment~5: Growing the engine space: discovering dimensions}{28}{subsection.19.5}%
-\contentsline {subsection}{\numberline {19.6}Experiment~6: Growing the strategy space}{29}{subsection.19.6}%
-\contentsline {subsection}{\numberline {19.7}Experiment~7: Planted exploits}{29}{subsection.19.7}%
-\contentsline {subsection}{\numberline {19.8}Experiment~8: Hidden exploit outside Athena}{30}{subsection.19.8}%
+\contentsline {subsection}{\numberline {19.3}Experiment~3: Error bounds and finite-sample certificates}{27}{subsection.19.3}%
+\contentsline {subsection}{\numberline {19.4}Experiment~4: Growing the engine space: discovering dimensions}{27}{subsection.19.4}%
+\contentsline {subsection}{\numberline {19.5}Experiment~5: Growing the strategy space}{28}{subsection.19.5}%
+\contentsline {subsection}{\numberline {19.6}Experiment~6: Planted exploits}{29}{subsection.19.6}%
+\contentsline {subsection}{\numberline {19.7}Experiment~7: Hidden exploit outside Athena}{29}{subsection.19.7}%
 \contentsline {section}{\numberline {20}\emph {Hearts of Iron IV}: where the replication stands}{31}{section.20}%
 \contentsline {subsection}{\numberline {20.1}The engine}{31}{subsection.20.1}%
 \contentsline {subsection}{\numberline {20.2}The objective for Germany}{31}{subsection.20.2}%
@@ -49,11 +48,11 @@
 \contentsline {subsection}{\numberline {20.4}Strategies}{32}{subsection.20.4}%
 \contentsline {subsection}{\numberline {20.5}Constants and cost}{33}{subsection.20.5}%
 \contentsline {subsection}{\numberline {20.6}What has been run}{33}{subsection.20.6}%
-\contentsline {subsection}{\numberline {20.7}What remains}{35}{subsection.20.7}%
-\contentsline {part}{VII\hspace {1em}Beyond this game}{35}{part.7}%
+\contentsline {subsection}{\numberline {20.7}What remains}{34}{subsection.20.7}%
+\contentsline {part}{VII\hspace {1em}Beyond this game}{34}{part.7}%
 \contentsline {section}{\numberline {21}What is established and why not direct self-play}{35}{section.21}%
 \contentsline {subsection}{\numberline {21.1}Why not AlphaZero or AlphaStar directly?}{35}{subsection.21.1}%
-\contentsline {section}{\numberline {22}What transfers to other games}{36}{section.22}%
+\contentsline {section}{\numberline {22}What transfers to other games}{35}{section.22}%
 \contentsline {section}{\numberline {23}Directions}{36}{section.23}%
 \contentsline {section}{\numberline {A}Proofs}{36}{appendix.A}%
 \contentsline {section}{\numberline {B}The game \textsc {Forge}}{38}{appendix.B}%
