@@ -38,11 +38,11 @@ def main() -> int:
         ("random", "Random", GREY),
         ("tree", "Rollout tree", BLUE),
         ("bo", "Bayesian opt.", ORANGE),
-        ("qd_structured", "QD + coupled", GREEN),
+        ("qd_structured", "Archive + coupled edits", GREEN),
     ]
     geoms = [
-        ("discrete_rare", "Geometry A:\nrare discrete + threshold"),
-        ("multiphase", "Geometry B:\nmulti-phase sacrifice + switch"),
+        ("discrete_rare", "Case A:\nrare choice + threshold"),
+        ("multiphase", "Case B:\nearly loss + late switch"),
     ]
 
     fig, axes = plt.subplots(1, 2, figsize=(11.2, 4.1))
@@ -123,8 +123,8 @@ def main() -> int:
     fig.text(
         0.5,
         -0.10,
-        "Experiment VI.6 on Forge (budget = 256 evaluations, 10 seeds per geometry). "
-        "QD + coupled uses a behavioral archive with coupled early-late mutations (Forge analogue of the LLM operator on H).",
+        "Experiment 7 on Forge (budget = 256 evaluations, 10 seeds per case). "
+        "Archive + coupled edits keeps diverse plays in a grid and edits early and late choices together.",
         ha="center",
         fontsize=8,
         color=GREY,

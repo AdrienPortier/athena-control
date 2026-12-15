@@ -1,5 +1,5 @@
 \contentsline {section}{\numberline {1}Introduction}{3}{section.1}%
-\contentsline {part}{I\hspace {1em}The problem and its objects}{5}{part.1}%
+\contentsline {part}{I\hspace {1em}The problem and its objects}{4}{part.1}%
 \contentsline {section}{\numberline {2}Setting}{5}{section.2}%
 \contentsline {subsection}{\numberline {2.1}A running test case: \textsc {Forge}}{7}{subsection.2.1}%
 \contentsline {part}{II\hspace {1em}Mathematical tools}{7}{part.2}%
@@ -11,48 +11,48 @@
 \contentsline {subsection}{\numberline {6.1}Constants of the engine}{11}{subsection.6.1}%
 \contentsline {subsection}{\numberline {6.2}Choices of the strategy}{12}{subsection.6.2}%
 \contentsline {subsection}{\numberline {6.3}What grows: the dimension, never the domain}{13}{subsection.6.3}%
-\contentsline {part}{IV\hspace {1em}Searching for strategies in Athena: trees, machine learning, and report-guided LLM evolution}{13}{part.4}%
+\contentsline {part}{IV\hspace {1em}Searching for strategies in Athena: trees, machine learning, and language-model search}{13}{part.4}%
 \contentsline {section}{\numberline {7}The principle: propose, then evaluate on fresh seeds}{14}{section.7}%
 \contentsline {section}{\numberline {8}The multi-fidelity funnel}{14}{section.8}%
 \contentsline {section}{\numberline {9}The rollout-scored tree}{14}{section.9}%
 \contentsline {section}{\numberline {10}Three methods borrowed from machine learning}{16}{section.10}%
-\contentsline {section}{\numberline {11}Behavioral QD archive and report-guided LLM mutations}{17}{section.11}%
-\contentsline {section}{\numberline {12}Choosing a search method}{20}{section.12}%
-\contentsline {part}{V\hspace {1em}How Athena is corrected and what is guaranteed}{20}{part.5}%
+\contentsline {section}{\numberline {11}Searching with an archive and a language model}{17}{section.11}%
+\contentsline {section}{\numberline {12}Choosing a search method}{19}{section.12}%
+\contentsline {part}{V\hspace {1em}How Athena is corrected and what is guaranteed}{21}{part.5}%
 \contentsline {section}{\numberline {13}The double loop}{21}{section.13}%
 \contentsline {subsection}{\numberline {13.1}How the constants of the next iteration are computed}{23}{subsection.13.1}%
-\contentsline {section}{\numberline {14}Convergence of the calibrated simulator and near-optimality}{24}{section.14}%
+\contentsline {section}{\numberline {14}Convergence of the calibrated simulator and near-optimality}{23}{section.14}%
 \contentsline {section}{\numberline {15}When to stop}{25}{section.15}%
-\contentsline {section}{\numberline {16}Growth of both spaces and two-level engine evolution}{26}{section.16}%
+\contentsline {section}{\numberline {16}Growth of both spaces and editing the simulator}{26}{section.16}%
 \contentsline {subsection}{\numberline {16.1}The engine: when a dimension is missing}{26}{subsection.16.1}%
 \contentsline {subsection}{\numberline {16.2}Discovering a dimension}{28}{subsection.16.2}%
 \contentsline {subsection}{\numberline {16.3}A special case: a constant already written}{31}{subsection.16.3}%
 \contentsline {subsection}{\numberline {16.4}The strategy: discovering choices}{31}{subsection.16.4}%
 \contentsline {subsection}{\numberline {16.5}Original and exploiting strategies}{32}{subsection.16.5}%
-\contentsline {subsection}{\numberline {16.6}Two-level engine evolution}{34}{subsection.16.6}%
+\contentsline {subsection}{\numberline {16.6}Editing the simulator when the grammar runs out}{33}{subsection.16.6}%
 \contentsline {section}{\numberline {17}Opposing players}{35}{section.17}%
 \contentsline {section}{\numberline {18}Implementation}{36}{section.18}%
 \contentsline {part}{VI\hspace {1em}Experiments}{36}{part.6}%
-\contentsline {section}{\numberline {19}Experiments on \textsc {Forge}: search, convergence, growth, and planted exploits}{37}{section.19}%
+\contentsline {section}{\numberline {19}Experiments on \textsc {Forge}: search, convergence, growth, and planted exploits}{36}{section.19}%
 \contentsline {subsection}{\numberline {19.1}Experiment~1: Comparing the search methods}{37}{subsection.19.1}%
 \contentsline {subsection}{\numberline {19.2}Experiment~2: Convergence and its floor}{38}{subsection.19.2}%
-\contentsline {subsection}{\numberline {19.3}Experiment~3: Analysis of the error}{40}{subsection.19.3}%
-\contentsline {subsection}{\numberline {19.4}Experiment~4: The certificate}{40}{subsection.19.4}%
-\contentsline {subsection}{\numberline {19.5}Experiment~5: Growing the engine space: discovering dimensions}{41}{subsection.19.5}%
-\contentsline {subsection}{\numberline {19.6}Experiment~6: Growing the strategy space}{42}{subsection.19.6}%
-\contentsline {subsection}{\numberline {19.7}Experiment~7: Planted exploits}{43}{subsection.19.7}%
-\contentsline {section}{\numberline {20}\emph {Hearts of Iron IV}: where the replication stands}{44}{section.20}%
-\contentsline {subsection}{\numberline {20.1}The engine}{44}{subsection.20.1}%
-\contentsline {subsection}{\numberline {20.2}The objective for Germany}{45}{subsection.20.2}%
+\contentsline {subsection}{\numberline {19.3}Experiment~3: Analysis of the error}{39}{subsection.19.3}%
+\contentsline {subsection}{\numberline {19.4}Experiment~4: The certificate}{39}{subsection.19.4}%
+\contentsline {subsection}{\numberline {19.5}Experiment~5: Growing the engine space: discovering dimensions}{40}{subsection.19.5}%
+\contentsline {subsection}{\numberline {19.6}Experiment~6: Growing the strategy space}{41}{subsection.19.6}%
+\contentsline {subsection}{\numberline {19.7}Experiment~7: Planted exploits}{42}{subsection.19.7}%
+\contentsline {section}{\numberline {20}\emph {Hearts of Iron IV}: where the replication stands}{43}{section.20}%
+\contentsline {subsection}{\numberline {20.1}The engine}{43}{subsection.20.1}%
+\contentsline {subsection}{\numberline {20.2}The objective for Germany}{44}{subsection.20.2}%
 \contentsline {subsection}{\numberline {20.3}Validation levels}{45}{subsection.20.3}%
-\contentsline {subsection}{\numberline {20.4}Strategies}{46}{subsection.20.4}%
+\contentsline {subsection}{\numberline {20.4}Strategies}{45}{subsection.20.4}%
 \contentsline {subsection}{\numberline {20.5}Constants and cost}{46}{subsection.20.5}%
-\contentsline {subsection}{\numberline {20.6}What has been run}{47}{subsection.20.6}%
+\contentsline {subsection}{\numberline {20.6}What has been run}{46}{subsection.20.6}%
 \contentsline {subsection}{\numberline {20.7}What remains}{48}{subsection.20.7}%
-\contentsline {part}{VII\hspace {1em}Beyond this game}{49}{part.7}%
-\contentsline {section}{\numberline {21}What is established and why not direct self-play RL}{49}{section.21}%
+\contentsline {part}{VII\hspace {1em}Beyond this game}{48}{part.7}%
+\contentsline {section}{\numberline {21}What is established and why not direct self-play}{49}{section.21}%
 \contentsline {subsection}{\numberline {21.1}Why not AlphaZero or AlphaStar directly?}{49}{subsection.21.1}%
-\contentsline {section}{\numberline {22}What transfers to other games}{51}{section.22}%
-\contentsline {section}{\numberline {23}Directions}{52}{section.23}%
+\contentsline {section}{\numberline {22}What transfers to other games}{49}{section.22}%
+\contentsline {section}{\numberline {23}Directions}{51}{section.23}%
 \contentsline {section}{\numberline {A}Proofs}{52}{appendix.A}%
 \contentsline {section}{\numberline {B}The game \textsc {Forge}}{54}{appendix.B}%

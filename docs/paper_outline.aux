@@ -30,16 +30,16 @@
 \newlabel{sec:intro}{{1}{3}{Introduction}{section.1}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Theoretical guarantees of the paper, with what each assumes.}}{4}{table.1}\protected@file@percent }
 \newlabel{tab:guar}{{1}{4}{Theoretical guarantees of the paper, with what each assumes}{table.1}{}}
+\@writefile{toc}{\contentsline {part}{I\hspace  {1em}The problem and its objects}{4}{part.1}\protected@file@percent }
 \citation{rockafellar2000}
 \citation{rockafellar2000}
-\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Main empirical findings of the paper on \textsc  {Forge}{} and on the replicated \emph  {Hearts of Iron IV} engine.}}{5}{table.2}\protected@file@percent }
-\newlabel{tab:findings}{{2}{5}{Main empirical findings of the paper on \Forge {} and on the replicated \emph {Hearts of Iron IV} engine}{table.2}{}}
-\@writefile{toc}{\contentsline {part}{I\hspace  {1em}The problem and its objects}{5}{part.1}\protected@file@percent }
+\citation{ng1999}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Main empirical results on \textsc  {Forge}{} and on the replicated \emph  {Hearts of Iron IV} engine.}}{5}{table.2}\protected@file@percent }
+\newlabel{tab:findings}{{2}{5}{Main empirical results on \Forge {} and on the replicated \emph {Hearts of Iron IV} engine}{table.2}{}}
 \newlabel{part:problem}{{I}{5}{The problem and its objects}{part.1}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {2}Setting}{5}{section.2}\protected@file@percent }
 \newlabel{sec:setting}{{2}{5}{Setting}{section.2}{}}
 \newlabel{def:value}{{2.1}{5}{Player objective and value, risk term after \citealp {rockafellar2000}}{definition.2.1}{}}
-\citation{ng1999}
 \@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Each component of the method and the work it comes from.}}{6}{table.3}\protected@file@percent }
 \newlabel{tab:related}{{3}{6}{Each component of the method and the work it comes from}{table.3}{}}
 \newlabel{def:registry}{{2.2}{6}{Registry of constants}{definition.2.2}{}}
@@ -101,10 +101,10 @@
 \citation{bertsekas2019}
 \@writefile{toc}{\contentsline {subsection}{\numberline {6.3}What grows: the dimension, never the domain}{13}{subsection.6.3}\protected@file@percent }
 \newlabel{sec:vectors}{{6.3}{13}{What grows: the dimension, never the domain}{subsection.6.3}{}}
-\@writefile{toc}{\contentsline {part}{IV\hspace  {1em}Searching for strategies in Athena: trees, machine learning, and report-guided LLM evolution}{13}{part.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {part}{IV\hspace  {1em}Searching for strategies in Athena: trees, machine learning, and language-model search}{13}{part.4}\protected@file@percent }
 \citation{lattimore2020}
 \citation{bertsekas2019}
-\newlabel{part:search}{{IV}{14}{Searching for strategies in Athena: trees, machine learning, and report-guided LLM evolution}{part.4}{}}
+\newlabel{part:search}{{IV}{14}{Searching for strategies in Athena: trees, machine learning, and language-model search}{part.4}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {7}The principle: propose, then evaluate on fresh seeds}{14}{section.7}\protected@file@percent }
 \newlabel{sec:search}{{7}{14}{The principle: propose, then evaluate on fresh seeds}{section.7}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {8}The multi-fidelity funnel}{14}{section.8}\protected@file@percent }
@@ -120,13 +120,13 @@
 \citation{hansen2016}
 \citation{li2018}
 \citation{hansen2016,li2018}
+\citation{silver2018}
+\citation{hastie2009}
 \@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Rollout-scored tree. A node is a prefix of the strategy and a saved state of Athena; it is scored by continuing to the deadline $T$ on redrawn seeds, not by an intermediate indicator. Retained nodes (green) are expanded; the final path is replayed from $t_0$ on fresh seeds.}}{16}{figure.6}\protected@file@percent }
 \newlabel{fig:rtree}{{6}{16}{Rollout-scored tree. A node is a prefix of the strategy and a saved state of Athena; it is scored by continuing to the deadline $T$ on redrawn seeds, not by an intermediate indicator. Retained nodes (green) are expanded; the final path is replayed from $t_0$ on fresh seeds}{figure.6}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {10}Three methods borrowed from machine learning}{16}{section.10}\protected@file@percent }
 \newlabel{sec:mlsearch}{{10}{16}{Three methods borrowed from machine learning}{section.10}{}}
 \newlabel{def:cmaes}{{10.1}{16}{CMA-ES with successive halving, after \citealp {hansen2016,li2018}}{definition.10.1}{}}
-\citation{silver2018}
-\citation{hastie2009}
 \citation{silver2018}
 \citation{garnett2023}
 \citation{garnett2023}
@@ -135,156 +135,156 @@
 \citation{mouret2015,romeraparedes2024}
 \newlabel{def:vtree}{{10.2}{17}{Tree with a learned value, after \citealp {silver2018}}{definition.10.2}{}}
 \newlabel{def:bo}{{10.3}{17}{Bayesian optimization, after \citealp {garnett2023}}{definition.10.3}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {11}Behavioral QD archive and report-guided LLM mutations}{17}{section.11}\protected@file@percent }
-\newlabel{sec:qdllm}{{11}{17}{Behavioral QD archive and report-guided LLM mutations}{section.11}{}}
-\newlabel{def:qdllm}{{11.1}{17}{Behavioral QD archive with report-guided LLM mutations, after \citealp {mouret2015,romeraparedes2024}}{definition.11.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {11}Searching with an archive and a language model}{17}{section.11}\protected@file@percent }
+\newlabel{sec:qdllm}{{11}{17}{Searching with an archive and a language model}{section.11}{}}
+\newlabel{def:qdllm}{{11.1}{17}{Archive search with a language model, after \citealp {mouret2015,romeraparedes2024}}{definition.11.1}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces CMA-ES with successive halving (Definition~\ref {def:cmaes}). Left: for one discrete combination, the sampling distribution of three successive generations (ellipses); each generation's best strategies (filled) pull the mean and stretch the covariance along the valley of high $J_{\mathrm  A}$, towards its best point (star). Right: the discrete combinations receive equal budgets in each round, and the worse half is dropped; the bars show the generations played by each.}}{18}{figure.7}\protected@file@percent }
 \newlabel{fig:cmaes}{{7}{18}{CMA-ES with successive halving (Definition~\ref {def:cmaes}). Left: for one discrete combination, the sampling distribution of three successive generations (ellipses); each generation's best strategies (filled) pull the mean and stretch the covariance along the valley of high $\JA $, towards its best point (star). Right: the discrete combinations receive equal budgets in each round, and the worse half is dropped; the bars show the generations played by each}{figure.7}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Tree with a learned value (Definition~\ref {def:vtree}). Each node is scored by a regression on features of its saved state instead of $R$ rollouts with a default end. The games already played in Athena are its training data; a fraction of nodes is still played to the deadline, and the gap between their score and the prediction (right, the diagonal being a perfect prediction) measures the error of the regression.}}{18}{figure.8}\protected@file@percent }
 \newlabel{fig:vtree}{{8}{18}{Tree with a learned value (Definition~\ref {def:vtree}). Each node is scored by a regression on features of its saved state instead of $R$ rollouts with a default end. The games already played in Athena are its training data; a fraction of nodes is still played to the deadline, and the gap between their score and the prediction (right, the diagonal being a perfect prediction) measures the error of the regression}{figure.8}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Bayesian optimization (Definition~\ref {def:bo}), for one continuous choice. Top: the strategies already played (dots), the mean of the Gaussian process and a band of two standard deviations; the true $J_{\mathrm  A}$ is dashed. Bottom: the expected improvement over the best value seen, $y^\ast $; the next strategy played is its maximizer, where the model is both promising and uncertain.}}{19}{figure.9}\protected@file@percent }
 \newlabel{fig:bo}{{9}{19}{Bayesian optimization (Definition~\ref {def:bo}), for one continuous choice. Top: the strategies already played (dots), the mean of the Gaussian process and a band of two standard deviations; the true $\JA $ is dashed. Bottom: the expected improvement over the best value seen, $y^\ast $; the next strategy played is its maximizer, where the model is both promising and uncertain}{figure.9}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Behavioral QD archive with report-guided LLM mutations (Definition~\ref {def:qdllm}). Episode records store the program, score, measured facts $y$ and diagnostic report in behavioral niches so early-game stepping stones survive bimodal capitulation losses. Parent elites and their failure diagnostics prompt a local open-weights LLM (logged in \texttt  {llm\_trace.jsonl} for deterministic replay); proposals are validated and repaired against the typed grammar $\mathcal  H$ before simulation in Athena. Fresh-seed replay and black-box audits remain unchanged.}}{20}{figure.10}\protected@file@percent }
-\newlabel{fig:qdllm}{{10}{20}{Behavioral QD archive with report-guided LLM mutations (Definition~\ref {def:qdllm}). Episode records store the program, score, measured facts $y$ and diagnostic report in behavioral niches so early-game stepping stones survive bimodal capitulation losses. Parent elites and their failure diagnostics prompt a local open-weights LLM (logged in \texttt {llm\_trace.jsonl} for deterministic replay); proposals are validated and repaired against the typed grammar $\mathcal H$ before simulation in Athena. Fresh-seed replay and black-box audits remain unchanged}{figure.10}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {12}Choosing a search method}{20}{section.12}\protected@file@percent }
-\newlabel{sec:choosesearch}{{12}{20}{Choosing a search method}{section.12}{}}
-\@writefile{toc}{\contentsline {part}{V\hspace  {1em}How Athena is corrected and what is guaranteed}{20}{part.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {12}Choosing a search method}{19}{section.12}\protected@file@percent }
+\newlabel{sec:choosesearch}{{12}{19}{Choosing a search method}{section.12}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Archive search with a local language model (Definition~\ref {def:qdllm}). Each cell of the archive keeps the best strategy for one play style, together with its score, facts $y$ and game summary, so good openings that fail late are not lost. Selected strategies and their summaries are sent to a local language model (logged in \texttt  {llm\_trace.jsonl} for replay); proposals are checked and fixed against $\mathcal  H$ before playing in Athena. Fresh-seed replay and black-box audits are unchanged.}}{20}{figure.10}\protected@file@percent }
+\newlabel{fig:qdllm}{{10}{20}{Archive search with a local language model (Definition~\ref {def:qdllm}). Each cell of the archive keeps the best strategy for one play style, together with its score, facts $y$ and game summary, so good openings that fail late are not lost. Selected strategies and their summaries are sent to a local language model (logged in \texttt {llm\_trace.jsonl} for replay); proposals are checked and fixed against $\mathcal H$ before playing in Athena. Fresh-seed replay and black-box audits are unchanged}{figure.10}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces The mix used at line~3 of Procedure~\ref {proc:loops}. The budget of simulations in Athena, $B_{\mathrm  A}$, is split between a funnel and a tree, each of which returns its best strategy; a duel on fresh seeds keeps the better of the two, which the mix then loses at most by the margin $t$ of the duel.}}{20}{figure.11}\protected@file@percent }
+\newlabel{fig:mix}{{11}{20}{The mix used at line~3 of Procedure~\ref {proc:loops}. The budget of simulations in Athena, $B_{\mathrm A}$, is split between a funnel and a tree, each of which returns its best strategy; a duel on fresh seeds keeps the better of the two, which the mix then loses at most by the margin $t$ of the duel}{figure.11}{}}
 \citation{bandler2004,alexandrov1998}
-\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces The mix used at line~3 of Procedure~\ref {proc:loops}. The budget of simulations in Athena, $B_{\mathrm  A}$, is split between a funnel and a tree, each of which returns its best strategy; a duel on fresh seeds keeps the better of the two, which the mix then loses at most by the margin $t$ of the duel.}}{21}{figure.11}\protected@file@percent }
-\newlabel{fig:mix}{{11}{21}{The mix used at line~3 of Procedure~\ref {proc:loops}. The budget of simulations in Athena, $B_{\mathrm A}$, is split between a funnel and a tree, each of which returns its best strategy; a duel on fresh seeds keeps the better of the two, which the mix then loses at most by the margin $t$ of the duel}{figure.11}{}}
+\@writefile{toc}{\contentsline {part}{V\hspace  {1em}How Athena is corrected and what is guaranteed}{21}{part.5}\protected@file@percent }
 \newlabel{part:loop}{{V}{21}{How Athena is corrected and what is guaranteed}{part.5}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {13}The double loop}{21}{section.13}\protected@file@percent }
 \newlabel{sec:method}{{13}{21}{The double loop}{section.13}{}}
 \newlabel{proc:loops}{{13.1}{21}{The double loop, after \citealp {bandler2004,alexandrov1998}}{procedure.13.1}{}}
 \savepicturepage{pgfid9}{21}
-\pgfsyspdfmark {pgfid9}{6438338}{23445148}
+\pgfsyspdfmark {pgfid9}{6438338}{35769267}
 \savepicturepage{pgfid10}{21}
-\pgfsyspdfmark {pgfid10}{8719283}{23445148}
+\pgfsyspdfmark {pgfid10}{8719283}{35769267}
 \savepicturepage{pgfid11}{21}
-\pgfsyspdfmark {pgfid11}{8719283}{23445148}
+\pgfsyspdfmark {pgfid11}{8719283}{35769267}
 \savepicturepage{pgfid12}{21}
-\pgfsyspdfmark {pgfid12}{7508660}{22553858}
+\pgfsyspdfmark {pgfid12}{7508660}{34877977}
 \savepicturepage{pgfid13}{21}
-\pgfsyspdfmark {pgfid13}{33932967}{22553858}
+\pgfsyspdfmark {pgfid13}{33932967}{34877977}
 \savepicturepage{pgfid14}{21}
-\pgfsyspdfmark {pgfid14}{33932967}{22553858}
+\pgfsyspdfmark {pgfid14}{33932967}{34877977}
 \savepicturepage{pgfid15}{21}
-\pgfsyspdfmark {pgfid15}{7508660}{21591017}
+\pgfsyspdfmark {pgfid15}{7508660}{33915136}
 \savepicturepage{pgfid16}{21}
-\pgfsyspdfmark {pgfid16}{7508660}{21591017}
+\pgfsyspdfmark {pgfid16}{7508660}{33915136}
 \savepicturepage{pgfid17}{21}
-\pgfsyspdfmark {pgfid17}{7508660}{21591017}
+\pgfsyspdfmark {pgfid17}{7508660}{33915136}
 \savepicturepage{pgfid18}{21}
-\pgfsyspdfmark {pgfid18}{7508660}{21591017}
+\pgfsyspdfmark {pgfid18}{7508660}{33915136}
 \savepicturepage{pgfid19}{21}
-\pgfsyspdfmark {pgfid19}{33932967}{21591017}
+\pgfsyspdfmark {pgfid19}{33932967}{33915136}
 \savepicturepage{pgfid20}{21}
-\pgfsyspdfmark {pgfid20}{33932967}{21591017}
+\pgfsyspdfmark {pgfid20}{33932967}{33915136}
 \savepicturepage{pgfid21}{21}
-\pgfsyspdfmark {pgfid21}{7508660}{20699727}
+\pgfsyspdfmark {pgfid21}{7508660}{33023846}
 \savepicturepage{pgfid22}{21}
-\pgfsyspdfmark {pgfid22}{7508660}{20699727}
+\pgfsyspdfmark {pgfid22}{7508660}{33023846}
 \savepicturepage{pgfid23}{21}
-\pgfsyspdfmark {pgfid23}{7508660}{20699727}
+\pgfsyspdfmark {pgfid23}{7508660}{33023846}
 \savepicturepage{pgfid24}{21}
-\pgfsyspdfmark {pgfid24}{7508660}{20699727}
+\pgfsyspdfmark {pgfid24}{7508660}{33023846}
 \savepicturepage{pgfid25}{21}
-\pgfsyspdfmark {pgfid25}{33932967}{20699727}
+\pgfsyspdfmark {pgfid25}{33932967}{33023846}
 \savepicturepage{pgfid26}{21}
-\pgfsyspdfmark {pgfid26}{33932967}{20699727}
+\pgfsyspdfmark {pgfid26}{33932967}{33023846}
 \savepicturepage{pgfid27}{21}
-\pgfsyspdfmark {pgfid27}{7508660}{19175891}
+\pgfsyspdfmark {pgfid27}{7508660}{31500010}
 \savepicturepage{pgfid28}{21}
-\pgfsyspdfmark {pgfid28}{7508660}{19175891}
+\pgfsyspdfmark {pgfid28}{7508660}{31500010}
 \savepicturepage{pgfid29}{21}
-\pgfsyspdfmark {pgfid29}{7508660}{19175891}
+\pgfsyspdfmark {pgfid29}{7508660}{31500010}
 \savepicturepage{pgfid30}{21}
-\pgfsyspdfmark {pgfid30}{7508660}{19175891}
+\pgfsyspdfmark {pgfid30}{7508660}{31500010}
 \savepicturepage{pgfid31}{21}
-\pgfsyspdfmark {pgfid31}{33932967}{19175891}
+\pgfsyspdfmark {pgfid31}{33932967}{31500010}
 \savepicturepage{pgfid32}{21}
-\pgfsyspdfmark {pgfid32}{33932967}{19175891}
+\pgfsyspdfmark {pgfid32}{33932967}{31500010}
 \savepicturepage{pgfid33}{21}
-\pgfsyspdfmark {pgfid33}{7508660}{17707364}
+\pgfsyspdfmark {pgfid33}{7508660}{30031483}
 \savepicturepage{pgfid34}{21}
-\pgfsyspdfmark {pgfid34}{7508660}{17707364}
+\pgfsyspdfmark {pgfid34}{7508660}{30031483}
 \savepicturepage{pgfid35}{21}
-\pgfsyspdfmark {pgfid35}{7508660}{17707364}
+\pgfsyspdfmark {pgfid35}{7508660}{30031483}
 \savepicturepage{pgfid36}{21}
-\pgfsyspdfmark {pgfid36}{7508660}{17707364}
+\pgfsyspdfmark {pgfid36}{7508660}{30031483}
 \savepicturepage{pgfid37}{21}
-\pgfsyspdfmark {pgfid37}{7508660}{17707364}
+\pgfsyspdfmark {pgfid37}{7508660}{30031483}
 \savepicturepage{pgfid38}{21}
-\pgfsyspdfmark {pgfid38}{26239762}{17707364}
+\pgfsyspdfmark {pgfid38}{26239762}{30031483}
 \savepicturepage{pgfid39}{21}
-\pgfsyspdfmark {pgfid39}{26239762}{17707364}
+\pgfsyspdfmark {pgfid39}{26239762}{30031483}
 \savepicturepage{pgfid40}{21}
-\pgfsyspdfmark {pgfid40}{8578982}{16816074}
+\pgfsyspdfmark {pgfid40}{8578982}{29140193}
 \savepicturepage{pgfid41}{21}
-\pgfsyspdfmark {pgfid41}{8578982}{16816074}
+\pgfsyspdfmark {pgfid41}{8578982}{29140193}
 \savepicturepage{pgfid42}{21}
-\pgfsyspdfmark {pgfid42}{8578982}{16816074}
+\pgfsyspdfmark {pgfid42}{8578982}{29140193}
 \savepicturepage{pgfid43}{21}
-\pgfsyspdfmark {pgfid43}{8578982}{16816074}
+\pgfsyspdfmark {pgfid43}{8578982}{29140193}
 \savepicturepage{pgfid44}{21}
-\pgfsyspdfmark {pgfid44}{21076862}{16816074}
+\pgfsyspdfmark {pgfid44}{21076862}{29140193}
 \savepicturepage{pgfid45}{21}
-\pgfsyspdfmark {pgfid45}{21076862}{16816074}
+\pgfsyspdfmark {pgfid45}{21076862}{29140193}
 \savepicturepage{pgfid46}{21}
-\pgfsyspdfmark {pgfid46}{7508660}{15924784}
+\pgfsyspdfmark {pgfid46}{7508660}{28248903}
 \savepicturepage{pgfid47}{21}
-\pgfsyspdfmark {pgfid47}{7508660}{15924784}
+\pgfsyspdfmark {pgfid47}{7508660}{28248903}
 \savepicturepage{pgfid48}{21}
-\pgfsyspdfmark {pgfid48}{7508660}{15924784}
+\pgfsyspdfmark {pgfid48}{7508660}{28248903}
 \savepicturepage{pgfid49}{21}
-\pgfsyspdfmark {pgfid49}{7508660}{15924784}
+\pgfsyspdfmark {pgfid49}{7508660}{28248903}
 \savepointas{algpx@indentEnd-1}{pgfid50}{1.30649pt}{9.42682pt}
 \savepicturepage{pgfid50}{21}
-\pgfsyspdfmark {pgfid50}{7508660}{15924784}
+\pgfsyspdfmark {pgfid50}{7508660}{28248903}
 \savepicturepage{pgfid51}{21}
-\pgfsyspdfmark {pgfid51}{7508660}{15924784}
+\pgfsyspdfmark {pgfid51}{7508660}{28248903}
 \savepicturepage{pgfid52}{21}
-\pgfsyspdfmark {pgfid52}{21981603}{15924784}
+\pgfsyspdfmark {pgfid52}{21981603}{28248903}
 \savepicturepage{pgfid53}{21}
-\pgfsyspdfmark {pgfid53}{21981603}{15924784}
+\pgfsyspdfmark {pgfid53}{21981603}{28248903}
 \savepicturepage{pgfid54}{21}
-\pgfsyspdfmark {pgfid54}{8578982}{15033494}
+\pgfsyspdfmark {pgfid54}{8578982}{27357613}
 \savepicturepage{pgfid55}{21}
-\pgfsyspdfmark {pgfid55}{8578982}{15033494}
+\pgfsyspdfmark {pgfid55}{8578982}{27357613}
 \savepicturepage{pgfid56}{21}
-\pgfsyspdfmark {pgfid56}{8578982}{15033494}
+\pgfsyspdfmark {pgfid56}{8578982}{27357613}
 \savepicturepage{pgfid57}{21}
-\pgfsyspdfmark {pgfid57}{8578982}{15033494}
+\pgfsyspdfmark {pgfid57}{8578982}{27357613}
 \savepicturepage{pgfid58}{21}
-\pgfsyspdfmark {pgfid58}{28193876}{15033494}
+\pgfsyspdfmark {pgfid58}{28193876}{27357613}
 \savepicturepage{pgfid59}{21}
-\pgfsyspdfmark {pgfid59}{28193876}{15033494}
+\pgfsyspdfmark {pgfid59}{28193876}{27357613}
 \savepointas{algpx@indentEnd-2}{pgfid60}{6.75043pt}{-2.12917pt}
 \savepicturepage{pgfid60}{21}
-\pgfsyspdfmark {pgfid60}{28193876}{15033494}
+\pgfsyspdfmark {pgfid60}{28193876}{27357613}
 \savepicturepage{pgfid61}{21}
-\pgfsyspdfmark {pgfid61}{7508660}{14142204}
+\pgfsyspdfmark {pgfid61}{7508660}{26466323}
 \savepicturepage{pgfid62}{21}
-\pgfsyspdfmark {pgfid62}{7508660}{14142204}
+\pgfsyspdfmark {pgfid62}{7508660}{26466323}
 \savepicturepage{pgfid63}{21}
-\pgfsyspdfmark {pgfid63}{7508660}{14142204}
+\pgfsyspdfmark {pgfid63}{7508660}{26466323}
 \savepicturepage{pgfid64}{21}
-\pgfsyspdfmark {pgfid64}{7508660}{14142204}
+\pgfsyspdfmark {pgfid64}{7508660}{26466323}
 \savepicturepage{pgfid65}{21}
-\pgfsyspdfmark {pgfid65}{10653219}{14142204}
+\pgfsyspdfmark {pgfid65}{10653219}{26466323}
 \savepicturepage{pgfid66}{21}
-\pgfsyspdfmark {pgfid66}{10653219}{14142204}
+\pgfsyspdfmark {pgfid66}{10653219}{26466323}
 \savepicturepage{pgfid67}{21}
-\pgfsyspdfmark {pgfid67}{6438338}{13250914}
+\pgfsyspdfmark {pgfid67}{6438338}{25575033}
 \savepicturepage{pgfid68}{21}
-\pgfsyspdfmark {pgfid68}{6438338}{13250914}
+\pgfsyspdfmark {pgfid68}{6438338}{25575033}
 \savepicturepage{pgfid69}{21}
-\pgfsyspdfmark {pgfid69}{6438338}{13250914}
+\pgfsyspdfmark {pgfid69}{6438338}{25575033}
 \savepicturepage{pgfid70}{21}
-\pgfsyspdfmark {pgfid70}{6438338}{13250914}
+\pgfsyspdfmark {pgfid70}{6438338}{25575033}
 \savepointas{algpx@indentEnd-0}{pgfid71}{1.30649pt}{9.42682pt}
 \savepicturepage{pgfid71}{21}
-\pgfsyspdfmark {pgfid71}{6438338}{13250914}
+\pgfsyspdfmark {pgfid71}{6438338}{25575033}
 \@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces The method at a glance (Procedure~\ref {proc:loops}). Top: what is fixed before the run, and the two families of parameters, each in a chain of nested spaces. Middle: the inner loop (dashed frame) adjusts $\theta $ and $\psi $ inside fixed spaces; Athena proposes, the game measures, calibration repairs. Below it, the outer loop: a space grows only when a test on games not used to choose it shows a gain (Section~\ref {sec:extension}). Bottom: the stopping test; if it fails, the loop goes on with more audits; if it holds, what is certified and what is not. Only step~2 plays games; the budget $B$ counts them.}}{22}{figure.12}\protected@file@percent }
 \newlabel{fig:loopdiag}{{12}{22}{The method at a glance (Procedure~\ref {proc:loops}). Top: what is fixed before the run, and the two families of parameters, each in a chain of nested spaces. Middle: the inner loop (dashed frame) adjusts $\theta $ and $\psi $ inside fixed spaces; Athena proposes, the game measures, calibration repairs. Below it, the outer loop: a space grows only when a test on games not used to choose it shows a gain (Section~\ref {sec:extension}). Bottom: the stopping test; if it fails, the loop goes on with more audits; if it holds, what is certified and what is not. Only step~2 plays games; the budget $B$ counts them}{figure.12}{}}
 \citation{alexandrov1998}
@@ -302,105 +302,105 @@
 \newlabel{sec:psiupdate}{{13.1}{23}{How the constants of the next iteration are computed}{subsection.13.1}{}}
 \newlabel{proc:psiupdate}{{13.2}{23}{Computation of $\hat \psi _{k+1}$, after \citealp {alexandrov1998}}{procedure.13.2}{}}
 \savepicturepage{pgfid73}{23}
-\pgfsyspdfmark {pgfid73}{6438338}{38483984}
+\pgfsyspdfmark {pgfid73}{6438338}{43033945}
 \savepicturepage{pgfid74}{23}
-\pgfsyspdfmark {pgfid74}{7964176}{38483984}
+\pgfsyspdfmark {pgfid74}{7964176}{43033945}
 \savepicturepage{pgfid75}{23}
-\pgfsyspdfmark {pgfid75}{7964176}{38483984}
+\pgfsyspdfmark {pgfid75}{7964176}{43033945}
 \savepicturepage{pgfid76}{23}
-\pgfsyspdfmark {pgfid76}{7508660}{37592694}
+\pgfsyspdfmark {pgfid76}{7508660}{42142655}
 \savepicturepage{pgfid77}{23}
-\pgfsyspdfmark {pgfid77}{33117924}{37592694}
+\pgfsyspdfmark {pgfid77}{33117924}{42142655}
 \savepicturepage{pgfid78}{23}
-\pgfsyspdfmark {pgfid78}{33117924}{37592694}
+\pgfsyspdfmark {pgfid78}{33117924}{42142655}
 \savepicturepage{pgfid79}{23}
-\pgfsyspdfmark {pgfid79}{7508660}{35810114}
+\pgfsyspdfmark {pgfid79}{7508660}{40360075}
 \savepicturepage{pgfid80}{23}
-\pgfsyspdfmark {pgfid80}{7508660}{35810114}
+\pgfsyspdfmark {pgfid80}{7508660}{40360075}
 \savepicturepage{pgfid81}{23}
-\pgfsyspdfmark {pgfid81}{7508660}{35810114}
+\pgfsyspdfmark {pgfid81}{7508660}{40360075}
 \savepicturepage{pgfid82}{23}
-\pgfsyspdfmark {pgfid82}{7508660}{35810114}
+\pgfsyspdfmark {pgfid82}{7508660}{40360075}
 \savepicturepage{pgfid83}{23}
-\pgfsyspdfmark {pgfid83}{26369257}{35810114}
+\pgfsyspdfmark {pgfid83}{26369257}{40360075}
 \savepicturepage{pgfid84}{23}
-\pgfsyspdfmark {pgfid84}{26369257}{35810114}
+\pgfsyspdfmark {pgfid84}{26369257}{40360075}
 \savepicturepage{pgfid85}{23}
-\pgfsyspdfmark {pgfid85}{7508660}{34918824}
+\pgfsyspdfmark {pgfid85}{7508660}{39468785}
 \savepicturepage{pgfid86}{23}
-\pgfsyspdfmark {pgfid86}{7508660}{34918824}
+\pgfsyspdfmark {pgfid86}{7508660}{39468785}
 \savepicturepage{pgfid87}{23}
-\pgfsyspdfmark {pgfid87}{7508660}{34918824}
+\pgfsyspdfmark {pgfid87}{7508660}{39468785}
 \savepicturepage{pgfid88}{23}
-\pgfsyspdfmark {pgfid88}{7508660}{34918824}
+\pgfsyspdfmark {pgfid88}{7508660}{39468785}
 \savepicturepage{pgfid89}{23}
-\pgfsyspdfmark {pgfid89}{33932967}{34918824}
+\pgfsyspdfmark {pgfid89}{33932967}{39468785}
 \savepicturepage{pgfid90}{23}
-\pgfsyspdfmark {pgfid90}{33932967}{34918824}
+\pgfsyspdfmark {pgfid90}{33932967}{39468785}
 \savepicturepage{pgfid91}{23}
-\pgfsyspdfmark {pgfid91}{7508660}{34027534}
+\pgfsyspdfmark {pgfid91}{7508660}{38577495}
 \savepicturepage{pgfid92}{23}
-\pgfsyspdfmark {pgfid92}{7508660}{34027534}
+\pgfsyspdfmark {pgfid92}{7508660}{38577495}
 \savepicturepage{pgfid93}{23}
-\pgfsyspdfmark {pgfid93}{7508660}{34027534}
+\pgfsyspdfmark {pgfid93}{7508660}{38577495}
 \savepicturepage{pgfid94}{23}
-\pgfsyspdfmark {pgfid94}{7508660}{34027534}
+\pgfsyspdfmark {pgfid94}{7508660}{38577495}
 \savepicturepage{pgfid95}{23}
-\pgfsyspdfmark {pgfid95}{33932967}{34027534}
+\pgfsyspdfmark {pgfid95}{33932967}{38577495}
 \savepicturepage{pgfid96}{23}
-\pgfsyspdfmark {pgfid96}{33932967}{34027534}
+\pgfsyspdfmark {pgfid96}{33932967}{38577495}
 \savepicturepage{pgfid97}{23}
-\pgfsyspdfmark {pgfid97}{7508660}{33136244}
+\pgfsyspdfmark {pgfid97}{7508660}{37686205}
 \savepicturepage{pgfid98}{23}
-\pgfsyspdfmark {pgfid98}{7508660}{33136244}
+\pgfsyspdfmark {pgfid98}{7508660}{37686205}
 \savepicturepage{pgfid99}{23}
-\pgfsyspdfmark {pgfid99}{7508660}{33136244}
+\pgfsyspdfmark {pgfid99}{7508660}{37686205}
 \savepicturepage{pgfid100}{23}
-\pgfsyspdfmark {pgfid100}{7508660}{33136244}
+\pgfsyspdfmark {pgfid100}{7508660}{37686205}
 \savepicturepage{pgfid101}{23}
-\pgfsyspdfmark {pgfid101}{7508660}{33136244}
+\pgfsyspdfmark {pgfid101}{7508660}{37686205}
 \savepicturepage{pgfid102}{23}
-\pgfsyspdfmark {pgfid102}{18710560}{33136244}
+\pgfsyspdfmark {pgfid102}{18710560}{37686205}
 \savepicturepage{pgfid103}{23}
-\pgfsyspdfmark {pgfid103}{18710560}{33136244}
+\pgfsyspdfmark {pgfid103}{18710560}{37686205}
 \savepicturepage{pgfid104}{23}
-\pgfsyspdfmark {pgfid104}{8578982}{32244954}
+\pgfsyspdfmark {pgfid104}{8578982}{36794915}
 \savepicturepage{pgfid105}{23}
-\pgfsyspdfmark {pgfid105}{8578982}{32244954}
+\pgfsyspdfmark {pgfid105}{8578982}{36794915}
 \savepicturepage{pgfid106}{23}
-\pgfsyspdfmark {pgfid106}{8578982}{32244954}
+\pgfsyspdfmark {pgfid106}{8578982}{36794915}
 \savepicturepage{pgfid107}{23}
-\pgfsyspdfmark {pgfid107}{8578982}{32244954}
+\pgfsyspdfmark {pgfid107}{8578982}{36794915}
 \savepicturepage{pgfid108}{23}
-\pgfsyspdfmark {pgfid108}{14135478}{32244954}
+\pgfsyspdfmark {pgfid108}{14135478}{36794915}
 \savepicturepage{pgfid109}{23}
-\pgfsyspdfmark {pgfid109}{14135478}{32244954}
+\pgfsyspdfmark {pgfid109}{14135478}{36794915}
 \savepointas{algpx@indentEnd-4}{pgfid110}{6.75043pt}{-2.61728pt}
 \savepicturepage{pgfid110}{23}
-\pgfsyspdfmark {pgfid110}{14135478}{32244954}
+\pgfsyspdfmark {pgfid110}{14135478}{36794915}
 \savepicturepage{pgfid111}{23}
-\pgfsyspdfmark {pgfid111}{7508660}{31353664}
+\pgfsyspdfmark {pgfid111}{7508660}{35903625}
 \savepicturepage{pgfid112}{23}
-\pgfsyspdfmark {pgfid112}{7508660}{31353664}
+\pgfsyspdfmark {pgfid112}{7508660}{35903625}
 \savepicturepage{pgfid113}{23}
-\pgfsyspdfmark {pgfid113}{7508660}{31353664}
+\pgfsyspdfmark {pgfid113}{7508660}{35903625}
 \savepicturepage{pgfid114}{23}
-\pgfsyspdfmark {pgfid114}{7508660}{31353664}
+\pgfsyspdfmark {pgfid114}{7508660}{35903625}
 \savepicturepage{pgfid115}{23}
-\pgfsyspdfmark {pgfid115}{10084611}{31353664}
+\pgfsyspdfmark {pgfid115}{10084611}{35903625}
 \savepicturepage{pgfid116}{23}
-\pgfsyspdfmark {pgfid116}{10084611}{31353664}
+\pgfsyspdfmark {pgfid116}{10084611}{35903625}
 \savepointas{algpx@indentEnd-3}{pgfid117}{6.75043pt}{-2.73749pt}
 \savepicturepage{pgfid117}{23}
-\pgfsyspdfmark {pgfid117}{10084611}{31353664}
+\pgfsyspdfmark {pgfid117}{10084611}{35903625}
 \@writefile{lof}{\contentsline {figure}{\numberline {13}{\ignorespaces One step of Procedure~\ref {proc:psiupdate}, drawn for one constant. The criterion (solid) is known only through campaigns of Athena. Its model (dashed) comes from the affine fits of every audit at $x_0$ and $x_0\pm h$; the minimizer $x$ of the model in the trust region is accepted only if a true re-simulation puts the criterion below its value at $x_0$ (dotted); otherwise the radius $\rho $ is halved and the step is solved again.}}{23}{figure.13}\protected@file@percent }
 \newlabel{fig:psiupdate}{{13}{23}{One step of Procedure~\ref {proc:psiupdate}, drawn for one constant. The criterion (solid) is known only through campaigns of Athena. Its model (dashed) comes from the affine fits of every audit at $x_0$ and $x_0\pm h$; the minimizer $x$ of the model in the trust region is accepted only if a true re-simulation puts the criterion below its value at $x_0$ (dotted); otherwise the radius $\rho $ is halved and the step is solved again}{figure.13}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {14}Convergence of the calibrated simulator and near-optimality}{24}{section.14}\protected@file@percent }
-\newlabel{sec:conv}{{14}{24}{Convergence of the calibrated simulator and near-optimality}{section.14}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {14}Convergence of the calibrated simulator and near-optimality}{23}{section.14}\protected@file@percent }
+\newlabel{sec:conv}{{14}{23}{Convergence of the calibrated simulator and near-optimality}{section.14}{}}
+\citation{tsybakov2009,gonzalez1985}
 \newlabel{ass:conv}{{14.1}{24}{}{assumption.14.1}{}}
 \newlabel{thm:conv}{{14.2}{24}{Convergence}{theorem.14.2}{}}
 \newlabel{prop:fit}{{14.3}{24}{Accuracy after each fit}{proposition.14.3}{}}
-\citation{tsybakov2009,gonzalez1985}
 \citation{tsybakov2009}
 \newlabel{prop:rate}{{14.4}{25}{Rate, after \citealp {tsybakov2009,gonzalez1985}}{proposition.14.4}{}}
 \newlabel{prop:paramconv}{{14.5}{25}{Convergence of the constants}{proposition.14.5}{}}
@@ -408,10 +408,76 @@
 \newlabel{sec:stop}{{15}{25}{When to stop}{section.15}{}}
 \newlabel{def:stop}{{15.1}{25}{Stopping criteria}{definition.15.1}{}}
 \newlabel{thm:stop}{{15.2}{26}{What is certified at stopping}{theorem.15.2}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {16}Growth of both spaces and two-level engine evolution}{26}{section.16}\protected@file@percent }
-\newlabel{sec:extension}{{16}{26}{Growth of both spaces and two-level engine evolution}{section.16}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {16}Growth of both spaces and editing the simulator}{26}{section.16}\protected@file@percent }
+\newlabel{sec:extension}{{16}{26}{Growth of both spaces and editing the simulator}{section.16}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {16.1}The engine: when a dimension is missing}{26}{subsection.16.1}\protected@file@percent }
 \newlabel{sec:enggrowth}{{16.1}{26}{The engine: when a dimension is missing}{subsection.16.1}{}}
+\newlabel{proc:enggrowth}{{16.1}{26}{Held-out test of candidate dimensions}{procedure.16.1}{}}
+\savepicturepage{pgfid120}{26}
+\pgfsyspdfmark {pgfid120}{6438338}{10089994}
+\savepicturepage{pgfid121}{26}
+\pgfsyspdfmark {pgfid121}{12014812}{10089994}
+\savepicturepage{pgfid122}{26}
+\pgfsyspdfmark {pgfid122}{12014812}{10089994}
+\savepicturepage{pgfid123}{26}
+\pgfsyspdfmark {pgfid123}{7508660}{9198704}
+\savepicturepage{pgfid124}{26}
+\pgfsyspdfmark {pgfid124}{23471822}{9198704}
+\savepicturepage{pgfid125}{26}
+\pgfsyspdfmark {pgfid125}{23471822}{9198704}
+\savepointas{algpx@indentEnd-5}{pgfid126}{6.75043pt}{-3.19804pt}
+\savepicturepage{pgfid126}{26}
+\pgfsyspdfmark {pgfid126}{23471822}{9198704}
+\savepicturepage{pgfid127}{26}
+\pgfsyspdfmark {pgfid127}{6438338}{7416124}
+\savepicturepage{pgfid128}{26}
+\pgfsyspdfmark {pgfid128}{20413799}{7416124}
+\savepicturepage{pgfid129}{26}
+\pgfsyspdfmark {pgfid129}{20413799}{7416124}
+\savepicturepage{pgfid130}{26}
+\pgfsyspdfmark {pgfid130}{7508660}{6524834}
+\savepicturepage{pgfid131}{26}
+\pgfsyspdfmark {pgfid131}{7508660}{6524834}
+\savepicturepage{pgfid132}{26}
+\pgfsyspdfmark {pgfid132}{7508660}{6524834}
+\savepicturepage{pgfid133}{26}
+\pgfsyspdfmark {pgfid133}{7508660}{6524834}
+\savepicturepage{pgfid134}{26}
+\pgfsyspdfmark {pgfid134}{12025711}{6524834}
+\savepicturepage{pgfid135}{26}
+\pgfsyspdfmark {pgfid135}{12025711}{6524834}
+\savepicturepage{pgfid136}{26}
+\pgfsyspdfmark {pgfid136}{6438338}{5633544}
+\savepicturepage{pgfid137}{26}
+\pgfsyspdfmark {pgfid137}{6438338}{5633544}
+\savepicturepage{pgfid138}{26}
+\pgfsyspdfmark {pgfid138}{6438338}{5633544}
+\savepicturepage{pgfid139}{26}
+\pgfsyspdfmark {pgfid139}{6438338}{5633544}
+\savepointas{algpx@indentEnd-6}{pgfid140}{1.30649pt}{9.42682pt}
+\savepicturepage{pgfid140}{26}
+\pgfsyspdfmark {pgfid140}{6438338}{5633544}
+\savepicturepage{pgfid141}{26}
+\pgfsyspdfmark {pgfid141}{6438338}{5633544}
+\savepicturepage{pgfid142}{26}
+\pgfsyspdfmark {pgfid142}{7739083}{5633544}
+\savepicturepage{pgfid143}{26}
+\pgfsyspdfmark {pgfid143}{7739083}{5633544}
+\savepicturepage{pgfid144}{26}
+\pgfsyspdfmark {pgfid144}{7508660}{4742254}
+\savepicturepage{pgfid145}{26}
+\pgfsyspdfmark {pgfid145}{7508660}{4742254}
+\savepicturepage{pgfid146}{26}
+\pgfsyspdfmark {pgfid146}{7508660}{4742254}
+\savepicturepage{pgfid147}{26}
+\pgfsyspdfmark {pgfid147}{7508660}{4742254}
+\savepicturepage{pgfid148}{26}
+\pgfsyspdfmark {pgfid148}{33932967}{4742254}
+\savepicturepage{pgfid149}{26}
+\pgfsyspdfmark {pgfid149}{33932967}{4742254}
+\savepointas{algpx@indentEnd-7}{pgfid150}{6.75043pt}{-2.12917pt}
+\savepicturepage{pgfid150}{26}
+\pgfsyspdfmark {pgfid150}{33932967}{4742254}
 \@writefile{lof}{\contentsline {figure}{\numberline {14}{\ignorespaces How each space grows, step by step. Left, the engine: the candidates are ranked by their score without any game (step~2), the games go where the best ones disagree (step~3), and $j$ is the one that best predicts audits not used to fit it, kept only if it beats the current engine (step~4); the loop then ranks again, so that several dimensions can enter at one alarm, and stops adding when the best-ranked candidates fail the test (Proposition~\ref {prop:dimconv}). Right, the strategy, by the same steps: the groups of the grammar of choices are ranked by what they would gain in Athena, without any game (step~2), the best one is played against the incumbent on the same seeds (step~3), and kept only if it wins more games by at least $\varepsilon $ (step~4). Only steps~3--4 play games; a space never grows on the strength of the white box alone. On \textsc  {Forge}{}, Experiment~\ref {exp:extension} runs the left branch from $6$ base constants and $43$ candidate extensions, Experiment~\ref {exp:strategy} the right one from a single split ($2$ numbers) to the full plan ($19$ numbers and $3$ discrete choices).}}{27}{figure.14}\protected@file@percent }
 \newlabel{fig:growth}{{14}{27}{How each space grows, step by step. Left, the engine: the candidates are ranked by their score without any game (step~2), the games go where the best ones disagree (step~3), and $j$ is the one that best predicts audits not used to fit it, kept only if it beats the current engine (step~4); the loop then ranks again, so that several dimensions can enter at one alarm, and stops adding when the best-ranked candidates fail the test (Proposition~\ref {prop:dimconv}). Right, the strategy, by the same steps: the groups of the grammar of choices are ranked by what they would gain in Athena, without any game (step~2), the best one is played against the incumbent on the same seeds (step~3), and kept only if it wins more games by at least $\varepsilon $ (step~4). Only steps~3--4 play games; a space never grows on the strength of the white box alone. On \Forge {}, Experiment~\ref {exp:extension} runs the left branch from $6$ base constants and $43$ candidate extensions, Experiment~\ref {exp:strategy} the right one from a single split ($2$ numbers) to the full plan ($19$ numbers and $3$ discrete choices)}{figure.14}{}}
 \citation{brunton2016}
@@ -420,279 +486,213 @@
 \citation{brunton2016}
 \@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces The two ways the engine gains a dimension after an alarm. They share the alarm and the test, and differ in where the candidates come from.}}{28}{table.4}\protected@file@percent }
 \newlabel{tab:twocases}{{4}{28}{The two ways the engine gains a dimension after an alarm. They share the alarm and the test, and differ in where the candidates come from}{table.4}{}}
-\newlabel{proc:enggrowth}{{16.1}{28}{Held-out test of candidate dimensions}{procedure.16.1}{}}
-\savepicturepage{pgfid120}{28}
-\pgfsyspdfmark {pgfid120}{6438338}{31739769}
-\savepicturepage{pgfid121}{28}
-\pgfsyspdfmark {pgfid121}{12014812}{31739769}
-\savepicturepage{pgfid122}{28}
-\pgfsyspdfmark {pgfid122}{12014812}{31739769}
-\savepicturepage{pgfid123}{28}
-\pgfsyspdfmark {pgfid123}{7508660}{30848479}
-\savepicturepage{pgfid124}{28}
-\pgfsyspdfmark {pgfid124}{23471822}{30848479}
-\savepicturepage{pgfid125}{28}
-\pgfsyspdfmark {pgfid125}{23471822}{30848479}
-\savepointas{algpx@indentEnd-5}{pgfid126}{6.75043pt}{-3.19804pt}
-\savepicturepage{pgfid126}{28}
-\pgfsyspdfmark {pgfid126}{23471822}{30848479}
-\savepicturepage{pgfid127}{28}
-\pgfsyspdfmark {pgfid127}{6438338}{29065899}
-\savepicturepage{pgfid128}{28}
-\pgfsyspdfmark {pgfid128}{20413799}{29065899}
-\savepicturepage{pgfid129}{28}
-\pgfsyspdfmark {pgfid129}{20413799}{29065899}
-\savepicturepage{pgfid130}{28}
-\pgfsyspdfmark {pgfid130}{7508660}{28174609}
-\savepicturepage{pgfid131}{28}
-\pgfsyspdfmark {pgfid131}{7508660}{28174609}
-\savepicturepage{pgfid132}{28}
-\pgfsyspdfmark {pgfid132}{7508660}{28174609}
-\savepicturepage{pgfid133}{28}
-\pgfsyspdfmark {pgfid133}{7508660}{28174609}
-\savepicturepage{pgfid134}{28}
-\pgfsyspdfmark {pgfid134}{12025711}{28174609}
-\savepicturepage{pgfid135}{28}
-\pgfsyspdfmark {pgfid135}{12025711}{28174609}
-\savepicturepage{pgfid136}{28}
-\pgfsyspdfmark {pgfid136}{6438338}{27283319}
-\savepicturepage{pgfid137}{28}
-\pgfsyspdfmark {pgfid137}{6438338}{27283319}
-\savepicturepage{pgfid138}{28}
-\pgfsyspdfmark {pgfid138}{6438338}{27283319}
-\savepicturepage{pgfid139}{28}
-\pgfsyspdfmark {pgfid139}{6438338}{27283319}
-\savepointas{algpx@indentEnd-6}{pgfid140}{1.30649pt}{9.42682pt}
-\savepicturepage{pgfid140}{28}
-\pgfsyspdfmark {pgfid140}{6438338}{27283319}
-\savepicturepage{pgfid141}{28}
-\pgfsyspdfmark {pgfid141}{6438338}{27283319}
-\savepicturepage{pgfid142}{28}
-\pgfsyspdfmark {pgfid142}{7739083}{27283319}
-\savepicturepage{pgfid143}{28}
-\pgfsyspdfmark {pgfid143}{7739083}{27283319}
-\savepicturepage{pgfid144}{28}
-\pgfsyspdfmark {pgfid144}{7508660}{26392029}
-\savepicturepage{pgfid145}{28}
-\pgfsyspdfmark {pgfid145}{7508660}{26392029}
-\savepicturepage{pgfid146}{28}
-\pgfsyspdfmark {pgfid146}{7508660}{26392029}
-\savepicturepage{pgfid147}{28}
-\pgfsyspdfmark {pgfid147}{7508660}{26392029}
-\savepicturepage{pgfid148}{28}
-\pgfsyspdfmark {pgfid148}{33932967}{26392029}
-\savepicturepage{pgfid149}{28}
-\pgfsyspdfmark {pgfid149}{33932967}{26392029}
-\savepointas{algpx@indentEnd-7}{pgfid150}{6.75043pt}{-2.12917pt}
-\savepicturepage{pgfid150}{28}
-\pgfsyspdfmark {pgfid150}{33932967}{26392029}
 \newlabel{prop:nest}{{16.2}{28}{Adding dimensions}{proposition.16.2}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {16.2}Discovering a dimension}{28}{subsection.16.2}\protected@file@percent }
 \newlabel{sec:discover}{{16.2}{28}{Discovering a dimension}{subsection.16.2}{}}
 \newlabel{def:grammar}{{16.3}{28}{Grammar of neutral extensions, after \citealp {brunton2016}}{definition.16.3}{}}
 \citation{lehmann2005}
+\citation{atkinson2007}
 \@writefile{lof}{\contentsline {figure}{\numberline {15}{\ignorespaces Growth of the engine (Procedure~\ref {proc:enggrowth}). (a) When a mechanism is missing, the fitted residuals stay outside the noise of an audit, $\pm \sigma _{\mathrm  H}/\sqrt  n$. (b) The alarm $R_k$ is their mean square divided by $\sigma _{\mathrm  H}^2/n$; it is near $1$ when Athena reproduces the game, and fires when it exceeds $1+2\sqrt  {2/N}$ at two consecutive iterations. (c) Each candidate dimension is added in turn and judged on audits not used to fit it; the best, $j^\ast $, is kept only if its held-out error is below that of the current engine, $e_0$, by more than two standard errors.}}{29}{figure.15}\protected@file@percent }
 \newlabel{fig:enggrowth}{{15}{29}{Growth of the engine (Procedure~\ref {proc:enggrowth}). (a) When a mechanism is missing, the fitted residuals stay outside the noise of an audit, $\pm \sigma _{\mathrm H}/\sqrt n$. (b) The alarm $R_k$ is their mean square divided by $\sigma _{\mathrm H}^2/n$; it is near $1$ when Athena reproduces the game, and fires when it exceeds $1+2\sqrt {2/N}$ at two consecutive iterations. (c) Each candidate dimension is added in turn and judged on audits not used to fit it; the best, $j^\ast $, is kept only if its held-out error is below that of the current engine, $e_0$, by more than two standard errors}{figure.15}{}}
-\citation{atkinson2007}
-\citation{morris1991}
-\newlabel{prop:score}{{16.4}{30}{What the score measures, \citealp {lehmann2005}}{proposition.16.4}{}}
+\newlabel{prop:score}{{16.4}{29}{What the score measures, \citealp {lehmann2005}}{proposition.16.4}{}}
 \newlabel{proc:discover}{{16.5}{30}{Discovering a dimension, audits after \citealp {atkinson2007}}{procedure.16.5}{}}
 \savepicturepage{pgfid152}{30}
-\pgfsyspdfmark {pgfid152}{6438338}{37230856}
+\pgfsyspdfmark {pgfid152}{6438338}{47123105}
 \savepicturepage{pgfid153}{30}
-\pgfsyspdfmark {pgfid153}{12563454}{37230856}
+\pgfsyspdfmark {pgfid153}{12563454}{47123105}
 \savepicturepage{pgfid154}{30}
-\pgfsyspdfmark {pgfid154}{12563454}{37230856}
+\pgfsyspdfmark {pgfid154}{12563454}{47123105}
 \savepicturepage{pgfid155}{30}
-\pgfsyspdfmark {pgfid155}{7508660}{36339566}
+\pgfsyspdfmark {pgfid155}{7508660}{46231815}
 \savepicturepage{pgfid156}{30}
-\pgfsyspdfmark {pgfid156}{33932967}{36339566}
+\pgfsyspdfmark {pgfid156}{33932967}{46231815}
 \savepicturepage{pgfid157}{30}
-\pgfsyspdfmark {pgfid157}{33932967}{36339566}
+\pgfsyspdfmark {pgfid157}{33932967}{46231815}
 \savepicturepage{pgfid158}{30}
-\pgfsyspdfmark {pgfid158}{7508660}{35448276}
+\pgfsyspdfmark {pgfid158}{7508660}{45340525}
 \savepicturepage{pgfid159}{30}
-\pgfsyspdfmark {pgfid159}{7508660}{35448276}
+\pgfsyspdfmark {pgfid159}{7508660}{45340525}
 \savepicturepage{pgfid160}{30}
-\pgfsyspdfmark {pgfid160}{7508660}{35448276}
+\pgfsyspdfmark {pgfid160}{7508660}{45340525}
 \savepicturepage{pgfid161}{30}
-\pgfsyspdfmark {pgfid161}{7508660}{35448276}
+\pgfsyspdfmark {pgfid161}{7508660}{45340525}
 \savepicturepage{pgfid162}{30}
-\pgfsyspdfmark {pgfid162}{20894012}{35448276}
+\pgfsyspdfmark {pgfid162}{20894012}{45340525}
 \savepicturepage{pgfid163}{30}
-\pgfsyspdfmark {pgfid163}{20894012}{35448276}
+\pgfsyspdfmark {pgfid163}{20894012}{45340525}
 \savepicturepage{pgfid164}{30}
-\pgfsyspdfmark {pgfid164}{7508660}{34556986}
+\pgfsyspdfmark {pgfid164}{7508660}{44449235}
 \savepicturepage{pgfid165}{30}
-\pgfsyspdfmark {pgfid165}{7508660}{34556986}
+\pgfsyspdfmark {pgfid165}{7508660}{44449235}
 \savepicturepage{pgfid166}{30}
-\pgfsyspdfmark {pgfid166}{7508660}{34556986}
+\pgfsyspdfmark {pgfid166}{7508660}{44449235}
 \savepicturepage{pgfid167}{30}
-\pgfsyspdfmark {pgfid167}{7508660}{34556986}
+\pgfsyspdfmark {pgfid167}{7508660}{44449235}
 \savepicturepage{pgfid168}{30}
-\pgfsyspdfmark {pgfid168}{33201863}{34556986}
+\pgfsyspdfmark {pgfid168}{33201863}{44449235}
 \savepicturepage{pgfid169}{30}
-\pgfsyspdfmark {pgfid169}{33201863}{34556986}
+\pgfsyspdfmark {pgfid169}{33201863}{44449235}
 \savepicturepage{pgfid170}{30}
-\pgfsyspdfmark {pgfid170}{7508660}{32774406}
+\pgfsyspdfmark {pgfid170}{7508660}{42666655}
 \savepicturepage{pgfid171}{30}
-\pgfsyspdfmark {pgfid171}{7508660}{32774406}
+\pgfsyspdfmark {pgfid171}{7508660}{42666655}
 \savepicturepage{pgfid172}{30}
-\pgfsyspdfmark {pgfid172}{7508660}{32774406}
+\pgfsyspdfmark {pgfid172}{7508660}{42666655}
 \savepicturepage{pgfid173}{30}
-\pgfsyspdfmark {pgfid173}{7508660}{32774406}
+\pgfsyspdfmark {pgfid173}{7508660}{42666655}
 \savepicturepage{pgfid174}{30}
-\pgfsyspdfmark {pgfid174}{7508660}{32774406}
+\pgfsyspdfmark {pgfid174}{7508660}{42666655}
 \savepicturepage{pgfid175}{30}
-\pgfsyspdfmark {pgfid175}{29025678}{32774406}
+\pgfsyspdfmark {pgfid175}{29025678}{42666655}
 \savepicturepage{pgfid176}{30}
-\pgfsyspdfmark {pgfid176}{29025678}{32774406}
+\pgfsyspdfmark {pgfid176}{29025678}{42666655}
 \savepicturepage{pgfid177}{30}
-\pgfsyspdfmark {pgfid177}{8578982}{31883116}
+\pgfsyspdfmark {pgfid177}{8578982}{41775365}
 \savepicturepage{pgfid178}{30}
-\pgfsyspdfmark {pgfid178}{8578982}{31883116}
+\pgfsyspdfmark {pgfid178}{8578982}{41775365}
 \savepicturepage{pgfid179}{30}
-\pgfsyspdfmark {pgfid179}{8578982}{31883116}
+\pgfsyspdfmark {pgfid179}{8578982}{41775365}
 \savepicturepage{pgfid180}{30}
-\pgfsyspdfmark {pgfid180}{8578982}{31883116}
+\pgfsyspdfmark {pgfid180}{8578982}{41775365}
 \savepicturepage{pgfid181}{30}
-\pgfsyspdfmark {pgfid181}{14763720}{31883116}
+\pgfsyspdfmark {pgfid181}{14763720}{41775365}
 \savepicturepage{pgfid182}{30}
-\pgfsyspdfmark {pgfid182}{14763720}{31883116}
+\pgfsyspdfmark {pgfid182}{14763720}{41775365}
 \savepicturepage{pgfid183}{30}
-\pgfsyspdfmark {pgfid183}{7508660}{30991826}
+\pgfsyspdfmark {pgfid183}{7508660}{40884075}
 \savepicturepage{pgfid184}{30}
-\pgfsyspdfmark {pgfid184}{7508660}{30991826}
+\pgfsyspdfmark {pgfid184}{7508660}{40884075}
 \savepicturepage{pgfid185}{30}
-\pgfsyspdfmark {pgfid185}{7508660}{30991826}
+\pgfsyspdfmark {pgfid185}{7508660}{40884075}
 \savepicturepage{pgfid186}{30}
-\pgfsyspdfmark {pgfid186}{7508660}{30991826}
+\pgfsyspdfmark {pgfid186}{7508660}{40884075}
 \savepointas{algpx@indentEnd-9}{pgfid187}{1.30649pt}{9.42682pt}
 \savepicturepage{pgfid187}{30}
-\pgfsyspdfmark {pgfid187}{7508660}{30991826}
+\pgfsyspdfmark {pgfid187}{7508660}{40884075}
 \savepicturepage{pgfid188}{30}
-\pgfsyspdfmark {pgfid188}{7508660}{30991826}
+\pgfsyspdfmark {pgfid188}{7508660}{40884075}
 \savepicturepage{pgfid189}{30}
-\pgfsyspdfmark {pgfid189}{8809405}{30991826}
+\pgfsyspdfmark {pgfid189}{8809405}{40884075}
 \savepicturepage{pgfid190}{30}
-\pgfsyspdfmark {pgfid190}{8809405}{30991826}
+\pgfsyspdfmark {pgfid190}{8809405}{40884075}
 \savepicturepage{pgfid191}{30}
-\pgfsyspdfmark {pgfid191}{8578982}{30100536}
+\pgfsyspdfmark {pgfid191}{8578982}{39992785}
 \savepicturepage{pgfid192}{30}
-\pgfsyspdfmark {pgfid192}{8578982}{30100536}
+\pgfsyspdfmark {pgfid192}{8578982}{39992785}
 \savepicturepage{pgfid193}{30}
-\pgfsyspdfmark {pgfid193}{8578982}{30100536}
+\pgfsyspdfmark {pgfid193}{8578982}{39992785}
 \savepicturepage{pgfid194}{30}
-\pgfsyspdfmark {pgfid194}{8578982}{30100536}
+\pgfsyspdfmark {pgfid194}{8578982}{39992785}
 \savepicturepage{pgfid195}{30}
-\pgfsyspdfmark {pgfid195}{16628115}{30100536}
+\pgfsyspdfmark {pgfid195}{16628115}{39992785}
 \savepicturepage{pgfid196}{30}
-\pgfsyspdfmark {pgfid196}{16628115}{30100536}
+\pgfsyspdfmark {pgfid196}{16628115}{39992785}
 \savepointas{algpx@indentEnd-10}{pgfid197}{6.75043pt}{-2.12863pt}
 \savepicturepage{pgfid197}{30}
-\pgfsyspdfmark {pgfid197}{16628115}{30100536}
+\pgfsyspdfmark {pgfid197}{16628115}{39992785}
 \savepicturepage{pgfid198}{30}
-\pgfsyspdfmark {pgfid198}{7508660}{29961034}
+\pgfsyspdfmark {pgfid198}{7508660}{39853283}
 \newlabel{prop:dimconv}{{16.6}{30}{Convergence in dimension}{proposition.16.6}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {16}{\ignorespaces Discovering a dimension (Procedure~\ref {proc:discover}). (a) Every extension of the grammar, an operator applied to a sub-process with a feature of the state, receives a score $T_g$, the drop of the fitted error it would bring (Proposition~\ref {prop:score}), computed without any game. (b) Athena extended by each of the $M$ best is fitted; the next audits go to the strategies on which these models and the current engine (black) disagree most, so that the game tells them apart, and the best is added only if it passes the held-out test of Figure~\ref {fig:enggrowth}\,(c).}}{31}{figure.16}\protected@file@percent }
-\newlabel{fig:discover}{{16}{31}{Discovering a dimension (Procedure~\ref {proc:discover}). (a) Every extension of the grammar, an operator applied to a sub-process with a feature of the state, receives a score $T_g$, the drop of the fitted error it would bring (Proposition~\ref {prop:score}), computed without any game. (b) Athena extended by each of the $M$ best is fitted; the next audits go to the strategies on which these models and the current engine (black) disagree most, so that the game tells them apart, and the best is added only if it passes the held-out test of Figure~\ref {fig:enggrowth}\,(c)}{figure.16}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {16}{\ignorespaces Discovering a dimension (Procedure~\ref {proc:discover}). (a) Every extension of the grammar, an operator applied to a sub-process with a feature of the state, receives a score $T_g$, the drop of the fitted error it would bring (Proposition~\ref {prop:score}), computed without any game. (b) Athena extended by each of the $M$ best is fitted; the next audits go to the strategies on which these models and the current engine (black) disagree most, so that the game tells them apart, and the best is added only if it passes the held-out test of Figure~\ref {fig:enggrowth}\,(c).}}{30}{figure.16}\protected@file@percent }
+\newlabel{fig:discover}{{16}{30}{Discovering a dimension (Procedure~\ref {proc:discover}). (a) Every extension of the grammar, an operator applied to a sub-process with a feature of the state, receives a score $T_g$, the drop of the fitted error it would bring (Proposition~\ref {prop:score}), computed without any game. (b) Athena extended by each of the $M$ best is fitted; the next audits go to the strategies on which these models and the current engine (black) disagree most, so that the game tells them apart, and the best is added only if it passes the held-out test of Figure~\ref {fig:enggrowth}\,(c)}{figure.16}{}}
+\citation{morris1991}
 \@writefile{toc}{\contentsline {subsection}{\numberline {16.3}A special case: a constant already written}{31}{subsection.16.3}\protected@file@percent }
 \newlabel{sec:frozen}{{16.3}{31}{A special case: a constant already written}{subsection.16.3}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {16.4}The strategy: discovering choices}{31}{subsection.16.4}\protected@file@percent }
 \newlabel{sec:stratgrowth}{{16.4}{31}{The strategy: discovering choices}{subsection.16.4}{}}
-\newlabel{proc:growth}{{16.7}{32}{Growth of the strategy space}{procedure.16.7}{}}
-\savepicturepage{pgfid200}{32}
-\pgfsyspdfmark {pgfid200}{6438338}{46188835}
-\savepicturepage{pgfid201}{32}
-\pgfsyspdfmark {pgfid201}{33438005}{46188835}
-\savepicturepage{pgfid202}{32}
-\pgfsyspdfmark {pgfid202}{33438005}{46188835}
-\savepicturepage{pgfid203}{32}
-\pgfsyspdfmark {pgfid203}{7508660}{45297545}
-\savepicturepage{pgfid204}{32}
-\pgfsyspdfmark {pgfid204}{25822566}{45297545}
-\savepicturepage{pgfid205}{32}
-\pgfsyspdfmark {pgfid205}{25822566}{45297545}
-\savepicturepage{pgfid206}{32}
-\pgfsyspdfmark {pgfid206}{7508660}{44406255}
-\savepicturepage{pgfid207}{32}
-\pgfsyspdfmark {pgfid207}{7508660}{44406255}
-\savepicturepage{pgfid208}{32}
-\pgfsyspdfmark {pgfid208}{7508660}{44406255}
-\savepicturepage{pgfid209}{32}
-\pgfsyspdfmark {pgfid209}{7508660}{44406255}
-\savepicturepage{pgfid210}{32}
-\pgfsyspdfmark {pgfid210}{21435632}{44406255}
-\savepicturepage{pgfid211}{32}
-\pgfsyspdfmark {pgfid211}{21435632}{44406255}
-\savepicturepage{pgfid212}{32}
-\pgfsyspdfmark {pgfid212}{7508660}{43514965}
-\savepicturepage{pgfid213}{32}
-\pgfsyspdfmark {pgfid213}{7508660}{43514965}
-\savepicturepage{pgfid214}{32}
-\pgfsyspdfmark {pgfid214}{7508660}{43514965}
-\savepicturepage{pgfid215}{32}
-\pgfsyspdfmark {pgfid215}{7508660}{43514965}
-\savepicturepage{pgfid216}{32}
-\pgfsyspdfmark {pgfid216}{30968787}{43514965}
-\savepicturepage{pgfid217}{32}
-\pgfsyspdfmark {pgfid217}{30968787}{43514965}
-\savepicturepage{pgfid218}{32}
-\pgfsyspdfmark {pgfid218}{7508660}{42623675}
-\savepicturepage{pgfid219}{32}
-\pgfsyspdfmark {pgfid219}{7508660}{42623675}
-\savepicturepage{pgfid220}{32}
-\pgfsyspdfmark {pgfid220}{7508660}{42623675}
-\savepicturepage{pgfid221}{32}
-\pgfsyspdfmark {pgfid221}{7508660}{42623675}
-\savepicturepage{pgfid222}{32}
-\pgfsyspdfmark {pgfid222}{7508660}{42623675}
-\savepicturepage{pgfid223}{32}
-\pgfsyspdfmark {pgfid223}{11733503}{42623675}
-\savepicturepage{pgfid224}{32}
-\pgfsyspdfmark {pgfid224}{11733503}{42623675}
-\savepicturepage{pgfid225}{32}
-\pgfsyspdfmark {pgfid225}{8578982}{41732385}
-\savepicturepage{pgfid226}{32}
-\pgfsyspdfmark {pgfid226}{8578982}{41732385}
-\savepicturepage{pgfid227}{32}
-\pgfsyspdfmark {pgfid227}{8578982}{41732385}
-\savepicturepage{pgfid228}{32}
-\pgfsyspdfmark {pgfid228}{8578982}{41732385}
-\savepicturepage{pgfid229}{32}
-\pgfsyspdfmark {pgfid229}{18322596}{41732385}
-\savepicturepage{pgfid230}{32}
-\pgfsyspdfmark {pgfid230}{18322596}{41732385}
+\newlabel{proc:growth}{{16.7}{31}{Growth of the strategy space}{procedure.16.7}{}}
+\savepicturepage{pgfid200}{31}
+\pgfsyspdfmark {pgfid200}{6438338}{11480409}
+\savepicturepage{pgfid201}{31}
+\pgfsyspdfmark {pgfid201}{33438005}{11480409}
+\savepicturepage{pgfid202}{31}
+\pgfsyspdfmark {pgfid202}{33438005}{11480409}
+\savepicturepage{pgfid203}{31}
+\pgfsyspdfmark {pgfid203}{7508660}{10589119}
+\savepicturepage{pgfid204}{31}
+\pgfsyspdfmark {pgfid204}{25822566}{10589119}
+\savepicturepage{pgfid205}{31}
+\pgfsyspdfmark {pgfid205}{25822566}{10589119}
+\savepicturepage{pgfid206}{31}
+\pgfsyspdfmark {pgfid206}{7508660}{9697829}
+\savepicturepage{pgfid207}{31}
+\pgfsyspdfmark {pgfid207}{7508660}{9697829}
+\savepicturepage{pgfid208}{31}
+\pgfsyspdfmark {pgfid208}{7508660}{9697829}
+\savepicturepage{pgfid209}{31}
+\pgfsyspdfmark {pgfid209}{7508660}{9697829}
+\savepicturepage{pgfid210}{31}
+\pgfsyspdfmark {pgfid210}{21435632}{9697829}
+\savepicturepage{pgfid211}{31}
+\pgfsyspdfmark {pgfid211}{21435632}{9697829}
+\savepicturepage{pgfid212}{31}
+\pgfsyspdfmark {pgfid212}{7508660}{8806539}
+\savepicturepage{pgfid213}{31}
+\pgfsyspdfmark {pgfid213}{7508660}{8806539}
+\savepicturepage{pgfid214}{31}
+\pgfsyspdfmark {pgfid214}{7508660}{8806539}
+\savepicturepage{pgfid215}{31}
+\pgfsyspdfmark {pgfid215}{7508660}{8806539}
+\savepicturepage{pgfid216}{31}
+\pgfsyspdfmark {pgfid216}{30968787}{8806539}
+\savepicturepage{pgfid217}{31}
+\pgfsyspdfmark {pgfid217}{30968787}{8806539}
+\savepicturepage{pgfid218}{31}
+\pgfsyspdfmark {pgfid218}{7508660}{7915249}
+\savepicturepage{pgfid219}{31}
+\pgfsyspdfmark {pgfid219}{7508660}{7915249}
+\savepicturepage{pgfid220}{31}
+\pgfsyspdfmark {pgfid220}{7508660}{7915249}
+\savepicturepage{pgfid221}{31}
+\pgfsyspdfmark {pgfid221}{7508660}{7915249}
+\savepicturepage{pgfid222}{31}
+\pgfsyspdfmark {pgfid222}{7508660}{7915249}
+\savepicturepage{pgfid223}{31}
+\pgfsyspdfmark {pgfid223}{11733503}{7915249}
+\savepicturepage{pgfid224}{31}
+\pgfsyspdfmark {pgfid224}{11733503}{7915249}
+\savepicturepage{pgfid225}{31}
+\pgfsyspdfmark {pgfid225}{8578982}{7023959}
+\savepicturepage{pgfid226}{31}
+\pgfsyspdfmark {pgfid226}{8578982}{7023959}
+\savepicturepage{pgfid227}{31}
+\pgfsyspdfmark {pgfid227}{8578982}{7023959}
+\savepicturepage{pgfid228}{31}
+\pgfsyspdfmark {pgfid228}{8578982}{7023959}
+\savepicturepage{pgfid229}{31}
+\pgfsyspdfmark {pgfid229}{18322596}{7023959}
+\savepicturepage{pgfid230}{31}
+\pgfsyspdfmark {pgfid230}{18322596}{7023959}
 \savepointas{algpx@indentEnd-12}{pgfid231}{6.75043pt}{-3.19804pt}
-\savepicturepage{pgfid231}{32}
-\pgfsyspdfmark {pgfid231}{18322596}{41732385}
-\savepicturepage{pgfid232}{32}
-\pgfsyspdfmark {pgfid232}{7508660}{40841095}
-\savepicturepage{pgfid233}{32}
-\pgfsyspdfmark {pgfid233}{7508660}{40841095}
-\savepicturepage{pgfid234}{32}
-\pgfsyspdfmark {pgfid234}{7508660}{40841095}
-\savepicturepage{pgfid235}{32}
-\pgfsyspdfmark {pgfid235}{7508660}{40841095}
-\savepicturepage{pgfid236}{32}
-\pgfsyspdfmark {pgfid236}{20650477}{40841095}
-\savepicturepage{pgfid237}{32}
-\pgfsyspdfmark {pgfid237}{20650477}{40841095}
+\savepicturepage{pgfid231}{31}
+\pgfsyspdfmark {pgfid231}{18322596}{7023959}
+\savepicturepage{pgfid232}{31}
+\pgfsyspdfmark {pgfid232}{7508660}{6132669}
+\savepicturepage{pgfid233}{31}
+\pgfsyspdfmark {pgfid233}{7508660}{6132669}
+\savepicturepage{pgfid234}{31}
+\pgfsyspdfmark {pgfid234}{7508660}{6132669}
+\savepicturepage{pgfid235}{31}
+\pgfsyspdfmark {pgfid235}{7508660}{6132669}
+\savepicturepage{pgfid236}{31}
+\pgfsyspdfmark {pgfid236}{20650477}{6132669}
+\savepicturepage{pgfid237}{31}
+\pgfsyspdfmark {pgfid237}{20650477}{6132669}
 \savepointas{algpx@indentEnd-11}{pgfid238}{6.75043pt}{-2.12917pt}
-\savepicturepage{pgfid238}{32}
-\pgfsyspdfmark {pgfid238}{20650477}{40841095}
+\savepicturepage{pgfid238}{31}
+\pgfsyspdfmark {pgfid238}{20650477}{6132669}
 \newlabel{thm:growth}{{16.8}{32}{Properties of growth}{theorem.16.8}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {17}{\ignorespaces Growth of the strategy space (Procedure~\ref {proc:growth}). (a) The admissible groups of choices are ranked by their gain in Athena $\Gamma _{\mathrm  A}$, without any game. (b) Athena's best strategy $\theta '$ in the larger space is played against the incumbent $\theta $ on common seeds. (c) The group is kept only if the lower end of the one-sided interval for the gain in the game exceeds $\varepsilon $ (Theorem~\ref {thm:growth}); a gain of $0$ is rejected however many games are played.}}{32}{figure.17}\protected@file@percent }
+\newlabel{fig:stratgrowth}{{17}{32}{Growth of the strategy space (Procedure~\ref {proc:growth}). (a) The admissible groups of choices are ranked by their gain in Athena $\Gamma _{\mathrm A}$, without any game. (b) Athena's best strategy $\theta '$ in the larger space is played against the incumbent $\theta $ on common seeds. (c) The group is kept only if the lower end of the one-sided interval for the gain in the game exceeds $\varepsilon $ (Theorem~\ref {thm:growth}); a gain of $0$ is rejected however many games are played}{figure.17}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {16.5}Original and exploiting strategies}{32}{subsection.16.5}\protected@file@percent }
 \newlabel{sec:original}{{16.5}{32}{Original and exploiting strategies}{subsection.16.5}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {17}{\ignorespaces Growth of the strategy space (Procedure~\ref {proc:growth}). (a) The admissible groups of choices are ranked by their gain in Athena $\Gamma _{\mathrm  A}$, without any game. (b) Athena's best strategy $\theta '$ in the larger space is played against the incumbent $\theta $ on common seeds. (c) The group is kept only if the lower end of the one-sided interval for the gain in the game exceeds $\varepsilon $ (Theorem~\ref {thm:growth}); a gain of $0$ is rejected however many games are played.}}{33}{figure.17}\protected@file@percent }
-\newlabel{fig:stratgrowth}{{17}{33}{Growth of the strategy space (Procedure~\ref {proc:growth}). (a) The admissible groups of choices are ranked by their gain in Athena $\Gamma _{\mathrm A}$, without any game. (b) Athena's best strategy $\theta '$ in the larger space is played against the incumbent $\theta $ on common seeds. (c) The group is kept only if the lower end of the one-sided interval for the gain in the game exceeds $\varepsilon $ (Theorem~\ref {thm:growth}); a gain of $0$ is rejected however many games are played}{figure.17}{}}
 \newlabel{prop:reach}{{16.9}{33}{No region is ignored forever}{proposition.16.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {16.6}Editing the simulator when the grammar runs out}{33}{subsection.16.6}\protected@file@percent }
+\newlabel{sec:code_evolution}{{16.6}{33}{Editing the simulator when the grammar runs out}{subsection.16.6}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {18}{\ignorespaces The explorers of line~4 of Procedure~\ref {proc:loops}. Athena's candidates (blue) gather where $J_{\mathrm  A}$ is high, and so do the audits (squares). An explorer is a candidate or a random strategy chosen for its value in Athena plus its distance to the audits, so that the audits spread out. A region $E$ where the game pays more than Athena predicts, for instance an exploit of a mechanism Athena lacks, is found only when an audit falls in it; the bound is that of Proposition~\ref {prop:reach}.}}{34}{figure.18}\protected@file@percent }
 \newlabel{fig:explorers}{{18}{34}{The explorers of line~4 of Procedure~\ref {proc:loops}. Athena's candidates (blue) gather where $\JA $ is high, and so do the audits (squares). An explorer is a candidate or a random strategy chosen for its value in Athena plus its distance to the audits, so that the audits spread out. A region $E$ where the game pays more than Athena predicts, for instance an exploit of a mechanism Athena lacks, is found only when an audit falls in it; the bound is that of Proposition~\ref {prop:reach}}{figure.18}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces One method for both spaces. Each space grows from a grammar whose elements are neutral at their default, so that the spaces are nested; candidates are ranked in the white box without any game, and a space grows only on a test in the black box.}}{34}{table.5}\protected@file@percent }
 \newlabel{tab:samemethod}{{5}{34}{One method for both spaces. Each space grows from a grammar whose elements are neutral at their default, so that the spaces are nested; candidates are ranked in the white box without any game, and a space grows only on a test in the black box}{table.5}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {16.6}Two-level engine evolution}{34}{subsection.16.6}\protected@file@percent }
-\newlabel{sec:code_evolution}{{16.6}{34}{Two-level engine evolution}{subsection.16.6}{}}
 \citation{bental2009}
 \citation{lanctot2017}
 \citation{bental2009}
@@ -701,107 +701,107 @@
 \newlabel{def:opp}{{17.1}{35}{Opponent behaviours and robust value, after \citealp {bental2009}}{definition.17.1}{}}
 \newlabel{prop:opp}{{17.2}{35}{Transfer over opponent behaviours}{proposition.17.2}{}}
 \newlabel{def:cover}{{17.3}{35}{Coverage of a set of behaviours}{definition.17.3}{}}
-\newlabel{prop:human}{{17.4}{36}{Guarantee against an unmodelled player}{proposition.17.4}{}}
+\newlabel{prop:human}{{17.4}{35}{Guarantee against an unmodelled player}{proposition.17.4}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {18}Implementation}{36}{section.18}\protected@file@percent }
 \newlabel{sec:impl}{{18}{36}{Implementation}{section.18}{}}
 \@writefile{toc}{\contentsline {part}{VI\hspace  {1em}Experiments}{36}{part.6}\protected@file@percent }
+\newlabel{part:experiments}{{VI}{36}{Experiments}{part.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {19}Experiments on \textsc  {Forge}: search, convergence, growth, and planted exploits}{36}{section.19}\protected@file@percent }
+\newlabel{sec:experiments}{{19}{36}{Experiments on \texorpdfstring {\Forge }{Forge}: search, convergence, growth, and planted exploits}{section.19}{}}
 \citation{bertsekas2019}
-\newlabel{part:experiments}{{VI}{37}{Experiments}{part.6}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {19}Experiments on \textsc  {Forge}: search, convergence, growth, and planted exploits}{37}{section.19}\protected@file@percent }
-\newlabel{sec:experiments}{{19}{37}{Experiments on \texorpdfstring {\Forge }{Forge}: search, convergence, growth, and planted exploits}{section.19}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {19.1}Experiment~1: Comparing the search methods}{37}{subsection.19.1}\protected@file@percent }
 \newlabel{exp:search}{{1}{37}{Experiment~\thisexp : Comparing the search methods}{subsection.19.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {19}{\ignorespaces Search methods compared on \textsc  {Forge}{} at equal budgets of simulated periods of Athena (log scales on both axes). (a, b) Gap in Athena, $\max J_{\mathrm  A}-J_{\mathrm  A}(\hat  \theta )$, of the strategy $\hat  \theta $ each method returns, with the default and with the fitted constants; (c) gap to the optimum in the game, $G^\star $, with the fitted constants. Solid lines: methods of the paper (open markers: before refinement); dashed: methods from machine learning; dotted: flat search. Dash-dotted line: the yardstick (enumeration of the combinations and gradient, possible only on \textsc  {Forge}{}), with its value; grey band: the budget of a day of campaigns on \emph  {Hearts of Iron IV}. A gap of $0$ is the best strategy. Medians and quartiles of $20$ runs.}}{38}{figure.19}\protected@file@percent }
+\newlabel{fig:searchcmp}{{19}{38}{Search methods compared on \Forge {} at equal budgets of simulated periods of Athena (log scales on both axes). (a, b) Gap in Athena, $\max \JA -\JA (\hat \theta )$, of the strategy $\hat \theta $ each method returns, with the default and with the fitted constants; (c) gap to the optimum in the game, $G^\star $, with the fitted constants. Solid lines: methods of the paper (open markers: before refinement); dashed: methods from machine learning; dotted: flat search. Dash-dotted line: the yardstick (enumeration of the combinations and gradient, possible only on \Forge {}), with its value; grey band: the budget of a day of campaigns on \emph {Hearts of Iron IV}. A gap of $0$ is the best strategy. Medians and quartiles of $20$ runs}{figure.19}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {19.2}Experiment~2: Convergence and its floor}{38}{subsection.19.2}\protected@file@percent }
 \newlabel{exp:conv}{{2}{38}{Experiment~\thisexp : Convergence and its floor}{subsection.19.2}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {19}{\ignorespaces Search methods compared on \textsc  {Forge}{} at equal budgets of simulated periods of Athena (log scales on both axes). (a, b) Gap in Athena, $\max J_{\mathrm  A}-J_{\mathrm  A}(\hat  \theta )$, of the strategy $\hat  \theta $ each method returns, with the default and with the fitted constants; (c) gap to the optimum in the game, $G^\star $, with the fitted constants. Solid lines: methods of the paper (open markers: before refinement); dashed: methods from machine learning; dotted: flat search. Dash-dotted line: the yardstick (enumeration of the combinations and gradient, possible only on \textsc  {Forge}{}), with its value; grey band: the budget of a day of campaigns on \emph  {Hearts of Iron IV}. A gap of $0$ is the best strategy. Medians and quartiles of $20$ runs.}}{39}{figure.19}\protected@file@percent }
-\newlabel{fig:searchcmp}{{19}{39}{Search methods compared on \Forge {} at equal budgets of simulated periods of Athena (log scales on both axes). (a, b) Gap in Athena, $\max \JA -\JA (\hat \theta )$, of the strategy $\hat \theta $ each method returns, with the default and with the fitted constants; (c) gap to the optimum in the game, $G^\star $, with the fitted constants. Solid lines: methods of the paper (open markers: before refinement); dashed: methods from machine learning; dotted: flat search. Dash-dotted line: the yardstick (enumeration of the combinations and gradient, possible only on \Forge {}), with its value; grey band: the budget of a day of campaigns on \emph {Hearts of Iron IV}. A gap of $0$ is the best strategy. Medians and quartiles of $20$ runs}{figure.19}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {20}{\ignorespaces Convergence on \textsc  {Forge}{}. (a) Mean error of the calibrated simulator on $200$ unaudited strategies near the optimum, against the number of games played (log scales); dotted lines: the best that $6$ or $7$ constants can do on this region, fitted with the exact values (an oracle, not reachable by the loop). (b) Gap to the optimum of the strategy Athena chooses ($0$: the best strategy of the game). Medians and quartiles of $20$ runs per variant.}}{39}{figure.20}\protected@file@percent }
 \newlabel{fig:rate}{{20}{39}{Convergence on \Forge {}. (a) Mean error of the calibrated simulator on $200$ unaudited strategies near the optimum, against the number of games played (log scales); dotted lines: the best that $6$ or $7$ constants can do on this region, fitted with the exact values (an oracle, not reachable by the loop). (b) Gap to the optimum of the strategy Athena chooses ($0$: the best strategy of the game). Medians and quartiles of $20$ runs per variant}{figure.20}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {19.3}Experiment~3: Analysis of the error}{40}{subsection.19.3}\protected@file@percent }
-\newlabel{exp:error}{{3}{40}{Experiment~\thisexp : Analysis of the error}{subsection.19.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {19.3}Experiment~3: Analysis of the error}{39}{subsection.19.3}\protected@file@percent }
+\newlabel{exp:error}{{3}{39}{Experiment~\thisexp : Analysis of the error}{subsection.19.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {19.4}Experiment~4: The certificate}{39}{subsection.19.4}\protected@file@percent }
+\newlabel{exp:cert}{{4}{39}{Experiment~\thisexp : The certificate}{subsection.19.4}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {21}{\ignorespaces Analysis of the error. (a) For every iteration of every run, the loss of Athena's choice among its candidates against the two bounds; the diagonal is where a bound would be exact. (b) The two bounds and the loss along the loop with extension (medians and quartiles). (c) The certificate of Proposition~\ref {prop:certfinite}, computed from the audits only, with Hoeffding's margin and with the margin of a sub-Gaussian score of the measured spread, against the actual loss of Athena's favourite with respect to the best audited strategy and against its gap to the optimum (dashed). Panel (a) has log scales, on which a loss of $0$, the case whenever Athena's choice is the best candidate, is drawn at $10^{-3}$.}}{40}{figure.21}\protected@file@percent }
 \newlabel{fig:error}{{21}{40}{Analysis of the error. (a) For every iteration of every run, the loss of Athena's choice among its candidates against the two bounds; the diagonal is where a bound would be exact. (b) The two bounds and the loss along the loop with extension (medians and quartiles). (c) The certificate of Proposition~\ref {prop:certfinite}, computed from the audits only, with Hoeffding's margin and with the margin of a sub-Gaussian score of the measured spread, against the actual loss of Athena's favourite with respect to the best audited strategy and against its gap to the optimum (dashed). Panel (a) has log scales, on which a loss of $0$, the case whenever Athena's choice is the best candidate, is drawn at $10^{-3}$}{figure.21}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {19.4}Experiment~4: The certificate}{40}{subsection.19.4}\protected@file@percent }
-\newlabel{exp:cert}{{4}{40}{Experiment~\thisexp : The certificate}{subsection.19.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {19.5}Experiment~5: Growing the engine space: discovering dimensions}{41}{subsection.19.5}\protected@file@percent }
-\newlabel{exp:extension}{{5}{41}{Experiment~\thisexp : Growing the engine space: discovering dimensions}{subsection.19.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {19.5}Experiment~5: Growing the engine space: discovering dimensions}{40}{subsection.19.5}\protected@file@percent }
+\newlabel{exp:extension}{{5}{40}{Experiment~\thisexp : Growing the engine space: discovering dimensions}{subsection.19.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {19.6}Experiment~6: Growing the strategy space}{41}{subsection.19.6}\protected@file@percent }
+\newlabel{exp:strategy}{{6}{41}{Experiment~\thisexp : Growing the strategy space}{subsection.19.6}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {22}{\ignorespaces Growing the engine space by discovery, from $6$ base constants and $43$ candidate extensions, $20$ runs. (a) Number of constants of the engine along the loop (thin: each run; thick: median); dashed: $6$ plus the $4$ mechanisms the game has and Athena lacks. (b) Mean error of Athena on $200$ test strategies near the optimum, never audited, with discovery and with the $6$ constants only (medians and quartiles); dotted: the best fit of the $6$ constants and of the $6$ plus the $4$ true extensions on these strategies (oracles, not reachable by the loop). (c) In how many runs each extension is added (the $12$ most frequent); green: a mechanism the game has.}}{42}{figure.22}\protected@file@percent }
 \newlabel{fig:discover}{{22}{42}{Growing the engine space by discovery, from $6$ base constants and $43$ candidate extensions, $20$ runs. (a) Number of constants of the engine along the loop (thin: each run; thick: median); dashed: $6$ plus the $4$ mechanisms the game has and Athena lacks. (b) Mean error of Athena on $200$ test strategies near the optimum, never audited, with discovery and with the $6$ constants only (medians and quartiles); dotted: the best fit of the $6$ constants and of the $6$ plus the $4$ true extensions on these strategies (oracles, not reachable by the loop). (c) In how many runs each extension is added (the $12$ most frequent); green: a mechanism the game has}{figure.22}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {19.6}Experiment~6: Growing the strategy space}{42}{subsection.19.6}\protected@file@percent }
-\newlabel{exp:strategy}{{6}{42}{Experiment~\thisexp : Growing the strategy space}{subsection.19.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {19.7}Experiment~7: Planted exploits}{42}{subsection.19.7}\protected@file@percent }
+\newlabel{exp:exploit}{{7}{42}{Experiment~\thisexp : Planted exploits}{subsection.19.7}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {23}{\ignorespaces Growing the strategy space on \textsc  {Forge}{}. (a) What a strategy looks like in each space, with its dimension: the split of output between investing, producing A and producing B at each period, as chosen by Athena (a median search); hatched, from period~4, the fallback split of the reaction rule, played instead of the plan if the player is behind at the end of period~3; green, the discrete options taken. (b) For each space of the chain, its best value in the game (red diamond, computed exactly) and the value in the game of Athena's best strategy in it (bars: median and quartiles over $20$ searches); dotted: the optimum of the full game. (c) Fraction of $20$ runs in which the paired test accepts each expansion, with the true gain of Athena's choice; red: the level $\alpha /m$, the largest acceptance rate allowed for an expansion whose true gain is at most $\varepsilon $.}}{43}{figure.23}\protected@file@percent }
 \newlabel{fig:strategy}{{23}{43}{Growing the strategy space on \Forge {}. (a) What a strategy looks like in each space, with its dimension: the split of output between investing, producing A and producing B at each period, as chosen by Athena (a median search); hatched, from period~4, the fallback split of the reaction rule, played instead of the plan if the player is behind at the end of period~3; green, the discrete options taken. (b) For each space of the chain, its best value in the game (red diamond, computed exactly) and the value in the game of Athena's best strategy in it (bars: median and quartiles over $20$ searches); dotted: the optimum of the full game. (c) Fraction of $20$ runs in which the paired test accepts each expansion, with the true gain of Athena's choice; red: the level $\alpha /m$, the largest acceptance rate allowed for an expansion whose true gain is at most $\varepsilon $}{figure.23}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {19.7}Experiment~7: Planted exploits}{43}{subsection.19.7}\protected@file@percent }
-\newlabel{exp:exploit}{{7}{43}{Experiment~\thisexp : Planted exploits}{subsection.19.7}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {24}{\ignorespaces Planted exploits on \textsc  {Forge}{} at budget $256$, $10$ seeds per geometry (Experiment~\ref {exp:exploit}). (a) Discovery rate across seeds ($100\%$ means found on every seed); (b) median evaluations to the first exploit hit (lower is faster; hatched bars at the dashed budget line indicate that the exploit was not found within $256$ evaluations). Geometry~A combines a rare discrete choice with a narrow threshold; Geometry~B couples an early sacrifice to a late reaction switch. Rollout trees miss both geometries completely, while behavioral QD with coupled mutations finds both quickly.}}{44}{figure.24}\protected@file@percent }
-\newlabel{fig:exploit}{{24}{44}{Planted exploits on \Forge {} at budget $256$, $10$ seeds per geometry (Experiment~\ref {exp:exploit}). (a) Discovery rate across seeds ($100\%$ means found on every seed); (b) median evaluations to the first exploit hit (lower is faster; hatched bars at the dashed budget line indicate that the exploit was not found within $256$ evaluations). Geometry~A combines a rare discrete choice with a narrow threshold; Geometry~B couples an early sacrifice to a late reaction switch. Rollout trees miss both geometries completely, while behavioral QD with coupled mutations finds both quickly}{figure.24}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {20}\emph  {Hearts of Iron IV}: where the replication stands}{44}{section.20}\protected@file@percent }
-\newlabel{sec:hoi}{{20}{44}{\emph {Hearts of Iron IV}: where the replication stands}{section.20}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {20.1}The engine}{44}{subsection.20.1}\protected@file@percent }
-\newlabel{sec:hoiengine}{{20.1}{44}{The engine}{subsection.20.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {20.2}The objective for Germany}{45}{subsection.20.2}\protected@file@percent }
-\newlabel{sec:zger}{{20.2}{45}{The objective for Germany}{subsection.20.2}{}}
-\newlabel{def:zger}{{20.1}{45}{Composite score $Z_{\mathrm {GER}}$}{definition.20.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {20}\emph  {Hearts of Iron IV}: where the replication stands}{43}{section.20}\protected@file@percent }
+\newlabel{sec:hoi}{{20}{43}{\emph {Hearts of Iron IV}: where the replication stands}{section.20}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {20.1}The engine}{43}{subsection.20.1}\protected@file@percent }
+\newlabel{sec:hoiengine}{{20.1}{43}{The engine}{subsection.20.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {24}{\ignorespaces Planted exploits on \textsc  {Forge}{} at budget $256$, $10$ seeds per case (Experiment~\ref {exp:exploit}). (a) Share of seeds that find the exploit ($100\%$ means found on every seed); (b) median evaluations to the first hit (lower is faster; hatched bars at the dashed line mean the exploit was not found within $256$ evaluations). Case~A pairs a rare discrete choice with a narrow threshold; Case~B pairs an early sacrifice with a late switch. Rollout trees miss both cases, while the archive with coupled edits finds both quickly.}}{44}{figure.24}\protected@file@percent }
+\newlabel{fig:exploit}{{24}{44}{Planted exploits on \Forge {} at budget $256$, $10$ seeds per case (Experiment~\ref {exp:exploit}). (a) Share of seeds that find the exploit ($100\%$ means found on every seed); (b) median evaluations to the first hit (lower is faster; hatched bars at the dashed line mean the exploit was not found within $256$ evaluations). Case~A pairs a rare discrete choice with a narrow threshold; Case~B pairs an early sacrifice with a late switch. Rollout trees miss both cases, while the archive with coupled edits finds both quickly}{figure.24}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {20.2}The objective for Germany}{44}{subsection.20.2}\protected@file@percent }
+\newlabel{sec:zger}{{20.2}{44}{The objective for Germany}{subsection.20.2}{}}
+\newlabel{def:zger}{{20.1}{44}{Composite score $Z_{\mathrm {GER}}$}{definition.20.1}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {20.3}Validation levels}{45}{subsection.20.3}\protected@file@percent }
 \newlabel{sec:valid}{{20.3}{45}{Validation levels}{subsection.20.3}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Validation levels of Athena against the game, read from the game's plain-text saves and a monthly log. The thresholds were fixed once, before any comparison: counters are discrete, so $1\%$ is a few units; flows depend on rounding rules of the game, hence $5\%$; combat is random, hence $\pm 20$--$30\%$; the envelope asks a real campaign to look like a typical draw of Athena; and $\rho \ge 0.80$ asks Athena to order contrasting strategies as the game does, as Theorem~\ref {thm:rank} requires.}}{46}{table.6}\protected@file@percent }
-\newlabel{tab:levels}{{6}{46}{Validation levels of Athena against the game, read from the game's plain-text saves and a monthly log. The thresholds were fixed once, before any comparison: counters are discrete, so $1\%$ is a few units; flows depend on rounding rules of the game, hence $5\%$; combat is random, hence $\pm 20$--$30\%$; the envelope asks a real campaign to look like a typical draw of Athena; and $\rho \ge 0.80$ asks Athena to order contrasting strategies as the game does, as Theorem~\ref {thm:rank} requires}{table.6}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {20.4}Strategies}{46}{subsection.20.4}\protected@file@percent }
-\newlabel{sec:hoistrat}{{20.4}{46}{Strategies}{subsection.20.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Validation levels of Athena against the game, read from the game's plain-text saves and a monthly log. The thresholds were fixed once, before any comparison: counters are discrete, so $1\%$ is a few units; flows depend on rounding rules of the game, hence $5\%$; combat is random, hence $\pm 20$--$30\%$; the envelope asks a real campaign to look like a typical draw of Athena; and $\rho \ge 0.80$ asks Athena to order contrasting strategies as the game does, as Theorem~\ref {thm:rank} requires.}}{45}{table.6}\protected@file@percent }
+\newlabel{tab:levels}{{6}{45}{Validation levels of Athena against the game, read from the game's plain-text saves and a monthly log. The thresholds were fixed once, before any comparison: counters are discrete, so $1\%$ is a few units; flows depend on rounding rules of the game, hence $5\%$; combat is random, hence $\pm 20$--$30\%$; the envelope asks a real campaign to look like a typical draw of Athena; and $\rho \ge 0.80$ asks Athena to order contrasting strategies as the game does, as Theorem~\ref {thm:rank} requires}{table.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {20.4}Strategies}{45}{subsection.20.4}\protected@file@percent }
+\newlabel{sec:hoistrat}{{20.4}{45}{Strategies}{subsection.20.4}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {20.5}Constants and cost}{46}{subsection.20.5}\protected@file@percent }
 \newlabel{sec:hoiconst}{{20.5}{46}{Constants and cost}{subsection.20.5}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {20.6}What has been run}{47}{subsection.20.6}\protected@file@percent }
-\newlabel{sec:hoidone}{{20.6}{47}{What has been run}{subsection.20.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {20.6}What has been run}{46}{subsection.20.6}\protected@file@percent }
+\newlabel{sec:hoidone}{{20.6}{46}{What has been run}{subsection.20.6}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {25}{\ignorespaces Discovering a dimension on the real engine (Procedure~\ref {proc:discover}). The game is Athena with secret constants; the active set holds the two speeds of factories. (a) A third secret, the efficiency gain of production lines, is missing from the active set; (b) control: nothing is missing. Bars: the score $T_j$ of each candidate of the registry at the linearized fit, on 32\ audits of $3$ games to mid-1937; green: the missing constant; candidates with no effect before that date have no bar. Dotted: the $95\%$ quantile of $\chi ^2_1$, the law of a score when nothing is missing; dashed: the same with a Bonferroni correction over the candidates that have an effect. $R$: the mean squared residual over the squared noise of an audit, with its alarm threshold.}}{47}{figure.25}\protected@file@percent }
 \newlabel{fig:h4}{{25}{47}{Discovering a dimension on the real engine (Procedure~\ref {proc:discover}). The game is Athena with secret constants; the active set holds the two speeds of factories. (a) A third secret, the efficiency gain of production lines, is missing from the active set; (b) control: nothing is missing. Bars: the score $T_j$ of each candidate of the registry at the linearized fit, on \numHfAudits \ audits of $3$ games to mid-1937; green: the missing constant; candidates with no effect before that date have no bar. Dotted: the $95\%$ quantile of $\chi ^2_1$, the law of a score when nothing is missing; dashed: the same with a Bonferroni correction over the candidates that have an effect. $R$: the mean squared residual over the squared noise of an audit, with its alarm threshold}{figure.25}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {26}{\ignorespaces Archived measurements of how far Athena was from the real game, before the method of this paper. Each bar is the mean relative error, clipped at $1$, between an indicator of Athena and the same indicator in the game: blue for $26$ indicators of Germany, orange for $182$ indicators of the seven major powers (lower is better). Dashed and dotted: the noise floor, the same measure between two runs of the game with different seeds, which no simulator can be expected to beat. (a) Peace, first quarter of 1936; structural repairs of the code reduce the error for Germany from $0.44$ to $0.31$, still above the floor $0.26$. (b) Full campaign 1936--1942; the error stays at $0.70$--$0.74$ for Germany against a floor of $0.42$. Athena is close to the game in peace and far from it over a full war.}}{48}{figure.26}\protected@file@percent }
+\newlabel{fig:progress}{{26}{48}{Archived measurements of how far Athena was from the real game, before the method of this paper. Each bar is the mean relative error, clipped at $1$, between an indicator of Athena and the same indicator in the game: blue for $26$ indicators of Germany, orange for $182$ indicators of the seven major powers (lower is better). Dashed and dotted: the noise floor, the same measure between two runs of the game with different seeds, which no simulator can be expected to beat. (a) Peace, first quarter of 1936; structural repairs of the code reduce the error for Germany from $0.44$ to $0.31$, still above the floor $0.26$. (b) Full campaign 1936--1942; the error stays at $0.70$--$0.74$ for Germany against a floor of $0.42$. Athena is close to the game in peace and far from it over a full war}{figure.26}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {20.7}What remains}{48}{subsection.20.7}\protected@file@percent }
 \newlabel{sec:hoiremains}{{20.7}{48}{What remains}{subsection.20.7}{}}
+\@writefile{toc}{\contentsline {part}{VII\hspace  {1em}Beyond this game}{48}{part.7}\protected@file@percent }
 \citation{silver2018}
 \citation{vinyals2019}
-\@writefile{lof}{\contentsline {figure}{\numberline {26}{\ignorespaces Archived measurements of how far Athena was from the real game, before the method of this paper. Each bar is the mean relative error, clipped at $1$, between an indicator of Athena and the same indicator in the game: blue for $26$ indicators of Germany, orange for $182$ indicators of the seven major powers (lower is better). Dashed and dotted: the noise floor, the same measure between two runs of the game with different seeds, which no simulator can be expected to beat. (a) Peace, first quarter of 1936; structural repairs of the code reduce the error for Germany from $0.44$ to $0.31$, still above the floor $0.26$. (b) Full campaign 1936--1942; the error stays at $0.70$--$0.74$ for Germany against a floor of $0.42$. Athena is close to the game in peace and far from it over a full war.}}{49}{figure.26}\protected@file@percent }
-\newlabel{fig:progress}{{26}{49}{Archived measurements of how far Athena was from the real game, before the method of this paper. Each bar is the mean relative error, clipped at $1$, between an indicator of Athena and the same indicator in the game: blue for $26$ indicators of Germany, orange for $182$ indicators of the seven major powers (lower is better). Dashed and dotted: the noise floor, the same measure between two runs of the game with different seeds, which no simulator can be expected to beat. (a) Peace, first quarter of 1936; structural repairs of the code reduce the error for Germany from $0.44$ to $0.31$, still above the floor $0.26$. (b) Full campaign 1936--1942; the error stays at $0.70$--$0.74$ for Germany against a floor of $0.42$. Athena is close to the game in peace and far from it over a full war}{figure.26}{}}
-\@writefile{toc}{\contentsline {part}{VII\hspace  {1em}Beyond this game}{49}{part.7}\protected@file@percent }
-\newlabel{part:beyond}{{VII}{49}{Beyond this game}{part.7}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {21}What is established and why not direct self-play RL}{49}{section.21}\protected@file@percent }
-\newlabel{sec:discussion}{{21}{49}{What is established and why not direct self-play RL}{section.21}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {21.1}Why not AlphaZero or AlphaStar directly?}{49}{subsection.21.1}\protected@file@percent }
-\newlabel{sec:why_not_rl}{{21.1}{49}{Why not AlphaZero or AlphaStar directly?}{subsection.21.1}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces What the paper establishes. ``Proved'' statements hold under the stated assumptions; ``observed'' ones were measured on \textsc  {Forge}{} or on the engine of \emph  {Hearts of Iron IV}.}}{50}{table.7}\protected@file@percent }
-\newlabel{tab:established}{{7}{50}{What the paper establishes. ``Proved'' statements hold under the stated assumptions; ``observed'' ones were measured on \Forge {} or on the engine of \emph {Hearts of Iron IV}}{table.7}{}}
 \citation{lanctot2017}
 \citation{vinyals2019}
 \citation{perla1990,sabin2012}
+\newlabel{part:beyond}{{VII}{49}{Beyond this game}{part.7}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {21}What is established and why not direct self-play}{49}{section.21}\protected@file@percent }
+\newlabel{sec:discussion}{{21}{49}{What is established and why not direct self-play}{section.21}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {21.1}Why not AlphaZero or AlphaStar directly?}{49}{subsection.21.1}\protected@file@percent }
+\newlabel{sec:why_not_rl}{{21.1}{49}{Why not AlphaZero or AlphaStar directly?}{subsection.21.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {22}What transfers to other games}{49}{section.22}\protected@file@percent }
+\newlabel{sec:othergames}{{22}{49}{What transfers to other games}{section.22}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces What the paper establishes. ``Proved'' statements hold under the stated assumptions; ``observed'' ones were measured on \textsc  {Forge}{} or on the engine of \emph  {Hearts of Iron IV}.}}{50}{table.7}\protected@file@percent }
+\newlabel{tab:established}{{7}{50}{What the paper establishes. ``Proved'' statements hold under the stated assumptions; ``observed'' ones were measured on \Forge {} or on the engine of \emph {Hearts of Iron IV}}{table.7}{}}
 \citation{davis1998}
 \citation{chen2000}
-\@writefile{toc}{\contentsline {section}{\numberline {22}What transfers to other games}{51}{section.22}\protected@file@percent }
-\newlabel{sec:othergames}{{22}{51}{What transfers to other games}{section.22}{}}
 \citation{vinyals2019}
 \citation{lanctot2017}
+\@writefile{toc}{\contentsline {section}{\numberline {23}Directions}{51}{section.23}\protected@file@percent }
+\newlabel{sec:directions}{{23}{51}{Directions}{section.23}{}}
 \citation{boucheron2013}
-\@writefile{toc}{\contentsline {section}{\numberline {23}Directions}{52}{section.23}\protected@file@percent }
-\newlabel{sec:directions}{{23}{52}{Directions}{section.23}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {A}Proofs}{52}{appendix.A}\protected@file@percent }
 \newlabel{app:proofs}{{A}{52}{Proofs}{appendix.A}{}}
 \newlabel{pf:prop:union}{{A}{52}{Proofs}{section*.2}{}}
 \newlabel{pf:prop:select}{{A}{52}{Proofs}{section*.3}{}}
 \newlabel{pf:prop:curse}{{A}{52}{Proofs}{section*.4}{}}
 \newlabel{pf:thm:sim}{{A}{52}{Proofs}{section*.5}{}}
+\newlabel{pf:thm:rank}{{A}{52}{Proofs}{section*.6}{}}
+\newlabel{pf:prop:certfinite}{{A}{52}{Proofs}{section*.7}{}}
+\newlabel{pf:prop:duelcert}{{A}{52}{Proofs}{section*.8}{}}
+\newlabel{pf:prop:ident}{{A}{52}{Proofs}{section*.9}{}}
 \citation{gonzalez1985}
-\newlabel{pf:thm:rank}{{A}{53}{Proofs}{section*.6}{}}
-\newlabel{pf:prop:certfinite}{{A}{53}{Proofs}{section*.7}{}}
-\newlabel{pf:prop:duelcert}{{A}{53}{Proofs}{section*.8}{}}
-\newlabel{pf:prop:ident}{{A}{53}{Proofs}{section*.9}{}}
+\citation{davidson2004}
 \newlabel{pf:prop:funnel}{{A}{53}{Proofs}{section*.10}{}}
 \newlabel{pf:prop:rtree}{{A}{53}{Proofs}{section*.11}{}}
 \newlabel{pf:thm:conv}{{A}{53}{Proofs}{section*.12}{}}
 \newlabel{pf:prop:fit}{{A}{53}{Proofs}{section*.13}{}}
 \newlabel{pf:prop:rate}{{A}{53}{Proofs}{section*.14}{}}
-\citation{davidson2004}
-\newlabel{pf:prop:paramconv}{{A}{54}{Proofs}{section*.15}{}}
-\newlabel{pf:thm:stop}{{A}{54}{Proofs}{section*.16}{}}
-\newlabel{pf:prop:nest}{{A}{54}{Proofs}{section*.17}{}}
-\newlabel{pf:prop:score}{{A}{54}{Proofs}{section*.18}{}}
-\newlabel{pf:prop:dimconv}{{A}{54}{Proofs}{section*.19}{}}
+\newlabel{pf:prop:paramconv}{{A}{53}{Proofs}{section*.15}{}}
+\newlabel{pf:thm:stop}{{A}{53}{Proofs}{section*.16}{}}
+\newlabel{pf:prop:nest}{{A}{53}{Proofs}{section*.17}{}}
+\newlabel{pf:prop:score}{{A}{53}{Proofs}{section*.18}{}}
+\newlabel{pf:prop:dimconv}{{A}{53}{Proofs}{section*.19}{}}
 \newlabel{pf:thm:growth}{{A}{54}{Proofs}{section*.20}{}}
 \newlabel{pf:prop:reach}{{A}{54}{Proofs}{section*.21}{}}
 \newlabel{pf:prop:opp}{{A}{54}{Proofs}{section*.22}{}}
@@ -811,8 +811,6 @@
 \bibcite{alexandrov1998}{{1}{1998}{{Alexandrov et~al.}}{{}}}
 \bibcite{asadi2018}{{2}{2018}{{Asadi et~al.}}{{}}}
 \bibcite{atkinson2007}{{3}{2007}{{Atkinson et~al.}}{{}}}
-\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Acceptance tests of \textsc  {Forge}{}. The best strategy has value $0.861$; the best six-constant simulator chooses a strategy that loses $0.46$, and with $\psi _7$ freed one that loses $0.044$.}}{55}{table.8}\protected@file@percent }
-\newlabel{tab:accept}{{8}{55}{Acceptance tests of \Forge {}. The best strategy has value $\numOptValue $; the best six-constant simulator chooses a strategy that loses $\numChkGapSix $, and with $\psi _7$ freed one that loses $\numChkGapSeven $}{table.8}{}}
 \bibcite{bandler2004}{{4}{2004}{{Bandler et~al.}}{{}}}
 \bibcite{bental2009}{{5}{2009}{{Ben-Tal et~al.}}{{}}}
 \bibcite{bertsekas2019}{{6}{2019}{{Bertsekas}}{{}}}
@@ -822,6 +820,8 @@
 \bibcite{chen2000}{{10}{2000}{{Chen et~al.}}{{}}}
 \bibcite{churchill2011}{{11}{2011}{{Churchill and Buro}}{{}}}
 \bibcite{david1988}{{12}{1988}{{David}}{{}}}
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Acceptance tests of \textsc  {Forge}{}. The best strategy has value $0.861$; the best six-constant simulator chooses a strategy that loses $0.46$, and with $\psi _7$ freed one that loses $0.044$.}}{55}{table.8}\protected@file@percent }
+\newlabel{tab:accept}{{8}{55}{Acceptance tests of \Forge {}. The best strategy has value $\numOptValue $; the best six-constant simulator chooses a strategy that loses $\numChkGapSix $, and with $\psi _7$ freed one that loses $\numChkGapSeven $}{table.8}{}}
 \bibcite{davidson2004}{{13}{2004}{{Davidson and MacKinnon}}{{}}}
 \bibcite{davis1998}{{14}{1998}{{Davis and Bigelow}}{{}}}
 \bibcite{garnett2023}{{15}{2023}{{Garnett}}{{}}}
@@ -869,4 +869,4 @@
 \expandafter\ifx\csname c@algpx@indentEndCoordIndex-8@totc\endcsname\relax\newcounter{algpx@indentEndCoordIndex-8@totc}\fi\setcounter{algpx@indentEndCoordIndex-8@totc}{10}
 \expandafter\ifx\csname c@algpx@indentEndPage-11@totc\endcsname\relax\newcounter{algpx@indentEndPage-11@totc}\fi\setcounter{algpx@indentEndPage-11@totc}{0}
 \expandafter\ifx\csname c@algpx@indentEndPage-12@totc\endcsname\relax\newcounter{algpx@indentEndPage-12@totc}\fi\setcounter{algpx@indentEndPage-12@totc}{0}
-\gdef \@abspage@last{58}
+\gdef \@abspage@last{57}
