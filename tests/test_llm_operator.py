@@ -4,8 +4,21 @@ from __future__ import annotations
 import json
 
 from hoi import grammar
-from hoi.llm_operator import LLMOperator, ReplayClient, TraceLogger, extract_json_payload
+from hoi.llm_operator import LLMOperator, ReplayClient, TraceLogger, build_mutation_prompt, extract_json_payload
 from hoi.qd_archive import EpisodeRecord
+
+
+def test_prompt_respects_include_reports_flag():
+    parent = EpisodeRecord(
+        program=grammar.default_program().to_dict(),
+        score=0.42,
+        survived=False,
+        diagnostics="end=1942-05-01; ger_cap=1942-05-01; eq_deficit=0.45",
+    )
+    with_rep = build_mutation_prompt([parent], include_reports=True)
+    no_rep = build_mutation_prompt([parent], include_reports=False)
+    assert "eq_deficit=0.45" in with_rep
+    assert "eq_deficit=0.45" not in no_rep
 
 
 class _RepairMockClient:

@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  15 DEC 2026 19:59
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  15 DEC 2026 20:11
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -8,8 +8,8 @@ LaTeX2e <2026-06-01>
 L3 programming layer <2026-08-10>
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/latex/base\article.cls
 Document Class: article 2025/01/22 v1.4n Standard LaTeX document class
-(C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/latex/base\size11.clo
-File: size11.clo 2025/01/22 v1.4n Standard LaTeX file (size option)
+(C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/latex/base\size10.clo
+File: size10.clo 2025/01/22 v1.4n Standard LaTeX file (size option)
 )
 \c@part=\count276
 \c@section=\count277
@@ -1049,9 +1049,6 @@ Package: fancyhdr 2025/02/07 v5.2 Extensive control of page headers and footers
 \@temptokenb=\toks49
 )
 (paper_outline.aux
-
-LaTeX Warning: Label `fig:discover' multiply defined.
-
 \c@algpx@indentEndPage-0@totc=\count375
 \c@algpx@indentEndPage-1@totc=\count376
 \c@algpx@indentEndPage-2@totc=\count377
@@ -1069,24 +1066,24 @@ LaTeX Warning: Label `fig:discover' multiply defined.
 )
 \openout1 = `paper_outline.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 87.
-LaTeX Font Info:    ... okay on input line 87.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 87.
-LaTeX Font Info:    ... okay on input line 87.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 87.
-LaTeX Font Info:    ... okay on input line 87.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 87.
-LaTeX Font Info:    ... okay on input line 87.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 87.
-LaTeX Font Info:    ... okay on input line 87.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 87.
-LaTeX Font Info:    ... okay on input line 87.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 87.
-LaTeX Font Info:    ... okay on input line 87.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 87.
-LaTeX Font Info:    ... okay on input line 87.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 87.
-LaTeX Font Info:    ... okay on input line 87.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 90.
+LaTeX Font Info:    ... okay on input line 90.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 90.
+LaTeX Font Info:    ... okay on input line 90.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 90.
+LaTeX Font Info:    ... okay on input line 90.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 90.
+LaTeX Font Info:    ... okay on input line 90.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 90.
+LaTeX Font Info:    ... okay on input line 90.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 90.
+LaTeX Font Info:    ... okay on input line 90.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 90.
+LaTeX Font Info:    ... okay on input line 90.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 90.
+LaTeX Font Info:    ... okay on input line 90.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 90.
+LaTeX Font Info:    ... okay on input line 90.
 
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/context/base/mkii\supp-pdf.mk
 ii
@@ -1116,7 +1113,7 @@ File: epstopdf-sys.cfg 2021/03/18 v2.0 Configuration of epstopdf for MiKTeX
 Package pgfplots notification 'compat/show suggested version=true': you might b
 enefit from \pgfplotsset{compat=1.18} (current compat level: 1.16).
 
-Package hyperref Info: Link coloring ON on input line 87.
+Package hyperref Info: Link coloring ON on input line 90.
 (paper_outline.out) (paper_outline.out)
 \@outlinefile=\write4
 \openout4 = `paper_outline.out'.
@@ -1130,23 +1127,23 @@ Package hyperref Info: Link coloring ON on input line 87.
 * layout: <same size as paper>
 * layoutoffset:(h,v)=(0.0pt,0.0pt)
 * modes: 
-* h-part:(L,W,R)=(71.13188pt, 455.24411pt, 71.13188pt)
-* v-part:(T,H,B)=(71.13188pt, 702.78308pt, 71.13188pt)
+* h-part:(L,W,R)=(56.9055pt, 483.69687pt, 56.9055pt)
+* v-part:(T,H,B)=(56.9055pt, 731.23584pt, 56.9055pt)
 * \paperwidth=597.50787pt
 * \paperheight=845.04684pt
-* \textwidth=455.24411pt
-* \textheight=702.78308pt
-* \oddsidemargin=-1.1381pt
-* \evensidemargin=-1.1381pt
-* \topmargin=-38.1381pt
+* \textwidth=483.69687pt
+* \textheight=731.23584pt
+* \oddsidemargin=-15.36449pt
+* \evensidemargin=-15.36449pt
+* \topmargin=-52.36449pt
 * \headheight=14.0pt
 * \headsep=25.0pt
-* \topskip=11.0pt
+* \topskip=10.0pt
 * \footskip=30.0pt
-* \marginparwidth=50.0pt
-* \marginparsep=10.0pt
+* \marginparwidth=57.0pt
+* \marginparsep=11.0pt
 * \columnsep=10.0pt
-* \skip\footins=10.0pt plus 4.0pt minus 2.0pt
+* \skip\footins=9.0pt plus 4.0pt minus 2.0pt
 * \hoffset=0.0pt
 * \voffset=0.0pt
 * \mag=1000
@@ -1157,13 +1154,13 @@ Package hyperref Info: Link coloring ON on input line 87.
 * (1in=72.27pt=25.4mm, 1cm=28.453pt)
 
 (sections/numbers.tex)
-LaTeX Font Info:    Trying to load font information for U+msa on input line 92.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 95.
 
 
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 92.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 95.
 
 
 (C:\Users\porti\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\umsb.fd
@@ -1175,35 +1172,25 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 \tf@toc=\write5
 \openout5 = `paper_outline.toc'.
 
- [2] [3] (sections/s1_intro.tex [4
-
-])
-(sections/p1_problem.tex [5]
+ (sections/s1_intro.tex [2] [3])
+(sections/p1_problem.tex
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 4.
- [6]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 12.
- [7]) (sections/p2_tools.tex
+ [4]) (sections/p2_tools.tex
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 4.
- [8]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 9.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 13.
-
-Underfull \hbox (badness 1331) in paragraph at lines 14--15
-[][]\T1/cmr/bx/n/10.95 Proposition 3.3 \T1/cmr/m/n/10.95 (Win-ner's curse, [][]
-Smith and Win-kler[][], [][]2006[][])\T1/cmr/bx/n/10.95 . []\T1/cmr/m/it/10.95 
-For ran-dom vari-ables
- []
-
+ [5]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 21.
@@ -1213,43 +1200,34 @@ Package mdframed Info: mdframed detected package amsthm
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 32.
-Package mdframed Info: Not enough space on this page on input line 36.
-[9]
-Package mdframed Info: Not enough space on this page on input line 36.
-<figures/rank_shift.png, id=499, 867.24pt x 260.172pt>
+<figures/rank_shift.png, id=455, 867.24pt x 260.172pt>
 File: figures/rank_shift.png Graphic file (type png)
 <use figures/rank_shift.png>
 Package pdftex.def Info: figures/rank_shift.png  used on input line 38.
-(pdftex.def)             Requested size: 455.24411pt x 136.57248pt.
+(pdftex.def)             Requested size: 483.69687pt x 145.11174pt.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 42.
-<figures/certificate_games.png, id=508, 505.89pt x 289.08pt>
-File: figures/certificate_games.png Graphic file (type png)
-<use figures/certificate_games.png>
-Package pdftex.def Info: figures/certificate_games.png  used on input line 48.
-(pdftex.def)             Requested size: 282.24911pt x 161.28821pt.
+ [6 <./figures/rank_shift.png>]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 53.
- [10 <./figures/rank_shift.png>]) (sections/p3_adjusted.tex [11 <./figures/cert
-ificate_games.png>] [12]
-<figures/rank_example.png, id=574, 1011.78pt x 332.442pt>
+(mdframed)              on input line 50.
+) (sections/p3_adjusted.tex [7]
+<figures/rank_example.png, id=518, 1011.78pt x 332.442pt>
 File: figures/rank_example.png Graphic file (type png)
 <use figures/rank_example.png>
 Package pdftex.def Info: figures/rank_example.png  used on input line 43.
-(pdftex.def)             Requested size: 446.13727pt x 146.58943pt.
+(pdftex.def)             Requested size: 474.02086pt x 155.75063pt.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 48.
+ [8 <./figures/rank_example.png>]
+Package mdframed Info: Not enough space on this page on input line 52.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 59.
-Package mdframed Info: Box was splittet wrong
- starting loop to iterate the splitting point
-(mdframed)              on input line 61.
- [13 <./figures/rank_example.png>])
-(sections/p4_search.tex [14]
+)
+(sections/p4_search.tex [9]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 9.
@@ -1263,46 +1241,44 @@ Package mdframed Info: mdframed detected package amsthm
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 29.
- [15] [16]
+ [10] [11]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 70.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 76.
- [17]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 82.
-
-(figures/schemes/cmaes.tex) (figures/schemes/vtree.tex) (figures/schemes/bo.tex
-) [18] [19]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 102.
- (figures/schemes/qdllm.tex) (figures/schemes/mix.tex) [20])
-(sections/p5_loop.tex
+(mdframed)              on input line 90.
+ [12]
+Package mdframed Info: Not enough space on this page on input line 92.
+
+(figures/schemes/qdllm.tex)) (sections/p5_loop.tex [13]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 4.
 \c@algpx@indentEndPage-0=\count395
 \c@algpx@indentEndPage-1=\count396
 \c@algpx@indentEndPage-2=\count397
- [21]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 73.
 \c@algpx@indentEndPage-3=\count398
 \c@algpx@indentEndPage-4=\count399
- [22] [23] (figures/schemes/psiupdate.tex)
+ [14] [15]
+(figures/schemes/psiupdate.tex)
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 98.
- [24]
-Package mdframed Info: Not enough space on this page on input line 104.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 105.
+ [16]
+Package mdframed Info: Not enough space on this page on input line 109.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 112.
@@ -1312,215 +1288,223 @@ Package mdframed Info: mdframed detected package amsthm
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 126.
-
-[25]
-Package mdframed Info: Not enough space on this page on input line 128.
+ [17]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 139.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 148.
- [26]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 210.
+(mdframed)              on input line 195.
 \c@algpx@indentEndPage-5=\count400
 \c@algpx@indentEndPage-6=\count401
 \c@algpx@indentEndPage-7=\count402
- [27] [28]
+ [18] [19]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 227.
- (figures/schemes/enggrowth.tex)
+(mdframed)              on input line 212.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 242.
+(mdframed)              on input line 223.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 248.
-Package mdframed Info: Not enough space on this page on input line 250.
- [29]
-Package mdframed Info: Not enough space on this page on input line 250.
+(mdframed)              on input line 229.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 253.
+(mdframed)              on input line 234.
 \c@algpx@indentEndPage-8=\count403
 \c@algpx@indentEndPage-9=\count404
 \c@algpx@indentEndPage-10=\count405
 \c@algpx@indentEndCoordIndex-8=\count406
- [30]
+ [20]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 269.
-
-(figures/schemes/discover.tex) [31]
+(mdframed)              on input line 250.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 289.
+(mdframed)              on input line 266.
 \c@algpx@indentEndPage-11=\count407
 \c@algpx@indentEndPage-12=\count408
- [32]
+ [21]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 306.
- (figures/schemes/stratgrowth.tex)
-[33]
+(mdframed)              on input line 283.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 324.
- (figures/schemes/explorers.tex) [34] [35]
+(mdframed)              on input line 297.
+
+(figures/schemes/explorers.tex) [22]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 372.
+(mdframed)              on input line 323.
+
+
+Package mdframed Warning: You got a bad break
+(mdframed)                because the last box will be empty
+(mdframed)                you have to change it manually
+(mdframed)                by changing the text, the space
+(mdframed)                or something else on input line 325.
+
+[23]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 375.
+(mdframed)              on input line 326.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 380.
+(mdframed)              on input line 331.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 383.
- [36])
-(sections/p6_experiments.tex [37] [38]
-<figures/search_compare.png, id=1078, 1084.05pt x 476.982pt>
+(mdframed)              on input line 334.
+) (sections/p6_experiments.tex [24] [25]
+<figures/search_compare.png, id=937, 1084.05pt x 476.982pt>
 File: figures/search_compare.png Graphic file (type png)
 <use figures/search_compare.png>
 Package pdftex.def Info: figures/search_compare.png  used on input line 17.
-(pdftex.def)             Requested size: 455.24411pt x 200.30923pt.
-<figures/ref_rate.png, id=1084, 785.93625pt x 321.14981pt>
+(pdftex.def)             Requested size: 483.69687pt x 212.82765pt.
+<figures/ref_rate.png, id=943, 785.93625pt x 321.14981pt>
 File: figures/ref_rate.png Graphic file (type png)
 <use figures/ref_rate.png>
 Package pdftex.def Info: figures/ref_rate.png  used on input line 29.
-(pdftex.def)             Requested size: 455.24411pt x 186.02689pt.
- [39 <./figures/search_compare.png>]
-<figures/ref_error.png, id=1093, 1112.05463pt x 313.01944pt>
+(pdftex.def)             Requested size: 483.69687pt x 197.65541pt.
+ [26 <./figures/search_compare.png>]
+<figures/ref_error.png, id=952, 1112.05463pt x 313.01944pt>
 File: figures/ref_error.png Graphic file (type png)
 <use figures/ref_error.png>
 Package pdftex.def Info: figures/ref_error.png  used on input line 41.
-(pdftex.def)             Requested size: 455.24411pt x 128.14297pt.
-
-[40 <./figures/ref_rate.png>] [41 <./figures/ref_error.png>]
-<figures/ref_discover.png, id=1114, 1075.46794pt x 299.01712pt>
+(pdftex.def)             Requested size: 483.69687pt x 136.14803pt.
+ [27 <./figures/ref_rate.png> <./figures/ref_error.png>]
+<figures/ref_discover.png, id=969, 1075.46794pt x 299.01712pt>
 File: figures/ref_discover.png Graphic file (type png)
 <use figures/ref_discover.png>
 Package pdftex.def Info: figures/ref_discover.png  used on input line 64.
-(pdftex.def)             Requested size: 455.24411pt x 126.57642pt.
-<figures/ref_strategy.png, id=1119, 743.47763pt x 521.24738pt>
+(pdftex.def)             Requested size: 483.69687pt x 134.48344pt.
+ [28]
+<figures/ref_strategy.png, id=978, 743.47763pt x 521.24738pt>
 File: figures/ref_strategy.png Graphic file (type png)
 <use figures/ref_strategy.png>
 Package pdftex.def Info: figures/ref_strategy.png  used on input line 75.
-(pdftex.def)             Requested size: 455.24411pt x 319.16937pt.
- [42]
-<figures/exp_vi6_forge.png, id=1127, 801.29362pt x 329.28018pt>
+(pdftex.def)             Requested size: 483.69687pt x 339.11696pt.
+<figures/exp_vi6_forge.png, id=982, 817.10269pt x 294.95193pt>
 File: figures/exp_vi6_forge.png Graphic file (type png)
 <use figures/exp_vi6_forge.png>
 Package pdftex.def Info: figures/exp_vi6_forge.png  used on input line 87.
-(pdftex.def)             Requested size: 455.24411pt x 187.07364pt.
- [43 <./figures/ref_discover.png>] [44 <./figures/ref_strategy.png>]
+(pdftex.def)             Requested size: 483.69687pt x 174.6007pt.
+ [29 <./figures/ref_discover.png>]
+<figures/exp_hidden_exploit.png, id=994, 747.9945pt x 263.33382pt>
+File: figures/exp_hidden_exploit.png Graphic file (type png)
+<use figures/exp_hidden_exploit.png>
+Package pdftex.def Info: figures/exp_hidden_exploit.png  used on input line 99.
+
+(pdftex.def)             Requested size: 459.51054pt x 161.77454pt.
+ [30 <./figures/ref_strategy.png>]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 98.
-Package mdframed Info: Box was splittet wrong
- starting loop to iterate the splitting point
-(mdframed)              on input line 104.
- [45 <./figures/exp_vi6_forge.png>] [46]
-<figures/h4_discover.png, id=1164, 750.70462pt x 391.16138pt>
+(mdframed)              on input line 110.
+ [31 <./figures/exp_vi6_forge.png> <./figures/exp_hidden_exploit.png>] [32]
+<figures/h4_discover.png, id=1027, 750.70462pt x 391.16138pt>
 File: figures/h4_discover.png Graphic file (type png)
 <use figures/h4_discover.png>
-Package pdftex.def Info: figures/h4_discover.png  used on input line 132.
-(pdftex.def)             Requested size: 455.24411pt x 237.21143pt.
- [47] [48 <./figures/h4_discover.png>]
-<figures/calibration_progress.png, id=1185, 867.24pt x 310.761pt>
+Package pdftex.def Info: figures/h4_discover.png  used on input line 144.
+(pdftex.def)             Requested size: 483.69687pt x 252.0375pt.
+<figures/calibration_progress.png, id=1035, 867.24pt x 310.761pt>
 File: figures/calibration_progress.png Graphic file (type png)
 <use figures/calibration_progress.png>
 Package pdftex.def Info: figures/calibration_progress.png  used on input line 1
-42.
-(pdftex.def)             Requested size: 418.82375pt x 150.07875pt.
-) (sections/p7_beyond.tex
-[49 <./figures/calibration_progress.png>] [50] [51] [52])
-(sections/s11_appendix.tex [53] [54] (sections/refgame.tex))
-(sections/12_bibliography.tex [55] [56] [57]) [58] (paper_outline.aux)
+56.
+(pdftex.def)             Requested size: 445.00023pt x 159.45808pt.
+ [33] [34 <./figures/h4_discover.png> <./figures/calibration_progress.png>]) (s
+ections/p7_beyond.tex [35])
+(sections/s11_appendix.tex [36] [37] (sections/refgame.tex
+Overfull \hbox (42.37837pt too wide) in paragraph at lines 1--2
+\T1/cmr/m/n/10 The game and its sim-u-la-tor are in \T1/cmtt/m/n/10 hoi/control
+_game.py\T1/cmr/m/n/10 ; the ac-cep-tance tests of Ta-ble [][]5[][] are in \T1/
+cmtt/m/n/10 tools/control_check.py\T1/cmr/m/n/10 .
+ []
+
+[38])) (sections/12_bibliography.tex [39]
+Underfull \hbox (badness 2478) in paragraph at lines 94--95
+[]\T1/cmr/m/n/10 Mouret, J.-B., & Clune, J. (2015). Il-lu-mi-nat-ing search spa
+ces by map-ping elites. \T1/cmr/m/it/10 arXiv preprint
+ []
+
+[40]) [41] (paper_outline.aux)
  ***********
 LaTeX2e <2026-06-01>
 L3 programming layer <2026-08-10>
  ***********
-
-
-LaTeX Warning: There were multiply-defined labels.
-
 Package rerunfilecheck Info: File `paper_outline.out' has not changed.
 (rerunfilecheck)             Checksum: F87C588E91ABD9D6A373FFF16D8D5077;7066.
  ) 
 Here is how much of TeX's memory you used:
- 39170 strings out of 467441
- 898301 string characters out of 5407591
- 1494459 words of memory out of 5000000
- 67520 multiletter control sequences out of 15000+600000
- 659996 words of font info for 111 fonts, out of 8000000 for 9000
+ 38262 strings out of 467441
+ 879800 string characters out of 5407591
+ 1465377 words of memory out of 5000000
+ 66658 multiletter control sequences out of 15000+600000
+ 658803 words of font info for 105 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 92i,15n,94p,3911b,1134s stack positions out of 10000i,1000n,20000p,200000b,200000s
- <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbi
-1440.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi60
-0\ecxc1440.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec
-/dpi600\ectt0900.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknap
-pen/ec/dpi600\ecrm0600.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour
-/jknappen/ec/dpi600\ectt1095.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/
-ljfour/jknappen/ec/dpi600\ecbx0900.pk> <C:\Users\porti\AppData\Local\MiKTeX\fon
-ts/pk/ljfour/jknappen/ec/dpi600\tcrm1095.pk> <C:\Users\porti\AppData\Local\MiKT
-eX\fonts/pk/ljfour/jknappen/ec/dpi600\ecti0800.pk> <C:\Users\porti\AppData\Loca
-l\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx0800.pk> <C:\Users\porti\AppDat
-a\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm0800.pk> <C:\Users\porti\
-AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm0900.pk> <C:\Users\
-porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecti0900.pk> <C:\
+ 92i,15n,94p,2475b,1134s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\eccc
+0800.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi60
+0\ecbi1440.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec
+/dpi600\ecxc1440.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknap
+pen/ec/dpi600\ectt0800.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour
+/jknappen/ec/dpi600\ecrm0500.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/
+ljfour/jknappen/ec/dpi600\ectt1000.pk> <C:\Users\porti\AppData\Local\MiKTeX\fon
+ts/pk/ljfour/jknappen/ec/dpi600\ecbx0800.pk> <C:\Users\porti\AppData\Local\MiKT
+eX\fonts/pk/ljfour/jknappen/ec/dpi600\ecti0700.pk> <C:\Users\porti\AppData\Loca
+l\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx0700.pk> <C:\Users\porti\AppDat
+a\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\tcrm1000.pk> <C:\Users\porti\
+AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm0700.pk> <C:\Users\
+porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecti0800.pk> <C:\
 Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecxc1200.pk
 > <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx1
-095.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600
+000.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600
 \ecbx2074.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/
-dpi600\eccc1095.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknapp
-en/ec/dpi600\ecti1095.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/
-jknappen/ec/dpi600\ecbi1000.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/l
-jfour/jknappen/ec/dpi600\ecxc1000.pk> <C:\Users\porti\AppData\Local\MiKTeX\font
-s/pk/ljfour/jknappen/ec/dpi600\ecrm1095.pk> <C:\Users\porti\AppData\Local\MiKTe
-X\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx1200.pk> <C:\Users\porti\AppData\Local
-\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx1440.pk> <C:\Users\porti\AppData
-\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\eccc1000.pk> <C:\Users\porti\A
-ppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecti1000.pk> <C:\Users\p
-orti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm1000.pk> <C:\U
-sers\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx1000.pk>
- <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm12
+dpi600\ecrm0800.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknapp
+en/ec/dpi600\eccc1000.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/
+jknappen/ec/dpi600\ecti1000.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/l
+jfour/jknappen/ec/dpi600\ecbi0900.pk> <C:\Users\porti\AppData\Local\MiKTeX\font
+s/pk/ljfour/jknappen/ec/dpi600\ecxc0900.pk> <C:\Users\porti\AppData\Local\MiKTe
+X\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm1000.pk> <C:\Users\porti\AppData\Local
+\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx1200.pk> <C:\Users\porti\AppData
+\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx1440.pk> <C:\Users\porti\A
+ppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\eccc0900.pk> <C:\Users\p
+orti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecti0900.pk> <C:\U
+sers\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm0900.pk>
+ <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx09
 00.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\
-ecrm1728.pk><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/am
-sfonts/cm/cmbx10.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/
-public/amsfonts/cm/cmex10.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fon
-ts/type1/public/amsfonts/cmextra/cmex8.pfb><C:/Users/porti/AppData/Local/Progra
-ms/MiKTeX/fonts/type1/public/amsfonts/cmextra/cmex9.pfb><C:/Users/porti/AppData
-/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi10.pfb><C:/Users/port
-i/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi5.pfb><C:/Us
-ers/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi6.pf
-b><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/
-cmmi7.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsf
-onts/cm/cmmi8.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/pub
-lic/amsfonts/cm/cmmi9.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/t
-ype1/public/amsfonts/cm/cmr10.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX
-/fonts/type1/public/amsfonts/cm/cmr5.pfb><C:/Users/porti/AppData/Local/Programs
-/MiKTeX/fonts/type1/public/amsfonts/cm/cmr6.pfb><C:/Users/porti/AppData/Local/P
-rograms/MiKTeX/fonts/type1/public/amsfonts/cm/cmr7.pfb><C:/Users/porti/AppData/
-Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/Users/porti/A
-ppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr9.pfb><C:/Users/
-porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><
-C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cms
-y5.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfont
-s/cm/cmsy6.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public
-/amsfonts/cm/cmsy7.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type
-1/public/amsfonts/cm/cmsy8.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fo
-nts/type1/public/amsfonts/cm/cmsy9.pfb><C:/Users/porti/AppData/Local/Programs/M
-iKTeX/fonts/type1/public/amsfonts/symbols/msam10.pfb><C:/Users/porti/AppData/Lo
-cal/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
-Output written on paper_outline.pdf (58 pages, 2586812 bytes).
+ecrm1200.pk> <C:\Users\porti\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/d
+pi600\ecrm1728.pk><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/pub
+lic/amsfonts/cm/cmbx10.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/
+type1/public/amsfonts/cm/cmex10.pfb><C:/Users/porti/AppData/Local/Programs/MiKT
+eX/fonts/type1/public/amsfonts/cmextra/cmex8.pfb><C:/Users/porti/AppData/Local/
+Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi10.pfb><C:/Users/porti/AppDa
+ta/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi5.pfb><C:/Users/por
+ti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi6.pfb><C:/U
+sers/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi7.p
+fb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm
+/cmmi8.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/ams
+fonts/cm/cmmi9.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/pu
+blic/amsfonts/cm/cmr10.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/
+type1/public/amsfonts/cm/cmr5.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX
+/fonts/type1/public/amsfonts/cm/cmr6.pfb><C:/Users/porti/AppData/Local/Programs
+/MiKTeX/fonts/type1/public/amsfonts/cm/cmr7.pfb><C:/Users/porti/AppData/Local/P
+rograms/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/Users/porti/AppData/
+Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr9.pfb><C:/Users/porti/A
+ppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><C:/User
+s/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy5.pfb>
+<C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cm
+sy6.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfon
+ts/cm/cmsy7.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/publi
+c/amsfonts/cm/cmsy8.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/typ
+e1/public/amsfonts/cm/cmsy9.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/f
+onts/type1/public/amsfonts/symbols/msam10.pfb><C:/Users/porti/AppData/Local/Pro
+grams/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
+Output written on paper_outline.pdf (41 pages, 2485689 bytes).
 PDF statistics:
- 2403 PDF objects out of 2487 (max. 8388607)
- 272 named destinations out of 1000 (max. 500000)
+ 2242 PDF objects out of 2487 (max. 8388607)
+ 246 named destinations out of 1000 (max. 500000)
  324 words of extra memory for PDF output out of 10000 (max. 10000000)
 

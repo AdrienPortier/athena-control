@@ -26,6 +26,33 @@ from hoi.llm_operator import DEFAULT_MODEL, LLMOperator, OllamaClient, ReplayCli
 from hoi.qd_archive import EpisodeRecord, QDArchive, TwoHeadSurrogate
 
 
+def _build_diagnostic_report(res: dict, end_date: str) -> str:
+    """Build a compact, actionable diagnostic report from an Athena simulation result."""
+    score = float(res.get("score", res.get("z", 0.0)))
+    survived = bool(res.get("survived", score > 0.0))
+    parts = [f"end={end_date}", f"score={score:.3f}", f"survived={survived}"]
+    if not survived and res.get("capitulation_date"):
+        parts.append(f"ger_cap={res['capitulation_date']}")
+    if res.get("peace_date"):
+        parts.append(f"peace={res['peace_date']}")
+    caps = res.get("capitulations") or ()
+    if caps:
+        parts.append("defeated=" + ",".join(str(x) for x in caps[:6]))
+    if res.get("factories_ger") is not None:
+        parts.append(f"fac_ger={int(res['factories_ger'])}")
+    if res.get("factories_enemy") is not None:
+        parts.append(f"fac_enemy={int(res['factories_enemy'])}")
+    if res.get("casualties") is not None:
+        parts.append(f"casualties={int(res['casualties'])}")
+    if res.get("equipment_deficit") is not None:
+        parts.append(f"eq_deficit={float(res['equipment_deficit']):.2f}")
+    if res.get("fuel_ratio") is not None:
+        parts.append(f"fuel={float(res['fuel_ratio']):.2f}")
+    if res.get("failure_reason"):
+        parts.append(f"cause={res['failure_reason']}")
+    return "; ".join(parts)
+
+
 def _evaluate_program_athena(program_dict: dict, seed: int, end_date: str) -> dict:
     """Worker function: evaluate one PolicyProgram in Athena up to `end_date`."""
     from hoi import optimise
@@ -39,7 +66,7 @@ def _evaluate_program_athena(program_dict: dict, seed: int, end_date: str) -> di
         "capitulations": res.get("capitulations", []),
         "survived": survived,
     }
-    diag = f"end={end_date}, score={score:.3f}, survived={survived}"
+    diag = _build_diagnostic_report(res, end_date)
     return {"score": score, "survived": survived, "facts": facts, "diagnostics": diag}
 
 
@@ -120,7 +147,12 @@ def run_evolution(args: argparse.Namespace) -> str:
         client = OllamaClient(model=args.model, base_url=args.ollama_url)
         logger = TraceLogger(trace_path)
 
-    operator = LLMOperator(client=client, trace_logger=logger, temperature=args.temperature)
+    operator = LLMOperator(
+        client=client,
+        trace_logger=logger,
+        temperature=args.temperature,
+        include_reports=not args.no_reports,
+    )
     eval_fn = _evaluate_program_dry_run if args.dry_run else _evaluate_program_athena
 
     t_start = time.time()
@@ -221,6 +253,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--temperature", type=float, default=0.25)
     p.add_argument("--resume", action="store_true")
     p.add_argument("--replay", default="", help="Path to llm_trace.jsonl for deterministic replay")
+    p.add_argument("--no-reports", action="store_true", help="Ablation: omit diagnostic reports from LLM prompts")
     p.add_argument("--dry-run", action="store_true", help="Fast synthetic test without running Athena or Ollama")
     args = p.parse_args(argv)
     run_evolution(args)

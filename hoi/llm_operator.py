@@ -137,6 +137,7 @@ def build_mutation_prompt(
     n_candidates: int = 4,
     country: str = "GER",
     extra_hint: str = "",
+    include_reports: bool = True,
 ) -> str:
     """Build a compact, structured prompt for proposing exploit-oriented policy mutations."""
     lines = [
@@ -144,7 +145,7 @@ def build_mutation_prompt(
         f"Propose {n_candidates} diverse, high-leverage candidate policies as a JSON array of PolicyProgram objects.",
         "Focus on: (1) multi-phase synergy via reactive `rules` coupling early preparation to late-game switches,",
         "(2) narrow exploit combinations (early justifications, paradrops, focus ordering, production shifts),",
-        "(3) fixing failure modes observed in the parent diagnostics below.",
+        "(3) fixing failure modes observed in the parent diagnostics below." if include_reports else "(3) improving the parent scores below.",
         "Output ONLY valid JSON (a JSON list), with no extra prose.",
         "",
         grammar.schema_prompt(country),
@@ -152,8 +153,9 @@ def build_mutation_prompt(
         "Parent elites from the QD archive:",
     ]
     for idx, p in enumerate(parents):
+        diag_part = f", diag={p.diagnostics!r}" if (include_reports and p.diagnostics) else ""
         lines.append(
-            f"Parent {idx + 1}: score={p.score:.3f}, survived={p.survived}, diag={p.diagnostics!r}\n"
+            f"Parent {idx + 1}: score={p.score:.3f}, survived={p.survived}{diag_part}\n"
             f"  program={json.dumps(p.program, ensure_ascii=False)}"
         )
     if extra_hint:
@@ -168,6 +170,7 @@ class LLMOperator:
     country: str = "GER"
     temperature: float = 0.25
     max_repairs: int = 2
+    include_reports: bool = True
 
     def propose(
         self,
@@ -179,7 +182,13 @@ class LLMOperator:
         extra_hint: str = "",
     ) -> list[grammar.PolicyProgram]:
         """Generate up to `n_candidates` validated PolicyPrograms with bounded syntax repair."""
-        prompt = build_mutation_prompt(parents, n_candidates=n_candidates, country=self.country, extra_hint=extra_hint)
+        prompt = build_mutation_prompt(
+            parents,
+            n_candidates=n_candidates,
+            country=self.country,
+            extra_hint=extra_hint,
+            include_reports=self.include_reports,
+        )
         digest = self.client.model_digest()
         valid_programs: list[grammar.PolicyProgram] = []
         last_errors: list[str] = []

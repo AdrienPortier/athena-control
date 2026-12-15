@@ -1,4 +1,4 @@
-\documentclass[11pt,a4paper]{article}
+\documentclass[10pt,a4paper]{article}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb,amsthm}
@@ -31,7 +31,10 @@
 }
 \usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=green!35!black,urlcolor=blue!45!black]{hyperref}
 \emergencystretch=1.5em
-\usepackage[margin=2.5cm]{geometry}
+\usepackage[margin=2.0cm]{geometry}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
 
 \theoremstyle{plain}
 \makeatletter
@@ -95,7 +98,7 @@ The general method is a calibrated double loop combined with iterative white-box
 
 We prove three guarantees. Playing Athena's choice in the black box loses at most twice the largest \emph{inversion} of their rankings ($2\delta_{\mathrm{rank}}$), a bound invariant to any increasing distortion of Athena's scores, with finite-sample certificates computed from audits alone. The calibrated loop converges down to twice the irreducible model error ($2\nu$) at a bounded rate in the number of games. Both engine and strategy growth terminate with controlled false-positive probability. Because every LLM proposal is replayed on fresh seeds and audited in the black box, the LLM acts strictly as a candidate generator and leaves all guarantees unchanged.
 
-Seven experiments on a test game, \Forge{} ($19$ continuous and $3$ discrete choices, known optimum, four rules omitted from its white box), test these claims: rollout trees win at small budgets and Bayesian optimization at large ones; calibration with automatic extension cuts the gap to the optimum from \numGapStart\ to \numGapEndAuto; the rank bound is $2.5\times$ tighter than the value bound; grammar discovery recovers missing rules without a candidate list; and on two planted exploits, an archive with coupled edits finds both (\numExpDiscQd\% and \numExpMultiQd\%) where rollout trees find neither (\numExpDiscTree\% and \numExpMultiTree\%). We conclude with the current status of the \emph{Hearts of Iron IV} replica.
+Eight experiments on a test game, \Forge{} ($19$ continuous and $3$ discrete choices, known optimum, four rules omitted from its white box), test these claims: rollout trees win at small budgets and Bayesian optimization at large ones; calibration with automatic extension cuts the gap to the optimum from \numGapStart\ to \numGapEndAuto; the rank bound is $2.5\times$ tighter than the value bound; grammar discovery recovers missing rules without a candidate list; on two planted exploits, an archive with coupled edits finds both (\numExpDiscQd\% and \numExpMultiQd\%, versus \numExpDiscArch\% and \numExpMultiArch\% for the archive alone and \numExpDiscTree\% for rollout trees); and when an exploit is absent from Athena, random explorers find it in \numHidExpRate\% of runs (median gap \numHidExpGap\ versus \numHidGreedyGap\ without explorers). We conclude with the current status of the \emph{Hearts of Iron IV} replica.
 \end{abstract}
 
 
@@ -103,7 +106,7 @@ Seven experiments on a test game, \Forge{} ($19$ continuous and $3$ discrete cho
 \newcommand{\pflabel}[1]{\phantomsection\label{pf:#1}}
 \newcommand{\stmtlinks}[1]{\par\nopagebreak\noindent{\footnotesize\color{black!60}$\triangleright$~\csname stmtline@#1\endcsname}\par\smallskip}
 {\small\setcounter{tocdepth}{1}\tableofcontents}
-\clearpage
+\medskip
 \input{sections/s1_intro}
 \input{sections/p1_problem}
 \input{sections/p2_tools}

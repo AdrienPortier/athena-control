@@ -25,7 +25,7 @@ Demandes du 11/12/2026 : structure en parties de la version du 9/12, avec table 
 | III | `sections/p3_adjusted.tex` | deux familles de paramètres : constantes du moteur, choix de la stratégie ; ce qui grandit (la dimension, jamais le domaine) |
 | IV | `sections/p4_search.tex` | principe ; entonnoir ; arbre évalué par déroulés ; trois méthodes ML ; archive comportementale QD + mutations LLM guidées par les rapports sur $\mathcal H$ ; choix de la méthode |
 | V | `sections/p5_loop.tex` | double boucle (+ calcul de ψ) ; convergence (B) ; arrêt ; croissance des deux espaces et évolution moteur à deux niveaux (C, Niv. 1 / Niv. 2) ; adversaires ; implémentation |
-| VI | `sections/p6_experiments.tex` | 7 expériences sur Forge (dont exploits plantés, Exp. VI.6) ; **une seule section pour tout ce qui est propre à HOI4** (moteur, objectif de l'Allemagne, niveaux de validation, stratégies & grammaire $\mathcal H$, constantes et coût, ce qui a tourné, ce qui reste) |
+| VI | `sections/p6_experiments.tex` | 8 expériences sur Forge (dont Exp. 7 exploits plantés à 20 graines + ablation et Exp. 8 exploit caché hors Athena) ; **une seule section pour tout ce qui est propre à HOI4** |
 | VII | `sections/p7_beyond.tex` | ce qui est établi et pourquoi pas AlphaZero/AlphaStar directement ; autres jeux ; directions |
 | A–B | `sections/s11_appendix.tex`, `sections/refgame.tex` | A : toutes les preuves, dans l'ordre des énoncés ; B : banc de référence. Sous chaque résultat du corps, une ligne « Proof: Appendix A, p. N » générée par `tools/paper_links.py` |
 

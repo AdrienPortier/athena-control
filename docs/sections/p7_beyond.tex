@@ -1,29 +1,20 @@
 \part{Beyond this game}\label{part:beyond}
 \section{What is established and why not direct self-play}\label{sec:discussion}
 Table~\ref{tab:established} lists what is proved, what is observed, and where.
-\begin{table}[htbp]\centering\small
-\begin{tabular}{@{}L{5.0cm}L{5.6cm}L{3.4cm}@{}}
+\begin{table}[htbp]\centering\footnotesize
+\begin{tabular}{@{}L{6.0cm}L{5.8cm}L{3.5cm}@{}}
 \toprule
-Statement & Status & Where\tabularnewline
+Result & Status & Where\tabularnewline
 \midrule
-Loss at most $2\delta_{\mathrm{rank}}$; closed form; certificates from audits and from duels & proved & Sec.~\ref{sec:transfer}\tabularnewline
-Convergence down to $2\nu$; accuracy after each fit; bound at every iteration; rate & proved under H1--H4; H1--H4 not checked on the real game & Sec.~\ref{sec:conv}\tabularnewline
-Stopping rule and what it certifies; growth of both spaces & proved & Sec.~\ref{sec:stop}, \ref{sec:extension}\tabularnewline
-Audits reach every region of strategies, exploits of the game included & proved for random explorers; not tested when the rule is missing from Athena & Sec.~\ref{sec:original}\tabularnewline
-Transfer over opponent behaviours; guarantee against an unmodelled player & proved; not tested, no experiment varies the opponent's behaviour & Sec.~\ref{sec:adv}\tabularnewline
-At equal cost, the tree finds the best strategy of Athena at the budgets of the real game, Bayesian optimization at budgets a hundred times larger; none reaches the optimum of Athena within $0.05$ & observed on \Forge{}, $20$ runs & Exp.~\ref{exp:search}\tabularnewline
-Fast convergence once the model has the right mechanisms; floor set by the model, not the budget & observed on \Forge{} & Exp.~\ref{exp:conv}\tabularnewline
-Bounds valid but loose by a factor of several; rank bound the tighter & observed & Exp.~\ref{exp:error}\tabularnewline
-Certificate valid; its size set by the noise of the audits & observed & Exp.~\ref{exp:cert}\tabularnewline
-Missing mechanisms detected; the engine grows by discovery from $6$ to about $9$--$10$ constants and stops; error and $G^\star$ reduced, with distractors & observed, $20$ runs; the weakest mechanism never found & Exp.~\ref{exp:extension}\tabularnewline
-Strategy space grows in the right order; decoy group rejected & observed, with a minimal gain $\varepsilon$ & Exp.~\ref{exp:strategy}\tabularnewline
-Planted exploits in \Forge{}: rollout trees miss both; archive with coupled edits finds both & observed, $10$ seeds per case, budget $256$ & Exp.~\ref{exp:exploit}\tabularnewline
-The method recovers hidden constants of the real engine & observed on a hidden copy, $\nu=0$ & Sec.~\ref{sec:hoi}\tabularnewline
-On the real engine, the score taken at the fitted constants names a missing constant and nothing in the control; the loop does not grow when its effect is absorbed by the active constants & observed, one planted case, two sizes of the secret & Sec.~\ref{sec:hoi}\tabularnewline
-Athena resembles the real game & not established: level~$0$ not passed, noise of the game measured on two campaigns & Sec.~\ref{sec:hoi}\tabularnewline
+Rank transfer $2\delta_{\mathrm{rank}}$, audit/duel certificates, convergence to $2\nu$, rate, stopping, safe growth, opponent transfer & proved under stated assumptions (H1--H4 not checked on real game) & Sec.~\ref{sec:transfer}, \ref{sec:conv}--\ref{sec:adv}\tabularnewline
+Search budget regimes, fast convergence with extension, tight rank bound, loose finite-sample certificates at $40$ games/audit & observed on \Forge{} ($20$ runs) & Exp.~\ref{exp:search}--\ref{exp:cert}\tabularnewline
+Grammar-based engine discovery and paired-test strategy growth (decoy rejected) & observed on \Forge{} ($20$ runs) & Exp.~\ref{exp:extension}--\ref{exp:strategy}\tabularnewline
+Planted exploits (in Athena and hidden outside Athena): archive + coupled edits and random explorers & observed on \Forge{} ($20$ runs) & Exp.~\ref{exp:exploit}--\ref{exp:hidden}\tabularnewline
+Hidden-constant recovery ($<2\%$) and score-based dimension ranking & observed on real Athena engine (mid-1937 horizon) & Sec.~\ref{sec:hoi}\tabularnewline
+Athena matches real \emph{Hearts of Iron IV} full campaigns & not established: Level~0 ($6/42$ counters off) and $\sigma_{\mathrm H}$ on full games remain open & Sec.~\ref{sec:hoi}\tabularnewline
 \bottomrule
 \end{tabular}
-\caption{What the paper establishes. ``Proved'' statements hold under the stated assumptions; ``observed'' ones were measured on \Forge{} or on the engine of \emph{Hearts of Iron IV}.}\label{tab:established}
+\caption{Summary of what is proved, observed, or still open.}\label{tab:established}
 \end{table}
 
 The guarantees hold under assumptions that can only be checked on a game whose truth is known. On the real game only the residuals of the audits are measured, and the claims must stay within them. The worst-case rate of Proposition~\ref{prop:rate} is very slow when strategies have many dimensions: in practice the guarantee is local to the region the audits cover, which is the region of good strategies, or to small deviations from a reference strategy. The grammar of extensions only proposes what it can generate: a rule outside it is detected (the alarm stays up) but not named, and is handled by editing Athena's code (Section~\ref{sec:code_evolution}). And an opponent who changes its behaviour in response to ours is only partly captured by a simulator calibrated on the opponents of the audits (Section~\ref{sec:adv}).
@@ -38,21 +29,7 @@ Self-play systems such as AlphaZero \citep{silver2018}, MuZero and AlphaStar \ci
 \end{enumerate}
 
 \section{What transfers to other games}\label{sec:othergames}
-The method applies to any black box that has a readable counterpart, that is, to a game with five properties: (i) its rules can be read, from data files, a database or scripts, so that a white box can be written from them; (ii) the black box, the game itself, is the authoritative evaluator and can only be played, slowly and with noise; (iii) the objective is a score defined by the player; (iv) a strategy can be written as a list of choices generated from the menus the game offers; (v) randomness is controlled by seeds in the simulator, not necessarily in the game. Hypotheses H1--H4 are statements about these properties. The table lists candidates, from the public descriptions of these games; none was tested.
-\begin{center}\small
-\begin{tabular}{@{}L{3.6cm}L{4.0cm}L{3.4cm}L{3.4cm}@{}}
-\toprule
-Game & Readable rules & Authoritative evaluator & Main difference\tabularnewline
-\midrule
-Other grand-strategy games of the same publisher & plain-text script files, as here & the game, played slowly & other mechanics, same pipeline\tabularnewline
-\emph{Civilization} series & data tables and scripts & the game & turn-based: simpler time\tabularnewline
-\emph{StarCraft II} & unit data; engine closed & the game, through its official interface \citep{vinyals2019} & real time; a strategy is a learned controller\tabularnewline
-Board and tabletop wargames \citep{perla1990,sabin2012} & written rules, easy to simulate & human play & audits are slow and noisy\tabularnewline
-Professional campaign models & a detailed model and an aggregated one & the detailed model & the two models play game and simulator\tabularnewline
-\bottomrule
-\end{tabular}
-\end{center}
-The last line is the closest to our setting: keeping a detailed model and a fast aggregated one consistent is the subject of multiresolution modelling \citep{davis1998}, and the rank discrepancy measures that consistency for choosing a strategy. What is independent of the game: the double loop, the statistics, the transfer by rank, the growth rule, the treatment of opponents, and \Forge{} as a test protocol. What is specific: the rules, the score, the list of choices and the validation levels. Most of the porting effort goes into writing the simulator.
+The method applies to any black box with a readable counterpart: readable rules from scripts or tables, a slow noisy authoritative game, a player-defined score, choices generated from game menus, and seed-controlled randomness in the simulator. Natural candidates (not tested here) include other Paradox grand-strategy games, turn-based series such as \emph{Civilization}, real-time strategy games with official interfaces such as \emph{StarCraft II} \citep{vinyals2019}, tabletop wargames \citep{perla1990,sabin2012}, and pairs of detailed versus aggregated campaign models. The last case is closest to our setting: keeping a detailed model and a fast aggregated one consistent is the subject of multiresolution modelling \citep{davis1998}, and the rank discrepancy measures that consistency for choosing a strategy. What is independent of the game: the double loop, the statistics, the transfer by rank, the growth rule, the treatment of opponents, and \Forge{} as a test protocol. What is specific: the rules, the score, the list of choices and the validation levels. Most of the porting effort goes into writing the simulator.
 
 Real conflicts are not a case of the method. There, the authoritative evaluator is reality: a single realization and no seed, so the audits of H4 (the same strategy played many times) do not exist; the adversary adapts, so the constants drift and calibration is never finished. Part of the system can be written down (the physics of weapons, the arithmetic of logistics), part cannot (the decisions of the adversary, the cohesion of forces). For this reason the paper is confined to games.
 
@@ -65,7 +42,7 @@ Human limits can be made a constraint. A human cannot change fifty choices, and 
 
 Adaptive opponents call for a league. A league of opponents, as in AlphaStar \citep{vinyals2019} and the double-oracle family \citep{lanctot2017}, computes a best response in the simulator, adds it to the population and iterates. Expected, not derived: if each best response is computed in Athena with rank discrepancy at most $\varepsilon$, the exploitability of the final mixture in the game exceeds that computed in Athena by a quantity of order $2\varepsilon$ plus the coverage error $\varepsilon_{\mathcal B}$.
 
-Experiment~\ref{exp:exploit} tests two planted exploits on \Forge{} when Athena already models their rule; the archive with coupled edits finds both where rollout trees fail. The harder case, where the rule is missing from Athena and must first be hit by audits (Proposition~\ref{prop:reach}) and then added through the grammar or by editing the code, remains to be tested end-to-end.
+Experiments~\ref{exp:exploit} and~\ref{exp:hidden} test planted exploits on \Forge{} both when Athena models the rule and when it does not. Extending this end-to-end test to \emph{Hearts of Iron IV} (combining the local LLM archive search with real-game audits) remains the main empirical step ahead.
 
 Finally, two quantities would say how a strategy wins, and not only how often. The \emph{value of information} is the best value with full access to the state minus the best value for a strategy that sees only what the player sees; it measures how much of the advantage needs knowledge a human does not have. The \emph{reliance on the scripted computer players} is the value against them minus the value against opponents that adapt: how much of the advantage comes from predictability. Both are computable in Athena by changing only what the strategy observes and how the opponent behaves.
 

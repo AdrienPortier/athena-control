@@ -14,60 +14,43 @@ The paper answers four questions.
 \end{enumerate}
 
 Table~\ref{tab:guar} lists the guarantees of the paper with their assumptions, and Table~\ref{tab:findings} gives the main empirical results on our test game \Forge{} and on \emph{Hearts of Iron IV}.
-\begin{table}[htbp]\centering\small
-\begin{tabular}{@{}L{3.4cm}L{5.8cm}L{5.4cm}@{}}
+\begin{table}[htbp]\centering\footnotesize
+\begin{tabular}{@{}L{3.5cm}L{6.2cm}L{5.6cm}@{}}
 \toprule
-Result & What it guarantees & What it assumes\\
+Result & Guarantee & Assumption\\
 \midrule
-Prop.~\ref{prop:union}, \ref{prop:select} & all estimates, and the $\varepsilon$-good set, accurate to $t$ & independent games\\
-Thm.~\ref{thm:sim} & loss at most $2\delta$ (plus $2t$ if Athena is estimated) & discrepancy $\delta$ on the candidates\\
-Thm.~\ref{thm:rank}, Prop.~\ref{prop:certfinite}, \ref{prop:duelcert} & loss at most $2\delta_{\mathrm{rank}}$; certificates from audits, or from duels only & audits of the candidates; a noise model for duels\\
-Thm.~\ref{thm:conv} & loss at most $2\delta_k$, down to $2\nu$ in the limit & (H1)--(H4)\\
-Prop.~\ref{prop:fit} & accuracy after any fit; a certificate on the whole space; with a union bound, at every iteration at once & (H2)--(H4)\\
-Prop.~\ref{prop:rate}, \ref{prop:paramconv} & rate $B^{-1/(D+2)}$; constants converge at the rate of $t_k$ & dimension $D$; identifiability\\
-Thm.~\ref{thm:stop} & what is certified when the loop stops & S1--S4\\
-Prop.~\ref{prop:score}, \ref{prop:dimconv} & the score is the drop of fitted error a new dimension brings; the number of dimensions stops growing & linearization; a minimal gain $\mu$ per dimension\\
-Thm.~\ref{thm:growth} & growth terminates, and accepts a useless expansion with probability at most $\alpha$ & tests on fresh games\\
-Prop.~\ref{prop:reach} & no region of strategies is missed forever by the audits & one random explorer per iteration\\
-Prop.~\ref{prop:opp}, \ref{prop:human} & transfer over opponent behaviours; against an unmodelled player & coverage error $\varepsilon_{\mathcal B}$\\
+Prop.~\ref{prop:union}, \ref{prop:select} & $K$ estimates and $\varepsilon$-good set within $t$ & independent games\\
+Thm.~\ref{thm:sim} & loss $\le 2\delta$ ($+2t$ if Athena estimated) & error $\le\delta$ on candidates\\
+Thm.~\ref{thm:rank}, Prop.~\ref{prop:certfinite}, \ref{prop:duelcert} & loss $\le 2\delta_{\mathrm{rank}}$; audit and duel certificates & audited candidates; noise model for duels\\
+Thm.~\ref{thm:conv}, Prop.~\ref{prop:fit} & loss $\le 2\delta_k\to 2\nu$; whole-space bound at any fit & (H1)--(H4)\\
+Prop.~\ref{prop:rate}, \ref{prop:paramconv} & rate $B^{-1/(D+2)}$; constants at rate $t_k$ & dimension $D$; identifiability\\
+Thm.~\ref{thm:stop} & gap $\le g^\ast$ on audits (and $\mathrm{cert}_k$ globally) & stopping criteria S1--S4\\
+Prop.~\ref{prop:score}, \ref{prop:dimconv} & score $T_g$ = fit drop; dimension growth stops & linearization; min gain $\mu>0$\\
+Thm.~\ref{thm:growth}, Prop.~\ref{prop:reach} & finite safe growth; audits reach every region $E$ & held-out tests; random explorer\\
+Prop.~\ref{prop:opp}, \ref{prop:human} & transfer over opponent behaviours and humans & coverage error $\varepsilon_{\mathcal B}$\\
 \bottomrule
 \end{tabular}
-\caption{Theoretical guarantees of the paper, with what each assumes.}\label{tab:guar}
+\caption{Theoretical guarantees and assumptions.}\label{tab:guar}
 \end{table}
 
-\begin{table}[htbp]\centering\small
-\begin{tabular}{@{}L{3.3cm}L{7.2cm}L{4.1cm}@{}}
+\begin{table}[htbp]\centering\footnotesize
+\begin{tabular}{@{}L{3.1cm}L{8.4cm}L{3.8cm}@{}}
 \toprule
-Topic & Main result & Where shown\\
+Topic & Main result & Where\\
 \midrule
-Choice of search method & At HOI4 budgets, the rollout tree leads (gap \numSrchTreeSmallCal); at $100\times$ larger budgets, Bayesian optimization leads (\numSrchBoLarge); a learned value hurts (RMSE \numSrchVtreeRmseCal). & Exp.~\ref{exp:search}, Fig.~\ref{fig:searchcmp}\\
-Convergence and extension & Without adding the missing rule, calibration makes the strategy worse ($G^\star=\numGapEndNone$). Automatic extension finds the rule in \numNamedSeven/20 runs (\numFreedDecoy\ decoys) and cuts $G^\star$ from \numGapStart\ to \numGapEndAuto. & Exp.~\ref{exp:conv}, Fig.~\ref{fig:rate}\\
-Rank bound and certificates & Both bounds hold on every run; $2\delta_{\mathrm{rank}}$ is $2.5\times$ tighter than $2\delta$. Certificates hold \numCertValid\% of the time but stay loose (\numCertHEnd) at $40$ games per audit. & Exp.~\ref{exp:error}--\ref{exp:cert}, Fig.~\ref{fig:error}\\
-Discovery without a list & From $43$ grammar terms, discovery adds \numDiscDimsEnd\ constants in median and stops in \numDiscConverged\% of runs, cutting $G^\star$ from \numDiscGapN\ to \numDiscGapD. & Exp.~\ref{exp:extension}, Fig.~\ref{fig:discover}\\
-Strategy space growth & Paired tests accept useful groups of choices (\numAccPone/20, \numAccPthree/20) and reject a zero-gain decoy (\numAccDecoy/20). & Exp.~\ref{exp:strategy}, Fig.~\ref{fig:strategy}\\
-Planted exploits & On two planted exploits in \Forge{}, rollout trees find neither (\numExpDiscTree\%, \numExpMultiTree\%), while an archive with coupled edits finds both (\numExpDiscQd\%, \numExpMultiQd\%, median \numExpDiscQdHit--\numExpMultiQdHit\ evals). & Exp.~\ref{exp:exploit}, Fig.~\ref{fig:exploit}\\
-\emph{Hearts of Iron IV} status & Planted-constant recovery ($<2\%$) and score ranking pass on the real engine; Level~0 initial state ($6/42$ counters off) and full-campaign audits in the game remain open. & Sec.~\ref{sec:hoi}, Fig.~\ref{fig:h4}--\ref{fig:progress}\\
+Search budget & Tree leads at HOI4 budgets (gap \numSrchTreeSmallCal); BO leads at $100\times$ budget (\numSrchBoLarge); learned value hurts. & Exp.~\ref{exp:search}, Fig.~\ref{fig:searchcmp}\\
+Convergence & No extension worsens $G^\star$ (\numGapEndNone); auto extension frees true rule in \numNamedSeven/20 runs (\numFreedDecoy\ decoys), $G^\star$: \numGapStart$\to$\numGapEndAuto. & Exp.~\ref{exp:conv}, Fig.~\ref{fig:rate}\\
+Bounds \& certs & $2\delta_{\mathrm{rank}}$ is $2.5\times$ tighter than $2\delta$; certificates hold \numCertValid\% of the time but stay loose (\numCertHEnd) at $40$ games/audit. & Exp.~\ref{exp:error}--\ref{exp:cert}, Fig.~\ref{fig:error}\\
+Engine discovery & From $43$ terms, adds \numDiscDimsEnd\ constants and stops in \numDiscConverged\% of runs; $G^\star$: \numDiscGapN$\to$\numDiscGapD. & Exp.~\ref{exp:extension}, Fig.~\ref{fig:discover}\\
+Strategy growth & Paired tests accept useful groups (\numAccPone/20, \numAccPthree/20) and reject a zero-gain decoy (\numAccDecoy/20). & Exp.~\ref{exp:strategy}, Fig.~\ref{fig:strategy}\\
+Planted exploits & Trees find \numExpDiscTree\% / \numExpMultiTree\%; archive alone \numExpDiscArch\% / \numExpMultiArch\%; archive + coupled edits \numExpDiscQd\% / \numExpMultiQd\% (20 seeds). & Exp.~\ref{exp:exploit}, Fig.~\ref{fig:exploit}\\
+Hidden exploit & Absent from Athena: greedy finds \numHidGreedyRate\% ($G^\star=\numHidGreedyGap$); random explorers find \numHidExpRate\% (median iter \numHidExpIter, $G^\star=\numHidExpGap$). & Exp.~\ref{exp:hidden}, Fig.~\ref{fig:hidden}\\
+HOI4 status & Hidden-constant recovery ($<2\%$) and score ranking pass on Athena; Level~0 and full-campaign game audits remain open. & Sec.~\ref{sec:hoi}, Fig.~\ref{fig:h4}--\ref{fig:progress}\\
 \bottomrule
 \end{tabular}
 \caption{Main empirical results on \Forge{} and on the replicated \emph{Hearts of Iron IV} engine.}\label{tab:findings}
 \end{table}
 
-The method draws on several lines of work, summarized in Table~\ref{tab:related}. Calibrating a simulator on real runs before optimizing inside it appears in identification for control \citep{ljung1999}, simulation-to-reality adaptation in robotics \citep{chebotar2019,tobin2017,hanna2017}, and Bayesian calibration with an explicit discrepancy term \citep{kennedy2001}. Bounding the value lost under an approximate model starts from the simulation lemma \citep{kearns2002}, Lipschitz bounds \citep{asadi2018,luo2019}, and simulation optimization bias \citep{muratore2022}. The closest loop is space mapping \citep{bandler2004}, trust-region model management \citep{alexandrov1998}, and multifidelity optimization \citep{peherstorfer2018}. For finding diverse strategies and exploits, we use archives of elites \citep{mouret2015} and program search with language models \citep{romeraparedes2024}, together with standard statistical tools \citep{boucheron2013,smith2006,lehmann2005,morris1991,wendland2005,tsybakov2009,gonzalez1985,kleinberg2019}. In commercial strategy games, build-order search \citep{churchill2011} deals with a shorter horizon without a second authoritative game or a player-defined campaign score.
-\begin{table}[htbp]\centering\small
-\begin{tabular}{@{}L{3.4cm}L{4.3cm}L{6.6cm}@{}}
-\toprule
-Component & Existing work & This paper\tabularnewline
-\midrule
-Correct a cheap model on expensive runs, then optimize in it & space mapping \citep{bandler2004}; trust-region model management \citep{alexandrov1998} & the same loop for mixed discrete--continuous strategies, noisy audits, and a second loop that enlarges both spaces\tabularnewline
-Value lost by optimizing a wrong model & simulation lemma, loss $2\delta$ \citep{kearns2002} & a rank-invariant bound ($2\delta_{\mathrm{rank}}$), closed form and certificates from audits (Section~\ref{sec:transfer})\tabularnewline
-Coverage of the strategies by audits & Lipschitz covering \citep{wendland2005,kleinberg2019} & a guarantee at every iteration, splitting observed error and covering error (Section~\ref{sec:conv})\tabularnewline
-Exploit and policy search & MAP-Elites \citep{mouret2015}; LLM program search \citep{romeraparedes2024} & an archive of diverse strategies + a local language model that reads game summaries and proposes edits in $\mathcal H$, with unchanged certification (Section~\ref{sec:qdllm})\tabularnewline
-Growth of the model & libraries of terms \citep{brunton2016}; score test \citep{lehmann2005}; discriminating designs \citep{atkinson2007} & joint growth of constants and strategy choices on held-out games, plus editing the code when the grammar runs out (Section~\ref{sec:extension})\tabularnewline
-Opposing players & robust optimization \citep{bental2009} & coverage error of the set of modelled opponent behaviours (Section~\ref{sec:adv})\tabularnewline
-Test protocol & held-out evaluation & \Forge{}, a test game with known optimum, missing rules, and planted exploits (Section~\ref{sec:experiments})\tabularnewline
-\bottomrule
-\end{tabular}
-\caption{Each component of the method and the work it comes from.}\label{tab:related}
-\end{table}
+The method draws on several lines of work: simulator calibration and space mapping \citep{kennedy2001,ljung1999,chebotar2019,tobin2017,hanna2017,bandler2004,alexandrov1998,peherstorfer2018}; transfer bounds under approximate models \citep{kearns2002,asadi2018,luo2019,muratore2022,ho2007}; archives of elites and LLM program search \citep{mouret2015,romeraparedes2024}; sparse term libraries and discriminating designs \citep{brunton2016,atkinson2007}; robust optimization \citep{bental2009}; and standard concentration and testing tools \citep{boucheron2013,smith2006,lehmann2005,morris1991,wendland2005,tsybakov2009,gonzalez1985,kleinberg2019}. In commercial strategy games, build-order search \citep{churchill2011} deals with a shorter horizon without a second authoritative game or a player-defined campaign score.
 
-Part~I (Section~\ref{sec:setting}) defines the objective, the two boxes and \Forge{}. Part~II (Sections~\ref{sec:estimate}--\ref{sec:exist}) develops the statistical tools and the rank-based transfer bounds. Part~III (Section~\ref{sec:fit}) describes what is adjusted: the constants $\psi$ of Athena and the grammar of strategy choices $\mathcal H$. Part~IV (Sections~\ref{sec:search}--\ref{sec:choosesearch}) presents the search methods inside Athena: the funnel, the rollout tree, three machine-learning methods, and the archive paired with a local language model. Part~V (Sections~\ref{sec:method}--\ref{sec:impl}) specifies the double loop, its convergence, its stopping rule, the growth of both spaces (including editing Athena's code), and opposing players. Part~VI (Sections~\ref{sec:experiments}--\ref{sec:hoi}) reports seven experiments on \Forge{} (including planted exploits) and puts everything specific to \emph{Hearts of Iron IV} in one section. Part~VII (Sections~\ref{sec:discussion}--\ref{sec:directions}) lists what is established, explains why direct self-play (AlphaZero, AlphaStar) does not fit, and discusses other games. Every proof is in Appendix~\ref{app:proofs} with a page pointer under each statement; Appendix~\ref{app:refgame} details \Forge{}.
+Part~I (Section~\ref{sec:setting}) defines the objective, the two boxes and \Forge{}. Part~II (Sections~\ref{sec:estimate}--\ref{sec:exist}) develops the statistical tools and rank-based transfer bounds. Part~III (Section~\ref{sec:fit}) describes the engine constants $\psi$ and the grammar of choices $\mathcal H$. Part~IV (Sections~\ref{sec:search}--\ref{sec:choosesearch}) presents the search methods inside Athena, including the archive paired with a local language model. Part~V (Sections~\ref{sec:method}--\ref{sec:impl}) specifies the double loop, its convergence, its stopping rule, the growth of both spaces (including editing Athena's code), and opposing players. Part~VI (Sections~\ref{sec:experiments}--\ref{sec:hoi}) reports eight experiments on \Forge{} and puts everything specific to \emph{Hearts of Iron IV} in one section. Part~VII (Sections~\ref{sec:discussion}--\ref{sec:directions}) lists what is established, explains why direct self-play does not fit, and discusses other games. Proofs are in Appendix~\ref{app:proofs} with page pointers under each statement; Appendix~\ref{app:refgame} details \Forge{}.
