@@ -84,16 +84,45 @@ EXPLOIT = None
 
 
 def in_exploit(U, C):
-    """Appartenance à E (seuil franc) : (P,) booléens ; tout faux sans exploit."""
+    """Appartenance à E (seuil franc) : (P,) booléens ; tout faux sans exploit.
+
+    Supporte deux géométries :
+      - `kind='discrete_rare'` (défaut) : combinaison discrète `c` et `u[16] >= u16` ;
+      - `kind='multiphase'` : sacrifice précoce (`u[0] >= early_i` et `u[2] >= early_i`) couplé à
+        une bascule tardive (`u[16] >= u16` et `u[17] <= late_i_max`) avec `c[:, 0] == c1`.
+    """
     U = np.atleast_2d(U); C = np.atleast_2d(C)
     if not EXPLOIT:
         return np.zeros(len(U), bool)
+    kind = EXPLOIT.get('kind', 'discrete_rare')
+    if kind == 'multiphase':
+        early_i = EXPLOIT.get('early_i', 0.78)
+        late_i_max = EXPLOIT.get('late_i_max', 0.25)
+        c1_req = EXPLOIT.get('c1', 1)
+        return (
+            (C[:, 0] == c1_req)
+            & (U[:, 0] >= early_i)
+            & (U[:, 2] >= early_i)
+            & (U[:, 16] >= EXPLOIT['u16'])
+            & (U[:, 17] <= late_i_max)
+        )
     return (C == np.asarray(EXPLOIT['c'])).all(1) & (U[:, 16] >= EXPLOIT['u16'])
 
 
 def _exploit_bonus(U, C):
     e = EXPLOIT
-    ramp = 1.0 / (1.0 + np.exp(-(U[:, 16] - e['u16']) / e.get('width', 0.03)))
+    w = e.get('width', 0.03)
+    kind = e.get('kind', 'discrete_rare')
+    if kind == 'multiphase':
+        early_i = e.get('early_i', 0.78)
+        late_i_max = e.get('late_i_max', 0.25)
+        c1_req = e.get('c1', 1)
+        r0 = 1.0 / (1.0 + np.exp(-(U[:, 0] - early_i) / w))
+        r2 = 1.0 / (1.0 + np.exp(-(U[:, 2] - early_i) / w))
+        r16 = 1.0 / (1.0 + np.exp(-(U[:, 16] - e['u16']) / w))
+        r17 = 1.0 / (1.0 + np.exp(-(late_i_max - U[:, 17]) / w))
+        return (e['delta'] * (C[:, 0] == c1_req) * r0 * r2 * r16 * r17)[:, None]
+    ramp = 1.0 / (1.0 + np.exp(-(U[:, 16] - e['u16']) / w))
     return (e['delta'] * (C == np.asarray(e['c'])).all(1) * ramp)[:, None]
 
 

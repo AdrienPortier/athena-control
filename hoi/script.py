@@ -421,10 +421,73 @@ def parse_date(text):
 
 
 # ---------------------------------------------------------------- conditions
+# Pre-resolved fast path for condition blocks (bit-exact with interpreter, eliminates
+# repeated `.lower()` and `TRIGGERS`/`CONTROL` dict lookups over 1M+ daily calls).
+_COMPILED_BLOCKS: dict[int, tuple[list, tuple]] = {}
+_COMPILED_MAX = 8192
+
+
+def _compile_block(block):
+    bid = id(block)
+    cached = _COMPILED_BLOCKS.get(bid)
+    if cached is not None and cached[0] is block:
+        return cached[1]
+    plan = []
+    for k, op, v in block:
+        if k is None:
+            continue
+        kl = k.lower()
+        ctrl = CONTROL.get(kl)
+        if ctrl and isinstance(v, list):
+            plan.append((1, ctrl, k, op, v))
+        else:
+            f = TRIGGERS.get(k) or TRIGGERS.get(kl)
+            if f is not None:
+                plan.append((0, f, k, op, v))
+            else:
+                plan.append((2, None, k, op, v))
+    compiled = tuple(plan)
+    if len(_COMPILED_BLOCKS) >= _COMPILED_MAX:
+        _COMPILED_BLOCKS.clear()
+    _COMPILED_BLOCKS[bid] = (block, compiled)
+    return compiled
+
+
 def check(ctx, block):
     """AND of a block of conditions, with if / else_if / else chains."""
+    if not block:
+        return True
     result = True
     taken = None
+    compiled = _compile_block(block) if isinstance(block, list) else None
+    if compiled is not None:
+        for mode, fn_or_ctrl, k, op, v in compiled:
+            if mode == 0:
+                r = fn_or_ctrl(ctx, op, v)
+            elif mode == 2:
+                r = condition(ctx, k, op, v)
+            else:
+                control = fn_or_ctrl
+                if control != "if" and taken is not False:
+                    continue
+                limit = True if control == "else" else check(ctx, get(v, "limit", []))
+                taken = limit
+                r = True
+                if limit is not False:
+                    r = check(ctx, [x for x in v if x[0] != "limit" and CONTROL.get(str(x[0]).lower()) not in
+                                    ("else", "else_if")])
+                    if limit is None and r is not True:
+                        r = None
+                else:                       # old style: else written inside the failed if
+                    inner = [x for x in v if CONTROL.get(str(x[0]).lower()) in ("else", "else_if")]
+                    if inner:
+                        r = check(ctx, [("if", "=", [("limit", "=", [("always", "=", "no")])])] + inner)
+            if r is False:
+                return False
+            if r is None:
+                result = None
+        return result
+
     for k, op, v in block:
         if k is None:
             continue

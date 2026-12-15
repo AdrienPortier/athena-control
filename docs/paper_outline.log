@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  11 DEC 2026 16:00
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.9.18)  15 DEC 2026 19:34
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1359,64 +1359,76 @@ Package mdframed Info: mdframed detected package amsthm
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
 (mdframed)              on input line 324.
- (figures/schemes/explorers.tex)
+ (figures/schemes/explorers.tex) [31] [32]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 358.
+(mdframed)              on input line 372.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 361.
- [31] [32]
-Package mdframed Info: Not enough space on this page on input line 363.
+(mdframed)              on input line 375.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 366.
+(mdframed)              on input line 380.
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 369.
-) (sections/p6_experiments.tex [33]
-<figures/ref_rate.png, id=953, 785.03287pt x 298.11375pt>
+(mdframed)              on input line 383.
+ [33]) (sections/p6_experiments.tex [34]
+<figures/search_compare.png, id=974, 1084.05pt x 476.982pt>
+File: figures/search_compare.png Graphic file (type png)
+<use figures/search_compare.png>
+Package pdftex.def Info: figures/search_compare.png  used on input line 17.
+(pdftex.def)             Requested size: 455.24411pt x 200.30923pt.
+ [35]
+<figures/ref_rate.png, id=985, 785.93625pt x 321.14981pt>
 File: figures/ref_rate.png Graphic file (type png)
 <use figures/ref_rate.png>
-Package pdftex.def Info: figures/ref_rate.png  used on input line 13.
-(pdftex.def)             Requested size: 455.24411pt x 172.88335pt.
-<figures/ref_error.png, id=957, 1112.05463pt x 313.01944pt>
+Package pdftex.def Info: figures/ref_rate.png  used on input line 29.
+(pdftex.def)             Requested size: 455.24411pt x 186.02689pt.
+ [36 <./figures/search_compare.png>]
+<figures/ref_error.png, id=995, 1112.05463pt x 313.01944pt>
 File: figures/ref_error.png Graphic file (type png)
 <use figures/ref_error.png>
-Package pdftex.def Info: figures/ref_error.png  used on input line 25.
+Package pdftex.def Info: figures/ref_error.png  used on input line 41.
 (pdftex.def)             Requested size: 455.24411pt x 128.14297pt.
- [34] [35 <./figures/ref_rate.png> <./figures/ref_error.png>] [36]
-<figures/ref_discover.png, id=987, 1075.46794pt x 299.01712pt>
+ [37 <./figures/ref_rate.png>] [38 <./figures/ref_error.png>]
+<figures/ref_discover.png, id=1019, 1075.46794pt x 299.01712pt>
 File: figures/ref_discover.png Graphic file (type png)
 <use figures/ref_discover.png>
-Package pdftex.def Info: figures/ref_discover.png  used on input line 48.
+Package pdftex.def Info: figures/ref_discover.png  used on input line 64.
 (pdftex.def)             Requested size: 455.24411pt x 126.57642pt.
-<figures/ref_strategy.png, id=992, 743.47763pt x 521.24738pt>
+
+[39 <./figures/ref_discover.png>]
+<figures/ref_strategy.png, id=1029, 743.47763pt x 521.24738pt>
 File: figures/ref_strategy.png Graphic file (type png)
 <use figures/ref_strategy.png>
-Package pdftex.def Info: figures/ref_strategy.png  used on input line 59.
+Package pdftex.def Info: figures/ref_strategy.png  used on input line 75.
 (pdftex.def)             Requested size: 455.24411pt x 319.16937pt.
- [37 <./figures/ref_discover.png>] [38 <./figures/ref_strategy.png>]
 Package mdframed Info: mdframed detected package amsthm 
  changed the theorem header of amsthm
-(mdframed)              on input line 70.
- [39] [40]
-<figures/h4_discover.png, id=1027, 750.70462pt x 391.16138pt>
+(mdframed)              on input line 86.
+ [40]
+Package mdframed Info: Not enough space on this page on input line 92.
+Package mdframed Info: Box was splittet wrong
+ starting loop to iterate the splitting point
+(mdframed)              on input line 92.
+ [41 <./figures/ref_strategy.png>]
+[42]
+<figures/h4_discover.png, id=1057, 750.70462pt x 391.16138pt>
 File: figures/h4_discover.png Graphic file (type png)
 <use figures/h4_discover.png>
-Package pdftex.def Info: figures/h4_discover.png  used on input line 104.
+Package pdftex.def Info: figures/h4_discover.png  used on input line 120.
 (pdftex.def)             Requested size: 455.24411pt x 237.21143pt.
- [41 <./figures/h4_discover.png>]
-<figures/calibration_progress.png, id=1044, 975.645pt x 346.896pt>
+ [43]
+<figures/calibration_progress.png, id=1075, 867.24pt x 310.761pt>
 File: figures/calibration_progress.png Graphic file (type png)
 <use figures/calibration_progress.png>
 Package pdftex.def Info: figures/calibration_progress.png  used on input line 1
-14.
-(pdftex.def)             Requested size: 418.82375pt x 148.91359pt.
- [42 <./figures/calibration_progress.png>]) (sections/p7_beyond.tex [43] [44] [
-45])
-(sections/s11_appendix.tex [46] [47] (sections/refgame.tex [48]))
-(sections/12_bibliography.tex [49] [50]) [51] (paper_outline.aux)
+30.
+(pdftex.def)             Requested size: 418.82375pt x 150.07875pt.
+ [44 <./figures/h4_discover.png>]) (sections/p7_beyond.tex [45 <./figures/calib
+ration_progress.png>] [46] [47] [48]) (sections/s11_appendix.tex
+[49] [50] (sections/refgame.tex [51])) (sections/12_bibliography.tex [52]
+[53]) [54] (paper_outline.aux)
  ***********
 LaTeX2e <2026-06-01>
 L3 programming layer <2026-08-10>
@@ -1429,10 +1441,10 @@ Package rerunfilecheck Info: File `paper_outline.out' has not changed.
 (rerunfilecheck)             Checksum: FC3735FD20454CC10C92A584D807656A;5929.
  ) 
 Here is how much of TeX's memory you used:
- 39016 strings out of 467441
- 896406 string characters out of 5407591
- 1483318 words of memory out of 5000000
- 67398 multiletter control sequences out of 15000+600000
+ 39060 strings out of 467441
+ 896484 string characters out of 5407591
+ 1485482 words of memory out of 5000000
+ 67427 multiletter control sequences out of 15000+600000
  658917 words of font info for 109 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  92i,15n,94p,3911b,1134s stack positions out of 10000i,1000n,20000p,200000b,200000s
@@ -1491,9 +1503,9 @@ fonts/cm/cmsy8.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/type1/pu
 blic/amsfonts/cm/cmsy9.pfb><C:/Users/porti/AppData/Local/Programs/MiKTeX/fonts/
 type1/public/amsfonts/symbols/msam10.pfb><C:/Users/porti/AppData/Local/Programs
 /MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
-Output written on paper_outline.pdf (51 pages, 2171933 bytes).
+Output written on paper_outline.pdf (54 pages, 2439400 bytes).
 PDF statistics:
- 2180 PDF objects out of 2487 (max. 8388607)
- 245 named destinations out of 1000 (max. 500000)
- 306 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 2239 PDF objects out of 2487 (max. 8388607)
+ 260 named destinations out of 1000 (max. 500000)
+ 311 words of extra memory for PDF output out of 10000 (max. 10000000)
 

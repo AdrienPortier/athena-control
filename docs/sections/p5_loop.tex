@@ -353,6 +353,20 @@ Guarantees & Prop.~\ref{prop:nest}, \ref{prop:score}, \ref{prop:dimconv}; Thm.~\
 \caption{One method for both spaces. Each space grows from a grammar whose elements are neutral at their default, so that the spaces are nested; candidates are ranked in the white box without any game, and a space grows only on a test in the black box.}\label{tab:samemethod}
 \end{table}
 
+\subsection{Two-level engine evolution}\label{sec:code_evolution}
+When the white box fails to reproduce the black box, engine evolution proceeds at two distinct levels so that the simulator never has to be rewritten wholesale before running the loop.
+
+\emph{Level~1 (parametric, automated).} As long as the missing effect lies within the grammar of extensions $\mathcal G_d$, the outer loop handles it without human intervention: constants $\psi$ are recalibrated on the accumulated audits, candidate extensions are ranked by the score $T_g$ (Proposition~\ref{prop:score}), and an extension is admitted only if it lowers the held-out audit error by more than two standard errors (Theorem~\ref{thm:growth}).
+
+\emph{Level~2 (structural code modification, residual-guided).} When the residual alarm $R_k$ persists after exhausting $\mathcal G_d$, the discrepancy stems from an unmodelled mechanism outside the grammar (for instance a diplomatic or combat rule omitted from the simulator). Code modification then follows a four-step protocol:
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item \emph{Localization}: compare the audited black-box trajectories against Athena to identify the earliest date $t^\star$ and observable counter (industry, manpower, front, or diplomacy) where the two diverge beyond audit noise.
+\item \emph{Targeted addition}: implement only the missing mechanism in the corresponding module of Athena, behind a neutral-default switch so that disabling it recovers the previous simulator bit for bit.
+\item \emph{Identity and regression check}: run the identity suite on unmodified strategies and seeds (and bump the engine content hash used for checkpoint keys) to ensure no silent drift is introduced.
+\item \emph{Fresh-audit validation}: re-enter the outer loop on fresh black-box audits; the structural change is retained only if the held-out discrepancy drops and the rank bound $2\delta_{\mathrm{rank}}$ tightens.
+\end{enumerate}
+This two-level separation keeps simulator maintenance proportional to the observed residuals rather than to the full size of the game's closed engine.
+
 \section{Opposing players}\label{sec:adv}
 Up to here the opponents were part of the seed $\xi$: their decisions come from the game's scripted computer players, and the seed fixes the draws. In a non-historical game, and against human players, the behaviour of the opponents is something the value depends on, not noise to average away. Choosing the strategy whose worst value over a set of scenarios is largest is robust optimization \citep{bental2009}; training against a growing population of opponents \citep{lanctot2017} follows the same idea of a finite set of behaviours.
 \begin{definition}[Opponent behaviours and robust value, after \citealp{bental2009}]\label{def:opp}

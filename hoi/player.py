@@ -23,7 +23,7 @@ from .script import Ctx, weight
 # the branch of `GER_prioritize_economic_growth`, in its prerequisite order
 GROWTH = ("GER_prioritize_economic_growth", "GER_currency_reforms", "GER_lower_taxes", "GER_abolish_price_controls")
 ARMOR_ITEMS = ("tank", "armor", "motorized", "mechanized")
-REACTIVE_KEYS = frozenset({"civ_switch_tension", "ussr_after_france_days", "ussr_min_army_ratio"})
+REACTIVE_KEYS = frozenset({"civ_switch_tension", "ussr_after_france_days", "ussr_min_army_ratio", "program_rules"})
 
 DEFAULT = dict(economy="growth",        # HEURISTIC. "ai": the historical plan (four year plan) | "growth": the branch above
                growth_after=None,       # focus to complete before starting the branch, None: from day one
@@ -157,6 +157,12 @@ def _reactive_rules(value):
         out["ussr_after_france_days"] = _nonneg_int(value["ussr_after_france_days"], "ussr_after_france_days")
     if value.get("ussr_min_army_ratio") is not None:
         out["ussr_min_army_ratio"] = _finite_real(value["ussr_min_army_ratio"], "ussr_min_army_ratio", low=0.0, strict_low=True)
+    if value.get("program_rules") is not None:
+        from . import grammar
+        errs = grammar.validate_rules(value["program_rules"])
+        if errs:
+            raise ValueError("invalid program_rules: " + "; ".join(errs))
+        out["program_rules"] = [dict(r) for r in value["program_rules"]]
     return out
 
 
@@ -402,6 +408,7 @@ class Player:
         self._started_justifications = set()
         self._panzer_upgraded = False
         self._last_law_switch = {}
+        self._fired_program_rules = set()
 
     def __getattr__(self, name):        # every choice not redefined here is the AI's
         if name.startswith("__") and name.endswith("__"):
@@ -437,6 +444,7 @@ class Player:
 
     def apply_intel(self, w, tag="GER"):
         """Apply weekly intel, occupation law and coastal/border defense settings for `tag`."""
+        self._apply_program_rules(w)
         from . import intel
         country = w.countries.get(tag)
         cur_year = w.date.year + (w.date.month - 1) / 12.0
@@ -500,6 +508,23 @@ class Player:
             or self.strategy["special_forces_focus"] or self.strategy["upgrade_mot_to_mech"]
         ):
             self._maybe_customize_templates(w, country)
+
+    def _apply_program_rules(self, w):
+        """Evaluate typed `program_rules` strictly on `view.snapshot` and patch strategy on match."""
+        rr = self.strategy.get("reactive_rules") or {}
+        prules = rr.get("program_rules")
+        if not prules:
+            return
+        from . import grammar
+        snap = self.observe(w)
+        for idx, rule in enumerate(prules):
+            key = (idx, rule.get("name", ""))
+            if rule.get("once", True) and key in self._fired_program_rules:
+                continue
+            if grammar.evaluate_rule(snap, rule):
+                self.update_strategy(rule.get("then") or {})
+                if rule.get("once", True):
+                    self._fired_program_rules.add(key)
 
     def _maybe_customize_templates(self, w, country):
         """Apply division template upgrades (support AA/AT/art/rockets, line battalion, special forces) once unlocked."""

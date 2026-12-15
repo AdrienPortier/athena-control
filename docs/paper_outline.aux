@@ -91,8 +91,8 @@
 \citation{ljung1999}
 \citation{tikhonov1977}
 \newlabel{ex:rankwins}{{6.1}{11}{When the value criterion fails and the rank criterion does not}{example.6.1}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Example~\ref {ex:rankwins}. \emph  {Left:} the game (black) and Athena with the starting constants (grey), after the value criterion (red) and after the rank criterion (blue). \emph  {Middle:} value predicted by Athena against the value in the game on the audited strategies; a rising cloud means that Athena orders them as the game does. \emph  {Right:} gap to the optimum of the strategy Athena picks ($0$: the best strategy of the game). Athena is off by a level $-0.25$ that no constant can correct.}}{11}{figure.4}\protected@file@percent }
-\newlabel{fig:rankex}{{4}{11}{Example~\ref {ex:rankwins}. \emph {Left:} the game (black) and Athena with the starting constants (grey), after the value criterion (red) and after the rank criterion (blue). \emph {Middle:} value predicted by Athena against the value in the game on the audited strategies; a rising cloud means that Athena orders them as the game does. \emph {Right:} gap to the optimum of the strategy Athena picks ($0$: the best strategy of the game). Athena is off by a level $-0.25$ that no constant can correct}{figure.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Example~\ref {ex:rankwins}. (a) The game (black) and Athena with the starting constants (grey), after the value criterion (red) and after the rank criterion (blue). (b) Value predicted by Athena against the value in the game on the audited strategies; a rising cloud means that Athena orders them as the game does. (c) Gap to the optimum of the strategy Athena picks ($0$: the best strategy of the game). Athena is off by a level $-0.25$ that no constant can correct.}}{11}{figure.4}\protected@file@percent }
+\newlabel{fig:rankex}{{4}{11}{Example~\ref {ex:rankwins}. (a) The game (black) and Athena with the starting constants (grey), after the value criterion (red) and after the rank criterion (blue). (b) Value predicted by Athena against the value in the game on the audited strategies; a rising cloud means that Athena orders them as the game does. (c) Gap to the optimum of the strategy Athena picks ($0$: the best strategy of the game). Athena is off by a level $-0.25$ that no constant can correct}{figure.4}{}}
 \newlabel{prop:ident}{{6.2}{11}{Identifiability and penalization, after \citealp {ljung1999}; \citealp {tikhonov1977}}{proposition.6.2}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Choices of the strategy}{12}{subsection.6.2}\protected@file@percent }
 \newlabel{sec:strategyparams}{{6.2}{12}{Choices of the strategy}{subsection.6.2}{}}
@@ -142,8 +142,8 @@
 \newlabel{fig:bo}{{9}{18}{Bayesian optimization (Definition~\ref {def:bo}), for one continuous choice. Top: the strategies already played (dots), the mean of the Gaussian process and a band of two standard deviations; the true $\JA $ is dashed. Bottom: the expected improvement over the best value seen, $y^\ast $; the next strategy played is its maximizer, where the model is both promising and uncertain}{figure.9}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces The mix used at line~3 of Procedure~\ref {proc:loops}. The budget of simulations in Athena, $B_{\mathrm  A}$, is split between a funnel and a tree, each of which returns its best strategy; a duel on fresh seeds keeps the better of the two, which the mix then loses at most by the margin $t$ of the duel.}}{18}{figure.10}\protected@file@percent }
 \newlabel{fig:mix}{{10}{18}{The mix used at line~3 of Procedure~\ref {proc:loops}. The budget of simulations in Athena, $B_{\mathrm A}$, is split between a funnel and a tree, each of which returns its best strategy; a duel on fresh seeds keeps the better of the two, which the mix then loses at most by the margin $t$ of the duel}{figure.10}{}}
-\@writefile{toc}{\contentsline {part}{V\hspace  {1em}How Athena is corrected and what is guaranteed}{18}{part.5}\protected@file@percent }
 \citation{bandler2004,alexandrov1998}
+\@writefile{toc}{\contentsline {part}{V\hspace  {1em}How Athena is corrected and what is guaranteed}{19}{part.5}\protected@file@percent }
 \newlabel{part:loop}{{V}{19}{How Athena is corrected and what is guaranteed}{part.5}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {12}The double loop}{19}{section.12}\protected@file@percent }
 \newlabel{sec:method}{{12}{19}{The double loop}{section.12}{}}
@@ -678,112 +678,124 @@
 \newlabel{fig:stratgrowth}{{16}{30}{Growth of the strategy space (Procedure~\ref {proc:growth}). (a) The admissible groups of choices are ranked by their gain in Athena $\Gamma _{\mathrm A}$, without any game. (b) Athena's best strategy $\theta '$ in the larger space is played against the incumbent $\theta $ on common seeds. (c) The group is kept only if the lower end of the one-sided interval for the gain in the game exceeds $\varepsilon $ (Theorem~\ref {thm:growth}); a gain of $0$ is rejected however many games are played}{figure.16}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {15.5}Original and exploiting strategies}{30}{subsection.15.5}\protected@file@percent }
 \newlabel{sec:original}{{15.5}{30}{Original and exploiting strategies}{subsection.15.5}{}}
-\citation{bental2009}
-\citation{lanctot2017}
-\citation{bental2009}
 \newlabel{prop:reach}{{15.9}{31}{No region is ignored forever}{proposition.15.9}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {16}Opposing players}{31}{section.16}\protected@file@percent }
-\newlabel{sec:adv}{{16}{31}{Opposing players}{section.16}{}}
-\newlabel{def:opp}{{16.1}{31}{Opponent behaviours and robust value, after \citealp {bental2009}}{definition.16.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {15.6}Two-level engine evolution}{31}{subsection.15.6}\protected@file@percent }
+\newlabel{sec:code_evolution}{{15.6}{31}{Two-level engine evolution}{subsection.15.6}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {17}{\ignorespaces The explorers of line~4 of Procedure~\ref {proc:loops}. Athena's candidates (blue) gather where $J_{\mathrm  A}$ is high, and so do the audits (squares). An explorer is a candidate or a random strategy chosen for its value in Athena plus its distance to the audits, so that the audits spread out. A region $E$ where the game pays more than Athena predicts, for instance an exploit of a mechanism Athena lacks, is found only when an audit falls in it; the bound is that of Proposition~\ref {prop:reach}.}}{32}{figure.17}\protected@file@percent }
 \newlabel{fig:explorers}{{17}{32}{The explorers of line~4 of Procedure~\ref {proc:loops}. Athena's candidates (blue) gather where $\JA $ is high, and so do the audits (squares). An explorer is a candidate or a random strategy chosen for its value in Athena plus its distance to the audits, so that the audits spread out. A region $E$ where the game pays more than Athena predicts, for instance an exploit of a mechanism Athena lacks, is found only when an audit falls in it; the bound is that of Proposition~\ref {prop:reach}}{figure.17}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces One method for both spaces. Each space grows from a grammar whose elements are neutral at their default, so that the spaces are nested; candidates are ranked in the white box without any game, and a space grows only on a test in the black box.}}{32}{table.4}\protected@file@percent }
 \newlabel{tab:samemethod}{{4}{32}{One method for both spaces. Each space grows from a grammar whose elements are neutral at their default, so that the spaces are nested; candidates are ranked in the white box without any game, and a space grows only on a test in the black box}{table.4}{}}
+\citation{bental2009}
+\citation{lanctot2017}
+\citation{bental2009}
+\@writefile{toc}{\contentsline {section}{\numberline {16}Opposing players}{33}{section.16}\protected@file@percent }
+\newlabel{sec:adv}{{16}{33}{Opposing players}{section.16}{}}
+\newlabel{def:opp}{{16.1}{33}{Opponent behaviours and robust value, after \citealp {bental2009}}{definition.16.1}{}}
 \newlabel{prop:opp}{{16.2}{33}{Transfer over opponent behaviours}{proposition.16.2}{}}
 \newlabel{def:cover}{{16.3}{33}{Coverage of a set of behaviours}{definition.16.3}{}}
 \newlabel{prop:human}{{16.4}{33}{Guarantee against an unmodelled player}{proposition.16.4}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {17}Implementation}{33}{section.17}\protected@file@percent }
-\newlabel{sec:impl}{{17}{33}{Implementation}{section.17}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {17}Implementation}{34}{section.17}\protected@file@percent }
+\newlabel{sec:impl}{{17}{34}{Implementation}{section.17}{}}
 \@writefile{toc}{\contentsline {part}{VI\hspace  {1em}Experiments}{34}{part.6}\protected@file@percent }
 \newlabel{part:experiments}{{VI}{34}{Experiments}{part.6}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {18}Experiments on \textsc  {Forge}}{34}{section.18}\protected@file@percent }
 \newlabel{sec:experiments}{{18}{34}{Experiments on \texorpdfstring {\Forge }{Forge}}{section.18}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {18.1}Experiment~1: Convergence and its floor}{34}{subsection.18.1}\protected@file@percent }
-\newlabel{exp:conv}{{1}{34}{Experiment~\thisexp : Convergence and its floor}{subsection.18.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {18.2}Experiment~2: Analysis of the error}{34}{subsection.18.2}\protected@file@percent }
-\newlabel{exp:error}{{2}{34}{Experiment~\thisexp : Analysis of the error}{subsection.18.2}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {18}{\ignorespaces Convergence on \textsc  {Forge}{}. (a) Mean error of the calibrated simulator on $200$ unaudited strategies near the optimum, against the number of games played (log scales); dotted lines: the best that $6$ or $7$ constants can do on this region, fitted with the exact values (an oracle, not reachable by the loop). (b) Gap to the optimum of the strategy Athena chooses ($0$: the best strategy of the game). Medians and quartiles of $20$ runs per variant.}}{35}{figure.18}\protected@file@percent }
-\newlabel{fig:rate}{{18}{35}{Convergence on \Forge {}. (a) Mean error of the calibrated simulator on $200$ unaudited strategies near the optimum, against the number of games played (log scales); dotted lines: the best that $6$ or $7$ constants can do on this region, fitted with the exact values (an oracle, not reachable by the loop). (b) Gap to the optimum of the strategy Athena chooses ($0$: the best strategy of the game). Medians and quartiles of $20$ runs per variant}{figure.18}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {19}{\ignorespaces Analysis of the error. (a) For every iteration of every run, the loss of Athena's choice among its candidates against the two bounds; the diagonal is where a bound would be exact. (b) The two bounds and the loss along the loop with extension (medians and quartiles). (c) The certificate of Proposition~\ref {prop:certfinite}, computed from the audits only, with Hoeffding's margin and with the margin of a sub-Gaussian score of the measured spread, against the actual loss of Athena's favourite with respect to the best audited strategy and against its gap to the optimum (dashed).}}{35}{figure.19}\protected@file@percent }
-\newlabel{fig:error}{{19}{35}{Analysis of the error. (a) For every iteration of every run, the loss of Athena's choice among its candidates against the two bounds; the diagonal is where a bound would be exact. (b) The two bounds and the loss along the loop with extension (medians and quartiles). (c) The certificate of Proposition~\ref {prop:certfinite}, computed from the audits only, with Hoeffding's margin and with the margin of a sub-Gaussian score of the measured spread, against the actual loss of Athena's favourite with respect to the best audited strategy and against its gap to the optimum (dashed)}{figure.19}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {18.3}Experiment~3: The certificate}{35}{subsection.18.3}\protected@file@percent }
-\newlabel{exp:cert}{{3}{35}{Experiment~\thisexp : The certificate}{subsection.18.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {18.4}Experiment~4: Growing the engine space: discovering dimensions}{36}{subsection.18.4}\protected@file@percent }
-\newlabel{exp:extension}{{4}{36}{Experiment~\thisexp : Growing the engine space: discovering dimensions}{subsection.18.4}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {20}{\ignorespaces Growing the engine space by discovery, from $6$ base constants and $43$ candidate extensions, $20$ runs. (a) Number of constants of the engine along the loop (thin: each run; thick: median); dashed: $6$ plus the $4$ mechanisms the game has and Athena lacks. (b) Mean error of Athena on $200$ test strategies near the optimum, never audited, with discovery and with the $6$ constants only (medians and quartiles); dotted: the best fit of the $6$ constants and of the $6$ plus the $4$ true extensions on these strategies (oracles, not reachable by the loop). (c) In how many runs each extension is added (the $12$ most frequent); green: a mechanism the game has.}}{37}{figure.20}\protected@file@percent }
-\newlabel{fig:discover}{{20}{37}{Growing the engine space by discovery, from $6$ base constants and $43$ candidate extensions, $20$ runs. (a) Number of constants of the engine along the loop (thin: each run; thick: median); dashed: $6$ plus the $4$ mechanisms the game has and Athena lacks. (b) Mean error of Athena on $200$ test strategies near the optimum, never audited, with discovery and with the $6$ constants only (medians and quartiles); dotted: the best fit of the $6$ constants and of the $6$ plus the $4$ true extensions on these strategies (oracles, not reachable by the loop). (c) In how many runs each extension is added (the $12$ most frequent); green: a mechanism the game has}{figure.20}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {18.5}Experiment~5: Growing the strategy space}{37}{subsection.18.5}\protected@file@percent }
-\newlabel{exp:strategy}{{5}{37}{Experiment~\thisexp : Growing the strategy space}{subsection.18.5}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {21}{\ignorespaces Growing the strategy space on \textsc  {Forge}{}. (a) What a strategy looks like in each space, with its dimension: the split of output between investing, producing A and producing B at each period, as chosen by Athena (a median search); hatched, from period~4, the fallback split of the reaction rule, played instead of the plan if the player is behind at the end of period~3; green, the discrete options taken. (b) For each space of the chain, its best value in the game (red diamond, computed exactly) and the value in the game of Athena's best strategy in it (bars: median and quartiles over $20$ searches); dotted: the optimum of the full game. (c) Fraction of $20$ runs in which the paired test accepts each expansion, with the true gain of Athena's choice; red: the level $\alpha /m$, the largest acceptance rate allowed for an expansion whose true gain is at most $\varepsilon $.}}{38}{figure.21}\protected@file@percent }
-\newlabel{fig:strategy}{{21}{38}{Growing the strategy space on \Forge {}. (a) What a strategy looks like in each space, with its dimension: the split of output between investing, producing A and producing B at each period, as chosen by Athena (a median search); hatched, from period~4, the fallback split of the reaction rule, played instead of the plan if the player is behind at the end of period~3; green, the discrete options taken. (b) For each space of the chain, its best value in the game (red diamond, computed exactly) and the value in the game of Athena's best strategy in it (bars: median and quartiles over $20$ searches); dotted: the optimum of the full game. (c) Fraction of $20$ runs in which the paired test accepts each expansion, with the true gain of Athena's choice; red: the level $\alpha /m$, the largest acceptance rate allowed for an expansion whose true gain is at most $\varepsilon $}{figure.21}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {19}\emph  {Hearts of Iron IV}: where the replication stands}{38}{section.19}\protected@file@percent }
-\newlabel{sec:hoi}{{19}{38}{\emph {Hearts of Iron IV}: where the replication stands}{section.19}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {19.1}The engine}{39}{subsection.19.1}\protected@file@percent }
-\newlabel{sec:hoiengine}{{19.1}{39}{The engine}{subsection.19.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {19.2}The objective for Germany}{39}{subsection.19.2}\protected@file@percent }
-\newlabel{sec:zger}{{19.2}{39}{The objective for Germany}{subsection.19.2}{}}
-\newlabel{def:zger}{{19.1}{39}{Composite score $Z_{\mathrm {GER}}$}{definition.19.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {19.3}Validation levels}{40}{subsection.19.3}\protected@file@percent }
-\newlabel{sec:valid}{{19.3}{40}{Validation levels}{subsection.19.3}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Validation levels of Athena against the game, read from the game's plain-text saves and a monthly log. The thresholds were fixed once, before any comparison: counters are discrete, so $1\%$ is a few units; flows depend on rounding rules of the game, hence $5\%$; combat is random, hence $\pm 20$--$30\%$; the envelope asks a real campaign to look like a typical draw of Athena; and $\rho \ge 0.80$ asks Athena to order contrasting strategies as the game does, as Theorem~\ref {thm:rank} requires.}}{40}{table.5}\protected@file@percent }
-\newlabel{tab:levels}{{5}{40}{Validation levels of Athena against the game, read from the game's plain-text saves and a monthly log. The thresholds were fixed once, before any comparison: counters are discrete, so $1\%$ is a few units; flows depend on rounding rules of the game, hence $5\%$; combat is random, hence $\pm 20$--$30\%$; the envelope asks a real campaign to look like a typical draw of Athena; and $\rho \ge 0.80$ asks Athena to order contrasting strategies as the game does, as Theorem~\ref {thm:rank} requires}{table.5}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {19.4}Strategies}{40}{subsection.19.4}\protected@file@percent }
-\newlabel{sec:hoistrat}{{19.4}{40}{Strategies}{subsection.19.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {19.5}Constants and cost}{40}{subsection.19.5}\protected@file@percent }
-\newlabel{sec:hoiconst}{{19.5}{40}{Constants and cost}{subsection.19.5}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {19.6}What has been run}{41}{subsection.19.6}\protected@file@percent }
-\newlabel{sec:hoidone}{{19.6}{41}{What has been run}{subsection.19.6}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {22}{\ignorespaces Discovering a dimension on the real engine (Procedure~\ref {proc:discover}). The game is Athena with secret constants; the active set holds the two speeds of factories. (a) A third secret, the efficiency gain of production lines, is missing from the active set; (b) control: nothing is missing. Bars: the score $T_j$ of each candidate of the registry at the linearized fit, on 32\ audits of $3$ games to mid-1937; green: the missing constant; candidates with no effect before that date have no bar. Dotted: the $95\%$ quantile of $\chi ^2_1$, the law of a score when nothing is missing; dashed: the same with a Bonferroni correction over the candidates that have an effect. $R$: the mean squared residual over the squared noise of an audit, with its alarm threshold.}}{41}{figure.22}\protected@file@percent }
-\newlabel{fig:h4}{{22}{41}{Discovering a dimension on the real engine (Procedure~\ref {proc:discover}). The game is Athena with secret constants; the active set holds the two speeds of factories. (a) A third secret, the efficiency gain of production lines, is missing from the active set; (b) control: nothing is missing. Bars: the score $T_j$ of each candidate of the registry at the linearized fit, on \numHfAudits \ audits of $3$ games to mid-1937; green: the missing constant; candidates with no effect before that date have no bar. Dotted: the $95\%$ quantile of $\chi ^2_1$, the law of a score when nothing is missing; dashed: the same with a Bonferroni correction over the candidates that have an effect. $R$: the mean squared residual over the squared noise of an audit, with its alarm threshold}{figure.22}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {23}{\ignorespaces Archived measurements of how far Athena was from the real game, before the method of this paper. Each bar is the mean relative error, clipped at $1$, between an indicator of Athena and the same indicator in the game: blue for $26$ indicators of Germany, orange for $182$ indicators of the seven major powers (lower is better). Dashed: the noise floor, the same measure between two runs of the game with different seeds, which no simulator can be expected to beat. \emph  {Left:} peace, first quarter of 1936; structural repairs of the code reduce the error for Germany from $0.44$ to $0.31$, still above the floor $0.26$. \emph  {Right:} full campaign 1936--1942; the error stays at $0.70$--$0.74$ for Germany against a floor of $0.42$. Athena is close to the game in peace and far from it over a full war.}}{42}{figure.23}\protected@file@percent }
-\newlabel{fig:progress}{{23}{42}{Archived measurements of how far Athena was from the real game, before the method of this paper. Each bar is the mean relative error, clipped at $1$, between an indicator of Athena and the same indicator in the game: blue for $26$ indicators of Germany, orange for $182$ indicators of the seven major powers (lower is better). Dashed: the noise floor, the same measure between two runs of the game with different seeds, which no simulator can be expected to beat. \emph {Left:} peace, first quarter of 1936; structural repairs of the code reduce the error for Germany from $0.44$ to $0.31$, still above the floor $0.26$. \emph {Right:} full campaign 1936--1942; the error stays at $0.70$--$0.74$ for Germany against a floor of $0.42$. Athena is close to the game in peace and far from it over a full war}{figure.23}{}}
+\citation{bertsekas2019}
+\@writefile{toc}{\contentsline {subsection}{\numberline {18.1}Experiment~1: Comparing the search methods}{35}{subsection.18.1}\protected@file@percent }
+\newlabel{exp:search}{{1}{35}{Experiment~\thisexp : Comparing the search methods}{subsection.18.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {18}{\ignorespaces Search methods compared on \textsc  {Forge}{} at equal budgets of simulated periods of Athena (log scales on both axes). (a, b) Gap in Athena, $\max J_{\mathrm  A}-J_{\mathrm  A}(\hat  \theta )$, of the strategy $\hat  \theta $ each method returns, with the default and with the fitted constants; (c) gap to the optimum in the game, $G^\star $, with the fitted constants. Solid lines: methods of the paper (open markers: before refinement); dashed: methods from machine learning; dotted: flat search. Dash-dotted line: the yardstick (enumeration of the combinations and gradient, possible only on \textsc  {Forge}{}), with its value; grey band: the budget of a day of campaigns on \emph  {Hearts of Iron IV}. A gap of $0$ is the best strategy. Medians and quartiles of $20$ runs.}}{36}{figure.18}\protected@file@percent }
+\newlabel{fig:searchcmp}{{18}{36}{Search methods compared on \Forge {} at equal budgets of simulated periods of Athena (log scales on both axes). (a, b) Gap in Athena, $\max \JA -\JA (\hat \theta )$, of the strategy $\hat \theta $ each method returns, with the default and with the fitted constants; (c) gap to the optimum in the game, $G^\star $, with the fitted constants. Solid lines: methods of the paper (open markers: before refinement); dashed: methods from machine learning; dotted: flat search. Dash-dotted line: the yardstick (enumeration of the combinations and gradient, possible only on \Forge {}), with its value; grey band: the budget of a day of campaigns on \emph {Hearts of Iron IV}. A gap of $0$ is the best strategy. Medians and quartiles of $20$ runs}{figure.18}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {18.2}Experiment~2: Convergence and its floor}{36}{subsection.18.2}\protected@file@percent }
+\newlabel{exp:conv}{{2}{36}{Experiment~\thisexp : Convergence and its floor}{subsection.18.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {19}{\ignorespaces Convergence on \textsc  {Forge}{}. (a) Mean error of the calibrated simulator on $200$ unaudited strategies near the optimum, against the number of games played (log scales); dotted lines: the best that $6$ or $7$ constants can do on this region, fitted with the exact values (an oracle, not reachable by the loop). (b) Gap to the optimum of the strategy Athena chooses ($0$: the best strategy of the game). Medians and quartiles of $20$ runs per variant.}}{37}{figure.19}\protected@file@percent }
+\newlabel{fig:rate}{{19}{37}{Convergence on \Forge {}. (a) Mean error of the calibrated simulator on $200$ unaudited strategies near the optimum, against the number of games played (log scales); dotted lines: the best that $6$ or $7$ constants can do on this region, fitted with the exact values (an oracle, not reachable by the loop). (b) Gap to the optimum of the strategy Athena chooses ($0$: the best strategy of the game). Medians and quartiles of $20$ runs per variant}{figure.19}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {18.3}Experiment~3: Analysis of the error}{37}{subsection.18.3}\protected@file@percent }
+\newlabel{exp:error}{{3}{37}{Experiment~\thisexp : Analysis of the error}{subsection.18.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {18.4}Experiment~4: The certificate}{37}{subsection.18.4}\protected@file@percent }
+\newlabel{exp:cert}{{4}{37}{Experiment~\thisexp : The certificate}{subsection.18.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {20}{\ignorespaces Analysis of the error. (a) For every iteration of every run, the loss of Athena's choice among its candidates against the two bounds; the diagonal is where a bound would be exact. (b) The two bounds and the loss along the loop with extension (medians and quartiles). (c) The certificate of Proposition~\ref {prop:certfinite}, computed from the audits only, with Hoeffding's margin and with the margin of a sub-Gaussian score of the measured spread, against the actual loss of Athena's favourite with respect to the best audited strategy and against its gap to the optimum (dashed). Panel (a) has log scales, on which a loss of $0$, the case whenever Athena's choice is the best candidate, is drawn at $10^{-3}$.}}{38}{figure.20}\protected@file@percent }
+\newlabel{fig:error}{{20}{38}{Analysis of the error. (a) For every iteration of every run, the loss of Athena's choice among its candidates against the two bounds; the diagonal is where a bound would be exact. (b) The two bounds and the loss along the loop with extension (medians and quartiles). (c) The certificate of Proposition~\ref {prop:certfinite}, computed from the audits only, with Hoeffding's margin and with the margin of a sub-Gaussian score of the measured spread, against the actual loss of Athena's favourite with respect to the best audited strategy and against its gap to the optimum (dashed). Panel (a) has log scales, on which a loss of $0$, the case whenever Athena's choice is the best candidate, is drawn at $10^{-3}$}{figure.20}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {18.5}Experiment~5: Growing the engine space: discovering dimensions}{38}{subsection.18.5}\protected@file@percent }
+\newlabel{exp:extension}{{5}{38}{Experiment~\thisexp : Growing the engine space: discovering dimensions}{subsection.18.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {21}{\ignorespaces Growing the engine space by discovery, from $6$ base constants and $43$ candidate extensions, $20$ runs. (a) Number of constants of the engine along the loop (thin: each run; thick: median); dashed: $6$ plus the $4$ mechanisms the game has and Athena lacks. (b) Mean error of Athena on $200$ test strategies near the optimum, never audited, with discovery and with the $6$ constants only (medians and quartiles); dotted: the best fit of the $6$ constants and of the $6$ plus the $4$ true extensions on these strategies (oracles, not reachable by the loop). (c) In how many runs each extension is added (the $12$ most frequent); green: a mechanism the game has.}}{39}{figure.21}\protected@file@percent }
+\newlabel{fig:discover}{{21}{39}{Growing the engine space by discovery, from $6$ base constants and $43$ candidate extensions, $20$ runs. (a) Number of constants of the engine along the loop (thin: each run; thick: median); dashed: $6$ plus the $4$ mechanisms the game has and Athena lacks. (b) Mean error of Athena on $200$ test strategies near the optimum, never audited, with discovery and with the $6$ constants only (medians and quartiles); dotted: the best fit of the $6$ constants and of the $6$ plus the $4$ true extensions on these strategies (oracles, not reachable by the loop). (c) In how many runs each extension is added (the $12$ most frequent); green: a mechanism the game has}{figure.21}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {18.6}Experiment~6: Growing the strategy space}{40}{subsection.18.6}\protected@file@percent }
+\newlabel{exp:strategy}{{6}{40}{Experiment~\thisexp : Growing the strategy space}{subsection.18.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {19}\emph  {Hearts of Iron IV}: where the replication stands}{40}{section.19}\protected@file@percent }
+\newlabel{sec:hoi}{{19}{40}{\emph {Hearts of Iron IV}: where the replication stands}{section.19}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {19.1}The engine}{40}{subsection.19.1}\protected@file@percent }
+\newlabel{sec:hoiengine}{{19.1}{40}{The engine}{subsection.19.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {19.2}The objective for Germany}{40}{subsection.19.2}\protected@file@percent }
+\newlabel{sec:zger}{{19.2}{40}{The objective for Germany}{subsection.19.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {22}{\ignorespaces Growing the strategy space on \textsc  {Forge}{}. (a) What a strategy looks like in each space, with its dimension: the split of output between investing, producing A and producing B at each period, as chosen by Athena (a median search); hatched, from period~4, the fallback split of the reaction rule, played instead of the plan if the player is behind at the end of period~3; green, the discrete options taken. (b) For each space of the chain, its best value in the game (red diamond, computed exactly) and the value in the game of Athena's best strategy in it (bars: median and quartiles over $20$ searches); dotted: the optimum of the full game. (c) Fraction of $20$ runs in which the paired test accepts each expansion, with the true gain of Athena's choice; red: the level $\alpha /m$, the largest acceptance rate allowed for an expansion whose true gain is at most $\varepsilon $.}}{41}{figure.22}\protected@file@percent }
+\newlabel{fig:strategy}{{22}{41}{Growing the strategy space on \Forge {}. (a) What a strategy looks like in each space, with its dimension: the split of output between investing, producing A and producing B at each period, as chosen by Athena (a median search); hatched, from period~4, the fallback split of the reaction rule, played instead of the plan if the player is behind at the end of period~3; green, the discrete options taken. (b) For each space of the chain, its best value in the game (red diamond, computed exactly) and the value in the game of Athena's best strategy in it (bars: median and quartiles over $20$ searches); dotted: the optimum of the full game. (c) Fraction of $20$ runs in which the paired test accepts each expansion, with the true gain of Athena's choice; red: the level $\alpha /m$, the largest acceptance rate allowed for an expansion whose true gain is at most $\varepsilon $}{figure.22}{}}
+\newlabel{def:zger}{{19.1}{41}{Composite score $Z_{\mathrm {GER}}$}{definition.19.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {19.3}Validation levels}{42}{subsection.19.3}\protected@file@percent }
+\newlabel{sec:valid}{{19.3}{42}{Validation levels}{subsection.19.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Validation levels of Athena against the game, read from the game's plain-text saves and a monthly log. The thresholds were fixed once, before any comparison: counters are discrete, so $1\%$ is a few units; flows depend on rounding rules of the game, hence $5\%$; combat is random, hence $\pm 20$--$30\%$; the envelope asks a real campaign to look like a typical draw of Athena; and $\rho \ge 0.80$ asks Athena to order contrasting strategies as the game does, as Theorem~\ref {thm:rank} requires.}}{42}{table.5}\protected@file@percent }
+\newlabel{tab:levels}{{5}{42}{Validation levels of Athena against the game, read from the game's plain-text saves and a monthly log. The thresholds were fixed once, before any comparison: counters are discrete, so $1\%$ is a few units; flows depend on rounding rules of the game, hence $5\%$; combat is random, hence $\pm 20$--$30\%$; the envelope asks a real campaign to look like a typical draw of Athena; and $\rho \ge 0.80$ asks Athena to order contrasting strategies as the game does, as Theorem~\ref {thm:rank} requires}{table.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {19.4}Strategies}{42}{subsection.19.4}\protected@file@percent }
+\newlabel{sec:hoistrat}{{19.4}{42}{Strategies}{subsection.19.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {19.5}Constants and cost}{43}{subsection.19.5}\protected@file@percent }
+\newlabel{sec:hoiconst}{{19.5}{43}{Constants and cost}{subsection.19.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {19.6}What has been run}{43}{subsection.19.6}\protected@file@percent }
+\newlabel{sec:hoidone}{{19.6}{43}{What has been run}{subsection.19.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {23}{\ignorespaces Discovering a dimension on the real engine (Procedure~\ref {proc:discover}). The game is Athena with secret constants; the active set holds the two speeds of factories. (a) A third secret, the efficiency gain of production lines, is missing from the active set; (b) control: nothing is missing. Bars: the score $T_j$ of each candidate of the registry at the linearized fit, on 32\ audits of $3$ games to mid-1937; green: the missing constant; candidates with no effect before that date have no bar. Dotted: the $95\%$ quantile of $\chi ^2_1$, the law of a score when nothing is missing; dashed: the same with a Bonferroni correction over the candidates that have an effect. $R$: the mean squared residual over the squared noise of an audit, with its alarm threshold.}}{44}{figure.23}\protected@file@percent }
+\newlabel{fig:h4}{{23}{44}{Discovering a dimension on the real engine (Procedure~\ref {proc:discover}). The game is Athena with secret constants; the active set holds the two speeds of factories. (a) A third secret, the efficiency gain of production lines, is missing from the active set; (b) control: nothing is missing. Bars: the score $T_j$ of each candidate of the registry at the linearized fit, on \numHfAudits \ audits of $3$ games to mid-1937; green: the missing constant; candidates with no effect before that date have no bar. Dotted: the $95\%$ quantile of $\chi ^2_1$, the law of a score when nothing is missing; dashed: the same with a Bonferroni correction over the candidates that have an effect. $R$: the mean squared residual over the squared noise of an audit, with its alarm threshold}{figure.23}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {24}{\ignorespaces Archived measurements of how far Athena was from the real game, before the method of this paper. Each bar is the mean relative error, clipped at $1$, between an indicator of Athena and the same indicator in the game: blue for $26$ indicators of Germany, orange for $182$ indicators of the seven major powers (lower is better). Dashed and dotted: the noise floor, the same measure between two runs of the game with different seeds, which no simulator can be expected to beat. (a) Peace, first quarter of 1936; structural repairs of the code reduce the error for Germany from $0.44$ to $0.31$, still above the floor $0.26$. (b) Full campaign 1936--1942; the error stays at $0.70$--$0.74$ for Germany against a floor of $0.42$. Athena is close to the game in peace and far from it over a full war.}}{45}{figure.24}\protected@file@percent }
+\newlabel{fig:progress}{{24}{45}{Archived measurements of how far Athena was from the real game, before the method of this paper. Each bar is the mean relative error, clipped at $1$, between an indicator of Athena and the same indicator in the game: blue for $26$ indicators of Germany, orange for $182$ indicators of the seven major powers (lower is better). Dashed and dotted: the noise floor, the same measure between two runs of the game with different seeds, which no simulator can be expected to beat. (a) Peace, first quarter of 1936; structural repairs of the code reduce the error for Germany from $0.44$ to $0.31$, still above the floor $0.26$. (b) Full campaign 1936--1942; the error stays at $0.70$--$0.74$ for Germany against a floor of $0.42$. Athena is close to the game in peace and far from it over a full war}{figure.24}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {19.7}What remains}{45}{subsection.19.7}\protected@file@percent }
+\newlabel{sec:hoiremains}{{19.7}{45}{What remains}{subsection.19.7}{}}
+\@writefile{toc}{\contentsline {part}{VII\hspace  {1em}Beyond this game}{45}{part.7}\protected@file@percent }
+\newlabel{part:beyond}{{VII}{45}{Beyond this game}{part.7}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {20}What is established}{45}{section.20}\protected@file@percent }
+\newlabel{sec:discussion}{{20}{45}{What is established}{section.20}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces What the paper establishes. ``Proved'' statements hold under the stated assumptions; ``observed'' ones were measured on \textsc  {Forge}{} or on the engine of \emph  {Hearts of Iron IV}.}}{46}{table.6}\protected@file@percent }
+\newlabel{tab:established}{{6}{46}{What the paper establishes. ``Proved'' statements hold under the stated assumptions; ``observed'' ones were measured on \Forge {} or on the engine of \emph {Hearts of Iron IV}}{table.6}{}}
+\citation{silver2018}
+\citation{vinyals2019}
+\citation{lanctot2017}
 \citation{vinyals2019}
 \citation{perla1990,sabin2012}
-\@writefile{toc}{\contentsline {subsection}{\numberline {19.7}What remains}{43}{subsection.19.7}\protected@file@percent }
-\newlabel{sec:hoiremains}{{19.7}{43}{What remains}{subsection.19.7}{}}
-\@writefile{toc}{\contentsline {part}{VII\hspace  {1em}Beyond this game}{43}{part.7}\protected@file@percent }
-\newlabel{part:beyond}{{VII}{43}{Beyond this game}{part.7}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {20}What is established}{43}{section.20}\protected@file@percent }
-\newlabel{sec:discussion}{{20}{43}{What is established}{section.20}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {21}What transfers to other games}{43}{section.21}\protected@file@percent }
-\newlabel{sec:othergames}{{21}{43}{What transfers to other games}{section.21}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces What the paper establishes. ``Proved'' statements hold under the stated assumptions; ``observed'' ones were measured on \textsc  {Forge}{} or on the engine of \emph  {Hearts of Iron IV}.}}{44}{table.6}\protected@file@percent }
-\newlabel{tab:established}{{6}{44}{What the paper establishes. ``Proved'' statements hold under the stated assumptions; ``observed'' ones were measured on \Forge {} or on the engine of \emph {Hearts of Iron IV}}{table.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {20.1}Why not AlphaZero or AlphaStar directly?}{47}{subsection.20.1}\protected@file@percent }
+\newlabel{sec:why_not_rl}{{20.1}{47}{Why not AlphaZero or AlphaStar directly?}{subsection.20.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {21}What transfers to other games}{47}{section.21}\protected@file@percent }
+\newlabel{sec:othergames}{{21}{47}{What transfers to other games}{section.21}{}}
 \citation{davis1998}
 \citation{chen2000}
 \citation{vinyals2019}
 \citation{lanctot2017}
-\@writefile{toc}{\contentsline {section}{\numberline {22}Directions}{45}{section.22}\protected@file@percent }
-\newlabel{sec:directions}{{22}{45}{Directions}{section.22}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {22}Directions}{48}{section.22}\protected@file@percent }
+\newlabel{sec:directions}{{22}{48}{Directions}{section.22}{}}
 \citation{boucheron2013}
-\@writefile{toc}{\contentsline {section}{\numberline {A}Proofs}{46}{appendix.A}\protected@file@percent }
-\newlabel{app:proofs}{{A}{46}{Proofs}{appendix.A}{}}
-\newlabel{pf:prop:union}{{A}{46}{Proofs}{section*.2}{}}
-\newlabel{pf:prop:select}{{A}{46}{Proofs}{section*.3}{}}
-\newlabel{pf:prop:curse}{{A}{46}{Proofs}{section*.4}{}}
-\newlabel{pf:thm:sim}{{A}{46}{Proofs}{section*.5}{}}
-\newlabel{pf:thm:rank}{{A}{46}{Proofs}{section*.6}{}}
-\newlabel{pf:prop:certfinite}{{A}{46}{Proofs}{section*.7}{}}
-\newlabel{pf:prop:duelcert}{{A}{46}{Proofs}{section*.8}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {A}Proofs}{49}{appendix.A}\protected@file@percent }
+\newlabel{app:proofs}{{A}{49}{Proofs}{appendix.A}{}}
+\newlabel{pf:prop:union}{{A}{49}{Proofs}{section*.2}{}}
+\newlabel{pf:prop:select}{{A}{49}{Proofs}{section*.3}{}}
+\newlabel{pf:prop:curse}{{A}{49}{Proofs}{section*.4}{}}
+\newlabel{pf:thm:sim}{{A}{49}{Proofs}{section*.5}{}}
+\newlabel{pf:thm:rank}{{A}{49}{Proofs}{section*.6}{}}
+\newlabel{pf:prop:certfinite}{{A}{49}{Proofs}{section*.7}{}}
+\newlabel{pf:prop:duelcert}{{A}{49}{Proofs}{section*.8}{}}
 \citation{gonzalez1985}
 \citation{davidson2004}
-\newlabel{pf:prop:ident}{{A}{47}{Proofs}{section*.9}{}}
-\newlabel{pf:prop:funnel}{{A}{47}{Proofs}{section*.10}{}}
-\newlabel{pf:prop:rtree}{{A}{47}{Proofs}{section*.11}{}}
-\newlabel{pf:thm:conv}{{A}{47}{Proofs}{section*.12}{}}
-\newlabel{pf:prop:fit}{{A}{47}{Proofs}{section*.13}{}}
-\newlabel{pf:prop:rate}{{A}{47}{Proofs}{section*.14}{}}
-\newlabel{pf:prop:paramconv}{{A}{47}{Proofs}{section*.15}{}}
-\newlabel{pf:thm:stop}{{A}{47}{Proofs}{section*.16}{}}
-\newlabel{pf:prop:nest}{{A}{47}{Proofs}{section*.17}{}}
-\newlabel{pf:prop:score}{{A}{47}{Proofs}{section*.18}{}}
-\newlabel{pf:prop:dimconv}{{A}{48}{Proofs}{section*.19}{}}
-\newlabel{pf:thm:growth}{{A}{48}{Proofs}{section*.20}{}}
-\newlabel{pf:prop:reach}{{A}{48}{Proofs}{section*.21}{}}
-\newlabel{pf:prop:opp}{{A}{48}{Proofs}{section*.22}{}}
-\newlabel{pf:prop:human}{{A}{48}{Proofs}{section*.23}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {B}The game \textsc  {Forge}}{48}{appendix.B}\protected@file@percent }
-\newlabel{app:refgame}{{B}{48}{The game \texorpdfstring {\Forge }{Forge}}{appendix.B}{}}
+\newlabel{pf:prop:ident}{{A}{50}{Proofs}{section*.9}{}}
+\newlabel{pf:prop:funnel}{{A}{50}{Proofs}{section*.10}{}}
+\newlabel{pf:prop:rtree}{{A}{50}{Proofs}{section*.11}{}}
+\newlabel{pf:thm:conv}{{A}{50}{Proofs}{section*.12}{}}
+\newlabel{pf:prop:fit}{{A}{50}{Proofs}{section*.13}{}}
+\newlabel{pf:prop:rate}{{A}{50}{Proofs}{section*.14}{}}
+\newlabel{pf:prop:paramconv}{{A}{50}{Proofs}{section*.15}{}}
+\newlabel{pf:thm:stop}{{A}{50}{Proofs}{section*.16}{}}
+\newlabel{pf:prop:nest}{{A}{50}{Proofs}{section*.17}{}}
+\newlabel{pf:prop:score}{{A}{50}{Proofs}{section*.18}{}}
+\newlabel{pf:prop:dimconv}{{A}{51}{Proofs}{section*.19}{}}
+\newlabel{pf:thm:growth}{{A}{51}{Proofs}{section*.20}{}}
+\newlabel{pf:prop:reach}{{A}{51}{Proofs}{section*.21}{}}
+\newlabel{pf:prop:opp}{{A}{51}{Proofs}{section*.22}{}}
+\newlabel{pf:prop:human}{{A}{51}{Proofs}{section*.23}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {B}The game \textsc  {Forge}}{51}{appendix.B}\protected@file@percent }
+\newlabel{app:refgame}{{B}{51}{The game \texorpdfstring {\Forge }{Forge}}{appendix.B}{}}
 \bibcite{alexandrov1998}{{1}{1998}{{Alexandrov et~al.}}{{}}}
 \bibcite{asadi2018}{{2}{2018}{{Asadi et~al.}}{{}}}
 \bibcite{atkinson2007}{{3}{2007}{{Atkinson et~al.}}{{}}}
@@ -794,8 +806,8 @@
 \bibcite{brunton2016}{{8}{2016}{{Brunton et~al.}}{{}}}
 \bibcite{chebotar2019}{{9}{2019}{{Chebotar et~al.}}{{}}}
 \bibcite{chen2000}{{10}{2000}{{Chen et~al.}}{{}}}
-\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Acceptance tests of \textsc  {Forge}{}. The best strategy has value $0.861$; the best six-constant simulator chooses a strategy that loses $0.46$, and with $\psi _7$ freed one that loses $0.044$.}}{49}{table.7}\protected@file@percent }
-\newlabel{tab:accept}{{7}{49}{Acceptance tests of \Forge {}. The best strategy has value $\numOptValue $; the best six-constant simulator chooses a strategy that loses $\numChkGapSix $, and with $\psi _7$ freed one that loses $\numChkGapSeven $}{table.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Acceptance tests of \textsc  {Forge}{}. The best strategy has value $0.861$; the best six-constant simulator chooses a strategy that loses $0.46$, and with $\psi _7$ freed one that loses $0.044$.}}{52}{table.7}\protected@file@percent }
+\newlabel{tab:accept}{{7}{52}{Acceptance tests of \Forge {}. The best strategy has value $\numOptValue $; the best six-constant simulator chooses a strategy that loses $\numChkGapSix $, and with $\psi _7$ freed one that loses $\numChkGapSeven $}{table.7}{}}
 \bibcite{churchill2011}{{11}{2011}{{Churchill and Buro}}{{}}}
 \bibcite{david1988}{{12}{1988}{{David}}{{}}}
 \bibcite{davidson2004}{{13}{2004}{{Davidson and MacKinnon}}{{}}}
@@ -843,4 +855,4 @@
 \expandafter\ifx\csname c@algpx@indentEndCoordIndex-8@totc\endcsname\relax\newcounter{algpx@indentEndCoordIndex-8@totc}\fi\setcounter{algpx@indentEndCoordIndex-8@totc}{10}
 \expandafter\ifx\csname c@algpx@indentEndPage-11@totc\endcsname\relax\newcounter{algpx@indentEndPage-11@totc}\fi\setcounter{algpx@indentEndPage-11@totc}{0}
 \expandafter\ifx\csname c@algpx@indentEndPage-12@totc\endcsname\relax\newcounter{algpx@indentEndPage-12@totc}\fi\setcounter{algpx@indentEndPage-12@totc}{0}
-\gdef \@abspage@last{51}
+\gdef \@abspage@last{54}

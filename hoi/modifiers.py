@@ -6,10 +6,33 @@ from .identity_cache import cached
 
 
 _IDEA_MODS = {}
+_IDEA_SET_CACHE = {}
+_IDEA_SET_MAX = 4096
 
 
 def _idea_mods(c, idea):
     return cached(_IDEA_MODS, c, lambda: _build_idea_mods(c, idea), idea)
+
+
+def _idea_set_sum(c, ideas):
+    """Aggregate static modifiers + dynamic entries for a country's exact current idea set (bit-exact)."""
+    key = (id(c), tuple(ideas))
+    hit = _IDEA_SET_CACHE.get(key)
+    if hit is not None:
+        return hit
+    static_sum = {}
+    dyn_all = []
+    for idea in ideas:
+        static, dyn = _idea_mods(c, idea)
+        for k, v in static.items():
+            static_sum[k] = static_sum.get(k, 0.0) + v
+        if dyn:
+            dyn_all.extend(dyn)
+    res = (static_sum, tuple(dyn_all))
+    if len(_IDEA_SET_CACHE) >= _IDEA_SET_MAX:
+        _IDEA_SET_CACHE.clear()
+    _IDEA_SET_CACHE[key] = res
+    return res
 
 
 def _build_idea_mods(c, idea):
@@ -45,12 +68,12 @@ def total(w, country, *names):
             for k, v in items(get(found[1], "modifier", [])):
                 if k in out and not isinstance(v, list):
                     out[k] += value(Ctx(w, country), v, 0.0)
-    for idea in country.ideas:
-        static, dyn = _idea_mods(w.c, idea)
+    if country.ideas:
+        static_sum, dyn_all = _idea_set_sum(w.c, country.ideas)
         for k in out:
-            if k in static:
-                out[k] += static[k]
-        for k, v in dyn:
+            if k in static_sum:
+                out[k] += static_sum[k]
+        for k, v in dyn_all:
             if k in out:
                 out[k] += value(Ctx(w, country), v, 0.0)
     if country.ideas or country.characters:             # ruling leader's and hired advisors' traits (characters.py)

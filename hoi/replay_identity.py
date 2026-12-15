@@ -25,7 +25,7 @@ _PKG = os.path.dirname(os.path.abspath(__file__))
 NON_ENGINE = frozenset({
     "progress.py", "evaluation.py", "racing.py", "loop.py", "convergence.py", "experiment_db.py", "replay_identity.py",
     "objective.py", "pilot.py", "patchdiff.py", "formula_fit.py", "attribution.py", "rule_search.py", "athena_problem.py",
-    "adversary.py", "choices.py", "rules.py",
+    "adversary.py", "choices.py", "rules.py", "qd_archive.py", "llm_operator.py",
 })
 
 
