@@ -1,58 +1,59 @@
-\contentsline {section}{\numberline {1}Introduction}{2}{section.1}%
-\contentsline {part}{I\hspace {1em}The problem and its objects}{4}{part.1}%
-\contentsline {section}{\numberline {2}Setting}{4}{section.2}%
-\contentsline {subsection}{\numberline {2.1}A running test case: \textsc {Forge}}{5}{subsection.2.1}%
-\contentsline {part}{II\hspace {1em}Mathematical tools}{5}{part.2}%
-\contentsline {section}{\numberline {3}Statistical tools}{5}{section.3}%
+\contentsline {section}{\numberline {1}Introduction: Optimizing a Slow Closed Game Through a Fast White-Box Replica}{3}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Main Theoretical Guarantees and Empirical Findings}{4}{subsection.1.1}%
+\contentsline {part}{I\hspace {1em}The problem and its objects}{5}{part.1}%
+\contentsline {section}{\numberline {2}Setting}{5}{section.2}%
+\contentsline {subsection}{\numberline {2.1}A running test case: \textsc {Forge}}{6}{subsection.2.1}%
+\contentsline {part}{II\hspace {1em}Mathematical tools}{6}{part.2}%
+\contentsline {section}{\numberline {3}Statistical tools}{6}{section.3}%
 \contentsline {section}{\numberline {4}Alignment between the simulator and the game}{6}{section.4}%
-\contentsline {section}{\numberline {5}Existence and non-uniqueness}{7}{section.5}%
-\contentsline {part}{III\hspace {1em}What is adjusted: constants of the engine and choices of the strategy}{7}{part.3}%
-\contentsline {section}{\numberline {6}Two families of parameters}{7}{section.6}%
-\contentsline {subsection}{\numberline {6.1}Constants of the engine}{7}{subsection.6.1}%
-\contentsline {subsection}{\numberline {6.2}Choices of the strategy}{9}{subsection.6.2}%
-\contentsline {subsection}{\numberline {6.3}What grows: the dimension, never the domain}{9}{subsection.6.3}%
-\contentsline {part}{IV\hspace {1em}Searching for strategies in Athena: trees, machine learning, and language-model search}{9}{part.4}%
-\contentsline {section}{\numberline {7}The principle: propose, then evaluate on fresh seeds}{10}{section.7}%
-\contentsline {section}{\numberline {8}The multi-fidelity funnel}{10}{section.8}%
-\contentsline {section}{\numberline {9}The rollout-scored tree}{10}{section.9}%
-\contentsline {section}{\numberline {10}Three methods borrowed from machine learning}{12}{section.10}%
-\contentsline {section}{\numberline {11}Searching with an archive and a language model}{12}{section.11}%
-\contentsline {section}{\numberline {12}Choosing a search method}{13}{section.12}%
-\contentsline {part}{V\hspace {1em}How Athena is corrected and what is guaranteed}{14}{part.5}%
-\contentsline {section}{\numberline {13}The double loop}{14}{section.13}%
-\contentsline {subsection}{\numberline {13.1}How the constants of the next iteration are computed}{14}{subsection.13.1}%
-\contentsline {section}{\numberline {14}Convergence of the calibrated simulator and near-optimality}{16}{section.14}%
-\contentsline {section}{\numberline {15}When to stop}{18}{section.15}%
-\contentsline {section}{\numberline {16}Growth of both spaces and editing the simulator}{18}{section.16}%
-\contentsline {subsection}{\numberline {16.1}The engine: when a dimension is missing}{18}{subsection.16.1}%
-\contentsline {subsection}{\numberline {16.2}Discovering a dimension}{20}{subsection.16.2}%
-\contentsline {subsection}{\numberline {16.3}A special case: a constant already written}{21}{subsection.16.3}%
-\contentsline {subsection}{\numberline {16.4}The strategy: discovering choices}{21}{subsection.16.4}%
-\contentsline {subsection}{\numberline {16.5}Original and exploiting strategies}{22}{subsection.16.5}%
+\contentsline {section}{\numberline {5}Existence and non-uniqueness}{8}{section.5}%
+\contentsline {part}{III\hspace {1em}What is adjusted: constants of the engine and choices of the strategy}{8}{part.3}%
+\contentsline {section}{\numberline {6}Two families of parameters}{8}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Constants of the engine}{8}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Choices of the strategy}{10}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}What grows: the dimension, never the domain}{10}{subsection.6.3}%
+\contentsline {part}{IV\hspace {1em}Searching for strategies in Athena: trees, machine learning, and language-model search}{10}{part.4}%
+\contentsline {section}{\numberline {7}The principle: propose, then evaluate on fresh seeds}{11}{section.7}%
+\contentsline {section}{\numberline {8}The multi-fidelity funnel}{11}{section.8}%
+\contentsline {section}{\numberline {9}The rollout-scored tree}{11}{section.9}%
+\contentsline {section}{\numberline {10}Three methods borrowed from machine learning}{13}{section.10}%
+\contentsline {section}{\numberline {11}Searching with an archive and a language model}{13}{section.11}%
+\contentsline {section}{\numberline {12}Choosing a search method}{14}{section.12}%
+\contentsline {part}{V\hspace {1em}How Athena is corrected and what is guaranteed}{15}{part.5}%
+\contentsline {section}{\numberline {13}The double loop}{15}{section.13}%
+\contentsline {subsection}{\numberline {13.1}How the constants of the next iteration are computed}{15}{subsection.13.1}%
+\contentsline {section}{\numberline {14}Convergence of the calibrated simulator and near-optimality}{17}{section.14}%
+\contentsline {section}{\numberline {15}When to stop}{19}{section.15}%
+\contentsline {section}{\numberline {16}Growth of both spaces and editing the simulator}{19}{section.16}%
+\contentsline {subsection}{\numberline {16.1}The engine: when a dimension is missing}{19}{subsection.16.1}%
+\contentsline {subsection}{\numberline {16.2}Discovering a dimension}{21}{subsection.16.2}%
+\contentsline {subsection}{\numberline {16.3}A special case: a constant already written}{22}{subsection.16.3}%
+\contentsline {subsection}{\numberline {16.4}The strategy: discovering choices}{22}{subsection.16.4}%
+\contentsline {subsection}{\numberline {16.5}Original and exploiting strategies}{23}{subsection.16.5}%
 \contentsline {subsection}{\numberline {16.6}Editing the simulator when the grammar runs out}{23}{subsection.16.6}%
-\contentsline {section}{\numberline {17}Opposing players}{23}{section.17}%
-\contentsline {section}{\numberline {18}Implementation}{24}{section.18}%
-\contentsline {part}{VI\hspace {1em}Experiments}{24}{part.6}%
+\contentsline {section}{\numberline {17}Opposing players}{24}{section.17}%
+\contentsline {section}{\numberline {18}Implementation}{25}{section.18}%
+\contentsline {part}{VI\hspace {1em}Experiments}{25}{part.6}%
 \contentsline {section}{\numberline {19}Experiments on \textsc {Forge}: search, convergence, growth, and planted exploits}{25}{section.19}%
-\contentsline {subsection}{\numberline {19.1}Experiment~1: Comparing the search methods}{25}{subsection.19.1}%
+\contentsline {subsection}{\numberline {19.1}Experiment~1: Comparing the search methods}{26}{subsection.19.1}%
 \contentsline {subsection}{\numberline {19.2}Experiment~2: Convergence and its floor}{26}{subsection.19.2}%
 \contentsline {subsection}{\numberline {19.3}Experiment~3: Error bounds and finite-sample certificates}{27}{subsection.19.3}%
-\contentsline {subsection}{\numberline {19.4}Experiment~4: Growing the engine space: discovering dimensions}{27}{subsection.19.4}%
-\contentsline {subsection}{\numberline {19.5}Experiment~5: Growing the strategy space}{28}{subsection.19.5}%
-\contentsline {subsection}{\numberline {19.6}Experiment~6: Planted exploits}{29}{subsection.19.6}%
-\contentsline {subsection}{\numberline {19.7}Experiment~7: Hidden exploit outside Athena}{29}{subsection.19.7}%
+\contentsline {subsection}{\numberline {19.4}Experiment~4: Growing the engine space: discovering dimensions}{28}{subsection.19.4}%
+\contentsline {subsection}{\numberline {19.5}Experiment~5: Growing the strategy space}{29}{subsection.19.5}%
+\contentsline {subsection}{\numberline {19.6}Experiment~6: Planted exploits}{30}{subsection.19.6}%
+\contentsline {subsection}{\numberline {19.7}Experiment~7: Hidden exploit outside Athena}{31}{subsection.19.7}%
 \contentsline {section}{\numberline {20}\emph {Hearts of Iron IV}: where the replication stands}{31}{section.20}%
-\contentsline {subsection}{\numberline {20.1}The engine}{31}{subsection.20.1}%
-\contentsline {subsection}{\numberline {20.2}The objective for Germany}{31}{subsection.20.2}%
+\contentsline {subsection}{\numberline {20.1}The engine}{32}{subsection.20.1}%
+\contentsline {subsection}{\numberline {20.2}The objective for Germany}{32}{subsection.20.2}%
 \contentsline {subsection}{\numberline {20.3}Validation levels}{32}{subsection.20.3}%
 \contentsline {subsection}{\numberline {20.4}Strategies}{32}{subsection.20.4}%
 \contentsline {subsection}{\numberline {20.5}Constants and cost}{33}{subsection.20.5}%
 \contentsline {subsection}{\numberline {20.6}What has been run}{33}{subsection.20.6}%
-\contentsline {subsection}{\numberline {20.7}What remains}{34}{subsection.20.7}%
-\contentsline {part}{VII\hspace {1em}Beyond this game}{34}{part.7}%
+\contentsline {subsection}{\numberline {20.7}What remains}{35}{subsection.20.7}%
+\contentsline {part}{VII\hspace {1em}Beyond this game}{35}{part.7}%
 \contentsline {section}{\numberline {21}What is established and why not direct self-play}{35}{section.21}%
 \contentsline {subsection}{\numberline {21.1}Why not AlphaZero or AlphaStar directly?}{35}{subsection.21.1}%
-\contentsline {section}{\numberline {22}What transfers to other games}{35}{section.22}%
+\contentsline {section}{\numberline {22}What transfers to other games}{36}{section.22}%
 \contentsline {section}{\numberline {23}Directions}{36}{section.23}%
 \contentsline {section}{\numberline {A}Proofs}{36}{appendix.A}%
 \contentsline {section}{\numberline {B}The game \textsc {Forge}}{38}{appendix.B}%

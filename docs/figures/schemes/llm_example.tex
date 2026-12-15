@@ -1,0 +1,35 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+% Left: Parent Elite + 3-Milestone Diagnostic Report
+\node[bx, draw=orange!75!black, fill=orange!5, text width=5.3cm, align=left, font=\scriptsize] (par) at (0,0) {
+  \textbf{\color{orange!60!black}Parent elite in archive} ($Z = 0.24$, lost)\\[2pt]
+  \texttt{"base": \{"civ\_until": "1938-06",}\\
+  \texttt{\ \ "air\_share": 0.14\}}, \texttt{"rules": []}\\[3pt]
+  \textbf{3-milestone diagnostic report:}\\
+  $\bullet$ \texttt{M1 (1939-09): 96 fac, strong economy}\\
+  $\bullet$ \texttt{M2 (1940-08): air deficit -58\%}\\
+  $\bullet$ \texttt{M3 (1942-10): GER capitulated}
+};
+
+% Middle: Local LLM + Grammar Check
+\node[gr, text width=2.5cm, minimum height=1.7cm, font=\scriptsize] (op) at (4.55,0) {
+  \textbf{Local LLM}\\
+  \texttt{Qwen2.5-Coder-7B}\\
+  $+$ grammar $\mathcal H$\\
+  syntax check\\
+  ($\le 2$ repairs)
+};
+
+% Right: Mutated Child keeping early boom + adding reactive rule
+\node[ob, text width=5.4cm, align=left, font=\scriptsize] (ch) at (9.15,0) {
+  \textbf{\color{green!45!black}Mutated child} ($Z = 0.71$, survived)\\[2pt]
+  \texttt{"base": \{"civ\_until": "1938-06",}\\
+  \texttt{\ \ "air\_share": 0.18\}}, \emph{(keeps opening)}\\
+  \texttt{"rules": [\{"when": "FRA.cap == true",}\\
+  \texttt{\ \ "then": \{"air\_share": 0.42,}
+  \texttt{"ussr\_date": "1941-06"\}\}]}\\[2pt]
+  \emph{Fixes late air collapse without losing 1936--38 boom}
+};
+
+\draw[ar] (par.east) -- (op.west);
+\draw[ar] (op.east) -- (ch.west);
+\end{tikzpicture}

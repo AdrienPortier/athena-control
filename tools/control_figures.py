@@ -104,21 +104,34 @@ ax[0].annotate('rank bound is\n2.5x tighter', xy=(9, 0.11), xytext=(9.5, 0.42),
 ax[0].legend(fontsize=8, loc='upper right', frameon=False)
 
 _, Ch = series('auto', 'cert_h'); _, Cs = series('auto', 'cert_s'); _, GA = series('auto', 'gapA'); _, GF = series('auto', 'gap_fav')
-band(ax[1], x, Ch, GREY, 'certificate (Hoeffding, no assumption)')
-band(ax[1], x, Cs, BLUE, 'certificate (sub-Gaussian)')
-band(ax[1], x, GA, RED, 'actual loss vs best audited')
-band(ax[1], x, GF, INK, 'true gap $G^\\star$', ls='--')
+REF_P = os.path.join(ROOT, 'output', 'control', 'refinements.json')
+if os.path.exists(REF_P):
+    RB = json.load(open(REF_P))['refinement_B_certificates']
+    xr = np.arange(len(RB['q50_hoeffding']))
+    ax[1].plot(xr, RB['q50_hoeffding'], '--', color=GREY, lw=1.8, marker='o', ms=3.5, label='unpaired Hoeffding $2(\\hat\\delta_{\\mathrm{rank}}+t)$')
+    ax[1].fill_between(xr, RB['q25_hoeffding'], RB['q75_hoeffding'], color=GREY, alpha=0.12, lw=0)
+    ax[1].plot(xr, RB['q50_paired_eb40'], '-', color=BLUE, lw=2.0, marker='s', ms=3.8, label='direct paired dist.-free ($N-1$ diffs)')
+    ax[1].plot(xr, RB['q50_twostage_sg'], '-', color=GREEN, lw=2.1, marker='^', ms=4.2, label='paired sub-Gaussian racing ($B=2560$)')
+    ax[1].fill_between(xr, RB['q25_twostage_sg'], RB['q75_twostage_sg'], color=GREEN, alpha=0.15, lw=0)
+    ax[1].plot(xr, RB['q50_loss'], ':', color=RED, lw=1.8, label='actual loss vs best audited')
+    ax[1].annotate('paired dist.-free:\n1.8x tighter (0.46)', xy=(13, RB['q50_paired_eb40'][13]), xytext=(6.2, 0.56),
+                   arrowprops=dict(arrowstyle='->', color=BLUE, lw=1.1), fontsize=8.0, color=BLUE, fontweight='bold')
+    ax[1].annotate('paired racing:\ncertifies 0.00 loss', xy=(5, RB['q50_twostage_sg'][5]), xytext=(3.2, 0.22),
+                   arrowprops=dict(arrowstyle='->', color=GREEN, lw=1.1), fontsize=8.0, color=GREEN, fontweight='bold')
+else:
+    band(ax[1], x, Ch, GREY, 'certificate (Hoeffding, no assumption)')
+    band(ax[1], x, Cs, BLUE, 'certificate (sub-Gaussian)')
+    band(ax[1], x, GA, RED, 'actual loss vs best audited')
+    band(ax[1], x, GF, INK, 'true gap $G^\\star$', ls='--')
 ax[1].axhline(0, color=INK, lw=0.8)
 ax[1].set_xlabel('iteration'); ax[1].set_ylabel('value')
-ax[1].set_title('(b) Certificates computed from audits alone (95% conf.)', fontsize=10)
-ax[1].annotate('valid 100% of runs,\nbut loose at 40 games/audit', xy=(6.5, 0.68), xytext=(0.4, 0.43),
-               arrowprops=dict(arrowstyle='->', color=BLUE, lw=1.2), fontsize=8.0, color=BLUE, fontweight='bold')
-ax[1].legend(fontsize=7.5, loc='center right', bbox_to_anchor=(1.0, 0.43), frameon=False)
+ax[1].set_title('(b) 95% audit certificates at equal game budget ($B=2560$)', fontsize=10)
+ax[1].legend(fontsize=7.6, loc='upper left', frameon=False)
 rows_a = [h for r in D['runs'] if r['variant'] == 'auto' for h in r['hist']]
 cert_valid = float(np.mean([h['gapA'] <= h['cert_h'] for h in rows_a])); cert_valid_s = float(np.mean([h['gapA'] <= h['cert_s'] for h in rows_a]))
 fav_theta = float(np.mean([h['fav_is_theta'] for h in rows_a]))
-fig.suptitle('Takeaway: The rank bound is 2.5x tighter than the value bound; audit certificates always hold but need >40 games/audit to tighten.',
-             fontsize=9.8, fontweight='bold', y=1.02)
+fig.suptitle('Takeaway: Rank bound is 2.5x tighter than 2*delta; direct paired diffs and racing cut 95% certificates from 0.85 to 0.46 and 0.00.',
+             fontsize=9.6, fontweight='bold', y=1.02)
 fig.tight_layout(); fig.savefig(os.path.join(FIG, 'ref_error.png'), dpi=160, bbox_inches='tight'); plt.close(fig)
 
 # ---------------------------------------------------------------------------- 3. extension

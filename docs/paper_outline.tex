@@ -4,11 +4,10 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{placeins}
-\newcommand{\Forge}{\textsc{Forge}}   % name of the reference game
-% floats: allow large floats at the top and bottom of a text page and full float pages,
-% so that LaTeX never leaves a hole waiting for a figure
-\renewcommand{\topfraction}{0.85}\renewcommand{\bottomfraction}{0.6}
-\renewcommand{\textfraction}{0.12}\renewcommand{\floatpagefraction}{0.75}
+\newcommand{\Forge}{\textsc{Forge}}
+% floats: allow large floats at the top and bottom of a text page and full float pages
+\renewcommand{\topfraction}{0.88}\renewcommand{\bottomfraction}{0.65}
+\renewcommand{\textfraction}{0.10}\renewcommand{\floatpagefraction}{0.75}
 \setcounter{topnumber}{3}\setcounter{bottomnumber}{2}\setcounter{totalnumber}{4}
 \usepackage{array}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
@@ -41,8 +40,6 @@
 \newcounter{exper}
 \newcommand{\exper}[2]{\stepcounter{exper}\edef\thisexp{\arabic{exper}}\subsection{Experiment~\thisexp: #1}\protected@edef\@currentlabel{\thisexp}\label{#2}}
 \makeatother
-\newenvironment{opening}{\begin{description}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}}{\end{description}}
-\newenvironment{expt}{\begin{description}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}}{\end{description}}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -56,25 +53,19 @@
 \newtheorem{remark}[theorem]{Remark}
 \newtheorem{example}[theorem]{Example}
 
-% --- style of statements: thin vertical bar on the left, bold label, italic body (as in the author's dissertation)
+% Visual framing reserved strictly for pillar theorems and algorithmic procedures (Scroll-First layout)
 \usepackage[framemethod=default]{mdframed}
-\mdfdefinestyle{sidebar}{topline=false,bottomline=false,rightline=false,linewidth=0.7pt,linecolor=black!70,
-  innerleftmargin=9pt,innerrightmargin=0pt,innertopmargin=1pt,innerbottommargin=1pt,skipabove=0.8em,skipbelow=0.5em,leftmargin=0pt}
+\mdfdefinestyle{sidebar}{topline=false,bottomline=false,rightline=false,linewidth=0.9pt,linecolor=blue!55!black,
+  innerleftmargin=9pt,innerrightmargin=0pt,innertopmargin=2pt,innerbottommargin=2pt,skipabove=0.75em,skipbelow=0.5em,leftmargin=0pt}
 \surroundwithmdframed[style=sidebar]{theorem}
-\surroundwithmdframed[style=sidebar]{proposition}
-\surroundwithmdframed[style=sidebar]{lemma}
-\surroundwithmdframed[style=sidebar]{corollary}
-\surroundwithmdframed[style=sidebar]{definition}
-\surroundwithmdframed[style=sidebar]{assumption}
 \mdfdefinestyle{codebox}{linewidth=0.6pt,linecolor=black!55,backgroundcolor=black!4,innerleftmargin=8pt,innerrightmargin=8pt,
-  innertopmargin=4pt,innerbottommargin=6pt,skipabove=0.9em,skipbelow=0.7em,nobreak=true}
+  innertopmargin=4pt,innerbottommargin=6pt,skipabove=0.8em,skipbelow=0.6em,nobreak=true}
 \surroundwithmdframed[style=codebox]{procedure}
 \usepackage{algpseudocodex}
 \algrenewcommand\algorithmicrequire{\textbf{Input:}}
 \usepackage{fancyhdr}
 \pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\thepage}\fancyhead[R]{\small\nouppercase{\leftmark}}
 \renewcommand{\headrulewidth}{0.4pt}\setlength{\headheight}{14pt}
-\newcommand{\tbv}[1]{\textcolor{red}{[to verify: #1]}}
 \newcommand{\Pj}{\mathbb{P}}
 \newcommand{\Ex}{\mathbb{E}}
 \newcommand{\Var}{\mathrm{Var}}
@@ -82,6 +73,9 @@
 \newcommand{\JH}{J_{\mathrm H}}
 \newcommand{\JA}{J_{\mathrm A}}
 \newcommand{\CVaR}{\mathrm{CVaR}}
+\newcommand{\tbv}[1]{\textcolor{red}{[to verify: #1]}}
+\newenvironment{opening}{\begin{description}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}}{\end{description}}
+\newenvironment{expt}{\begin{description}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}}{\end{description}}
 
 \title{Optimal Strategy in a Closed Game\\ through an Audited White-Box Replica}
 \author{Adrien Portier}
@@ -92,20 +86,19 @@
 \maketitle
 
 \begin{abstract}
-Closed-source strategy games such as \emph{Hearts of Iron IV} are slow, noisy \emph{black boxes}: evaluating a single campaign takes more than an hour, making direct black-box search or self-play infeasible. Because the game's data and script files are readable, we build a fast \emph{white-box} replica, Athena, whose rules can be inspected and modified, with free constants $\psi$ for mechanics left unspecified by the scripts.
+Closed-source grand-strategy games such as \emph{Hearts of Iron IV} are slow, noisy \emph{black boxes}: evaluating a single campaign takes more than an hour, making direct black-box optimization or self-play infeasible. Because the game's data and script files are readable plain text, we build a fast \emph{white-box} replica, Athena, whose rules can be inspected and edited, with free constants $\psi$ for mechanics left unspecified by the scripts.
 
-The general method is a calibrated double loop combined with iterative white-box search. The \emph{inner loop} searches for strategies in Athena, audits the top candidate and a few explorers in the black box (the only real games played), and recalibrates $\psi$ by regularized least squares on the audit residuals. Inside Athena, alongside rollout trees and Bayesian optimization, we pair a diversity archive (MAP-Elites) with a \emph{local open-weights LLM} in an iterative feedback loop: each simulated campaign produces a structured diagnostic report (score, survival, failure modes), which is fed back with stored elites to the local LLM to propose new strategies in a legal choice grammar $\mathcal H$. Proposals are checked against $\mathcal H$ (with up to two syntax-repair retries) and logged for deterministic replay. When audit residuals stay above noise, the \emph{outer loop} expands the simulator in two steps (first automatically from a grammar of neutral extensions $\mathcal G_d$ validated on held-out audits, then by targeted code edits localized from trajectory logs) and expands $\mathcal H$ by paired tests in the black box.
+The method combines a calibrated double loop with iterative white-box search. In the \emph{inner loop}, Athena searches for candidate strategies, the real game audits only the top candidate and a few explorers on common seeds, and level-invariant centered least squares updates $(\psi,c_0^\star)$ on all audit residuals so global level offsets never distort strategy rankings. Inside Athena, alongside prefix-sharing rollout trees and Bayesian optimization, a behavioral archive (MAP-Elites) works in closed loop with a \emph{local open-weights language model} (\texttt{Qwen2.5-Coder-7B}): each simulated campaign writes a three-milestone causal diagnostic report (entry state, turning-point bottleneck, end state, and structural diff from its parent), which is fed back with stored elites so the local model proposes coordinated edits and reactive \texttt{when/then} rules in a typed choice grammar $\mathcal H$ (validated with up to two syntax repairs and logged for deterministic replay). When a hybrid residual alarm stays above audit noise, the \emph{outer loop} grows the simulator in two steps (first automatically from neutral extensions $\mathcal G_d$ tested on held-out folds, then by targeted code patches at the earliest divergence date $t^\star$) and grows $\mathcal H_d$ by paired game tests.
 
-We prove three guarantees. Playing Athena's choice in the black box loses at most twice the largest \emph{inversion} of their rankings ($2\delta_{\mathrm{rank}}$), a bound invariant to any increasing distortion of Athena's scores, with finite-sample certificates computed from audits alone. The calibrated loop converges down to twice the irreducible model error ($2\nu$) at a bounded rate in the number of games. Both engine and strategy growth terminate with controlled false-positive probability. Because every LLM proposal is replayed on fresh seeds and audited in the black box, the LLM acts strictly as a candidate generator and leaves all guarantees unchanged.
+We establish three guarantees. Playing Athena's favourite strategy in the black box loses at most twice the largest \emph{inversion} of their rankings ($2\delta_{\mathrm{rank}}$), invariant to any increasing score distortion, with tight finite-sample certificates from $N-1$ paired Empirical-Bernstein comparisons and tiered racing on common seeds. Centered calibration converges down to twice the irreducible model error ($2\nu$) at a bounded rate in game evaluations. Both simulator and strategy growth stop finitely with controlled false-positive probability. Because every LLM proposal is re-evaluated on fresh seeds and audited in the black box, the local LLM acts strictly as a candidate generator and leaves all guarantees intact.
 
-Seven experiments on a test game, \Forge{} ($19$ continuous and $3$ discrete choices, known optimum, four rules omitted from its white box), test these claims: rollout trees win at small budgets and Bayesian optimization at large ones; calibration with automatic extension cuts the gap to the optimum from \numGapStart\ to \numGapEndAuto; the rank bound is $2.5\times$ tighter than the value bound; grammar discovery recovers missing rules without a candidate list; on two planted exploits, an archive with coupled edits finds both (\numExpDiscQd\% and \numExpMultiQd\%, versus \numExpDiscArch\% and \numExpMultiArch\% for the archive alone and \numExpDiscTree\% for rollout trees); and when an exploit is absent from Athena, random explorers find it in \numHidExpRate\% of runs (median gap \numHidExpGap\ versus \numHidGreedyGap\ without explorers). We conclude with the current status of the \emph{Hearts of Iron IV} replica.
+Seven experiments on a test game, \Forge{} ($19$ continuous and $3$ discrete choices, known optimum \numOptValue, four rules hidden from its white box), test each mechanism: rollout trees win at realistic HOI4 budgets and Bayesian optimization at $100\times$ larger budgets, whereas searching harder without calibration worsens real-game performance; calibration with automatic rule extension cuts the gap to the optimum from \numGapStart\ to \numGapEndAuto; $2\delta_{\mathrm{rank}}$ is $2.5\times$ tighter than $2\delta$, and direct paired racing tightens $95\%$ audit certificates from \numRefCertHoeff\ to \numRefCertPairDf\ (distribution-free) and \numRefCertRaceSg\ (sub-Gaussian) at equal game budget; grammar discovery recovers three of four hidden rules without a candidate list; on two planted exploits with zero coordinate hints, rollout trees find \numExpDiscTree\% and \numExpMultiTree\%, while random search, Bayesian optimization, the archive and a real local \texttt{Qwen2.5-Coder-7B} loop find \numExpMultiArch--\numExpDiscBo\% of them; with only \numExpLlmSeeds\ LLM runs, diagnostic reports show no detectable benefit; and when an exploit is absent from Athena, equal-budget random explorers catch it in \numHidExpRate\% of runs (median gap \numHidExpGap\ versus \numHidGreedyGap\ for greedy audits). We conclude with the current status of the \emph{Hearts of Iron IV} replica.
 \end{abstract}
-
 
 \input{sections/links}
 \newcommand{\pflabel}[1]{\phantomsection\label{pf:#1}}
 \newcommand{\stmtlinks}[1]{\par\nopagebreak\noindent{\footnotesize\color{black!60}$\triangleright$~\csname stmtline@#1\endcsname}\par\smallskip}
-{\small\setcounter{tocdepth}{1}\tableofcontents}
+{\footnotesize\setlength{\parskip}{0.5pt}\setcounter{tocdepth}{2}\tableofcontents}
 \medskip
 \input{sections/s1_intro}
 \input{sections/p1_problem}

@@ -23,31 +23,58 @@ names = list(R['cases']['nupos']['scores'])
 S_ = np.array(R['sens']); allnames = R['names']
 live = {k for k in names if np.abs(S_[:, allnames.index(k)]).max() > 1e-12}     # candidates with an effect before the horizon
 m = len(names); mlive = len(live)
-fig, ax = plt.subplots(1, 2, figsize=(10.5, 5.6), sharey=True)
-order = sorted(names, key=lambda k: -R['cases']['nupos']['scores'][k])
-ys = np.arange(m)[::-1]
+HUMAN_H4 = {
+    'industry.efficiency_gain': 'Line efficiency gain (hidden constant)',
+    'industry.model_change_keep': 'Efficiency kept on equipment switch',
+    'industry.resource_lack_penalty': 'Resource shortage penalty',
+    'combat.retreat_org': 'Retreat organization threshold',
+    'supply.river_penalty': 'River supply penalty',
+    'combat.str_damage': 'Land strength damage scale',
+    'combat.org_damage': 'Land organization damage scale',
+    'combat.reinforce_chance': 'Combat reinforcement rate',
+    'supply.base_mult': 'Base supply flow multiplier',
+    'supply.infra_to_supply': 'Infrastructure supply bonus',
+    'supply.rail_flow_per_level': 'Rail flow per level',
+    'supply.rail_base_flow': 'Base rail flow',
+    'legacy.land_casualty_scale': 'Land casualty scale',
+    'legacy.pocket_loss_scale': 'Encirclement loss scale',
+    'legacy.air_loss_scale': 'Air combat loss scale',
+    'legacy.sub_raid_scale': 'Submarine raid scale',
+    'legacy.supply_attrition_scale': 'Out-of-supply attrition',
+    'legacy.industry_speed_scale': 'Construction speed scale',
+}
+
+live_order = sorted([k for k in names if k in live], key=lambda k: -R['cases']['nupos']['scores'][k])
+n_inactive = m - len(live_order)
+display_keys = live_order + ['__inactive__']
+ys = np.arange(len(display_keys))[::-1]
+
+fig, ax = plt.subplots(1, 2, figsize=(10.8, 3.3), sharey=True)
 for a, (case, title) in zip(ax, cases):
     c = R['cases'][case]
-    v = np.array([max(c['scores'][k], 1e-3) if k in live else np.nan for k in order])
-    cols = [GREEN if k == 'industry.efficiency_gain' else GREY for k in order]
-    a.barh(ys, np.nan_to_num(v, nan=0.0), color=cols, height=0.62)
-    for k, y in zip(order, ys):
-        if k not in live:
-            a.text(1.3e-3, y, 'no effect before %s' % R['end'][:7], va='center', fontsize=7, color=GREY, style='italic')
+    v = np.array([max(c['scores'][k], 1e-3) if k != '__inactive__' else 0.0 for k in display_keys])
+    cols = [GREEN if k == 'industry.efficiency_gain' else GREY for k in display_keys]
+    a.barh(ys, v, color=cols, height=0.56)
+    a.text(1.3e-3, ys[-1], f'{n_inactive} war & supply constants (inactive before {R["end"][:7]})',
+           va='center', fontsize=7.8, color=GREY, style='italic')
     a.set_xscale('log')
     a.axvline(chi2.ppf(0.95, 1), color=INK, ls=':', lw=1)
     a.axvline(chi2.ppf(1 - 0.05 / mlive, 1), color=RED, ls='--', lw=1)
-    for k, y in zip(order, ys):
+    for idx_k, (k, y) in enumerate(zip(display_keys, ys)):
+        if k != 'industry.efficiency_gain':
+            continue
         t = c['tests'].get(k)
-        if t and k in live:
-            a.text(np.nan_to_num(v[list(order).index(k)], nan=1e-3) * 1.15, y, 'held-out test: %s' % ('passes' if t['passes'] else 'fails'), va='center', fontsize=7.5,
-                   color=GREEN if t['passes'] else INK)
-    a.set_title('(%s) %s\n$R$ = %.1f (alarm above %.2f)' % ('a' if case == 'nupos' else 'b', title, c['R'], c['thr']), fontsize=10)
-    a.set_xlabel('score $T_j$ (log scale)'); a.set_xlim(1e-3, 60)
+        if t:
+            a.text(v[idx_k] * 1.18, y, 'held-out: %s' % ('passes' if t['passes'] else 'rejected'),
+                   va='center', fontsize=7.8, color=GREEN if t['passes'] else INK)
+    a.set_title('(%s) %s\n$R$ = %.2f (global alarm > %.2f)' % ('a' if case == 'nupos' else 'b', title, c['R'], c['thr']), fontsize=9.8)
+    a.set_xlabel('directional score $T_j$ (log scale)'); a.set_xlim(1e-3, 120)
 ax[0].set_yticks(ys)
-ax[0].set_yticklabels(order, fontsize=8)
-ax[1].text(chi2.ppf(0.95, 1) * 0.95, m - 6.5, '$\\chi^2_1$ 95%', fontsize=7.5, color=INK, ha='right')
-ax[1].text(chi2.ppf(1 - 0.05 / mlive, 1) * 1.08, m - 6.5, 'Bonferroni over the %d\ncandidates with an effect' % mlive, fontsize=7.5, color=RED)
+ax[0].set_yticklabels([HUMAN_H4.get(k, k) if k != '__inactive__' else f'Other constants ({n_inactive})' for k in display_keys], fontsize=8.5)
+ax[1].text(chi2.ppf(0.95, 1) * 0.88, ys[2], '$\\chi^2_1$ 95%', fontsize=7.5, color=INK, ha='right')
+ax[1].text(chi2.ppf(1 - 0.05 / mlive, 1) * 1.15, ys[2], f'Bonferroni ({mlive} active)', fontsize=7.5, color=RED)
+fig.suptitle('Takeaway: On the real HOI4 replica, score $T_j$ ranks the hidden constant #1; held-out test skips it when factory speeds absorb its effect.',
+             fontsize=9.3, fontweight='bold', y=1.04)
 fig.tight_layout()
 fig.savefig(os.path.join(FIG, OUTF), dpi=160, bbox_inches='tight')
 print('wrote', os.path.join(FIG, OUTF))

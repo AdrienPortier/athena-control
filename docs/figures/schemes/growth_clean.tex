@@ -1,0 +1,23 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+% Left column: Engine growth
+\node[font=\footnotesize\bfseries, text=blue!65!black] at (2.4,0.95) {Engine space $\Psi_{\mathcal J}$ (explain games)};
+\node[au, text width=4.6cm, minimum height=0.85cm] (e1) at (2.4,0.2) {\textbf{1. Hybrid alarm:} global, local, or $\max T_g$};
+\node[wb, text width=4.6cm, minimum height=0.85cm] (e2) at (2.4,-0.95) {\textbf{2. Rank free:} score $T_g$ in Athena (0 games)};
+\node[au, text width=4.6cm, minimum height=0.85cm] (e3) at (2.4,-2.1) {\textbf{3. Audit:} play where top $M$ disagree};
+\node[bb, text width=4.6cm, minimum height=0.85cm] (e4) at (2.4,-3.25) {\textbf{4. Held-out test:} 3-fold error drops $>2\,$s.e.?};
+\node[ob, text width=2.1cm, minimum height=0.95cm] (ey) at (1.1,-4.5) {\textbf{Yes:}\\ add $\psi_{j^\ast}$ to $\mathcal J$};
+\node[gr, text width=2.2cm, minimum height=0.95cm] (en) at (3.65,-4.5) {\textbf{No:}\\ $\mathcal G_{d+1}$, else\\ patch code at $t^\star$};
+
+% Right column: Strategy growth
+\node[font=\footnotesize\bfseries, text=green!45!black] at (8.6,0.95) {Strategy space $\Pi_j$ (win games)};
+\node[au, text width=4.6cm, minimum height=0.85cm] (s1) at (8.6,0.2) {\textbf{1. Symptom:} plateau S2, no engine alarm};
+\node[wb, text width=4.6cm, minimum height=0.85cm] (s2) at (8.6,-0.95) {\textbf{2. Rank free:} gain $\Gamma_{\mathrm A}(g)$ in Athena};
+\node[au, text width=4.6cm, minimum height=0.85cm] (s3) at (8.6,-2.1) {\textbf{3. Paired audit:} $\theta'$ vs $\theta$ on common seeds};
+\node[bb, text width=4.6cm, minimum height=0.85cm] (s4) at (8.6,-3.25) {\textbf{4. Paired test:} lower bound of gain $>\varepsilon$?};
+\node[ob, text width=2.1cm, minimum height=0.95cm] (sy) at (7.3,-4.5) {\textbf{Yes:}\\ $\Pi_j\to\Pi_{j+1}$};
+\node[gr, text width=2.2cm, minimum height=0.95cm] (sn) at (9.85,-4.5) {\textbf{No:}\\ next group,\\ else $\mathcal H_{d+1}$};
+
+\foreach \a/\b in {e1/e2,e2/e3,e3/e4,s1/s2,s2/s3,s3/s4} \draw[ar] (\a) -- (\b);
+\draw[ar] (e4.south) -| (ey.north); \draw[ar] (e4.south) -| (en.north);
+\draw[ar] (s4.south) -| (sy.north); \draw[ar] (s4.south) -| (sn.north);
+\end{tikzpicture}

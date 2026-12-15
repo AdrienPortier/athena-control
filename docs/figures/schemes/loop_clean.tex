@@ -1,0 +1,24 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+% Inner loop frame
+\node[wb, text width=3.5cm, minimum height=1.25cm] (s1) at (0,0) {\textbf{1. Search in Athena}\\ tree, BO, or archive+LLM};
+\node[au, text width=3.5cm, minimum height=1.25cm] (s2) at (4.8,0) {\textbf{2. Audit in Game}\\ $\hat\theta_k$ + explorers (racing)};
+\node[wb, text width=3.6cm, minimum height=1.25cm] (s3) at (9.7,0) {\textbf{3. Centered Fit}\\ update $(\hat\psi_{k+1}, c_0^\star)$};
+
+\begin{scope}[on background layer]
+\node[draw=black!40, dashed, rounded corners=5pt, fill=black!2, fit=(s1)(s2)(s3), inner sep=7pt] (inframe) {};
+\end{scope}
+\node[font=\scriptsize\bfseries, text=black!65, anchor=south west] at ([xshift=2mm,yshift=0.5mm]inframe.north west) {Inner loop (spaces $\Psi_{\mathcal J}$ and $\Pi_j$ fixed)};
+
+% Outer loop & stopping
+\node[gr, text width=4.3cm, minimum height=1.2cm] (ge) at (1.8,-2.45) {\textbf{4a. Hybrid Alarm Fires}\\ add $\mathcal G_d$ term (3-fold test)\\ or patch code at $t^\star$};
+\node[gr, text width=4.1cm, minimum height=1.2cm] (gs) at (7.0,-2.45) {\textbf{4b. Search Stagnates}\\ free choice group in $\mathcal H_d$\\ if paired gain $>\varepsilon$};
+\node[ob, text width=2.8cm, minimum height=1.2cm] (st) at (11.3,-2.45) {\textbf{5. Stop (S1--S4)}\\ return $\hat\theta_k$ +\\ paired certificate};
+
+\draw[ar] (s1) -- (s2);
+\draw[ar] (s2) -- (s3);
+\draw[ar] (s3.north) -- ++(0,0.52) -| (s1.north);
+\draw[da, violet!75!black] ([xshift=-6mm]s3.south) -- ++(0,-0.45) -| (ge.north);
+\draw[da, violet!75!black] (ge.west) -| ([xshift=-10mm]s1.south);
+\draw[da, violet!75!black] (s2.south) -- ++(0,-0.65) -| (gs.north);
+\draw[ar] ([xshift=6mm]s3.south) -- ++(0,-0.45) -| (st.north);
+\end{tikzpicture}

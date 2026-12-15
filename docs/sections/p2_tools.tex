@@ -46,6 +46,14 @@ Let every strategy of $\mathcal C$ be audited, $\hat\theta$ maximize $\JA(\cdot;
 \stmtlinks{prop:certfinite}
 \noindent Everything on the right is observed. If $\hat\theta$ is the best strategy of Athena over the whole space and is itself audited, as in step~2, it is also the best of Athena on the audited set, and the certificate applies to the answer of the loop. Hoeffding's margin uses only the range $[0,1]$ of a score; if one assumes lighter tails ($\sigma$-sub-Gaussian scores), the same argument gives the smaller margin $t_\sigma=\sigma\sqrt{2\ln(2|\mathcal C|/\gamma)/n}$ (for $36$ audits and $\sigma=0.14$, at $50$ games per audit this drops the margin from $0.27$ to $0.076$).
 
+The union bound over all pairs wastes games, since only comparisons against the chosen strategy matter. Comparing each audited strategy with $\hat\theta$ on the same seeds uses only $N-1$ differences, bounded in $[-1,1]$, and an empirical-variance margin.
+\begin{proposition}[Direct paired certificate, concentration after \citealp{maurer2009}]\label{prop:certpaired}
+Let $\mathcal A$ be audited on $n$ common seeds, $\hat\theta\in\mathcal A$, and for $b\ne\hat\theta$ let $D^b_i=X^b_i-X^{\hat\theta}_i\in[-1,1]$, with mean $\bar D^b$ and sample variance $\hat V^b$. With $\ell=\ln(2(N-1)/\gamma)$, with probability at least $1-\gamma$,
+\[G^\star_{\mathcal A}(\hat\theta)\le\max_{b\ne\hat\theta}\Bigl[\bar D^b+\sqrt{2\hat V^b\ell/n}+\tfrac{14\,\ell}{3(n-1)}\Bigr]^+ .\]
+\end{proposition}
+\stmtlinks{prop:certpaired}
+\noindent The margin of each pair uses its own variance, which is small when two strategies move together. A racing version stops early on the arms whose paired deficit is already large, at the same total number of games.
+
 When the game reports only who won a duel between two strategies, not their scores, a certificate still exists, provided the noise is modelled.
 \begin{proposition}[Certificate from duels only, after \citealp{david1988}]\label{prop:duelcert}
 Assume that one game of $\theta$ scores $\JH(\theta)+\sigma\varepsilon$ with $\varepsilon$ standard normal and independent, $\sigma$ known. For each pair of a set $\mathcal C$ of $K$ strategies, play $n$ duels and let $\hat p_{ab}$ be the fraction won by $a$. With $t_{\mathrm d}=\sqrt{\ln(K(K-1)/\gamma)/(2n)}$, with probability at least $1-\gamma$ every $\hat\theta\in\mathcal C$ satisfies

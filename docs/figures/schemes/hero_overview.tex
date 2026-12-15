@@ -1,0 +1,37 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+% Left: Fast White Box (Athena)
+\node[wb, text width=4.1cm, minimum height=2.2cm] (wb) at (0,0) {
+  \textbf{Fast White Box (Athena)}\\
+  readable rules + constants $\psi$\\
+  \emph{search:} prefix trees \&\\
+  archive + local LLM (\texttt{Qwen-7B})
+};
+
+% Middle: Slow Black Box (Game)
+\node[bb, text width=3.8cm, minimum height=2.2cm] (bb) at (5.7,0) {
+  \textbf{Slow Black Box (Game)}\\
+  $>1\,$h / campaign, noisy\\
+  \emph{plays only few audits:}\\
+  top choice $\hat\theta_k$ + explorers
+};
+
+% Right: Certified Output
+\node[ob, text width=3.8cm, minimum height=2.2cm] (out) at (11.2,0) {
+  \textbf{Certified Strategy $\hat\theta_k$}\\
+  loss $\le 2\delta_{\mathrm{rank}}$ (order only)\\
+  paired Empirical-Bernstein\\
+  certificate from audits
+};
+
+% Bottom: Outer Growth Loop
+\node[gr, text width=9.8cm, minimum height=0.95cm] (outer) at (2.85,-2.35) {
+  \textbf{Outer growth (held-out tests only):} hybrid alarm $\to$ add rule from $\mathcal G_d$ (or patch code at $t^\star$); stagnation $\to$ free choices in $\mathcal H_d$
+};
+
+% Arrows
+\draw[ar] ([yshift=4mm]wb.east) -- node[lb, above]{candidates} ([yshift=4mm]bb.west);
+\draw[ar, orange!80!black] ([yshift=-4mm]bb.west) -- node[lb, below, text=orange!60!black]{centered fit $(\psi, c_0^\star)$} ([yshift=-4mm]wb.east);
+\draw[ar] (bb.east) -- node[lb, above]{common seeds} (out.west);
+\draw[da, violet!75!black] (bb.south) -- node[lb, right]{alarm / plateau} (bb.south |- outer.north);
+\draw[da, violet!75!black] (wb.south |- outer.north) -- node[lb, left]{grow $\Psi_{\mathcal J}, \Pi_j$} (wb.south);
+\end{tikzpicture}

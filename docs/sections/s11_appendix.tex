@@ -28,6 +28,10 @@ We then prove the closed form. ($\ge$) If $g$ is nondecreasing with error $\vare
 On the event of Hoeffding's union bound, an inversion $\JH(a)-\JH(b)$ with $\JA(a)\le\JA(b)$ differs by less than $2t$ from the same inversion computed on the audit means, so $\delta_{\mathrm{rank}}\le\hat\delta_{\mathrm{rank}}+t$. Theorem~\ref{thm:rank} applied to $\mathcal C$ concludes. It uses no property of $\JA$ other than being the score that $\hat\theta$ maximizes, so the certificate holds for whatever scoring the search actually used.
 \end{proof}
 
+\begin{proof}[Proof of Proposition~\ref{prop:certpaired}]\pflabel{prop:certpaired}
+For each $b\ne\hat\theta$, $(D^b_i+1)/2\in[0,1]$ are i.i.d., so the empirical Bernstein inequality of \citet{maurer2009} gives $\Ex[D^b]\le\bar D^b+\sqrt{2\hat V^b\ell/n}+14\ell/(3(n-1))$ with probability at least $1-\gamma/(N-1)$ (after rescaling by $2$), and a union bound over the $N-1$ pairs gives $\gamma$. Then $G^\star_{\mathcal A}(\hat\theta)=\max_b\Ex[D^b]^+$.
+\end{proof}
+
 \begin{proof}[Proof of Proposition~\ref{prop:duelcert}]\pflabel{prop:duelcert}
 A duel is won by $a$ with probability $p_{ab}=\Phi\bigl((\JH(a)-\JH(b))/(\sqrt2\sigma)\bigr)$, so $\JH(a)-\JH(b)=\sqrt2\sigma\Phi^{-1}(p_{ab})$, increasing in $p_{ab}$. Hoeffding's inequality and a union bound over the $K(K-1)$ ordered pairs give $p_{ab}\le\hat p_{ab}+t_{\mathrm d}$ for all pairs with probability at least $1-\gamma$; apply it to the best strategy of $\mathcal C$ against $\hat\theta$.
 \end{proof}

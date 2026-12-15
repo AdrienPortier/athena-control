@@ -26,34 +26,63 @@ from hoi.llm_operator import DEFAULT_MODEL, LLMOperator, OllamaClient, ReplayCli
 from hoi.qd_archive import EpisodeRecord, QDArchive, TwoHeadSurrogate
 
 
-def _build_diagnostic_report(res: dict, end_date: str) -> str:
-    """Build a compact, actionable diagnostic report from an Athena simulation result."""
+def _build_diagnostic_report(res: dict, end_date: str, program_dict: dict | None = None, parent_dict: dict | None = None) -> str:
+    """Build a 3-milestone causal diagnostic report (1939 entry, bottleneck/turning point, terminal verdict + parent diff)."""
     score = float(res.get("score", res.get("z", 0.0)))
     survived = bool(res.get("survived", score > 0.0))
-    parts = [f"end={end_date}", f"score={score:.3f}", f"survived={survived}"]
+
+    # Milestone 1: 1939 war-entry readiness
+    m1 = [f"1939_tension={float(res.get('tension_1938', 0.0)):.2f}"]
+    if res.get("factories_1939") is not None:
+        m1.append(f"fac39={int(res['factories_1939'])}")
+    if res.get("divisions_1939") is not None:
+        m1.append(f"div39={int(res['divisions_1939'])}")
+
+    # Milestone 2: First bottleneck or major capitulation turning point
+    m2 = []
+    if res.get("first_major_cap_year") is not None:
+        m2.append(f"first_cap_yr={float(res['first_major_cap_year']):.1f}")
+    if res.get("equipment_deficit") is not None:
+        m2.append(f"eq_deficit={float(res['equipment_deficit']):.2f}")
+    if res.get("fuel_ratio") is not None:
+        m2.append(f"fuel={float(res['fuel_ratio']):.2f}")
+    if res.get("failure_reason"):
+        m2.append(f"bottleneck={res['failure_reason']}")
+
+    # Milestone 3: Terminal verdict + diff vs parent program
+    m3 = [f"end={end_date}", f"score={score:.3f}", f"survived={survived}"]
     if not survived and res.get("capitulation_date"):
-        parts.append(f"ger_cap={res['capitulation_date']}")
+        m3.append(f"ger_cap={res['capitulation_date']}")
     if res.get("peace_date"):
-        parts.append(f"peace={res['peace_date']}")
+        m3.append(f"peace={res['peace_date']}")
     caps = res.get("capitulations") or ()
     if caps:
-        parts.append("defeated=" + ",".join(str(x) for x in caps[:6]))
+        m3.append("defeated=" + ",".join(str(x) for x in caps[:6]))
     if res.get("factories_ger") is not None:
-        parts.append(f"fac_ger={int(res['factories_ger'])}")
-    if res.get("factories_enemy") is not None:
-        parts.append(f"fac_enemy={int(res['factories_enemy'])}")
+        m3.append(f"fac_ger={int(res['factories_ger'])}")
     if res.get("casualties") is not None:
-        parts.append(f"casualties={int(res['casualties'])}")
-    if res.get("equipment_deficit") is not None:
-        parts.append(f"eq_deficit={float(res['equipment_deficit']):.2f}")
-    if res.get("fuel_ratio") is not None:
-        parts.append(f"fuel={float(res['fuel_ratio']):.2f}")
-    if res.get("failure_reason"):
-        parts.append(f"cause={res['failure_reason']}")
-    return "; ".join(parts)
+        m3.append(f"casualties={int(res['casualties'])}")
+
+    diff_str = ""
+    if program_dict is not None and parent_dict is not None:
+        try:
+            diffs = grammar.diff_programs(
+                grammar.PolicyProgram.from_dict(parent_dict),
+                grammar.PolicyProgram.from_dict(program_dict),
+            )
+            if diffs:
+                short_keys = ",".join(list(diffs.keys())[:4])
+                diff_str = f" | diff_vs_parent=[{short_keys}]"
+        except Exception:
+            pass
+
+    s1 = "M1_entry(" + ", ".join(m1) + ")"
+    s2 = " | M2_turn(" + ", ".join(m2) + ")" if m2 else ""
+    s3 = " | M3_end(" + ", ".join(m3) + ")"
+    return s1 + s2 + s3 + diff_str
 
 
-def _evaluate_program_athena(program_dict: dict, seed: int, end_date: str) -> dict:
+def _evaluate_program_athena(program_dict: dict, seed: int, end_date: str, parent_dict: dict | None = None) -> dict:
     """Worker function: evaluate one PolicyProgram in Athena up to `end_date`."""
     from hoi import optimise
     strat = grammar.to_player_strategy(program_dict)
@@ -66,11 +95,11 @@ def _evaluate_program_athena(program_dict: dict, seed: int, end_date: str) -> di
         "capitulations": res.get("capitulations", []),
         "survived": survived,
     }
-    diag = _build_diagnostic_report(res, end_date)
+    diag = _build_diagnostic_report(res, end_date, program_dict=program_dict, parent_dict=parent_dict)
     return {"score": score, "survived": survived, "facts": facts, "diagnostics": diag}
 
 
-def _evaluate_program_dry_run(program_dict: dict, seed: int, end_date: str) -> dict:
+def _evaluate_program_dry_run(program_dict: dict, seed: int, end_date: str, parent_dict: dict | None = None) -> dict:
     """Fast synthetic evaluator for --dry-run verification (< 1 ms, zero Athena sim)."""
     base = program_dict.get("base", {})
     rules = program_dict.get("rules", ())
@@ -184,10 +213,11 @@ def run_evolution(args: argparse.Namespace) -> str:
         keep_idx = surrogate.select_top(cand_dicts, k=min(len(cand_dicts), args.eval_per_iter))
         selected = [cand_dicts[i] for i in keep_idx]
 
+        ref_parent = parents[0].program if parents else None
         # Stage 1: short intra-Athena probe (1936-1939)
         survivors = []
         for idx, prog in enumerate(selected):
-            probe = eval_fn(prog, args.seed + it * 31 + idx, "1939-09-01")
+            probe = eval_fn(prog, args.seed + it * 31 + idx, "1939-09-01", ref_parent)
             if probe["survived"]:
                 survivors.append(prog)
             else:
@@ -201,7 +231,7 @@ def run_evolution(args: argparse.Namespace) -> str:
         batch_scores = []
         if args.dry_run or args.workers <= 1:
             for idx, prog in enumerate(survivors):
-                res = eval_fn(prog, args.seed + it * 100 + idx, "1946-01-01")
+                res = eval_fn(prog, args.seed + it * 100 + idx, "1946-01-01", ref_parent)
                 batch_scores.append(res["score"])
                 archive.add(EpisodeRecord(
                     program=prog, score=res["score"], survived=res["survived"],
@@ -211,7 +241,7 @@ def run_evolution(args: argparse.Namespace) -> str:
         else:
             with ProcessPoolExecutor(max_workers=args.workers) as pool:
                 futs = {
-                    pool.submit(eval_fn, prog, args.seed + it * 100 + idx, "1946-01-01"): (idx, prog)
+                    pool.submit(eval_fn, prog, args.seed + it * 100 + idx, "1946-01-01", ref_parent): (idx, prog)
                     for idx, prog in enumerate(survivors)
                 }
                 for fut in as_completed(futs):

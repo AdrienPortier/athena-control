@@ -160,11 +160,33 @@ class QDArchive:
 
 
 def _program_features(program: Mapping[str, Any]) -> np.ndarray:
-    """Compact numerical feature vector for the two-head surrogate."""
+    """Numerical feature vector encoding both `base` choices and reactive `rules` content."""
     base = program.get("base", {})
     rules = program.get("rules", ())
     civ = str(base.get("civ_until") or "1937-07-01")
     civ_yr = int(civ[:4]) + (int(civ[5:7]) - 1) / 12.0 if len(civ) >= 7 else 1937.5
+
+    # Extract content of reactive `when` triggers and `then` patches so the surrogate is never blind to rules
+    trig_cap = 0.0
+    trig_date_or_tension = 0.0
+    patch_prod_or_air = 0.0
+    patch_laws = 0.0
+    patch_war_or_para = 0.0
+    for r in rules:
+        for w in r.get("when", ()):
+            fld = str(w.get("field", ""))
+            if "capitulated" in fld:
+                trig_cap = 1.0
+            if fld in ("date", "tension") or "factories" in fld:
+                trig_date_or_tension = 1.0
+        th = r.get("then", {})
+        if any(k in th for k in ("air_share", "armor_share", "production", "production_weights")):
+            patch_prod_or_air = 1.0
+        if any(k in th for k in ("trade_law_war", "economy_law_target", "conscription_law_cap")):
+            patch_laws = 1.0
+        if any(k in th for k in ("ussr_date", "use_paradrops", "paradrop_share", "manual_justifications", "tactical_doctrine")):
+            patch_war_or_para = 1.0
+
     return np.array([
         1.0 if base.get("economy", "growth") == "growth" else 0.0,
         (civ_yr - 1936.0) / 4.0,
@@ -178,19 +200,27 @@ def _program_features(program: Mapping[str, Any]) -> np.ndarray:
         1.0 if base.get("create_agency") else 0.0,
         float(base.get("spearhead_concentration") or 0.0),
         float(base.get("adaptive_production_gain") or 0.0) / 2.5,
+        trig_cap,
+        trig_date_or_tension,
+        patch_prod_or_air,
+        patch_laws,
+        patch_war_or_para,
     ], dtype=float)
 
 
 class TwoHeadSurrogate:
-    """Lightweight two-head surrogate: (1) logistic survival head, (2) ridge rank head on survivors.
+    """Lightweight two-head surrogate: (1) logistic survival head, (2) ridge rank head on survivors,
+    plus feature-space novelty/UCB bonus so novel reactive rules are explored rather than filtered out.
 
     Pure numpy implementation (zero external ML overhead, deterministic, < 10 ms to fit).
     """
 
-    def __init__(self, reg: float = 1.0):
+    def __init__(self, reg: float = 1.0, ucb_bonus: float = 0.18):
         self.reg = float(reg)
+        self.ucb_bonus = float(ucb_bonus)
         self.w_surv: np.ndarray | None = None
         self.w_rank: np.ndarray | None = None
+        self.X_obs: np.ndarray | None = None
         self.fitted = False
 
     @staticmethod
@@ -202,6 +232,7 @@ class TwoHeadSurrogate:
             self.fitted = False
             return self
         X = np.vstack([_program_features(r.program) for r in records])
+        self.X_obs = X
         Xb = np.hstack([X, np.ones((len(X), 1))])
         y_surv = np.array([1.0 if r.survived else 0.0 for r in records])
         d = Xb.shape[1]
@@ -241,12 +272,17 @@ class TwoHeadSurrogate:
         return p_surv, r_score
 
     def select_top(self, programs: Sequence[Mapping[str, Any]], k: int, min_surv: float = 0.25) -> list[int]:
-        """Rank candidates by P(survival) * rank_score while keeping at least k indices."""
+        """Rank candidates by survival + rank + UCB novelty distance while keeping k indices."""
         if len(programs) <= k:
             return list(range(len(programs)))
         p_surv, r_score = self.predict(programs)
-        # Normalize rank score into [0, 1]
         r_min, r_max = float(r_score.min()), float(r_score.max())
         r_norm = (r_score - r_min) / (r_max - r_min + 1e-9)
-        combined = np.where(p_surv >= min_surv, 0.4 * p_surv + 0.6 * r_norm, 0.2 * p_surv)
+        nov = np.zeros(len(programs))
+        if self.fitted and self.X_obs is not None and len(self.X_obs) > 0:
+            X = np.vstack([_program_features(p) for p in programs])
+            d2 = ((X[:, None, :] - self.X_obs[None, :, :]) ** 2).sum(axis=2)
+            min_d = np.sqrt(d2.min(axis=1))
+            nov = min_d / (float(min_d.max()) + 1e-9)
+        combined = np.where(p_surv >= min_surv, 0.35 * p_surv + 0.47 * r_norm + self.ucb_bonus * nov, 0.2 * p_surv + self.ucb_bonus * nov)
         return [int(i) for i in np.argsort(-combined)[:k]]

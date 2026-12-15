@@ -76,14 +76,20 @@ axs[0].annotate('learned value\nhurts', xy=(3e5, 0.17), xytext=(5e4, 0.28),
                 arrowprops=dict(arrowstyle='->', color='#b8233a', lw=1.2), fontsize=8.5, color='#b8233a', fontweight='bold')
 
 panel(axs[1], 'calibrated', True)
-axs[1].set_title(r'(b) True gap $G^\star$ in the game (calibrated Athena)', fontsize=10)
+# Overlay uncalibrated tree G* to show visually that better search without calibration worsens real-game gap
+B_all = res['budgets']
+uncal_med = [np.median([res['vopt'] - q['jh'] for q in res['default']['runs'] if q['method'] == 'tree' and q['budget'] == b]) for b in B_all]
+axs[1].plot(B_all, uncal_med, ':', color='#666666', marker='s', mfc='none', ms=5, lw=1.8, label='Tree on uncalibrated Athena')
+axs[1].annotate('uncalibrated Athena:\nmore search worsens $G^\\star$', xy=(3e5, uncal_med[3]), xytext=(1.4e4, 0.36),
+                arrowprops=dict(arrowstyle='->', color='#555555', lw=1.1), fontsize=8.2, color='#444444', fontweight='bold')
+axs[1].set_title(r'(b) True gap $G^\star$ in the game (calibrated vs uncalibrated)', fontsize=10)
 axs[1].set_ylabel(r'gap to optimum $G^\star$')
 axs[1].yaxis.set_tick_params(labelleft=True)
 
-h, l = axs[0].get_legend_handles_labels()
-fig.suptitle('Takeaway: At realistic HOI4 budgets the rollout tree wins; at 100x larger budgets Bayesian optimization wins.',
-             fontsize=10.5, fontweight='bold', y=0.99)
-fig.legend(h, l, loc='lower center', ncol=4, fontsize=8.5, frameon=False, bbox_to_anchor=(0.5, -0.02))
+h, l = axs[1].get_legend_handles_labels()
+fig.suptitle('Takeaway: At HOI4 budgets the rollout tree wins; without calibration, searching harder exploits simulator errors and worsens G*.',
+             fontsize=10.0, fontweight='bold', y=0.99)
+fig.legend(h, l, loc='lower center', ncol=4, fontsize=8.3, frameon=False, bbox_to_anchor=(0.5, -0.03))
 fig.tight_layout(rect=(0, 0.08, 1, 0.94))
 out = os.path.join(ROOT, 'docs', 'figures', 'search_compare.png')
 fig.savefig(out, dpi=170); print(out)
