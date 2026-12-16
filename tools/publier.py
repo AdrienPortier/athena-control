@@ -6,7 +6,7 @@ import shutil
 import subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-for source, name in (("paper_outline.pdf", "Papier.pdf"), ("resume_1page.pdf", "Poster.pdf")):
+for source, name in (("paper_outline.pdf", "Papier.pdf"), ("poster.pdf", "Poster.pdf")):
     shutil.copyfile(os.path.join(ROOT, "docs", source), os.path.join(ROOT, name))
-subprocess.run(["pdftoppm", "-png", "-r", "110", "-singlefile", os.path.join(ROOT, "Poster.pdf"),
+subprocess.run(["pdftoppm", "-png", "-r", "45", "-singlefile", os.path.join(ROOT, "Poster.pdf"),
                 os.path.join(ROOT, "docs", "figures", "poster")], check=True)
