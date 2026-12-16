@@ -9,6 +9,7 @@ Les runs peuvent être longs. On veut savoir ce que la méthode atteint quand on
 - [ ] Croissance de la stratégie (exp. 5) : la règle de réaction n'est acceptée que dans 2 runs sur 20 ; la relancer avec un moteur dont les règles ont été découvertes.
 - [ ] Les autres expériences (1, 2, 3, 6, 7) avec plus de runs et de plus grands budgets ; certificats à partir de beaucoup plus de parties par audit.
 - [ ] Mettre à jour ensuite numbers.tex, les figures, le papier et le poster.
+- [ ] Poster : pas assez complet (auteur, 16/12/2026). L'enrichir de figures en même temps que celles du papier sont regénérées (certificats, coût en parties, croissance de la stratégie, exploits par méthode…).
 
 ## R. Restructurer le papier en article mathématique avec expériences. Fait
 
