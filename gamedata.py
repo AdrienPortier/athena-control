@@ -25,7 +25,19 @@ def files(*parts):
     return sorted(glob.glob(path(*parts), recursive=True))
 
 
+# Expansions inactive in the two recorded games (save header dlcs=1535): the replica is compared with them under the same list.
+NOT_RECORDED = ("Trial of Allegiance", "Gotterdammerung", "Graveyard of Empires", "Prototype Vehicles", "No Compromise, No Surrender",
+                "Peace For Our Time", "Thunder at Our Gates", "To The Bitter End")
+
+
 def installed_dlcs():
+    """Active expansions: all the installed ones, minus those of HOI4_WITHOUT_DLC ("recorded", or names separated by ';')."""
+    without = os.environ.get("HOI4_WITHOUT_DLC", "")
+    off = set(NOT_RECORDED) if without == "recorded" else {x.strip() for x in without.split(";")}
+    return _dlc_files() - off
+
+
+def _dlc_files():
     names = set()
     for f in files("dlc", "*", "*.dlc") + files("integrated_dlc", "*", "*.dlc"):
         n = get(parse_file(f), "name")

@@ -41,8 +41,10 @@ def play(strategy: dict, seed: int, objective: oh.ObjectiveHold | None = None, h
     owner = {p: t for t, ids in w.owned.items() for s in ids for p in w.states[s].provinces}
     kept = sum(ctrl.get(p, owner.get(p)) == tag for p in home) / max(1, len(home))
     x = extract_state_features(w, eng.theatre, tag)
-    return dict(tag=tag, seed=seed, strategy=strategy, z=obj.score_hold(fall, kept, x), fall=str(fall) if fall else None,
+    caps = [(str(d), l, v) for d, l, v in eng.capitulations]
+    z = obj.of(dict(fall=fall, kept=kept, survived=fall is None, capitulations=caps, final_x=x)) if hasattr(obj, "of") else obj.score_hold(fall, kept, x)
+    return dict(tag=tag, seed=seed, strategy=strategy, z=z, fall=str(fall) if fall else None,
                 kept=kept, quality=oh.campaign_quality(x), wars=at_war, final_date=str(w.date),
-                capitulations=[(str(d), l, v) for d, l, v in eng.capitulations], series=series,
+                capitulations=caps, series=series,
                 focuses=[(str(d), n) for n, d in me.done.items() if d.year > 1935],
                 elapsed_s=round(time.perf_counter() - t0, 1))

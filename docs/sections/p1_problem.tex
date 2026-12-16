@@ -2,11 +2,11 @@
 \subsection{Objects}\label{sec:objects}
 The best strategy depends on what the player wants. We therefore fix an objective first, and run the method once per objective.
 \begin{definition}[Objective and value, risk term after \citealp{rockafellar2000}]\label{def:value}
-An \emph{objective} $\omega=(c,Z_\omega,T_\omega)$ is a country $c$, a deadline $T_\omega$ and a score $Z_\omega\in[0,1]$ of the state of the game at the deadline, equal to $0$ if $c$ has capitulated. A \emph{strategy} $\theta\in\Pi$ is a complete plan: discrete choices, continuous shares, and rules that react to what the player observes. A game is determined by $\theta$ and a seed $\xi$, which draws all the randomness, opponents included. The \emph{value} of $\theta$ is
+An \emph{objective} $\omega=(c,Z_\omega,T_\omega)$ is a country $c$, a deadline $T_\omega$ and a score $Z_\omega\in[0,1]$, which may be any function of the history of the game up to the deadline. A \emph{strategy} $\theta\in\Pi$ is a complete plan: discrete choices, continuous shares, and rules that react to what the player observes. A game is determined by $\theta$ and a seed $\xi$, which draws all the randomness, opponents included. The \emph{value} of $\theta$ is
 \[J(\theta)\triangleq(1-\eta)\,\Ex_\xi[Z]+\eta\,\CVaR_{\alpha_{\mathrm c}}(Z)\in[0,1],\]
 where $\CVaR_{\alpha_{\mathrm c}}$ is the mean score of the worst fraction $\alpha_{\mathrm c}$ of the games.
 \end{definition}
-\noindent The weight $\eta$ expresses aversion to bad games; all experiments use $\eta=0$, the plain mean. Strategies are ranked on the score at the deadline only, because rewarding an intermediate indicator changes the optimum in general \citep{ng1999}.
+\noindent The weight $\eta$ expresses aversion to bad games; all experiments use $\eta=0$, the plain mean. No form is assumed for $Z$: the results below use only its range, and a score with values in another bounded interval is first mapped to $[0,1]$ by an increasing affine map, which changes no ranking. If $Z\in\{0,1\}$ records whether a goal was reached, $J$ is the probability of reaching it. Strategies are ranked on $Z$ only, because rewarding an intermediate indicator changes the optimum in general \citep{ng1999}.
 
 The game $f_{\mathrm H}$ is the \emph{black box}, and $\JH(\theta)$ is the value of $\theta$ in it, known only by playing. Athena $f_{\mathrm A}(\cdot;\psi)$ is the \emph{white box}. It plays the same strategies, and its value $\JA(\theta;\psi)$ depends on constants that the game's files do not give. We list these constants once, so that calibration acts on a known finite set.
 \begin{definition}[Registry of constants]\label{def:registry}

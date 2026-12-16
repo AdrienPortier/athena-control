@@ -2,15 +2,13 @@
 \subsection{The replica and its objective}\label{sec:hoiengine}
 Athena is written from the script files of the game (focus trees, decisions, technologies, production, supply, land, air and naval combat, peace conferences) and from measurements where the files are silent. It plays one major power against the computer players of the game. A strategy is a list of $58$ decisions generated from the menus, in seven groups: economy, production, army, operations, doctrine, research and intelligence. Some are already rules, such as raising conscription when manpower falls below a threshold.
 
-The score is a parameter of the method and is chosen by the player. We use the following form, which applies to any country.
-\begin{definition}[Campaign score]\label{def:score}
-Let a country have strategic goals $i$ with weights $w_i$. If it has capitulated by the deadline, $Z=0$. Otherwise
-\[Z=\textstyle\sum_iw_i\,C_i+w_{\mathrm{end}}\,E+w_{\mathrm{state}}\,Q,\qquad \sum_iw_i+w_{\mathrm{end}}+w_{\mathrm{state}}=1,\]
-where $C_i\in[0,1]$ is the progress on goal $i$, $E\in[0,1]$ rewards an end of the war before the deadline, and $Q\in[0,1]$ measures the state of the country (industry relative to its enemies, casualties, territory kept, supply of its army).
+The player chooses the score, and the method handles it as a black box: a program that receives the dated events and the final state of a campaign and returns a number in $[0,1]$. Since the mean of $Z$ is maximized, the scale matters as well as the order of the outcomes. The player must decide how much a campaign that is won half of the time is worth against one that always ends in a draw. The following construction turns such answers into a score without choosing weights.
+\begin{definition}[Score from preferences, after \citealp{vonneumann1947}]\label{def:score}
+Fix the best outcome $y^+$ and the worst outcome $y^-$ that the player considers. The score $Z(y)$ of an outcome $y$ is the probability $p$ at which the player is indifferent between obtaining $y$ for certain and playing a lottery that gives $y^+$ with probability $p$ and $y^-$ otherwise.
 \end{definition}
-\noindent For a country on the defensive, we use a second form. If $H\in[0,1]$ is the share of the war, up to the deadline, before the country capitulates, and $K\in[0,1]$ the share of its core provinces that it still controls, then $Z=0.40\,H$ after a capitulation and $Z=0.40+0.40\,K+0.20\,Q$ otherwise. A country that usually falls needs this form, because a score of zero for every lost game would give the search no direction. 
+\noindent Then $Z(y^+)=1$ and $Z(y^-)=0$. If the preferences of the player between lotteries satisfy the axioms of expected utility, this score exists, no other score with the same two end values represents them, and a strategy is preferred to another exactly when its mean score is larger \citep{vonneumann1947}. In practice the player answers for a few outcomes, such as the capital lost in a given month or a given share of the territory kept, and the score is interpolated between them. A score that is constant on most campaigns, such as the indicator of a victory, gives the search little direction. The search may then propose strategies with a finer auxiliary score, but the final comparison and its certificate always use $Z$.
 
-The runs reported below use $\sum_iw_i=0.55$, $w_{\mathrm{end}}=0.30$ and $w_{\mathrm{state}}=0.15$. The weights are conventions, not estimates, and other weights give other strategies.
+The archived runs reported below were made with one fixed score, equal to $0$ after a capitulation and otherwise to a sum of three terms in $[0,1]$: the progress on the strategic goals (weight $0.55$), an early end of the war ($0.30$) and the state of the country ($0.15$). These weights were set by hand, and another score would give other strategies.
 
 A full campaign takes more than an hour in the game. In Athena it takes $38$ to $47$ minutes, but twelve run in parallel on a six-core processor, which gives about sixteen campaigns per hour. Audits are the bottleneck, since one audit of $40$ games takes about $40$ hours of the game.
 

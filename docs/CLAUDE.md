@@ -39,7 +39,7 @@ Le papier s'améliore par retouches successives sur une base qui reste potable �
    | budget | $B$ | pour la largeur du faisceau ($b$) |
 9. **Les nombres** cités dans le texte viennent d'un run archivé dans `output/`. Un nombre nouveau passe par `tools/paper_numbers.py` dès que c'est possible.
 10. **Athena et le mod sont deux projets distincts** : on ne les mélange jamais, et on ne touche pas au répertoire du mod.
-11. **Aucun pays nommé comme pays joué** (demande de l'auteur, 16/12/2026). Le papier ne cite ni l'Allemagne ni son score ; il dit « one major power » et utilise le score générique `def:score`. Les essais archivés ont été faits avec l'Allemagne : ne jamais les attribuer à un autre pays.
+11. **Aucun pays nommé comme pays joué** (demande de l'auteur, 16/12/2026). Le papier ne cite ni l'Allemagne ni son score ; il dit « one major power ». Le score $Z$ est quelconque (demande de l'auteur, 16/12/2026) : toute fonction de la partie à valeurs dans $[0,1]$, sans forme ni poids imposés ; `def:score` le construit à partir des préférences du joueur. Les essais archivés ont été faits avec l'Allemagne : ne jamais les attribuer à un autre pays.
 
 ## Avant chaque commit du papier
 `python tools/paper_check.py` doit passer. Le hook `.githooks/pre-commit` le lance automatiquement quand un fichier `.tex` du papier est indexé (`PAPER_REFONTE=1 git commit …` lui passe `--refonte`, seulement après accord explicite de l'auteur). Le script vérifie :
