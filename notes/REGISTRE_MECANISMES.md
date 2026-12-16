@@ -36,7 +36,7 @@ Un mécanisme n'entre dans la liste qu'au statut « certifié », avec : formule
 
 ## En cours : pénurie de ressources (pilote)
 
-Formules concurrentes écrites dans `PREDICTIONS_penurie.md`.
+Formules concurrentes écrites dans `PREDICTIONS_penurie.md`. État : la pénalité s'accumule le long de la file des chaînes (52/58 sur données neuves, contre 37/58 sans report) ; à l'intérieur d'une chaîne la règle est publiée, le report entre chaînes ne l'est pas sur le wiki. Non certifié.
 
 ## Combat (suspendu : le pilote est économique)
 

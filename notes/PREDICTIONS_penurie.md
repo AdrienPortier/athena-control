@@ -56,3 +56,22 @@ Ce que la partie n° 2 peut réfuter : une chaîne en manque, sans organisation 
 l'intervalle de C-max ou de C-som. C-max et C-som diffèrent pour une usine qui manque de deux ressources.
 Non couvert : le facteur `production_lack_of_resource_penalty_factor` non nul (aucun cas observé), les chaînes avec
 organisation (bonus de sortie inconnu), un plafond de la pénalité au-delà de ce qui est observé.
+
+## Relecture (16/12/2026, pendant la partie n° 2, avant lecture de ses données)
+
+- Publié (wiki Production, d'après des résumés de recherche, page à relire) : −5 % par unité manquante, usine par
+  usine dans la chaîne, ressource la plus pénalisante, plafond −100 %. C'est C-max **à l'intérieur d'une chaîne** ;
+  son exemple à 11 usines exclut C-som. Le report d'une chaîne à la suivante n'y figure pas.
+- Concurrente à ajouter : **R** = la formule publiée remise à zéro à chaque chaîne (44/47 sur les données exploratoires ;
+  seules 3 chaînes la départagent de C-max : SWI 66, BUL 77, YEM 214).
+- Statut visé au mieux : précision d'une règle publiée (le report entre chaînes), pas un mécanisme nouveau.
+- Ordre : `priority`, l'ordre des identifiants et l'ordre du fichier coïncident sur ces données.
+
+## Résultat de la partie n° 2 (1937 à fin 1939, 58 chaînes neuves) et formule à confirmer
+
+C-max 52/58, C-som 51/58, R 37/58, L-moy 24/58. Le report entre chaînes (C contre R) est confirmé hors échantillon.
+
+Ajustement **tiré des données de la partie n° 2**, à confirmer : **C-moy** = mêmes pénalités par usine que C-max, mais la
+chaîne subit leur moyenne simple (non pondérée par l'efficacité) : speed = base · (1 + M) · Σ e_j · (1 − moyenne p_j).
+Sur les trois parties : C-moy 102/105, R-moy 84/105. Les 3 écarts restants sont de 0,03 à 0,04 % (chaînes d'une usine),
+de l'ordre de la précision du `modifier@`. La partie suivante (grand enregistrement) juge C-moy contre C-max.

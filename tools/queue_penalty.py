@@ -16,7 +16,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from tools import shortage, step0  # noqa: E402
 
-VARIANTS = ("C-max", "C-som", "L-moy")
+VARIANTS = ("C-max", "C-som", "R", "L-moy", "C-moy", "R-moy")
+# C-moy et R-moy : mêmes pénalités par usine que C-max et R, mais la chaîne subit leur moyenne simple (non pondérée par e)
 
 
 def factory_deficits(x):
@@ -41,7 +42,10 @@ def predictions(queue):
         deficits = factory_deficits(x)
         mean = sum(sum(d.values()) for d in deficits) / x["n"]
         per = {v: [] for v in VARIANTS}
+        alone = collections.Counter()              # R : le cumul repart de zéro à chaque chaîne
         for d in deficits:
+            alone.update(d)
+            per["R"].append(0.05 * max((alone[r] for r in d), default=0))
             cumulated.update(d)
             per["C-max"].append(0.05 * max((cumulated[r] for r in d), default=0))
             per["C-som"].append(0.05 * sum(cumulated[r] for r in d))
@@ -83,7 +87,12 @@ def judge(folder, log_path):
                     continue
                 total["chaînes"] += 1
                 for v in VARIANTS:
-                    written = step0.BASE[key[1]] * sum(e * max(0.0, 1 - p) for e, p in zip(y["efficiencies"], per[key][v]))
+                    if v.endswith("-moy") and v != "L-moy":
+                        pen = per[key]["C-max" if v == "C-moy" else "R"]
+                        mean = sum(min(1.0, p) for p in pen) / len(pen)
+                        written = step0.BASE[key[1]] * sum(y["efficiencies"][:x["n"]]) * (1 - mean)
+                    else:
+                        written = step0.BASE[key[1]] * sum(e * max(0.0, 1 - p) for e, p in zip(y["efficiencies"], per[key][v]))
                     slack = 3e-5 + 2e-5 * x["n"]
                     if written * (1 + low) - slack <= x["speed"] <= written * (1 + high) + slack:
                         ok[v] += 1
