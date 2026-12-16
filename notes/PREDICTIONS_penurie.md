@@ -124,3 +124,12 @@ sur les laboratoires 1 et 2.
 Figé avant le laboratoire 4 (graine 4) : formule `C-res2`, tolérance inchangée, domaine = sans organisation
 industrielle, sans licence, matériel inchangé depuis la veille, pays sans manque d'électricité. **Certifiée seulement si
 aucune chaîne jugée ne sort de son intervalle.**
+
+### Laboratoire 4, puis ce qui est figé avant le laboratoire 5
+
+Laboratoire 4 : 7 chaînes en échec sur 356, dont 5 dues au juge (il prenait le multiplicateur des chaînes sans manque à la
+place du `modifier@` que la formule désigne ; le `modifier@` les explique à 10⁻⁴ près). Juge corrigé (M = `modifier@`),
+**après lecture** : 0 échec aux laboratoires 1 à 3, 2 sur 356 au laboratoire 4 (ITA 475 et 477, inexpliquées).
+
+Figé avant le laboratoire 5 (graine 5) : formule `C-res2`, juge, tolérance et domaine actuels. Résultat à rapporter tel
+quel : nombre de chaînes hors règle et borne binomiale supérieure à 95 %.

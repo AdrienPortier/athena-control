@@ -91,21 +91,13 @@ def judge(folder, log_path):
             queue.sort(key=lambda kx: kx[1].get("priority", 0))
             per = predictions(queue, said.get((country, "production_lack_of_resource_penalty_factor"), 0.0))
             short = any(x["lack"] > 0 for _, x in queue)
-            clean = collections.defaultdict(list)
-            for key, x in queue:
-                y = before[2].get(key)
-                if not x["manufacturer"] and x["lack"] == 0 and shortage.unchanged(y, x):
-                    clean[key[1]].append(x["speed"] / (step0.BASE[key[1]] * y["eff"]) - 1)
             for key, x in queue:
                 y = before[2].get(key)
                 x["energy_need"] = energy.get(after[0], {}).get(country, {}).get("need", 0)
                 if x["manufacturer"] or not short or not shortage.unchanged(y, x) or not (x["lack"] > 0):
                     continue
                 token = step0.TOKENS[0] if key[1] == "military_lines" else step0.TOKENS[1]
-                values = clean.get(key[1])
-                if values:
-                    low, high = min(values) - 2e-5, max(values) + 2e-5
-                elif (country, token) in said:
+                if (country, token) in said:              # M est le `modifier@` du jour, comme l'écrit la formule
                     m = said[country, token]
                     low, high = (m if m > 0 else m - 0.001), (m if m < 0 else m + 0.001)
                 else:
