@@ -70,23 +70,23 @@ The independent unit is the country, since the lines of a country share their re
 Fix a rule after the search, then draw $m$ new configurations from $\mu$. If the probability $p$ that a configuration rejects the rule exceeds $\ln(1/\alpha)/m$, the probability that none of the $m$ rejects it is smaller than $\alpha$.
 \end{proposition}
 
-With $69$ new countries and no rejection, $p\le4.3\,\%$ at confidence $95\,\%$. The number of candidates no longer enters.
+For example, an earlier experiment on the sharing of resource shortages, done before this method, had no rejection on $69$ new countries, which gives $p\le4.3\,\%$ at confidence $95\,\%$. The number of candidates no longer enters.
 
 \section{Rules that are only partly right}
 A term $f$ that is exact on part of the examples defines its domain $D_f$ and the set $R_f$ of the other examples. The next search runs on $R_f$ with $f$ among the atoms, for instance for a correction $g$ in $y=f\,(1-g)$. This step is not yet implemented.
 
 \section{First results}
 \begin{center}\small
-\begin{tabular}{llccc}\toprule
-Variable & Saves & Search & Held out & Nothing changes\\\midrule
-progress of a production line & peace, 1936 & 100 & 99.6 & 6.6\\
-progress of a production line & war, 1940--41 & 93.3 & 93.0 & 11.4\\
-equipment stock & peace, 1936 & 94.9 & 94.6 & 66.1\\
-equipment stock & war, 1940--41 & 64.6 & 60.4 & 66.1\\
-daily output of a line & peace, 1936 & 37.9 & 44.8 & 0\\\bottomrule
+\begin{tabular}{llcc}\toprule
+Variable & Saves & Rule & Nothing changes\\\midrule
+progress of a production line & peace, 1936 & 99.3 & 6.4\\
+progress of a production line & war, 1940--41 & 90.4 & 12.4\\
+equipment stock & peace, 1936 & 95.8 & 60.6\\
+equipment stock & war, 1940--41 & 84.3 & 69.8\\
+daily output of a line & peace, 1936 & 44.8 & 0\\\bottomrule
 \end{tabular}
 \end{center}
-The entries are percentages of examples reproduced exactly. The progress of a line is $(\text{progress}_t+\text{output}_{t+1})\ \mathrm{mod}\ \text{cost}$. The stock is the stock of the day before plus the whole units produced by the lines that make it. In war the number of terms reaches the ceiling before the right one is formed, and the result is worse than predicting no change.
+The entries are the percentages of examples of the held-out countries that are reproduced exactly. The progress of a line is $(\text{progress}_t+\text{output}_{t+1})\ \mathrm{mod}\ \text{cost}$. The stock is the stock of the day before plus the whole units produced by the lines that make it. The rules of war are those found in peace, applied without a new search. A new search on the war saves does not find the rule of the stock, because the number of terms reaches the ceiling before the right one is formed.
 
 The output of a line is the sum of the efficiencies of the day before over its active factories, times one plus the industrial capacity of the country, times a constant of the files. The sum of the first $n$ entries of a list and the product form were added to the language after a first search for this variable had failed, with the held-out countries already seen. This result is therefore neither blind nor held out, and it needs a new run.
 

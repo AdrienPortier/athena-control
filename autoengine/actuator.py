@@ -50,8 +50,9 @@ def mod(mod_dir):
         f.write(ORDERS)
 
 
-def run():
-    harness.run("step0_orders", ["1936.1.10", "1936.3.1"], extra=mod, timeout=400)
+def run(name="step0_orders", extra=mod):
+    """Sans `extra`, partie témoin : même mod de mesure, aucun ordre."""
+    harness.run(name, ["1936.1.10", "1936.3.1"], extra=extra, timeout=400)
 
 
 def block(node, *keys):

@@ -108,11 +108,14 @@ Chaque porte du tableau a son critère chiffré, fixé ici. Le programme écrit 
 ## Résultats au 16/12/2026 (soir)
 
 **Étape 0.**
-- Charger une sauvegarde : échec avec quatre lignes de commande (`-start_save` seul, sans extension, avec `-auto_run`, `--continuelastsave`), Steam fermé puis ouvert. On part donc de situations créées par mod. La répétition à l'identique et la modification d'une sauvegarde n'ont pas pu être testées.
-- Obéissance du pays (une partie, un pays) : focus suivi (`ai_national_focuses`) ; recherche suivie (3 emplacements sur 3 dans la catégorie imposée) ; construction mise en file (`building_level_target`) ; chaîne conservée avec 5 usines demandées, 2 actives (`equipment_production_min_factories_archetype`). Non testés : modèles de divisions, ordres de front. `add_building_construction` donne le bâtiment au lieu de le mettre en file.
+- Charger une sauvegarde : échec avec quatre lignes de commande (`-start_save` seul, sans extension, avec `-auto_run`, `--continuelastsave`), Steam fermé puis ouvert. On part donc de situations créées par mod ; la modification d'une sauvegarde n'a pas pu être testée.
+- Répétition : deux lancements du même mod n'ont pas la même graine ; au 12 janvier, 2,9 % des variables diffèrent (0,4 % pour la production). Toute comparaison de stratégies demande des répétitions.
+- Obéissance (France, partie témoin sans ordres contre deux parties avec ordres) : focus, recherche (3 sur 3) et construction en file suivis 2 fois sur 2, absents du témoin ; production partielle 2 fois sur 2 (5 usines demandées, 2 actives). Non testés : modèles de divisions, ordres de front. `add_building_construction` donne le bâtiment au lieu de le mettre en file.
 
-**Étape 1.**
-- Reliquat d'une chaîne : retrouvé (99,6 % paix, 93 % guerre, pays non vus).
-- Stocks : 94,6 % en paix (« rien ne change » : 66 %) ; en guerre 60 %, moins que « rien ne change », le plafond de formules étant atteint.
-- Vitesse d'une chaîne : forme retrouvée après avoir élargi le langage, donc pas à l'aveugle ; 38 à 45 %.
-- Partage d'une pénurie (règle difficile) : **hors de portée**. Les entrées nécessaires (ressources de chaque matériel dans les fichiers, ordre des chaînes) ne sont pas fournies au chercheur.
+**Étape 1.** Parts exactes sur les pays non vus, règle contre « rien ne change ».
+- Reliquat d'une chaîne : 99,3 % contre 6,4 % (paix) ; 90,4 % contre 12,4 % (guerre, règle de paix appliquée telle quelle).
+- Stocks : 95,8 % contre 60,6 % (paix) ; 84,3 % contre 69,8 % (guerre). Une recherche refaite sur la guerre ne la retrouve pas : le plafond de formules est atteint avant.
+- Vitesse d'une chaîne : forme retrouvée après avoir élargi le langage, donc pas à l'aveugle ; 44,8 %.
+- Partage d'une pénurie (règle difficile) : **non tentée**, ses entrées (ressources de chaque matériel dans les fichiers, ordre des chaînes) ne sont pas fournies au chercheur. La porte de l'étape 1 n'est donc pas franchie.
+
+**Étape 1 bis** (recherche directe) : pas commencée.
