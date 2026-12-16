@@ -36,3 +36,5 @@ docs/*.log
 docs/*.out
 docs/*.toc
 sandbox_mod/
+docs/figures/poster_*.pdf
+docs/poster.pdf
