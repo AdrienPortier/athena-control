@@ -104,3 +104,15 @@ Point à vérifier de votre côté ou du mien : les conditions d'utilisation de 
 ## Vérification
 
 Chaque porte du tableau a son critère chiffré, fixé ici. Le programme écrit à chaque tour sa couverture (variables expliquées sur variables qui changent) : c'est la mesure unique d'avancement.
+
+## Résultats au 16/12/2026 (soir)
+
+**Étape 0.**
+- Charger une sauvegarde : échec avec quatre lignes de commande (`-start_save` seul, sans extension, avec `-auto_run`, `--continuelastsave`), Steam fermé puis ouvert. On part donc de situations créées par mod. La répétition à l'identique et la modification d'une sauvegarde n'ont pas pu être testées.
+- Obéissance du pays (une partie, un pays) : focus suivi (`ai_national_focuses`) ; recherche suivie (3 emplacements sur 3 dans la catégorie imposée) ; construction mise en file (`building_level_target`) ; chaîne conservée avec 5 usines demandées, 2 actives (`equipment_production_min_factories_archetype`). Non testés : modèles de divisions, ordres de front. `add_building_construction` donne le bâtiment au lieu de le mettre en file.
+
+**Étape 1.**
+- Reliquat d'une chaîne : retrouvé (99,6 % paix, 93 % guerre, pays non vus).
+- Stocks : 94,6 % en paix (« rien ne change » : 66 %) ; en guerre 60 %, moins que « rien ne change », le plafond de formules étant atteint.
+- Vitesse d'une chaîne : forme retrouvée après avoir élargi le langage, donc pas à l'aveugle ; 38 à 45 %.
+- Partage d'une pénurie (règle difficile) : **hors de portée**. Les entrées nécessaires (ressources de chaque matériel dans les fichiers, ordre des chaînes) ne sont pas fournies au chercheur.

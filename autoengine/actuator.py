@@ -22,6 +22,8 @@ PLAN = """athena_plan = {
 \tabort = { always = no }
 \tai_national_focuses = { %s }
 \tresearch = { naval_equipment = 1000.0 }
+\tai_strategy = { type = building_level_target id = anti_air_building target = 16 value = 5 }
+\tai_strategy = { type = equipment_production_min_factories_archetype id = anti_tank_equipment value = 5 }
 \tweight = { factor = 100.0 }
 }
 """ % (TAG, " ".join(FOCUSES))
@@ -29,7 +31,7 @@ ORDERS = """on_actions = {
 \ton_startup = {
 \t\teffect = {
 \t\t\t%s = {
-\t\t\t\tcapital_scope = { add_building_construction = { type = anti_air_building level = 3 } }
+\t\t\t\tset_technology = { interwar_antitank = 1 popup = no }
 \t\t\t\tadd_equipment_production = { equipment = { type = anti_tank_equipment_1 creator = %s } requested_factories = 5 }
 \t\t\t}
 \t\t}
