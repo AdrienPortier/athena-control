@@ -75,3 +75,17 @@ Ajustement **tiré des données de la partie n° 2**, à confirmer : **C-moy** =
 chaîne subit leur moyenne simple (non pondérée par l'efficacité) : speed = base · (1 + M) · Σ e_j · (1 − moyenne p_j).
 Sur les trois parties : C-moy 102/105, R-moy 84/105. Les 3 écarts restants sont de 0,03 à 0,04 % (chaînes d'une usine),
 de l'ordre de la précision du `modifier@`. La partie suivante (grand enregistrement) juge C-moy contre C-max.
+
+## Formule C-moy + f, écrite avant le laboratoire (16/12/2026, après le grand enregistrement)
+
+speed = base · (1 + M) · Σ_j e_j(D−1) · (1 − q), avec q = moyenne sur les n usines de min(1, 0,05 · D_j · (1 + f)),
+D_j le plus grand manque cumulé le long de la file (C-max), f = `production_lack_of_resource_penalty_factor`.
+Domaine : chaînes sans organisation industrielle, matériel inchangé depuis la veille, pays sans manque d'électricité.
+
+Sur les quatre parties d'observation : 250/268 chaînes dans l'intervalle ; 13 des 18 écarts sont sous 0,06 % (précision du
+`modifier@`), 5 sont réels (dont 1 de 6,7 %, pays dynamique). Le terme (1 + f) et la mise à l'écart de l'électricité ont
+été ajoutés **d'après ces données** : ils ne sont pas confirmés.
+
+Certificat prévu : chaînes aléatoires injectées dans un mod (nombre d'usines et matériel tirés au sort, graine 1),
+jugées sur les deux premiers jours ; aucune retouche de la formule après lecture. Avec m chaînes neuves toutes
+compatibles, proportion d'échecs ≤ ln(1/0,05)/m au niveau 95 %.

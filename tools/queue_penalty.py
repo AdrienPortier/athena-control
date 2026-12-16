@@ -9,12 +9,15 @@ base x (1 + M) x somme_j e_j(D-1) x max(0, 1 - p_j). Variantes pour D_j (voir no
   C-som  leur somme
   L-moy  seulement le manque moyen par usine de sa propre chaîne, toutes ressources (l'ancienne formule)"""
 import collections
+import datetime
+import glob
 import sys
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from tools import shortage, step0  # noqa: E402
+from tools.save_lines import lines  # noqa: E402
 
 VARIANTS = ("C-max", "C-som", "R", "L-moy", "C-moy", "R-moy")
 # C-moy et R-moy : mêmes pénalités par usine que C-max et R, mais la chaîne subit leur moyenne simple (non pondérée par e)
@@ -58,6 +61,13 @@ def judge(folder, log_path):
     """Chaînes sans organisation dont le matériel ne change pas : (jugées, compatibles par variante, contre-exemples)."""
     saves, log, pairs = shortage.load(folder, log_path)
     total, ok, wrong = collections.Counter(), collections.Counter(), collections.defaultdict(list)
+    energy = {}                                   # pénurie d'électricité : cause distincte, ces pays sont écartés
+    for path in glob.glob(folder + "/TEST_FAIL_*.hoi4"):
+        found = {}
+        for _ in lines(path, found):
+            pass
+        date = datetime.date(*map(int, path[:-5].rsplit("_", 3)[1:]))
+        energy[date] = found
     for before, after in pairs:
         said = log[after[0]]
         queues = collections.defaultdict(list)
@@ -74,6 +84,7 @@ def judge(folder, log_path):
                     clean[key[1]].append(x["speed"] / (step0.BASE[key[1]] * y["eff"]) - 1)
             for key, x in queue:
                 y = before[2].get(key)
+                x["energy_need"] = energy.get(after[0], {}).get(country, {}).get("need", 0)
                 if x["manufacturer"] or not short or not shortage.unchanged(y, x) or not (x["lack"] > 0):
                     continue
                 token = step0.TOKENS[0] if key[1] == "military_lines" else step0.TOKENS[1]
@@ -85,14 +96,17 @@ def judge(folder, log_path):
                     low, high = (m if m > 0 else m - 0.001), (m if m < 0 else m + 0.001)
                 else:
                     continue
+                if x.get("energy_need"):
+                    continue
                 total["chaînes"] += 1
+                f = said.get((country, "production_lack_of_resource_penalty_factor"), 0.0)
                 for v in VARIANTS:
                     if v.endswith("-moy") and v != "L-moy":
                         pen = per[key]["C-max" if v == "C-moy" else "R"]
-                        mean = sum(min(1.0, p) for p in pen) / len(pen)
+                        mean = sum(min(1.0, p * (1 + f)) for p in pen) / len(pen)
                         written = step0.BASE[key[1]] * sum(y["efficiencies"][:x["n"]]) * (1 - mean)
                     else:
-                        written = step0.BASE[key[1]] * sum(e * max(0.0, 1 - p) for e, p in zip(y["efficiencies"], per[key][v]))
+                        written = step0.BASE[key[1]] * sum(e * max(0.0, 1 - p * (1 + f)) for e, p in zip(y["efficiencies"], per[key][v]))
                     slack = 3e-5 + 2e-5 * x["n"]
                     if written * (1 + low) - slack <= x["speed"] <= written * (1 + high) + slack:
                         ok[v] += 1
