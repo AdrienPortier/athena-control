@@ -8,6 +8,7 @@ lendemain du seuil), et journalise chaque jour des totaux de modificateurs (`mod
 import collections
 import datetime
 import glob
+import math
 import os
 import re
 import sys
@@ -22,12 +23,27 @@ TESTS_LOG = os.path.join(ROOT, "output", "probe", "step0.tests.log")
 THRESHOLDS = {"athena_j1": "1936.1.1", "athena_j2": "1936.1.2", "athena_m1": "1936.2.1", "athena_m2": "1936.2.2"}
 TOKENS = ("industrial_capacity_factory", "industrial_capacity_dockyard", "industrial_capacity_factory_powered",
           "industrial_capacity_dockyard_powered", "production_factory_max_efficiency_factor",
-          "production_factory_efficiency_gain_factor", "production_factory_start_efficiency_factor")
+          "production_factory_efficiency_gain_factor", "production_factory_start_efficiency_factor",
+          "production_lack_of_resource_penalty_factor")
 BASE = {"military_lines": 4.5, "naval_lines": 2.5}
 STOP = "1936.02.10"
 
 
-def build(mod_dir):
+def thresholds(days):
+    """Pour chaque jour « AAAA.M.J » donné, deux tests à un jour d'écart : les sauvegardes du lendemain et du surlendemain."""
+    out = {}
+    for i, day in enumerate(days, 1):
+        first = datetime.date(*map(int, day.split(".")))
+        second = first + datetime.timedelta(days=1)
+        out["athena_%da" % i] = "%d.%d.%d" % (first.year, first.month, first.day)
+        out["athena_%db" % i] = "%d.%d.%d" % (second.year, second.month, second.day)
+    return out
+
+
+def build(mod_dir, days=None):
+    """Sans `days`, les quatre seuils de l'étape 0. Rend la date à laquelle arrêter la partie."""
+    wanted = thresholds(days) if days else THRESHOLDS
+    last = max(datetime.date(*map(int, v.split("."))) for v in wanted.values()) + datetime.timedelta(days=8)
     on_actions, tests = os.path.join(mod_dir, "common", "on_actions"), os.path.join(mod_dir, "tests")
     os.makedirs(on_actions)
     os.makedirs(tests)
@@ -37,8 +53,9 @@ def build(mod_dir):
         f.write("on_actions = {\n\ton_daily = {\n\t\teffect = {\n\t\t\tif = {\n\t\t\t\tlimit = { OR = { "
                 "num_of_military_factories > 0 num_of_naval_factories > 0 } }\n" + logs + "\t\t\t}\n\t\t}\n\t}\n}\n")
     with open(os.path.join(tests, "athena_step0.txt"), "w", encoding="utf-8") as f:
-        f.write("last_date = 1936.3.1\ntests = {\n"
-                + "".join("\t%s = { fail = { date > %s } }\n" % kv for kv in THRESHOLDS.items()) + "}\n")
+        f.write("last_date = %d.%d.%d\ntests = {\n" % (last.year, last.month, last.day)
+                + "".join("\t%s = { fail = { date > %s } }\n" % kv for kv in wanted.items()) + "}\n")
+    return "%d.%02d.%02d" % (last.year, last.month, last.day)
 
 
 def read_save(path):
@@ -71,6 +88,27 @@ def gaps(now, efficiencies, said):
     return out
 
 
+def single_multiplier(before, after, efficiencies, said):
+    """Si speed = base x somme(efficacités) x (1 + M) avec un seul M par pays et type : dispersion de M entre les chaînes
+    d'un même groupe, et nombre de chaînes dont M tronqué à trois décimales (vers zéro) est le `modifier@` du jour.
+    Chaînes sans organisation industrielle ni pénurie, présentes les deux jours avec le même nombre d'usines."""
+    groups = collections.defaultdict(list)
+    for key, x in after.items():
+        country, kind, _ = key
+        then = efficiencies.get(key)
+        if x["manufacturer"] or x["lack"] > 0 or key not in before or not then or then["n"] != x["n"]:
+            continue
+        groups[country, kind].append(x["speed"] / (BASE[kind] * then["eff"]) - 1)
+    spread = max((max(v) - min(v) for v in groups.values() if len(v) > 1), default=0.0)
+    total = equal = 0
+    for (country, kind), values in groups.items():
+        m = said.get((country, TOKENS[0] if kind == "military_lines" else TOKENS[1]))
+        if m is not None:
+            total += len(values)
+            equal += sum(math.trunc(v * 1000 + math.copysign(0.01, v)) / 1000 == m for v in values)
+    return spread, equal, total
+
+
 def report(folder):
     with open(LOG, encoding="utf-8", errors="replace") as f:
         rows = re.findall(r"\[(\d{4}\.\d\d\.\d\d)\.\d\d\].*?ATHENA\|(\w+)\|(\w+)=(-?[\d.]+)", f.read())
@@ -100,6 +138,10 @@ def report(folder):
                 print("  %s, %s : %d chaînes, écart à modifier@ de %+.4f à %+.4f, %d sous 0,001"
                       % (label, "avec organisation" if org else "sans organisation", len(values), min(values),
                          max(values), sum(abs(v) < 0.001 for v in values)))
+        for label, eff in (("de la veille", before[2]), ("du jour", after[2])):
+            spread, equal, total = single_multiplier(before[2], after[2], eff, said)
+            print("  un multiplicateur par pays, efficacités %s : dispersion %.5f ; troncature = modifier@ sur %d/%d chaînes"
+                  % (label, spread, equal, total))
 
 
 if __name__ == "__main__":

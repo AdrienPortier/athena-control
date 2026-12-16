@@ -6,6 +6,7 @@ profil de carrière dans le nuage est coupée le temps de la partie. Après : ce
 output/game_saves/<date>/ et les originaux sont remis. Les autres fichiers changés ne sont pas touchés, seulement
 signalés. Rien n'est supprimé. Appelé par tools/game_guard.py."""
 import fnmatch
+import glob
 import hashlib
 import json
 import os
@@ -17,6 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MIRROR = os.path.join(ROOT, "output", "saves_mirror")
 COLLECT = os.path.join(ROOT, "output", "game_saves")
 PENDING = "athena_saves_pending.json"
+CLOUD = os.path.join(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)"), "Steam", "userdata")
 MAX_RUN_S = 2 * 3600      # reprise après arrêt brutal : un fichier modifié plus tard est au joueur
 FOLDERS = ("save games", "history_dump")
 ROOT_FILES = ("settings.txt", "continue_game.json", "career_profile*.pr")
@@ -63,6 +65,14 @@ def _mute_cloud(doc_dir):
         f.write(re.sub(r"(save_career_to_cloud\s*=\s*)yes", r"\1no", text))
 
 
+def _copy_cloud(mirror):
+    """Copie du profil de carrière synchronisé par Steam. Copié seulement : le remettre entrerait en conflit avec Steam."""
+    for path in glob.glob(os.path.join(CLOUD, "*", "394360", "remote", "career_profile", "**", "*.pr"), recursive=True):
+        copy = _blob(mirror, path, _sha1(path))
+        if not os.path.exists(copy):
+            shutil.copy2(path, copy)
+
+
 def snapshot(doc_dir, mirror=MIRROR):
     pending = os.path.join(doc_dir, PENDING)
     if os.path.exists(pending):
@@ -85,6 +95,7 @@ def snapshot(doc_dir, mirror=MIRROR):
     with open(pending, "w", encoding="utf-8") as f:
         json.dump({"start": time.time(), "files": listed}, f)
     _mute_cloud(doc_dir)
+    _copy_cloud(mirror)
 
 
 def restore(doc_dir, mirror=MIRROR, collect=COLLECT, crashed=False):

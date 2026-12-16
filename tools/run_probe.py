@@ -27,8 +27,10 @@ def main():
     ap.add_argument("--until", default="1936-02-14")
     ap.add_argument("--timeout", type=int, default=420)
     ap.add_argument("--step0", action="store_true", help="voies d'observation (tools/step0.py)")
+    ap.add_argument("--pairs", nargs="+", metavar="AAAA.M.J", help="avec --step0 : une paire de sauvegardes après chaque jour")
+    ap.add_argument("--name", help="nom des fichiers écrits dans output/probe")
     a = ap.parse_args()
-    name = "step0" if a.step0 else "lab_" + a.lab if a.lab else "no_dice" if a.no_dice else "dice"
+    name = a.name or ("step0" if a.step0 else "lab_" + a.lab if a.lab else "no_dice" if a.no_dice else "dice")
     out = os.path.join(ROOT, "output", "probe")
     os.makedirs(out, exist_ok=True)
     doc = os.path.expanduser(r"~\Documents\Paradox Interactive\Hearts of Iron IV")
@@ -39,8 +41,7 @@ def main():
     shutil.rmtree(mod_dir, ignore_errors=True)
     replace = ""
     if a.step0:
-        a.until = step0.STOP
-        step0.build(mod_dir)
+        a.until = step0.build(mod_dir, a.pairs)
         replace = 'replace_path="tests"\n'
     elif a.lab:
         lab_mod.build(mod_dir, a.lab)
@@ -103,6 +104,7 @@ def main():
         print("fichiers écrits par la partie, mis de côté dans", folder, ":", moved)
         print("fichiers changés et laissés tels quels :", left)
     if a.step0:
+        step0.LOG, step0.TESTS_LOG = os.path.join(out, name + ".log"), os.path.join(out, name + ".tests.log")
         step0.report(os.path.join(folder, "save games"))
         return
     with open(os.path.join(out, name + ".log"), encoding="utf-8", errors="replace") as f:

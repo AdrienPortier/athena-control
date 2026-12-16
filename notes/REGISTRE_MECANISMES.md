@@ -28,6 +28,16 @@ Un mécanisme n'entre dans la liste qu'au statut « certifié », avec : formule
 - [ ] Une constante changée par nous (coefficient de dégâts) est retrouvée à partir des relevés.
 - [ ] Une hypothèse fausse connue est rejetée.
 
+## Compatibles avec les observations (parties IA, non certifiés)
+
+| Relation | Données | Déjà publié |
+|---|---|---|
+| speed(D) = base × Σ e(D−1) × (1 + M) : la production du jour utilise l'efficacité de la veille | étape 0, 1.20.2.1 ; 64 chaînes sans organisation ni pénurie, dont 13 dont l'efficacité change ; `produced` avance de `speed` chaque jour (189 chaînes sur 189 en février) | la formule oui, l'ordre de mise à jour non trouvé ; détail d'ordonnancement, ne compte pas parmi les mécanismes visés |
+
+## En cours : pénurie de ressources (pilote)
+
+Formules concurrentes écrites dans `PREDICTIONS_penurie.md`.
+
 ## Combat (suspendu : le pilote est économique)
 
 Les valeurs de départ sont celles d'Athena ; ce sont des hypothèses, pas des résultats.

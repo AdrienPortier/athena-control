@@ -21,15 +21,20 @@ def lines(path):
                     line["manufacturer"] = True
                 elif len(stack) == line["depth"] and word.startswith("id={"):
                     line["id"] = int(re.search(r"id=(\d+)", word[4:]).group(1))
+                elif word.startswith("resource="):
+                    line["resources"].append([word[9:], 0.0, 0.0])
+                elif word.startswith("amount=") and len(stack) > line["depth"] and stack[line["depth"]] == "resources":
+                    line["resources"][-1][1] = float(word[7:])
                 elif word.startswith("need="):
                     line["lack"] += float(word[5:])
+                    line["resources"][-1][2] = float(word[5:])
                 elif stack and stack[-1] == "factory_efficiencies" and not closed:
                     line["efficiencies"] += [float(x) / 100 for x in word.split()]
                 elif len(stack) == line["depth"] + 1 and stack[-1] == "id" and word.startswith("id="):
                     line["id"] = int(word[3:])
                 elif len(stack) == line["depth"] and not opened and "=" in word:
                     key, value = word.split("=", 1)
-                    if key in ("speed", "cost", "active_factories"):
+                    if key in ("speed", "cost", "produced", "active_factories"):
                         line[key] = float(value)
             if opened > closed:
                 name = word.split("={", 1)[0] if "={" in word else ""
@@ -37,7 +42,8 @@ def lines(path):
                     stack.append(name)
                 if line is None and name in ("military_lines", "naval_lines") and "countries" in stack:
                     line = {"country": stack[stack.index("countries") + 1], "kind": name, "depth": len(stack),
-                            "efficiencies": [], "manufacturer": False, "lack": 0.0}
+                            "efficiencies": [], "manufacturer": False, "lack": 0.0,
+                            "resources": []}
             for _ in range(closed - opened):
                 if not stack:
                     break

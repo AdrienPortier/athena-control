@@ -5,7 +5,7 @@ Ordre : **R → J → K, avec L et M en parallèle de K**.
 
 ## Reconstruire les mécanismes cachés (plan approuvé le 16/12/2026)
 Deux buts : Athena classe les stratégies comme le jeu, et une liste de formules cachées retrouvées, entre variables observables (`notes/REGISTRE_MECANISMES.md`). Un second agent relit chaque lot avant l'auteur. Chaque partie est annoncée avec sa durée et attend son accord.
-- [ ] 0. Voies d'observation : sauvegardes protégées (`tools/save_guard.py`), `modifier@`, sauvegardes datées par `tests/`, champ `speed` (`python tools/run_probe.py --step0`, moins de 10 min). Sans lecture de la production et de l'efficacité à dates rapprochées : arrêt et compte rendu.
+- [x] 0. Voies d'observation : sauvegardes protégées (`tools/save_guard.py`), `modifier@`, sauvegardes datées par `tests/`, champ `speed` (`python tools/run_probe.py --step0`, moins de 10 min). Sans lecture de la production et de l'efficacité à dates rapprochées : arrêt et compte rendu. Fait le 16/12 : sauvegardes datées, `modifier@` et `speed` marchent ; `speed(D)` = base × Σ efficacités(D−1) × (1 + M), 64 chaînes sur 64 (compatible, non certifié).
 - [ ] 1. Dictionnaire des variables, triage des mécanismes (fichiers / publié / inconnu), effet de chaque règle sur le classement (environ 8 h de calcul), écarts du niveau 0.
 - [ ] 2. Laboratoire économique : cellules à industrie identique sans guerre, deux témoins, loi de tirage, m et α.
 - [ ] 3. Pilote : un mécanisme économique inconnu et certifiable.
