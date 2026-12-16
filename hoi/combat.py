@@ -12,8 +12,9 @@ ORG, ORG_MAX, STR, SOFT, HARD, DEFENSE, BREAK, ARMOR, PIERCE, HARDNESS, HP, WIDT
 COLUMNS = 14
 
 ASSUMPTIONS = [
-    "combat : une division touche d'abord la défense (attaquant visé : percée) de la cible ; les attaques "
-    "d'un camp se répartissent également entre les divisions ennemies engagées",
+    "combat : une division touche d'abord la défense (attaquant visé : percée) de la cible ; "
+    "DAMAGE_SPLIT_ON_FIRST_TARGET (35 %, plus la coordination) des attaques d'un camp vont à la première division ennemie engagée, "
+    "le reste se répartit également entre les autres",
     "blindage non percé : dégâts reçus x 0,5 à 0,8 selon perçage / blindage ; blindage supérieur au "
     "perçage ennemi : dés d'organisation plus gros (6 faces)",
     "une division quitte le combat sous 5 % d'organisation ; les réserves entrent avec REINFORCE_CHANCE par heure",
@@ -52,7 +53,7 @@ def _fill(side, engaged, width, over_max, reinforce, start, retreat):
 
 
 @njit(cache=True)
-def _fire(shooters, firing, targets, hit, factor, cover_column, c):
+def _fire(shooters, firing, targets, hit, factor, cover_column, c, focus):
     """One hour of fire. c: see Constants below."""
     soft = 0.0
     hard = 0.0
@@ -66,16 +67,22 @@ def _fire(shooters, firing, targets, hit, factor, cover_column, c):
             pierce = max(pierce, shooters[i, PIERCE])
             armor = max(armor, shooters[i, ARMOR])
     n = 0
+    first = -1
     for i in range(targets.shape[0]):
         if hit[i]:
             n += 1
+            if first < 0:
+                first = i
     if n == 0:
         return
+    # DAMAGE_SPLIT_ON_FIRST_TARGET of the damage goes to the first target, the rest is split among the others
+    on_first = 1.0 if n == 1 else max(1.0 / n, focus)
     for i in range(targets.shape[0]):
         if not hit[i]:
             continue
         h = targets[i, HARDNESS]
-        attacks = (soft * (1 - h) + hard * h) / 10.0 / n
+        share = on_first if i == first else (1.0 - on_first) / (n - 1)
+        attacks = (soft * (1 - h) + hard * h) / 10.0 * share
         own = DEF_F if cover_column == DEFENSE else ATK_F
         cover = targets[i, cover_column] * targets[i, STR] * targets[i, own] / 10.0
         expected = min(attacks, cover) * c[0] + max(0.0, attacks - cover) * c[1]
@@ -99,15 +106,16 @@ def day(attackers, defenders, width, c):
 
     c = [hit chance defended, undefended, org dice mean, org damage, str dice mean, str damage,
          armoured org dice mean, night penalty, over width penalty max, stacking start,
-         stacking penalty, reinforce chance, retreat org threshold]
+         stacking penalty, reinforce chance, retreat org threshold,
+         reinforce chance added to the attacker, to the defender, share of the damage on the first target (attacker, defender)]
     """
     a_in = np.zeros(attackers.shape[0], dtype=np.bool_)
     b_in = np.zeros(defenders.shape[0], dtype=np.bool_)
     over_max = c[8]
     hours = 0
     for hour in range(24):
-        used_a = _fill(attackers, a_in, width, over_max, c[11], hour == 0, c[12])
-        used_b = _fill(defenders, b_in, width, over_max, c[11], hour == 0, c[12])
+        used_a = _fill(attackers, a_in, width, over_max, c[11] + c[13], hour == 0, c[12])
+        used_b = _fill(defenders, b_in, width, over_max, c[11] + c[14], hour == 0, c[12])
         if not b_in.any():
             broken = True
             for i in range(defenders.shape[0]):
@@ -124,8 +132,8 @@ def day(attackers, defenders, width, c):
         if hour < NIGHT_HOURS:
             factor_a *= 1.0 + c[7]
         if b_in.any():
-            _fire(attackers, a_in, defenders, b_in, factor_a, DEFENSE, c)
-            _fire(defenders, b_in, attackers, a_in, factor_b, BREAK, c)
+            _fire(attackers, a_in, defenders, b_in, factor_a, DEFENSE, c, c[15])
+            _fire(defenders, b_in, attackers, a_in, factor_b, BREAK, c, c[16])
         hours += 1
     broken = True
     for i in range(defenders.shape[0]):
@@ -149,4 +157,5 @@ def constants(w):
                      d.get("COMBAT_STACKING_START", 5),
                      d.get("COMBAT_STACKING_PENALTY", -0.02),
                      d.get("REINFORCE_CHANCE", 0.02),
-                     RETREAT_ORG * psi.factor(w, "combat.retreat_org")], dtype=np.float64)
+                     RETREAT_ORG * psi.factor(w, "combat.retreat_org"), 0.0, 0.0,
+                     d.get("DAMAGE_SPLIT_ON_FIRST_TARGET", 0.35), d.get("DAMAGE_SPLIT_ON_FIRST_TARGET", 0.35)], dtype=np.float64)

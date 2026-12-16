@@ -14,7 +14,9 @@ ASSUMPTIONS = [
     "une province dont la portée (meilleur flux d'un seul dépôt) vaut au moins 1 est entièrement "
     "ravitaillée (commentaire des fichiers), tant que la demande de toutes les provinces du dépôt ne "
     "dépasse pas sa capacité ; sinon au prorata. Apport local en plus : SUPPLY_BASE_MULT x "
-    "(INFRA_TO_SUPPLY x infrastructure) et les points de victoire",
+    "(INFRA_TO_SUPPLY x infrastructure) et les points de victoire, et la population : AVAILABLE_MANPOWER_STATE_SUPPLY "
+    "(NON_CORE_MANPOWER_STATE_SUPPLY de ce chiffre en territoire occupé) par million d'habitants (unité ASSUMED, paramètre supply.population)",
+    "portée d'un dépôt : NODE_INITIAL_SUPPLY_FLOW + NODE_FLOW_BONUS_PER_RAIL_LEVEL x niveau du rail, fois (1 + supply_node_range)",
     "tous les dépôts utiles sont motorisés tant qu'il reste des camions (60 par dépôt) ; les trains ne "
     "manquent pas ; les camions ne s'usent pas",
     "les ports alliés sont reliés par mer (convois : voir la section mer) ; pas de blocus ni de ravitaillement aérien",
@@ -40,9 +42,10 @@ def truck_attrition(used_trucks, days=1, rate=0.002):
 class Network:
     """Which hubs and ports of a coalition are connected, and with what capacity."""
 
-    def __init__(self, geo, d, friendly, capitals, ports):
+    def __init__(self, geo, d, friendly, capitals, ports, range_factor=1.0):
         """friendly: set of provinces; capitals: {province: supply}; ports: {province: level}."""
         self.geo, self.d, self.friendly = geo, d, friendly
+        self.truck_wish = 0.0                # lorries all the hubs near the front would use
         # widest path along controlled railways from the capitals
         width = {p: 99 for p in capitals if p in friendly}
         queue = [(-99, p) for p in width]
@@ -71,7 +74,8 @@ class Network:
         for p in geo.hubs:
             if p in width and p in friendly and p not in self.sources:
                 capacity = d["RAILWAY_BASE_FLOW"] + d["RAILWAY_FLOW_PER_LEVEL"] * min(width[p], 5)
-                self.sources[p] = ("NODE", d["NODE_INITIAL_SUPPLY_FLOW"], capacity)
+                flow = d["NODE_INITIAL_SUPPLY_FLOW"] + d.get("NODE_FLOW_BONUS_PER_RAIL_LEVEL", 0.34) * min(width[p], 5)
+                self.sources[p] = ("NODE", flow * range_factor, capacity)
         for p, level in ports.items():
             if p in width and p in friendly and p not in self.sources:
                 self.sources[p] = ("NAVAL_BASE", d["NAVAL_BASE_INITIAL_SUPPLY_FLOW"],
@@ -196,7 +200,7 @@ def _provinces_within_hops(geo, friendly, targets, max_hops):
     return seen
 
 
-def distribute(geo, d, network, demand, infra, victory_points, trucks, trains=None):
+def distribute(geo, d, network, demand, infra, victory_points, trucks, trains=None, people=None):
     """Share the hubs between the provinces that hold divisions.
 
     demand: {province: supply wanted}. Returns ({province: ratio served 0..1}, trucks used).
@@ -224,6 +228,8 @@ def distribute(geo, d, network, demand, infra, victory_points, trucks, trains=No
         reach = network.reach(hub, infra, 0.0, infra_factors, min_infra)
         extended = None
         # motorize a hub when some demand sits at the edge of its reach and trucks remain
+        if any(0 < reach.get(p, 0.0) < 1.0 for p in demand):
+            network.truck_wish += cost
         if trucks - used >= cost:
             motorised = network.reach(hub, infra, bonus, infra_factors, min_infra)
             if any(p in motorised and reach.get(p, 0.0) < demand[p] for p in demand):
@@ -263,6 +269,8 @@ def distribute(geo, d, network, demand, infra, victory_points, trucks, trains=No
         local = base_local * infra.get(p, 0)
         if p in victory_points:
             local += vp_bonus
+        if people:
+            local += people.get(p, 0.0)
         flow, hub = best.get(p, (0.0, None))
         delivered = wanted * min(1.0, flow)          # reach >= 1: "perfect" (NSupply comment)
         if hub is not None:

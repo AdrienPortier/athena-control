@@ -31,7 +31,7 @@ ASSUMPTIONS = [
     "le premier agent se recrute 30 jours après (AGENCY_OPERATIVE_RECRUITMENT_TIME), les suivants à chaque libre place ; "
     "places = 1 + 1 par 5 améliorations (plafond MAX_OPERATIVE_SLOT_FROM_AGENCY_UPGRADES) + new_operative_slot_bonus",
     "améliorations : lues dans intelligence_agency_upgrades.txt ; niveaux accordés sans coût ni délai par "
-    "upgrade_intelligence_agency / has_done_agency_upgrade ; l'IA (ensemble `auto_upgrade`) n'en prend pas seule",
+    "upgrade_intelligence_agency / has_done_agency_upgrade ; l'IA fonde son agence puis l'améliore au rythme de NOperatives (5 usines civiles, 30 jours), le poids ai_will_do d'abord",
     "réseaux : un agent en mission « bâtir un réseau » ajoute OPERATIVE_BASE_INTEL_NETWORK_GAIN (0,4) par jour, les "
     "suivants sur la même cible comptent 0,5^k ; la force vise 90 - 10 × contre-espionnage de la cible + 15 par agent, "
     "retombe à -1,75/jour sans agent ; couverture nationale = force/100 (le jeu la calcule par état, ici un seul chiffre par cible)",
@@ -92,7 +92,11 @@ def upgrades():
                             except (TypeError, ValueError):
                                 mods[mk] = 1.0
                         levels.append(mods)
-                out[name] = dict(branch=branch, levels=levels)
+                try:
+                    weight = float(get(get(ub, "ai_will_do", []), "factor", 1))
+                except (TypeError, ValueError):
+                    weight = 1.0
+                out[name] = dict(branch=branch, levels=levels, weight=weight)
         _UPGRADES = out
     return _UPGRADES
 
@@ -158,6 +162,40 @@ def upgrade_level(c, name):
     return a["upgrades"][name] if a else 0
 
 
+def agency_civs(c):
+    """Civilian factories held by the founding or the upgrade under way."""
+    s = getattr(c, "intel", None)
+    return s.get("work", {}).get("civs", 0) if s else 0
+
+
+def ai_agency(w, c):
+    """The AI founds its agency, then upgrades it at the pace of NOperatives (25 civilian factories, 6 more per upgrade done)."""
+    from .modifiers import total
+    d = w.c.defines["NOperatives"]
+    s = state(c)
+    work = s.get("work")
+    if work:
+        if w.date < work["until"]:
+            return
+        if work["what"] is None:
+            create_agency(w, c)
+        else:
+            add_upgrade(c, work["what"])
+        s["work"] = {}
+    civ = w.factories(c.tag, ("industrial_complex",))
+    if civ < d.get("AGENCY_AI_BASE_NUM_FACTORIES", 25) + upgrade_count(c) * d.get("AGENCY_AI_PER_UPGRADE_FACTORIES", 6):
+        return
+    slow = max(0.1, 1 + total(w, c, "agency_upgrade_time")["agency_upgrade_time"])
+    if s["agency"] is None:
+        what, days = None, d.get("AGENCY_CREATION_DAYS", 30)
+    else:
+        left = [(-u["weight"], n) for n, u in upgrades().items() if s["agency"]["upgrades"][n] < len(u["levels"])]
+        if not left:
+            return
+        what, days = min(left)[1], d.get("AGENCY_UPGRADE_DAYS", 30)
+    s["work"] = dict(what=what, until=w.date + dt.timedelta(days=int(days * slow)), civs=int(d.get("AGENCY_CREATION_FACTORIES", 5)))
+
+
 def add_upgrade(c, name, levels=1):
     """Give `levels` more levels of an upgrade (capped at the levels of the file); False when not possible."""
     a = state(c)["agency"]
@@ -209,7 +247,9 @@ def counter_intelligence(c, w=None):
 def slots(w, c):
     d = w.c.defines["NOperatives"]
     n = upgrade_count(c) // int(d["AGENCY_UPGRADE_PER_OPERATIVE_SLOT"])
-    return 1 + min(int(d["MAX_OPERATIVE_SLOT_FROM_AGENCY_UPGRADES"]), n) + int(modifier(c, "new_operative_slot_bonus"))
+    from .modifiers import total
+    n_nat = int(total(w, c, "operative_slot")["operative_slot"])
+    return 1 + n_nat + min(int(d["MAX_OPERATIVE_SLOT_FROM_AGENCY_UPGRADES"]), n) + int(modifier(c, "new_operative_slot_bonus"))
 
 
 def operatives(c, active_only=False):
@@ -325,7 +365,7 @@ def occupation_facts(w, tag):
     """Countries whose states `tag` occupies: owner -> (states, mean resistance), read from the occupation records."""
     rows = {}
     for i, rec in (getattr(w, "occupied", None) or {}).items():
-        if rec.get("by") == tag and i in w.states and w.states[i].owner:
+        if rec.get("by") == tag and not rec.get("own") and i in w.states and w.states[i].owner:
             rows.setdefault(w.states[i].owner, []).append(rec.get("res", 0.0))
     return {o: (len(v), sum(v) / len(v)) for o, v in rows.items()}
 
@@ -489,7 +529,10 @@ def weekly(w):
     ci_f = float(d["INTEL_NETWORK_BASE_STRENGTH_TARGET_COUNTERINTELLIGENCE_FACTOR"])
     per_op = float(d["INTEL_NETWORK_STRENGTH_TARGET_OFFSET_PER_OPERATIVE"])
     wait = int(d["AGENCY_OPERATIVE_RECRUITMENT_TIME"])
+    players = getattr(w, "human_tags", ())
     for tag, c in w.countries.items():
+        if (tag not in players or has_agency(c)) and w.exists(tag) and not c.capitulated and len(w.owned[tag]) > 3:
+            ai_agency(w, c)
         s = getattr(c, "intel", None)
         if s is None or not w.exists(tag):
             continue

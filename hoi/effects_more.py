@@ -131,6 +131,8 @@ def _add_compliance(ctx, s, v):
 @state_effect("set_compliance")
 def _set_compliance(ctx, s, v):
     rec = _record(ctx, s)
+    if rec is None:
+        s.history_compliance = max(0.0, min(100.0, _amount(ctx, v)))       # state file, read before the records exist
     if rec is not None:
         rec["com"] = max(0.0, min(100.0, _amount(ctx, v)))
 

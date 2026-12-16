@@ -16,7 +16,8 @@ def country_trigger(*names):
     def register(f):
         def wrapped(ctx, op, v):
             c = ctx.country
-            return None if c is None else f(ctx, c, op, v)
+            r = None if c is None else f(ctx, c, op, v)
+            return r if r is None or r is True or r is False else bool(r)       # numpy bools are not `True`
         trigger(*names)(wrapped)
         return f
     return register
@@ -26,7 +27,8 @@ def state_trigger(*names):
     def register(f):
         def wrapped(ctx, op, v):
             s = ctx.state
-            return None if s is None else f(ctx, s, op, v)
+            r = None if s is None else f(ctx, s, op, v)
+            return r if r is None or r is True or r is False else bool(r)
         trigger(*names)(wrapped)
         return f
     return register

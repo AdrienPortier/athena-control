@@ -92,9 +92,16 @@ def daily_command_power(w):
     nc = w.c.defines.get("NCountry", {})
     gain = float(nc.get("BASE_COMMAND_POWER_GAIN", DEFAULT_COMMAND_POWER_GAIN))
     cap = float(nc.get("MAX_COMMAND_POWER", nc.get("BASE_MAX_COMMAND_POWER", DEFAULT_MAX_COMMAND_POWER)))
+    from .industry import static
+    from .modifiers import total, war_support
+    good, bad = (static(f"war_support_{k}_modifier").get("command_power_gain_mult", 0.0) for k in ("good", "bad"))
     for tag, country in w.countries.items():
         if w.exists(tag):
-            country.command_power = min(cap, max(0.0, float(country.command_power)) + gain)
+            m = total(w, country, "command_power_gain", "command_power_gain_mult", "max_command_power", "max_command_power_mult")
+            ws = war_support(w, country)
+            mult = 1 + m["command_power_gain_mult"] + (good * (ws - 0.5) if ws >= 0.5 else bad * (0.5 - ws)) / 0.5
+            top = (cap + m["max_command_power"]) * max(0.0, 1 + m["max_command_power_mult"])
+            country.command_power = min(top, max(0.0, float(country.command_power)) + max(0.0, (gain + m["command_power_gain"]) * mult))
     abilities = _state(w)["abilities"]
     for tag in list(abilities):
         active = {name: exp for name, exp in abilities[tag].items() if exp > w.date}

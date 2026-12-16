@@ -22,7 +22,8 @@ from .forces import designs_for
 from .geography import geography
 from .air import AirWar
 from .modifiers import total, war_support
-from . import doctrine, tactics, generals, occupation, navy, subjects
+from . import doctrine, tactics, generals, national, occupation, navy, psi, subjects
+from .script import Ctx, check
 from .weather import Weather
 
 ASSUMPTIONS = [
@@ -81,10 +82,12 @@ ASSUMPTIONS = [
 ]
 
 PRE_FILTER = 0.15
-LANDINGS = 3                  # divisions an aggressor may put ashore per week
+BEACH_HEAD = 3                # ASSUMED: divisions sent together to one undefended coast
+LANDINGS = 6                  # divisions an aggressor may put ashore per week
 LANDING_SAFETY = 0.6          # convoy safety (hence naval balance) needed to attempt a landing                   # ASSUMED: below this share of the defence's power, no trial is even run
 EXCHANGE = {True: 1.0, False: 1.9}  # ASSUMED: org lost by the defence / org lost by the attack that makes an attack worth it
 FORT = -0.15
+EXECUTION = {"careful": 1.5, "balanced": 1.0, "rush": 0.6, "rush_weak": 0.6}     # ASSUMED: exchange asked by each execution_type
 FRONT_CAP, REAR_CAP = 6, 3          # ASSUMED: divisions the conduct puts in one province
 ADVANCE_CAP = 2                     # ASSUMED: divisions that move into a province just taken, per day
 PORT_LEVEL_DEFAULT = 1
@@ -94,6 +97,23 @@ CUT_LOOKAHEAD = 40            # ASSUMED: largest pocket looked for when a provin
 POCKET_MAX = 60               # ASSUMED: largest cut-off area that counts as encircled
 WIDTHS = 2.0                  # ASSUMED: provinces' width the attackers sent to one target may fill (front and reserves)
 NAVAL_EDGE = 0.5              # ASSUMED: share of the surface power of both sides a landing on a defended coast needs
+
+
+_AREAS = {}
+
+
+def ai_areas():
+    """name -> strategic regions, from common/ai_areas."""
+    if not _AREAS:
+        import glob
+        import os
+        import gamedata
+        from .content import load
+        for path in sorted(glob.glob(os.path.join(os.path.dirname(gamedata.path("common", "ai_areas", "default.txt")), "*.txt"))):
+            for _, block in items(load(path), "areas"):
+                for name, body in items(block):
+                    _AREAS[name] = {int(x) for _, b in items(body, "strategic_regions") for x in values(b) if str(x).isdigit()}
+    return _AREAS
 
 
 def speed_of(w, template, designs, doctrines=None):
@@ -108,16 +128,18 @@ def speed_of(w, template, designs, doctrines=None):
         base = max(speeds, default=0.0) or 4.0
         value = base * (1 + num(get(unit, "maximum_speed", 0)))
         if doctrines is not None:
-            value *= 1 + doctrines.for_unit(name, unit).get("maximum_speed", 0.0) + doctrines.plain.get("army_speed_factor", 0.0)
+            value *= max(0.1, 1 + doctrines.for_unit(name, unit).get("maximum_speed", 0.0) + doctrines.mods["army_speed_factor"]
+                         + (doctrines.mods["army_armor_speed_factor"] if "category_all_armor" in values(get(unit, "categories", [])) else 0.0))
         slowest = value if slowest is None else min(slowest, value)
     return slowest or 4.0
 
 
-def terrain_modifiers(w, template, geo):
-    """{terrain: {"attack", "defence", "movement"}}: what the files give each line battalion on that ground, averaged."""
+def terrain_modifiers(w, template, geo, bonus=None):
+    """{terrain: {"attack", "defence", "movement"}}: what the files give each line battalion on that ground, averaged,
+    plus what the support companies give (in full) and what the technologies add (national.Units)."""
     units = arsenal(w.c).units
     names = [n for n in template["battalions"] if n in units]
-    known = set(geo.categories) | {"river", "amphibious"}
+    known = set(geo.categories) | {"river", "amphibious", "fort"}
     out = {}
     for n in names:
         for key, _, block in units[n]:
@@ -128,15 +150,33 @@ def terrain_modifiers(w, template, geo):
                         row[field] += float(get(block, field, 0) or 0) / len(names)
                     except (TypeError, ValueError):
                         pass
+    companies = [n for n in template["support"] if n in units]
+    for n in companies:
+        for key, _, block in units[n]:
+            if key in known and isinstance(block, list):
+                row = out.setdefault(key, dict.fromkeys(("attack", "defence", "movement"), 0.0))
+                for field in row:
+                    row[field] += num(get(block, field, 0))
+    if bonus is not None:
+        for group, share in ((names, 1 / max(1, len(names))), (companies, 1.0)):
+            for n in group:
+                for key, fields in bonus.for_ground(n, units[n]).items():
+                    if key in known:
+                        row = out.setdefault(key, dict.fromkeys(("attack", "defence", "movement"), 0.0))
+                        for field in row:
+                            row[field] += share * fields.get(field, 0.0)
     return out
 
 
 def recovery_of(w, template, doctrines=None):
     a = arsenal(w.c)
-    values = [num(get(a.units[n], "default_morale", 0.3), 0.3) * (1 + (doctrines.for_unit(n, a.units[n]).get("default_morale", 0.0)
+    found = [num(get(a.units[n], "default_morale", 0.3), 0.3) * (1 + (doctrines.for_unit(n, a.units[n]).get("default_morale", 0.0)
                                                                    if doctrines is not None else 0.0))
               for n in template["battalions"] + template["support"] if n in a.units]
-    return sum(values) / len(values) if values else 0.3
+    out = sum(found) / len(found) if found else 0.3
+    if doctrines is not None:
+        out = max(0.0, (out + doctrines.mods["army_morale"]) * (1 + doctrines.mods["army_morale_factor"] + doctrines.mods["army_org_regain"]))
+    return out
 
 
 class Theatre:
@@ -300,19 +340,32 @@ class Theatre:
         template = country.templates[name]
         obsolete = sum(1 for v in country.variants.values() if not v.get("obsolete"))
         key = (country.tag, name, id(template), country.doctrine["rev"], len(country.techs),
-               len(country.variants), obsolete, len(country.licenses), len(country.equipment_bonuses))
+               len(country.variants), obsolete, len(country.licenses), len(country.equipment_bonuses),
+               national.land(self.w, country)["key"])
         hit = self._stats.get(key)              # the template is kept with its stats: an edited
         found = hit[1] if isinstance(hit, tuple) and hit[0] is template else None   # template may reuse the id
         if found is None:
             designs = designs_for(self.w, country, template)
             doctrines = doctrine.effects(self.w, country)
-            found = arsenal(self.w.c).combat(template, designs, doctrines.for_unit)
+            units = national.Units(self.w, country, doctrines)
+            bonus = national.with_support(self.w, template, units)
+            company = national.company_effects(self.w, template, bonus)
+            mods = units.mods
+            found = arsenal(self.w.c).combat(template, designs, lambda name, unit: bonus.get(name) or units.for_unit(name, unit))
+            found["org"] = max(1.0, (found["org"] + mods["army_org"]) * (1 + mods["army_org_factor"]))
+            found["hp"] *= 1 + mods["army_strength_factor"]
+            found["fuel"] *= max(0.1, 1 + company["fuel_consumption_factor"] + mods["army_fuel_consumption_factor"])
             found["tracks"] = self.tracks_of(template, doctrines)
-            found.update(width=template["width"] or 2.0, supply=template["supply"] or 0.1,
-                         speed=speed_of(self.w, template, designs, doctrines),
-                         recovery=recovery_of(self.w, template, doctrines),
-                         terrain=terrain_modifiers(self.w, template, self.geo),
+            found["company"] = company
+            found["reliability"] = {i: min(1.0, x["stats"]["reliability"] * (1 + company["reliability_factor"])) for i, x in designs.items()}
+            found.update(width=template["width"] or 2.0,
+                         supply=(template["supply"] or 0.1) * max(0.1, 1 + company["supply_consumption_factor"] + mods["supply_consumption_factor"]),
+                         speed=speed_of(self.w, template, designs, units),
+                         recovery=recovery_of(self.w, template, units),
+                         terrain=terrain_modifiers(self.w, template, self.geo, units),
                          manpower=template["manpower"], need=template["need"],
+                         gear_value={i: n * max(0.1, float(designs[i]["stats"].get("build_cost_ic", 1.0) or 1.0)) if i in designs else n
+                                     for i, n in template["need"].items()},
                          weight=sum(float(get(arsenal(self.w.c).units.get(n, []), "weight", 0) or 0)
                                     for n in template["battalions"] + template["support"]))
             self._stats[key] = (template, found)
@@ -339,7 +392,12 @@ class Theatre:
     @staticmethod
     def fill(d, s):
         need = s["need"]
-        return sum(min(1.0, d["held"].get(i, 0.0) / n) for i, n in need.items()) / len(need) if need else 1.0
+        if not need:
+            return 1.0
+        value = s.get("gear_value")                  # each item weighs its production cost (ASSUMED), not one per type
+        if not value:
+            return sum(min(1.0, d["held"].get(i, 0.0) / n) for i, n in need.items()) / len(need)
+        return sum(min(1.0, d["held"].get(i, 0.0) / n) * value[i] for i, n in need.items()) / sum(value.values())
 
     def power(self, tag, d, attacking):
         s = self.stats(self.w.countries[tag], d["template"])
@@ -351,6 +409,7 @@ class Theatre:
         s = self.stats(country, d["template"])
         self.casualties[tag] += s["manpower"] * d["str"] * (1 - returned)
         country.casualties += s["manpower"] * d["str"] * (1 - returned) * calibration.get(self.w, "pocket_loss_scale")
+        country.losses["pocket"] += s["manpower"] * d["str"] * (1 - returned)
         country.divisions.remove(d)
 
     # ------------------------------------------------------------------ the day
@@ -449,7 +508,8 @@ class Theatre:
         return have * navy.safety(w, tags, enemies) if enemies else have
 
     def convoys_for(self, tag, d):
-        return max(1, math.ceil(self.stats(self.w.countries[tag], d["template"])["weight"]))
+        c = self.w.countries[tag]
+        return max(1, math.ceil(self.stats(c, d["template"])["weight"] * max(0.1, 1 + total(self.w, c, "transport_capacity")["transport_capacity"])))
 
     def embark(self, tag, d, to):
         """Send a division by sea to the province `to`. False if there is no route or not enough convoys."""
@@ -555,6 +615,11 @@ class Theatre:
                 continue
             if navy.safety(w, [tag], enemies) < LANDING_SAFETY or self.naval_edge(tag, enemies) < NAVAL_EDGE:
                 continue
+            if self.ai is not None and tag not in getattr(w, "human_tags", ()):
+                wish = self.ai.strategy_values(country, "invade")       # below zero: no landing against this country
+                enemies = {e for e in enemies if wish.get(e, 0) >= 0}
+                if not enemies:
+                    continue
             friends = self.friends(tag)
             main = self.piece_of(self.home(country), friends)
             ports = self.ports(main)
@@ -571,7 +636,8 @@ class Theatre:
             spare.sort(key=lambda d: (self.geo.distance(d["province"], home), -d["org"]))
             if targets:
                 targets.sort(key=lambda p: (-self.vp(p), self.geo.distance(p, home), p))
-                for p, d in zip(targets[:LANDINGS * 4], spare):
+                # a beach-head takes several divisions at once, the best coast first
+                for p, d in zip([q for q in targets[:LANDINGS * 4] for _ in range(BEACH_HEAD)], spare):
                     if self.embark(tag, d, p):
                         w.log(tag, "war", "landing_sent", str(p))
                         if sum(1 for x in country.divisions if x.get("sea") and x["sea"]["to"] in targets) >= LANDINGS:
@@ -582,6 +648,7 @@ class Theatre:
         """The plan to land on a defended coast: chosen when a trial day is favourable, sent when it is ready."""
         w = self.w
         n = w.c.defines["NNavy"]
+        m = total(w, country, "naval_invasion_division_cap", "naval_invasion_prep_days", "naval_invasion_prep_speed", "invasion_preparation")
         if any(d.get("sea", {}).get("assault") for d in country.divisions):
             return                                # NAVAL_INVASION_PLAN_CAP: one at a time
         plan = self.invasions.get(tag)
@@ -590,7 +657,7 @@ class Theatre:
             plan = None
         if not spare or self.naval_edge(tag, enemies) < NAVAL_EDGE:
             return
-        group = sorted(spare, key=lambda d: -d["str"] * d["org"])[:int(n.get("BASE_NAVAL_INVASION_DIVISION_CAP", 4))]
+        group = sorted(spare, key=lambda d: -d["str"] * d["org"])[:int(n.get("BASE_NAVAL_INVASION_DIVISION_CAP", 4) + m["naval_invasion_division_cap"])]
         landing = self.landing_scales()
         if plan is None:
             coast = sorted((p for p in self.sea.coast if self.ctrl.get(p) in enemies
@@ -598,7 +665,9 @@ class Theatre:
                            key=lambda p: (-self.vp(p), self.geo.distance(p, home), p))
             for p in coast[:3]:
                 if self.favourable(tag, p, [(tag, d) for d in group], where, {}, landing):
-                    ready = w.date + dt.timedelta(days=int(n.get("NAVAL_INVASION_PREPARE_DAYS", 60)))
+                    wait = max(1.0, n.get("NAVAL_INVASION_PREPARE_DAYS", 60) + m["naval_invasion_prep_days"]) \
+                        / max(0.1, 1 + m["naval_invasion_prep_speed"] + m["invasion_preparation"])
+                    ready = w.date + dt.timedelta(days=int(wait))
                     self.invasions[tag] = dict(to=p, since=w.date, ready=ready)
                     w.log(tag, "war", "invasion_planned", str(p))
                     break
@@ -727,19 +796,27 @@ class Theatre:
                                       + self.d["CAPITAL_SUPPLY_MILITARY_FACTORIES"] * eco.get("mil", 0)
                                       + self.d["CAPITAL_SUPPLY_DOCKYARDS"] * eco.get("dock", 0))
             near = self.around(set(demand), friendly, 7)
-            ports, infra, cities = {}, {}, set()
+            ports, infra, cities, people = {}, {}, set(), {}
+            feed = psi.literal(w, "supply.population", 1.0) * self.d.get("AVAILABLE_MANPOWER_STATE_SUPPLY", 0.18) / 1e6
+            abroad = self.d.get("NON_CORE_MANPOWER_STATE_SUPPLY", 0.2)
+            homes = {i for m in usable for i in w.owned[m]}
             for p in near:
                 state = w.states[self.geo.state_of[p]]
                 level = state.province_buildings.get(p, {}).get("naval_base", 0)
                 if level:
                     ports[p] = int(level)
                 infra[p] = min(5, state.buildings["infrastructure"])
+                people[p] = feed * state.manpower * (1.0 if state.id in homes else abroad)
                 if p in state.victory_points:
                     cities.add(p)
-            network = supply.Network(self.geo, self.d, friendly, capitals, ports)
+            reach = 1 + max(total(w, w.countries[m], "supply_node_range")["supply_node_range"] for m in group)
+            network = supply.Network(self.geo, self.d, friendly, capitals, ports, reach)
             network.sources = {p: s for p, s in network.sources.items() if p in near}
             trucks = sum(w.countries[m].equipment["motorized_equipment"] for m in group)
-            ratios, used = supply.distribute(self.geo, self.d, network, demand, infra, cities, trucks)
+            ratios, used = supply.distribute(self.geo, self.d, network, demand, infra, cities, trucks, people=people)
+            share_of = sum(max(1, len(w.countries[m].divisions)) for m in group)
+            for m in group:
+                w.countries[m].truck_need = network.truck_wish * max(1, len(w.countries[m].divisions)) / share_of
             if used > 0 and trucks > 0:
                 lost_trucks = min(trucks, supply.truck_attrition(used, days=3))
                 for m in group:
@@ -1111,7 +1188,9 @@ class Theatre:
                 post = d.get("post")
                 if post is not None and post != d["province"] and post not in held:
                     continue                        # on its way to an empty case
-                if d["org"] >= 0.5 and d["str"] > 0.2 and id(d) not in busy:
+                # half of the organisation its supply allows
+                top = 1 - d.get("lack", 0.0) * (1 - self.military.get("SUPPLY_ORG_MAX_CAP", 0.35))
+                if d["org"] >= 0.5 * top and d["str"] > 0.2 and id(d) not in busy:
                     ready.setdefault(d["province"], []).append(d)
             if not ready:
                 continue
@@ -1130,6 +1209,15 @@ class Theatre:
             value = {q: pull_mult * pull.get(q, 0.0) + cut_mult * self.cut_value(q, theirs, homes) for q in targets}
             # undefended provinces first, then where the attack is relatively strongest, weighted by the order of battle's
             # objectives (victory points, pockets to close); victory points break ties
+            command = self.front_orders(tag, targets)
+            # ASSUMED: troops that start from an ally's land keep to that ally's order to hold
+            hosts = {self.ctrl.get(p) for ps in targets.values() for p in ps} - {tag, None}
+            for host in sorted(hosts):
+                theirs = self.front_orders(host, {q: ps for q, ps in targets.items() if any(self.ctrl.get(p) == host for p in ps)})
+                for q, order in theirs.items():
+                    if not order[0]:
+                        command[q] = order
+            targets = {q: ps for q, ps in targets.items() if command.get(q, (True, 1.0))[0]}
             order = sorted(targets, key=lambda q: (defence[q] > 0, -reach[q] / max(1.0, defence[q])
                                                    * (1 + OBJECTIVE_WEIGHT * value[q]), -self.vp(q), q))
             self.orders_of_battle[tag] = [(q, round(value[q], 3)) for q in order[:10]]
@@ -1152,7 +1240,7 @@ class Theatre:
                     continue
                 group = sorted(group, key=lambda d: -self.power(tag, d, True))
                 limit = self.fit(tag, q, group)
-                if not self.favourable(tag, q, [(tag, d) for d in group[:limit]], where, plans):
+                if not self.favourable(tag, q, [(tag, d) for d in group[:limit]], where, plans, boldness=command.get(q, (True, 1.0))[1]):
                     continue
                 for d in group[:limit]:
                     plans.setdefault(q, []).append((tag, d))
@@ -1171,6 +1259,45 @@ class Theatre:
                     continue
                 if any(w.at_war(tag, t) for t, x in where.get(q, ()) if x["province"] == q):
                     d["step"], d["moved"] = None, 0.0
+
+    def front_orders(self, tag, targets):
+        """{target: (attack allowed, factor on the exchange asked)} from the front_control entries of common/ai_strategy.
+
+        An entry applies when the share of the front's targets it names reaches its `ratio`; the highest priority wins."""
+        w = self.w
+        if self.ai is None or not targets or tag in getattr(w, "human_tags", ()):
+            return {}
+        day = w.date.toordinal()
+        cache = self.__dict__.setdefault("_front_entries", {})
+        if cache.get(tag, (None,))[0] != day // 3:
+            found = []
+            for e in self.ai._entries(w.countries[tag]):
+                if get(e, "type") == "front_control" and get(e, "ordertype", "front") == "front":
+                    regions = {int(v) for k, v in items(e, "strategic_region")}
+                    for _, name in items(e, "area"):
+                        regions |= ai_areas().get(name, set())
+                    found.append((num(get(e, "priority", 0)), {v for _, v in items(e, "tag")}, {int(v) for _, v in items(e, "state")}, regions,
+                                  get(e, "state_trigger"), get(e, "country_trigger"), num(get(e, "ratio", 0)),
+                                  get(e, "execute_order"), get(e, "execution_type", "balanced")))
+            cache[tag] = (day // 3, sorted(found, key=lambda x: x[0]))
+        entries = cache[tag][1]
+        if not entries or tag not in w.countries:
+            return {}
+        out = {}
+        state_of, region_of = self.geo.state_of, self.air.region_of
+        for _, tags, states, regions, by_state, by_country, ratio, execute, kind in entries:
+            hit = []
+            for q in targets:
+                i = state_of[q]
+                holder = self.ctrl.get(q)
+                if ((tags and holder in tags) or i in states or region_of.get(q) in regions
+                        or (by_state and check(Ctx(w, w.countries[tag], this=w.states[i]), by_state) is True)
+                        or (by_country and holder and check(Ctx(w, w.countries[holder]), by_country) is True)):
+                    hit.append(q)
+            if hit and len(hit) >= ratio * len(targets):
+                for q in hit:                                # the later (higher) priority overwrites
+                    out[q] = (execute != "no", EXECUTION.get(kind, 1.0))
+        return out
 
     def fit(self, tag, q, group):
         """How many of these divisions fill the front of `q` and its reserves (WIDTHS times the province's width)."""
@@ -1310,7 +1437,7 @@ class Theatre:
             if consume:
                 self.air.ground_fire(tags, q, planes, anti_air)
 
-    def favourable(self, tag, q, attackers, where, plans, landing=None, defenders=None):
+    def favourable(self, tag, q, attackers, where, plans, landing=None, defenders=None, boldness=1.0):
         """Does one day of the battle, played on copies, leave the defence worse off than the attack?
 
         The support aircraft are counted, not used up; `landing` (see `landing_scales`) plays an amphibious assault."""
@@ -1341,12 +1468,13 @@ class Theatre:
         a = a[np.argsort(-a[:, combat.ORG], kind="stable")]
         b = b[np.argsort(-b[:, combat.ORG], kind="stable")]
         flown = self.air_support(q, a, b, attackers, defenders, False)
-        _, broken = self._combat_day(a, b, width)
+        _, broken = self._combat_day(a, b, width, self.side_chances(a_full), self.side_chances(b_full))
         self.strafe(flown, q, False)
         lost_a = 1 - float(a[:, combat.ORG].sum()) / a0
         lost_b = 1 - float(b[:, combat.ORG].sum()) / b0
         exchange = policy.get("attack_exchange_ratio")
-        exchange = float(exchange) if exchange is not None else EXCHANGE[tag in w.aggressors]
+        exchange = float(exchange) if exchange is not None else EXCHANGE[tag in w.aggressors] * psi.literal(w, "ai.exchange", 1.0)
+        exchange *= boldness
         spear_c = float(policy.get("spearhead_concentration") or (0.9 if policy.get("armor_spearhead") else 0.0))
         if spear_c > 0.05:
             has_armor = any(
@@ -1365,6 +1493,7 @@ class Theatre:
         w = self.w
         terrain = self.geo.categories.get(self.geo.terrain[q], {})
         state = w.states[self.geo.state_of[q]]
+        night = self.combat_night
         fort = state.province_buildings.get(q, {}).get("bunker", 0)
         if landing:
             fort += state.province_buildings.get(q, {}).get("coastal_bunker", 0)
@@ -1382,11 +1511,19 @@ class Theatre:
             kind = s["terrain"]                   # what the battalions' files say of each ground
             here = kind.get(ground, {})
             weather = self.weather.at(q)
-            attack_stat *= max(0.1, 1 + weather.get("army_attack_factor", 0.0))
             staff = self.team(tag)
+            nat = national.land(w, country)
+            core = tag in state.cores
+            veteran = national.experience_factor(m, d.get("experience", 0.0))
+            attack_stat *= veteran * max(0.1, 1 + weather.get("army_attack_factor", 0.0) + nat["army_attack_factor"]
+                                         + (nat["army_core_attack_factor"] if core else 0.0)
+                                         + (generals.PER_LEVEL["offence"] * staff["attack"] + nat["offence"]
+                                            + nat["land_night_attack"] * night if attacking else 0.0))
+            defense_stat *= veteran * max(0.1, 1 + nat["army_defence_factor"] + (nat["army_core_defence_factor"] if core else 0.0)
+                                          + (0.0 if attacking else generals.PER_LEVEL["defence"] * staff["defense"] + nat["defence"]))
+            onto_fort = kind.get("fort", {}) if fort else {}
             if attacking:
-                attack_stat *= 1 + generals.PER_LEVEL["offence"] * staff["attack"]
-                factor = 1 + terrain.get("attack", 0.0) + here.get("attack", 0.0)
+                factor = 1 + terrain.get("attack", 0.0) + here.get("attack", 0.0) + onto_fort.get("attack", 0.0)
                 river = self.geo.rivers.get((d["province"], q))
                 if river:
                     factor += (m.get("RIVER_CROSSING_PENALTY_LARGE" if river == 2 else "RIVER_CROSSING_PENALTY", -0.3)
@@ -1399,10 +1536,9 @@ class Theatre:
                 defense_stat *= ((1 + m.get("COMBAT_SUPPLY_LACK_ATTACKER_DEFEND", -0.65) * lack)
                                 / (1 + m.get("COMBAT_SUPPLY_LACK_ATTACKER_ATTACK", -0.25) * lack))
             else:
-                defense_stat *= 1 + generals.PER_LEVEL["defence"] * staff["defense"]
                 factor = 1 + m.get("DIG_IN_FACTOR", 0.02) * d["dug"]
                 factor *= 1 + m.get("COMBAT_SUPPLY_LACK_DEFENDER_ATTACK", -0.35) * lack
-                defense_stat *= (1 + here.get("defence", 0.0)) * (landing["defend"] if landing else 1.0)
+                defense_stat *= max(0.1, 1 + here.get("defence", 0.0) + onto_fort.get("defence", 0.0)) * (landing["defend"] if landing else 1.0)
                 defense_stat *= ((1 + m.get("COMBAT_SUPPLY_LACK_DEFENDER_DEFEND", -0.15) * lack)
                                 / (1 + m.get("COMBAT_SUPPLY_LACK_DEFENDER_ATTACK", -0.35) * lack))
             if id(d) in encircled:
@@ -1416,7 +1552,8 @@ class Theatre:
             defense_stat *= 1 + m.get("ENEMY_AIR_SUPERIORITY_IMPACT", -0.35) * weight
             out[i] = (d["org"] * s["org"], org_max, effective, s["soft_attack"] * attack_stat, s["hard_attack"] * attack_stat,
                       s["defense"] * defense_stat,
-                      s["breakthrough"] * defense_stat * max(0.1, 1 + weather.get("breakthrough_factor", 0.0)), s["armor"], s["piercing"],
+                      s["breakthrough"] * defense_stat * max(0.1, 1 + weather.get("breakthrough_factor", 0.0) + nat["breakthrough_factor"]
+                                                                     + nat["army_breakthrough_factor"]), s["armor"], s["piercing"],
                       s["hardness"], max(1.0, s["hp"]), s["width"], factor, factor)
             out[i, combat.ORG] = min(out[i, combat.ORG], org_max)
             full.append((country, s, effective))
@@ -1436,22 +1573,36 @@ class Theatre:
         b_order = np.argsort(-b[:, combat.ORG], kind="stable")
         a, b = a[a_order], b[b_order]
         flown = self.air_support(q, a, b, attackers, defenders, True)
-        _, broken = self._combat_day(a, b, width)
+        _, broken = self._combat_day(a, b, width, self.side_chances(a_full), self.side_chances(b_full))
         self.strafe(flown, q, True)
+        lost_gear = []
         for array, order, group, full in ((a, a_order, attackers, a_full), (b, b_order, defenders, b_full)):
+            gear = Counter()
+            lost_gear.append(gear)
             for row, i in zip(array, order):
                 tag, d = group[i]
                 country, s, before = full[i]
                 d["fighting"] = True
+                d["contact"] = self.w.date.toordinal()
                 d["org"] = max(0.0, row[combat.ORG] / s["org"])
+                nat = national.land(self.w, country)
+                national.gain(d, 24 * self.military.get("UNIT_EXPERIENCE_PER_COMBAT_HOUR", 0.0001)
+                              * max(0.0, 1 + nat["experience_gain_army_unit_factor"]) + nat["experience_gain_army_unit"])
                 if before > 0 and row[combat.STR] < before:
                     lost = min(d["str"], before - row[combat.STR])      # share of the full division
                     d["str"] = max(0.0, d["str"] - lost)
-                    country.casualties += lost * s["manpower"] * calibration.get(self.w, "land_casualty_scale")
+                    saved = min(self.military.get("MAX_CASUALTY_TRICKLEBACK", 0.95),
+                                max(0.0, s["company"]["casualty_trickleback"] + nat["casualty_trickleback"]))
+                    country.casualties += lost * s["manpower"] * (1 - saved) * calibration.get(self.w, "land_casualty_scale")
                     self.casualties[tag] += lost * s["manpower"]
+                    other = (defenders if group is attackers else attackers)[0][0]
+                    country.losses["attack" if group is attackers else "defence", other] += lost * s["manpower"] * (1 - saved)
                     share = lost * self.military.get("EQUIPMENT_COMBAT_LOSS_FACTOR", 0.7)
                     for item in d["held"]:
+                        gear[item] += d["held"][item] * min(1.0, share)
                         d["held"][item] *= max(0.0, 1 - share)
+        self.capture(attackers, a_full, lost_gear[1])
+        self.capture(defenders, b_full, lost_gear[0])
         for tag, d in attackers:
             d["dug"], d["plan"] = 0, max(0.0, d["plan"] - 0.02)
             if d["step"] != q:
@@ -1467,14 +1618,45 @@ class Theatre:
                 self.destroy(tag, d)
         return broken
 
+    def capture(self, group, full, gear):
+        """Equipment picked up on the battlefield: the share given by maintenance companies and national modifiers."""
+        if not gear or not group:
+            return
+        ratio = self.military.get("BASE_CAPTURE_EQUIPMENT_RATIO", 0.0)
+        ratio += sum(s["company"]["equipment_capture_factor"] + national.land(self.w, c)["equipment_capture_factor"]
+                     + national.land(self.w, c)["equipment_capture"] for c, s, _ in full) / len(full)
+        if ratio > 0:
+            for item, n in gear.items():
+                for tag, _ in group:
+                    self.w.countries[tag].equipment[item] += min(1.0, ratio) * n / len(group)
+
+    def side_chances(self, full):
+        """(reinforce chance added to the base, share of the damage on the first target) of one side."""
+        n = max(1, len(full))
+        m = self.military
+        rate = focus = 0.0
+        for country, s, _ in full:
+            nat = national.land(self.w, country)
+            initiative = s["company"]["initiative"] * (1 + nat["initiative_factor"])
+            base = m.get("REINFORCE_CHANCE", 0.02)
+            rate += (base * m.get("ARMY_INITIATIVE_REINFORCE_FACTOR", 0.25) * initiative + nat["land_reinforce_rate"]
+                     + m.get("SPEED_REINFORCEMENT_BONUS", 0.01) * min(2.0, max(0.0, s["speed"] / 4.0 - 1)))
+            focus += nat["coordination_bonus"]
+        return rate / n, min(0.9, m.get("DAMAGE_SPLIT_ON_FIRST_TARGET", 0.35) + focus / n)
+
     def side_facts(self, attacking, group, rows, full, width, q):
         """What a tactic's trigger can look at for one side of a battle."""
         main = Counter(t for t, _ in group).most_common(1)[0][0]
         used = float(rows[:, combat.WIDTH].sum())
         support = sum(s["tracks"].get("combat_support", 0.0) for _, s, _ in full) / max(1, len(full))
+        recon = initiative = 0.0
+        for country, s, _ in full:
+            nat = national.land(self.w, country)
+            recon += s["company"]["recon"] * (1 + nat["recon_factor"]) / len(full)
+            initiative += s["company"]["initiative"] * (1 + nat["initiative_factor"]) / len(full)
         facts = dict(attacker=attacking, hardness=float(rows[:, combat.HARDNESS].mean()), skill=self.team(main)["skill"],
                      advantage=0.0, artillery=support, frontage_full=used >= width, has_reserves=used > width,
-                     terrain=self.geo.terrain.get(q))
+                     terrain=self.geo.terrain.get(q), recon=recon, initiative=initiative)
         return facts, doctrine.effects(self.w, self.w.countries[main]).tactics
 
     def use_tactics(self, q, attackers, defenders, a, b, a_full, b_full, width, count=True):
@@ -1482,6 +1664,11 @@ class Theatre:
         theirs, their_tactics = self.side_facts(False, defenders, b, b_full, width, q)
         mine["advantage"] = mine["skill"] - theirs["skill"]
         theirs["advantage"] = theirs["skill"] - mine["skill"]
+        # the side that scouts better picks its tactic as if led by RECON_SKILL_IMPACT more levels
+        edge = self.military.get("RECON_SKILL_IMPACT", 5) * min(1.0, max(-1.0, mine["recon"] - theirs["recon"]))
+        edge += psi.literal(self.w, "land.initiative_skill", 1.0) * (mine["initiative"] - theirs["initiative"])
+        mine["advantage"] += edge
+        theirs["advantage"] -= edge
         atk, dfn = tactics.expected(self.w.c, mine, theirs, mine_tactics, their_tactics)
         if count:
             self.tactic_effect[0] += atk
@@ -1604,13 +1791,14 @@ class Theatre:
                     d["unsupplied"] = d["unsupplied"] + 1 if d["lack"] > 0.01 else 0
                 else:
                     d["lack"], d["unsupplied"] = 0.0, 0
+                self.wear(tag, country, d, at_war)
                 if at_war and 1 - d["lack"] < 0.35 and d["unsupplied"] >= 3:
                     severity = self.military.get("OUT_OF_SUPPLY_ATTRITION", 0.2) / 0.2 * min(
                         1.0, d["unsupplied"] / self.military.get("MAX_OUT_OF_SUPPLY_DAYS", 30))
                     e = self.weather.at(d["province"])
-                    loss = 0.01 * severity * (1 + e.get("winter_attrition", 0.0) + e.get("heat_attrition", 0.0)
-                                              + e.get("attrition", 0.0))
-                    d["str"] = max(0.05, d["str"] - loss)
+                    harsh = severity * (1 + e.get("winter_attrition", 0.0) + e.get("heat_attrition", 0.0) + e.get("attrition", 0.0))
+                    self.consume(country, d, self.military.get("OUT_OF_SUPPLY_ATTRITION", 0.2) * harsh)
+                    d["org"] = max(0.0, d["org"] - self.military.get("ATTRITION_DAMAGE_ORG", 0.08) * self.military.get("OUT_OF_SUPPLY_ATTRITION", 0.2) * harsh)
                 if d["fighting"]:
                     continue
                 s = self.stats(country, d["template"])
@@ -1620,11 +1808,14 @@ class Theatre:
                 gain *= max(0.0, 1 + self.weather.at(d["province"]).get("local_org_regain", 0.0))
                 d["org"] = min(cap, d["org"] + gain)
                 if d["step"] is None:
-                    d["dug"] = min(self.military.get("UNIT_DIGIN_CAP", 5), d["dug"] + 1)
+                    plain = national.land(w, country)
+                    deep = ((self.military.get("UNIT_DIGIN_CAP", 5) + s["company"]["entrenchment"] + plain["max_dig_in"])
+                            * max(0.0, 1 + plain["max_dig_in_factor"]))
+                    d["dug"] = min(deep, d["dug"] + max(0.0, (self.military.get("UNIT_DIGIN_SPEED", 1) + plain["dig_in_speed"])
+                                                        * (1 + plain["dig_in_speed_factor"])))
                     if tag in w.aggressors or not at_war:
-                        plain = doctrine.effects(w, country).plain
                         staff = self.team(tag)
-                        d["plan"] = min(self.military.get("PLANNING_MAX", 0.3) + plain.get("max_planning", 0.0)
+                        d["plan"] = min(self.military.get("PLANNING_MAX", 0.3) * (1 + plain["max_planning_factor"]) + plain.get("max_planning", 0.0)
                                         + generals.PER_LEVEL["max_planning"] * staff["planning"],
                                         d["plan"] + self.military.get("PLANNING_GAIN", 0.02) * (
                                             1 + plain.get("planning_speed", 0.0) + generals.PER_LEVEL["planning_speed"] * staff["planning"]))
@@ -1633,8 +1824,42 @@ class Theatre:
                         from .forces import manpower_free
                         free = manpower_free(w, country)
                     gain = min(0.05, 1.0 - d["str"], max(0.0, free) / s["manpower"])
+                    national.dilute(d, gain / max(0.05, d["str"] + gain), self.military, s, national.land(w, country))
                     d["str"] += gain
                     free -= gain * s["manpower"]
+
+    def wear(self, tag, country, d, at_war):
+        """Attrition of equipment (terrain, weather, national modifiers) and peacetime exercises."""
+        m = self.military
+        s = self.stats(country, d["template"])
+        nat = national.land(self.w, country)
+        p = d["province"]
+        rate = 0.0
+        if at_war:
+            e = self.weather.at(p)
+            rate = (self.geo.categories.get(self.geo.terrain.get(p), {}).get("attrition", 0.0) + e.get("attrition", 0.0) + nat["attrition"]
+                    + max(0.0, e.get("winter_attrition", 0.0) + nat["winter_attrition"]) * max(0.0, 1 + nat["winter_attrition_factor"])
+                    + max(0.0, e.get("heat_attrition", 0.0) + nat["heat_attrition"]) * max(0.0, 1 + nat["heat_attrition_factor"]))
+            if d.get("marching"):
+                rate *= m.get("ATTRITION_WHILE_MOVING_FACTOR", 1.2)
+        else:
+            full = min(d["str"], self.fill(d, s)) >= 0.95
+            top = (m.get("UNIT_EXP_LEVELS") or (0.1, 0.3, 0.75, 0.9))[int(m.get("TRAINING_MAX_LEVEL", 2)) - 1]
+            share = psi.literal(self.w, "land.training_share", 0.5)
+            if full and d.get("step") is None and d.get("experience", 0.0) < float(top):
+                national.gain(d, share * m.get("UNIT_EXPERIENCE_PER_TRAINING_DAY", 0.0015) * max(0.0, 1 + nat["experience_gain_army_unit_factor"]),
+                              float(top))
+                rate = share * max(0.0, m.get("TRAINING_ATTRITION", 0.05) * (1 + nat["training_attrition"]))
+        if rate > 0:
+            self.consume(country, d, rate)
+
+    def consume(self, country, d, rate):
+        """Equipment lost in a day to an attrition of `rate` (NMilitary.ATTRITION_EQUIPMENT_LOSS_CHANCE per hour, less by reliability)."""
+        m, s = self.military, self.stats(country, d["template"])
+        if rate > 0:
+            chance = 24 * m.get("ATTRITION_EQUIPMENT_LOSS_CHANCE", 0.005) * rate * psi.literal(self.w, "land.attrition_scale", 1.0)
+            for item in d["held"]:
+                d["held"][item] *= max(0.0, 1 - min(1.0, chance * max(0.05, 1 - s["reliability"].get(item, 0.8))))
 
     # ------------------------------------------------------------------ the end of a country
     def surrender_progress(self, tag):
@@ -1655,7 +1880,8 @@ class Theatre:
         from . import operations
         country = self.w.countries[tag]
         limit = self.w.c.defines["NCountry"].get("BASE_SURRENDER_LIMIT", 0.8)
-        limit += total(self.w, country, "surrender_limit")["surrender_limit"]
+        m = total(self.w, country, "surrender_limit", "max_surrender_limit_offset")
+        limit += m["surrender_limit"]
         low = max(0.0, (0.5 - war_support(self.w, country)) / 0.5)
         limit += -0.3 * low
         enemies = self.w.enemies(tag)
@@ -1663,7 +1889,7 @@ class Theatre:
             max_collab = max((operations.collaboration_bonus(self.w, e, tag) for e in enemies), default=0.0)
             if max_collab > 0.0:
                 limit -= 0.3 * min(1.0, max_collab)
-        return min(1.0, max(0.2, limit))
+        return min(1.0 + min(0.0, m["max_surrender_limit_offset"]), max(0.2, limit))
 
     def surrender(self, tag):
         w = self.w
@@ -1720,11 +1946,20 @@ class Theatre:
             peace.sync(self, changed)
         self._peace(victor, tag)
 
-    def _combat_day(self, a, b, width):
+    combat_night = combat.NIGHT_HOURS / 24
+
+    def _combat_day(self, a, b, width, mine=(0.0, None), theirs=(0.0, None)):
         if not hasattr(self, "_combat_rng"):               # checkpoint written before this stream existed
             self._combat_rng = random.Random(self.w.settings.seed % (2 ** 31))
         combat.seed(self._combat_rng.getrandbits(31))
-        return combat.day(a, b, float(width), self.constants)
+        if len(self.constants) < 17:                       # checkpoint written before the last constants existed
+            self.constants = combat.constants(self.w)
+        c = self.constants.copy()
+        c[13], c[14] = mine[0], theirs[0]
+        for at, side in ((15, mine), (16, theirs)):
+            if side[1] is not None:
+                c[at] = side[1]
+        return combat.day(a, b, float(width), c)
 
     def _peace(self, victor, loser):
         """Wars end when nobody on the loser's side can still fight."""

@@ -45,7 +45,6 @@ class IntelViewIntegration(unittest.TestCase):
 
     def test_a_network_reveals_industry_in_the_default_snapshot(self):
         before = self.foreign()
-        self.assertIsNone(before["factories"])
         self.network()
         after = self.foreign()
         self.assertGreater(after["intel"]["civilian"], before["intel"]["civilian"])

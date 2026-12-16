@@ -51,7 +51,9 @@ def can_send_volunteers(w, sender, receiver):
     from . import specials
     if specials.tension_gate(w, sender, "send_volunteers"):
         return False
-    req = int(float(_ndiplomacy(w).get("VOLUNTEERS_DIVISIONS_REQUIRED", DEFAULT_VOLUNTEER_DIVS_REQUIRED)))
+    from .modifiers import total
+    req = int(float(_ndiplomacy(w).get("VOLUNTEERS_DIVISIONS_REQUIRED", DEFAULT_VOLUNTEER_DIVS_REQUIRED))
+              + total(w, c_sender, "send_volunteer_divisions_required")["send_volunteer_divisions_required"])
     if len(c_sender.divisions) < req:
         return False
     if receiver in c_sender.volunteers:
@@ -85,6 +87,52 @@ def send_volunteers(w, sender, receiver, max_divs=2):
     c_sender.volunteers.add(receiver)
     w.log(sender, "diplomacy", "volunteers", receiver, f"{len(moved)} divisions")
     return len(moved)
+
+
+def volunteer_limit(w, sender, receiver):
+    """Divisions the sender may have in the receiver's service: by the target's provinces and by its own army (NDiplomacy)."""
+    from .modifiers import total
+    d = _ndiplomacy(w)
+    c = w.countries[sender]
+    army = len(c.divisions)
+    provinces = sum(len(w.states[i].provinces) for i in w.owned[receiver])
+    m = total(w, c, "send_volunteer_size", "send_volunteer_factor")
+    n = min(d.get("VOLUNTEERS_PER_TARGET_PROVINCE", 0.05) * provinces, d.get("VOLUNTEERS_PER_COUNTRY_ARMY", 0.05) * army)
+    n = n * (1 + m["send_volunteer_factor"]) + m["send_volunteer_size"]
+    return int(min(n, d.get("MAX_VOLUNTEER_ARMY_FRACTION", 0.25) * army))
+
+
+def weekly_volunteers(w, ai, players=()):
+    """The AI sends volunteers where `send_volunteers_desire` asks for it, and they come home when the war is over.
+
+    ASSUMED: an AI sends all its limit at once; volunteers fight under the receiver's command and bring 95 % of their equipment back."""
+    keep = _ndiplomacy(w).get("VOLUNTEERS_RETURN_EQUIPMENT", 0.95)
+    for tag, c in w.countries.items():
+        guests = [d for d in c.divisions if d.get("volunteer_from")]
+        if not guests:
+            continue
+        over = not w.enemies(tag) or c.capitulated or not w.owned.get(tag)
+        for d in guests:
+            home = d["volunteer_from"]
+            if over or w.at_war(home, tag):
+                c.divisions.remove(d)
+                if w.exists(home):
+                    d.pop("volunteer_from")
+                    d["province"] = 0
+                    d["held"] = {k: v * keep for k, v in d["held"].items()}
+                    w.countries[home].divisions.append(d)
+                    w.countries[home].volunteers.discard(tag)
+    fighting = [t for t in w.countries if w.exists(t) and w.enemies(t)]
+    if not fighting:
+        return
+    for tag, c in list(w.countries.items()):
+        if tag in players or not w.exists(tag) or c.capitulated or len(c.divisions) < 10:
+            continue
+        wish = ai.strategy_values(c, "send_volunteers_desire")
+        for target in sorted((t for t in fighting if wish.get(t, 0) > 0), key=lambda t: (-wish[t], t)):
+            n = volunteer_limit(w, tag, target)
+            if n > 0:
+                send_volunteers(w, tag, target, n)
 
 
 def send_lend_lease(w, sender, receiver, item, amount):

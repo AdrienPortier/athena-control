@@ -166,7 +166,7 @@ class DossierAndReplayTests(unittest.TestCase):
                         "who": "GER",
                         "domain": "army",
                         "action": "train",
-                        "target": "Infanterie-Division",
+                        "target": "Division de test",
                         "detail": "",
                     }
                 ],

@@ -53,10 +53,21 @@ class TensionGates(unittest.TestCase):
         w.tension = 0.0
         w.join_faction("USA", "ENG")
         self.assertIsNone(w.countries["USA"].faction)
+        w.join_faction("USA", "ENG", scripted=True)          # focus and event effects ignore the tension rule
+        self.assertIsNotNone(w.countries["USA"].faction)
+        w.leave_faction("USA")
         w.tension = 150.0
         w.join_faction("USA", "ENG")
         self.assertEqual(w.countries["USA"].faction, w.countries["ENG"].faction)
         w.leave_faction("USA")
+
+    def test_start_matches_recorded_game(self):
+        """Values of 1 January 1936 in output/hoi4_telemetry_1936_1943_run1.log."""
+        from hoi import modifiers
+        for tag, support in (("GER", 0.35), ("FRA", 0.10), ("ENG", 0.15), ("SOV", 0.40), ("USA", 0.05)):
+            self.assertAlmostEqual(modifiers.war_support(self.w, self.w.countries[tag]), support, places=3)
+        for tag, stability in (("GER", 0.81), ("FRA", 0.496)):
+            self.assertAlmostEqual(modifiers.stability(self.w, self.w.countries[tag]), stability, places=2)
 
     def test_volunteers(self):
         w = self.w

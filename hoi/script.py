@@ -397,19 +397,20 @@ def array_store(ctx, name):
 
 
 def compare(actual, op, wanted):
+    """Plain bool or None: a numpy bool would pass neither `is True` nor `is False` in `check`."""
     if actual is None or wanted is None:
         return None
     if op == ">":
-        return actual > wanted
+        return bool(actual > wanted)
     if op == "<":
-        return actual < wanted
+        return bool(actual < wanted)
     if op == ">=":
-        return actual >= wanted
+        return bool(actual >= wanted)
     if op == "<=":
-        return actual <= wanted
+        return bool(actual <= wanted)
     if op == "!=":
-        return abs(actual - wanted) > 1e-9
-    return abs(actual - wanted) < 1e-9
+        return bool(abs(actual - wanted) > 1e-9)
+    return bool(abs(actual - wanted) < 1e-9)
 
 
 def parse_date(text):
@@ -453,6 +454,18 @@ def _compile_block(block):
     return compiled
 
 
+def _branches(v):
+    """(conditions, old-style else) of an if block. An else that follows an inner if belongs to that inner if."""
+    body, other, inner_if = [], [], False
+    for x in v:
+        if x[0] == "limit":
+            continue
+        kind = CONTROL.get(str(x[0]).lower())
+        inner_if |= kind == "if"
+        (other if kind in ("else", "else_if") and not inner_if else body).append(x)
+    return body, other
+
+
 def check(ctx, block):
     """AND of a block of conditions, with if / else_if / else chains."""
     if not block:
@@ -474,12 +487,11 @@ def check(ctx, block):
                 taken = limit
                 r = True
                 if limit is not False:
-                    r = check(ctx, [x for x in v if x[0] != "limit" and CONTROL.get(str(x[0]).lower()) not in
-                                    ("else", "else_if")])
+                    r = check(ctx, _branches(v)[0])
                     if limit is None and r is not True:
                         r = None
                 else:                       # old style: else written inside the failed if
-                    inner = [x for x in v if CONTROL.get(str(x[0]).lower()) in ("else", "else_if")]
+                    inner = _branches(v)[1]
                     if inner:
                         r = check(ctx, [("if", "=", [("limit", "=", [("always", "=", "no")])])] + inner)
             if r is False:
@@ -499,12 +511,11 @@ def check(ctx, block):
             taken = limit
             r = True
             if limit is not False:
-                r = check(ctx, [x for x in v if x[0] != "limit" and CONTROL.get(str(x[0]).lower()) not in
-                                ("else", "else_if")])
+                r = check(ctx, _branches(v)[0])
                 if limit is None and r is not True:
                     r = None
             else:                       # old style: else written inside the failed if
-                inner = [x for x in v if CONTROL.get(str(x[0]).lower()) in ("else", "else_if")]
+                inner = _branches(v)[1]
                 if inner:
                     r = check(ctx, [("if", "=", [("limit", "=", [("always", "=", "no")])])] + inner)
         else:
@@ -518,13 +529,18 @@ def check(ctx, block):
 
 def any_of(ctx, block):
     result = False
-    for k, op, v in block:
+    for n, (k, op, v) in enumerate(block):
         if k is None:
             continue
         if k.lower() in CONTROL:
-            if k.lower() != "if":
+            if CONTROL[k.lower()] != "if":
                 continue
-            r = check(ctx, [(k, op, v)])
+            chain = [(k, op, v)]                  # the else / else_if that follow are part of the same answer
+            for x in block[n + 1:]:
+                if CONTROL.get(str(x[0]).lower()) not in ("else", "else_if"):
+                    break
+                chain.append(x)
+            r = check(ctx, chain)
         else:
             r = condition(ctx, k, op, v)
         if r is True:
@@ -773,5 +789,6 @@ def weight(ctx, block, default=1.0):
 
 
 from . import triggers, effects, forces, effects_more       # noqa: E402,F401  registration
+from . import balance_of_power, effects_rest       # noqa: E402,F401
 from . import effects_characters, effects_economy, effects_intel, effects_civil_war   # noqa: E402,F401
 from . import effects_projects   # noqa: E402,F401  (special projects, scientists, nukes: lot 7.6)

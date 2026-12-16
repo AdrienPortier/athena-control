@@ -610,6 +610,7 @@ def local_geography(w):
         base = geography(w.c)
         local = copy.copy(base)
         local.rails = {p: dict(x) for p, x in base.rails.items()}
+        local.hubs = dict(base.hubs) if isinstance(base.hubs, dict) else {p: 1 for p in base.hubs}
         w._local_geography = local
         theatre = getattr(w, "theatre", None)
         if theatre is not None and getattr(theatre, "geo", None) is base:

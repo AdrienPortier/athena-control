@@ -55,7 +55,13 @@ NAMES = ("consumer_goods_expected_value", "consumer_goods_factor", "min_export",
          "industrial_capacity_factory", "production_speed_buildings_factor",
          "production_speed_industrial_complex_factor", "production_speed_arms_factory_factor",
          "production_speed_infrastructure_factor", "production_factory_max_efficiency_factor",
-         "production_factory_start_efficiency_factor", "production_factory_efficiency_gain_factor")
+         "production_factory_start_efficiency_factor", "production_factory_efficiency_gain_factor",
+         "production_speed_dockyard_factor", "production_speed_bunker_factor", "production_speed_coastal_bunker_factor",
+         "production_speed_anti_air_building_factor", "production_speed_air_base_factor", "production_speed_naval_base_factor",
+         "production_speed_radar_station_factor", "production_speed_synthetic_refinery_factor", "production_speed_fuel_silo_factor",
+         "country_resource_steel", "country_resource_aluminium", "country_resource_rubber", "country_resource_oil",
+         "country_resource_tungsten", "country_resource_chromium", "country_resource_coal", "cic_construction_boost",
+         "industry_repair_factor")
 
 _STATIC = {}
 
@@ -77,7 +83,8 @@ def count(w, tag, kind):
 
 
 def decision_civs(w, country):
-    return sum(s.get("civs", 0) for s in country.decisions.values())
+    from .intel import agency_civs
+    return sum(s.get("civs", 0) for s in country.decisions.values()) + agency_civs(country)
 
 
 _BUILDING_RESOURCES = {}
@@ -184,10 +191,19 @@ def balance(w, country):
     s = stability(w, country)
     good, bad = max(0.0, (s - 0.5) / 0.5), max(0.0, (0.5 - s) / 0.5)
     civ, mil, dock = (count(w, country.tag, k) for k in ("industrial_complex", "arms_factory", "dockyard"))
+    from . import occupation
+    abroad = [w.states[i] for i in w.owned[country.tag] & w.controlled[country.tag] if country.tag not in w.states[i].cores]
+    kept_back = [0.0, 0.0, 0.0]                      # colonies and annexed states only yield a part of their factories
+    for state in abroad:
+        part = occupation.own_share(w, state)
+        for n, k in enumerate(("industrial_complex", "arms_factory", "dockyard")):
+            kept_back[n] += (1 - part) * max(0, state.buildings[k] - state.damage[k])
+    civ, mil, dock = (max(0, math.floor(n - x + 1e-9)) for n, x in zip((civ, mil, dock), kept_back))
     given = transferred(w, country.tag)
     civ, mil = max(0, civ + given[0]), max(0, mil + given[1])
     taken = country.occupation_yield
     civ, mil = civ + int(taken["civ"]), mil + int(taken["mil"])
+    dock += int(taken.get("dock", 0))
     for i in w.owned[country.tag]:
         w.states[i].slot_factor = m["global_building_slots_factor"]
 
@@ -198,7 +214,8 @@ def balance(w, country):
 
     def extracted(state, name, amount):
         factor = 1 + m["local_resources_factor"] + (m["local_resources_coal_factor"] if name == "coal" else 0)
-        return amount * (1 + bonus * state.buildings["infrastructure"]) * factor
+        part = occupation.own_share(w, state, "local_resources") if state.owner == state.controller else 1.0
+        return amount * (1 + bonus * state.buildings["infrastructure"]) * factor * part
 
     for i in w.owned[country.tag] & w.controlled[country.tag]:
         state = w.states[i]
@@ -215,6 +232,8 @@ def balance(w, country):
                     granted[name] += extracted(state, name, amount)
     for name, amount in taken["resources"].items():
         granted[name] += amount
+    for name in ("steel", "aluminium", "rubber", "oil", "tungsten", "chromium", "coal"):    # trade agreements written as ideas
+        granted[name] += m["country_resource_" + name]
     from . import subjects
     if country.overlord and w.owned.get(country.overlord):
         for name, amount in subjects.resources_from(w, country.tag).items():
@@ -298,6 +317,7 @@ def refresh(w):
                 land = reach[country.tag]
                 choices = [(t in land, a, t) for t, a in sellers.items()
                            if t != country.tag and a >= 1 and t not in enemies
+                           and (t, country.tag) not in w.embargoes and (country.tag, t) not in w.embargoes
                            and (t in land or free_convoys >= 1.0)]
                 if not choices:
                     break
@@ -343,6 +363,11 @@ def cost(w, kind):
     return num(dict((k, v) for k, v in items(w.c.buildings.get(kind, []))).get("base_cost"), 10800)
 
 
+def extra_cost(w, kind):
+    """Added to the cost for each level already there (forts, ports, silos)."""
+    return num(get(w.c.buildings.get(kind, []), "per_level_extra_cost"), 0.0)
+
+
 def level_cap(w, kind):
     for k, v in items(w.c.buildings.get(kind, []), "level_cap"):
         for a, b in items(v):
@@ -381,6 +406,7 @@ def repair(w, country, civs, per_civ):
 
 
 def construction(w, country, chooser):
+    from . import logistics
     eco = country.eco
     civs = free_civs(w, country)
     if civs <= 0:
@@ -390,26 +416,52 @@ def construction(w, country, chooser):
     per_civ = speed(eco, define(w, "NProduction", "BASE_FACTORY_SPEED", 4.0),
                     define(w, "NProduction", "POWERED_FACTORY_SPEED", 5.0))
     civs = repair(w, country, civs, per_civ)
+    supplies = getattr(chooser, "choose_supply", None)
+    picked = supplies(w, country, queue) if supplies else None
+    if picked:
+        project = dict(state=picked[0], kind=picked[1], progress=0.0, province=picked[2])
+        if len(picked) > 3:
+            project["to"] = picked[3]                        # a railway links two provinces
+        queue.insert(0, project)
+        w.log(country.tag, "construction", "start", picked[1], str(picked[0]))
     while civs > 0:
         if index >= len(queue):
             picked = chooser.choose_construction(w, country, queue) if len(queue) < 20 else None
             if picked is None:
                 return
-            queue.append(dict(state=picked[0], kind=picked[1], progress=0.0))
+            project = dict(state=picked[0], kind=picked[1], progress=0.0)
+            if len(picked) > 2:
+                project["province"] = picked[2]              # forts and ports stand in a province
+            queue.append(project)
+            country.projects_started += 1
             w.log(country.tag, "construction", "start", picked[1], str(picked[0]))
         project = queue[index]
         state = w.states[project["state"]]
-        if state.owner != country.tag:
+        if state.controller != country.tag if project["kind"] in logistics.KINDS else state.owner != country.tag:
             queue.pop(index)
             continue
         used = min(CIVS_PER_PROJECT, civs)
         civs -= used
         kind = project["kind"]
         bonus = eco["mods"]["production_speed_buildings_factor"] + eco["mods"].get(f"production_speed_{kind}_factor", 0)
+        target = project.get("province")
+        level = state.province_buildings.get(target, {}).get(kind, 0) if target else state.buildings[kind]
+        if kind == "rail_way":
+            level = logistics.rail_level(w, target, project["to"])
+        price = cost(w, kind) + level * extra_cost(w, kind)
         project["progress"] += (used * per_civ * max(0.0, 1 + bonus)
                                 * (1 + INFRA_SPEED * state.buildings["infrastructure"]))
-        if project["progress"] >= cost(w, kind):
-            if state.buildings[kind] < level_cap(w, kind):
+        if project["progress"] >= price:
+            if kind in logistics.KINDS:
+                logistics.finish(w, project)
+                w.log(country.tag, "construction", "built", kind, str(state.id))
+            elif target:
+                built = state.province_buildings.setdefault(target, {})
+                built[kind] = built.get(kind, 0) + 1
+                if kind == "naval_base":
+                    state.buildings[kind] += 0
+                w.log(country.tag, "construction", "built", kind, str(state.id))
+            elif state.buildings[kind] < level_cap(w, kind):
                 state.buildings[kind] += 1
                 w.log(country.tag, "construction", "built", kind, str(state.id))
             queue.pop(index)

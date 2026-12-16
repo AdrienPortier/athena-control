@@ -23,12 +23,16 @@ ASSUMPTIONS = [
 
 def intel(w, observer, target):
     """Cipher-only base (0-1), used by hoi.intel.level to compose the full intelligence level."""
-    mine = total(w, w.countries[observer], "decryption")["decryption"]
-    theirs = total(w, w.countries[target], "encryption")["encryption"]
+    m = total(w, w.countries[observer], "decryption", "decryption_factor")
+    t = total(w, w.countries[target], "encryption", "encryption_factor", "civilian_intel_to_others", "army_intel_to_others",
+              "navy_intel_to_others", "airforce_intel_to_others")
+    mine = (1 + m["decryption"]) * (1 + m["decryption_factor"]) - 1
+    theirs = (1 + t["encryption"]) * (1 + t["encryption_factor"]) - 1
+    public = [t[k + "_intel_to_others"] for k in ("civilian", "army", "navy", "airforce")]     # points given by the trade law
     d = w.c.defines["NIntel"]
     factors = d.get("ENCRYPTION_DECRYPTION_INTEL_FACTORS") or [15.0] * 4   # arrays are not read: file value
     ratio = (1 + mine) / (1 + theirs) if mine > 0 else 0.0
-    return {kind: min(1.0, f * ratio / 100.0) for kind, f in zip(KINDS, factors)}
+    return {kind: max(0.0, min(1.0, (f * ratio + p) / 100.0)) for kind, f, p in zip(KINDS, factors, public)}
 
 
 def _range(value, level, low, high, width):

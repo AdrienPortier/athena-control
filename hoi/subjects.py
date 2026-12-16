@@ -273,14 +273,14 @@ def resources_for(w, tag):
 
 
 def manpower_share(w, tag):
-    """Men the overlord `tag` can recruit among its subjects: `autonomy_manpower_share` x their recruitable men."""
-    from .forces import recruitable
+    """Men the overlord `tag` can recruit among its subjects: `autonomy_manpower_share` x their men who are not under arms."""
+    from .forces import in_army, recruitable
     total_men = 0.0
     for s in w.subjects(tag):
         if w.owned[s]:
             share = modifier(w.countries[s], "autonomy_manpower_share")
             if share:
-                total_men += share * recruitable(w, w.countries[s])
+                total_men += share * max(0.0, recruitable(w, w.countries[s]) - in_army(w, w.countries[s]))
     return total_men
 
 

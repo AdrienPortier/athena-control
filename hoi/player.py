@@ -245,10 +245,12 @@ class Player:
             from . import air_aces
             air_aces.set_orders(w, tag, self.air_orders)
 
+    tag = "GER"                         # pays joué (attribut de classe : anciens points de reprise)
     ai_wars = True                      # war declarations are not searched yet: the AI rules apply
 
-    def __init__(self, ai, strategy=None):
+    def __init__(self, ai, strategy=None, tag=None):
         self.ai = ai
+        self.tag = tag or "GER"
         self.strategy = dict(DEFAULT, **(strategy or {}))
         unknown = set(self.strategy) - set(DEFAULT)
         if unknown:
@@ -419,10 +421,10 @@ class Player:
         return getattr(ai, name)
 
     def observe(self, w):
-        """Filtered observation for GER strictly through view.snapshot (no direct world access)."""
+        """Filtered observation for the played country strictly through view.snapshot (no direct world access)."""
         if self._obs_cache is not None and self._obs_cache[0] == w.date:
             return self._obs_cache[1]
-        snap = view.snapshot(w, "GER")
+        snap = view.snapshot(w, self.tag)
         self._obs_cache = (w.date, snap)
         fra = snap["countries"].get("FRA")
         if fra and fra["capitulated"] and self._france_cap_date is None:
@@ -529,7 +531,8 @@ class Player:
     def _maybe_customize_templates(self, w, country):
         """Apply division template upgrades (support AA/AT/art/rockets, line battalion, special forces) once unlocked."""
         ars = forces.arsenal(w.c)
-        inf_name = next((n for n in ("Infanterie-Division", "Infantry Division") if n in country.templates), None)
+        inf_name = next((n for n in ("Infanterie-Division", "Division d'Infanterie", "Infantry Division")
+                         if n in country.templates), None)
         if inf_name is not None:
             tmpl = country.templates[inf_name]
             bats = list(tmpl["battalions"])
@@ -651,11 +654,11 @@ class Player:
     def scheduled_wars(self, w):
         """Targets Germany declares war on today because the strategy says so (war declarations are a choice)."""
         targets = []
-        c = w.countries["GER"]
+        c = w.countries[self.tag]
         for target, _, declare in self._manual_entries():
             if (declare and target in c.wargoals and target not in targets
                     and w.exists(target) and not w.countries[target].capitulated
-                    and not w.at_war("GER", target)):
+                    and not w.at_war(self.tag, target)):
                 targets.append(target)
         rules = self.strategy["reactive_rules"] or {}
         want = False
@@ -683,7 +686,7 @@ class Player:
 
     def choose_focus(self, country):
         wanted = self.strategy
-        if country.tag == "GER" and wanted["focus_priorities"]:
+        if country.tag == self.tag and wanted["focus_priorities"]:
             available = set(focuses.available(self.ai.w, country))
             for name in wanted["focus_priorities"]:
                 if name in available:
@@ -702,7 +705,7 @@ class Player:
         return name
 
     def choose_construction(self, w, country, queued):
-        if country.tag != "GER":
+        if country.tag != self.tag:
             return self.ai.choose_construction(w, country, queued)
         targets = None
         if (self.strategy["refineries"] is not None or self.strategy["silos"] is not None
@@ -843,7 +846,7 @@ class Player:
         explicit schedule or the 'ai' candidate may close a line deliberately. industry.allocate
         remains responsible for model selection, efficiency dilution and recording the changes.
         """
-        if country.tag != "GER":
+        if country.tag != self.tag:
             return self.ai.choose_production(w, country)
         self._maybe_upgrade_panzer_template(w, country)
         capacity = max(0, int(country.eco["mil"]))
@@ -877,7 +880,7 @@ class Player:
         return dict(current)
 
     def _parametric_research(self, w, country, options):
-        if country.tag != "GER" or not options:
+        if country.tag != self.tag or not options:
             return self.ai.choose_research(w, country, options)
         prios = self.strategy["research_priorities"]
         ctx = Ctx(w, country)
@@ -898,7 +901,7 @@ class Player:
         return picked if picked is not None else self.ai.choose_research(w, country, options)
 
     def _parametric_training(self, w, country):
-        if country.tag != "GER":
+        if country.tag != self.tag:
             return self.ai.choose_training(w, country)
         mix = dict(forces.training_mix(country))
         cap_factor = self.strategy["training_cap_factor"] if self.strategy["training_cap_factor"] is not None else 1.0
@@ -920,7 +923,7 @@ class Player:
         return min(ready, key=lambda n: (have[n] / max(1e-6, mix[n]), n)) if ready else None
 
     def _parametric_law(self, country, candidates):
-        if country.tag != "GER":
+        if country.tag != self.tag:
             return self.ai.choose_law(country, candidates)
         prios = self.strategy["law_priorities"]
         ranked = [(prios.get(name, 0.0), name) for name, _ in candidates if prios.get(name, 0.0) > 0]
@@ -1094,7 +1097,7 @@ class Player:
         return []
 
     def _choose_advisors(self, w, country):
-        if country.tag != "GER" or not self.strategy["advisors"]:
+        if country.tag != self.tag or not self.strategy["advisors"]:
             return []
         hired = []
         for token in self.strategy["advisors"]:

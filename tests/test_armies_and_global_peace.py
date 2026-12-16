@@ -55,7 +55,8 @@ class ArmiesTest(unittest.TestCase):
         fra = w.countries["FRA"]
         fra.command_power = 0.0
         armies.daily_command_power(w)
-        self.assertAlmostEqual(fra.command_power, 0.4)
+        self.assertGreater(fra.command_power, 0.05)       # the recorded games give about 0.1 a day at the start
+        self.assertLess(fra.command_power, 0.2)
 
         # Non-existing country does not gain command power
         non_existent = next(t for t in w.countries if not w.exists(t))
@@ -64,7 +65,7 @@ class ArmiesTest(unittest.TestCase):
         self.assertEqual(w.countries[non_existent].command_power, 0.0)
 
         # Cap at 80.0
-        fra.command_power = 79.8
+        fra.command_power = 79.95
         armies.daily_command_power(w)
         self.assertAlmostEqual(fra.command_power, 80.0)
         armies.daily_command_power(w)

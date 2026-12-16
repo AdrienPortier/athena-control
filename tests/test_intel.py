@@ -71,7 +71,8 @@ class IntelTests(unittest.TestCase):
         self.assertLessEqual(lo, true_f)
         self.assertGreaterEqual(hi, true_f)
         self.assertLessEqual(hi - lo, 0.5 * true_f + 1e-6)                # range at the lowest intel is 0.5
-        self.assertIsNone(before["factories"])                           # nothing known before the network
+        if before["factories"] is not None:                              # national modifiers may already show something
+            self.assertLess(hi - lo, before["factories"][2] - before["factories"][1])
         self.assertEqual(after, intel.estimate(w, "GER", "FRA"))         # stable within the week
 
     def test_no_network_without_agency_and_decay(self):

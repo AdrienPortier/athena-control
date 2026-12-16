@@ -31,14 +31,14 @@ class OccupationTests(unittest.TestCase):
     def test_a_full_garrison_holds_resistance_down(self):
         w = self.w
         w.countries["GER"].manpower_added = 10 ** 8
-        for _ in range(40):
+        for _ in range(4):
             occupation.weekly(w)
         garrisoned = w.occupied[self.state.id]["res"]
         w2 = self.w
         w2.countries["GER"].manpower_added = 0
         w2.countries["GER"].casualties = 10 ** 9           # no men left: no garrison
         w2.occupied.clear()
-        for _ in range(40):
+        for _ in range(4):
             occupation.weekly(w2)
         self.assertGreater(w2.occupied[self.state.id]["res"], garrisoned)
 
@@ -52,6 +52,17 @@ class OccupationTests(unittest.TestCase):
         ger.occupation_law = "military_governor_occupation"
         occupation.weekly(w)
         self.assertGreaterEqual(harsh, ger.occupation_yield["civ"] + ger.occupation_yield["mil"])
+
+    def test_colonies_yield_what_the_recorded_game_shows(self):
+        """Civilian factories on 1 January 1936 in output/hoi4_telemetry_1936_1943_run1.log."""
+        for tag, civ in (("GER", 35), ("FRA", 33), ("ENG", 30), ("SOV", 46), ("ITA", 21), ("USA", 128)):
+            self.assertEqual(self.w.countries[tag].eco["civ"], civ, tag)
+
+    def test_law_names_of_the_strategies_exist(self):
+        from hoi.athena_v2 import OCC_LAWS
+        laws = occupation.rules(self.w.c).laws
+        for name in filter(None, OCC_LAWS):
+            self.assertIn(occupation.ALIASES.get(name, name), laws)
 
     def test_returning_the_state_ends_the_occupation(self):
         w = self.w

@@ -60,6 +60,26 @@ CANDIDATES = [
     ("industry.resource_lack_penalty", "industry", "define", "NProduction.PRODUCTION_RESOURCE_LACK_PENALTY", "pénalité par unité de ressource manquante", 0.5, 2.0, 0.25),
     ("industry.efficiency_gain", "industry", "literal", "hoi/industry.py:industry.efficiency_gain:0.001", "gain quotidien d'efficacité de ligne (ASSUMED)", 0.5, 2.0, 0.25),
     ("industry.model_change_keep", "industry", "literal", "hoi/industry.py:industry.model_change_keep:0.7", "part d'efficacité gardée en changeant de modèle (ASSUMED)", 0.5, 1.3, 0.15),
+    # mécaniques ajoutées le 16/12/2026 : la règle du jeu n'est pas écrite dans les fichiers, le nombre est donc un paramètre
+    ("land.experience_factor", "land", "define", "NMilitary.EXPERIENCE_COMBAT_FACTOR", "effet de l'expérience d'une division au combat", 0.5, 2.0, 0.20),
+    ("land.first_target", "land", "define", "NMilitary.DAMAGE_SPLIT_ON_FIRST_TARGET", "part des tirs sur la première cible", 0.5, 2.0, 0.20),
+    ("land.national_bonus", "land", "literal", "hoi/national.py:land.national_bonus:1.0", "effet des bonus nationaux et de doctrine au combat", 0.5, 1.5, 0.15),
+    ("land.training_share", "land", "literal", "hoi/war.py:land.training_share:0.5", "part des recrues formées qui gardent l'expérience (ASSUMED)", 0.5, 2.0, 0.25),
+    ("land.initiative_skill", "land", "literal", "hoi/war.py:land.initiative_skill:1.0", "effet de l'initiative sur le choix des tactiques (ASSUMED)", 0.5, 2.0, 0.25),
+    ("land.attrition_scale", "land", "literal", "hoi/war.py:land.attrition_scale:1.0", "usure du matériel (ASSUMED)", 0.5, 2.0, 0.25),
+    ("occupation.men_per_suppression", "occupation", "literal", "hoi/occupation.py:occupation.men_per_suppression:500.0", "hommes de garnison par point de répression (ASSUMED)", 0.5, 2.0, 0.25),
+    ("occupation.sabotage", "occupation", "literal", "hoi/occupation.py:occupation.sabotage:0.5", "production arrêtée à résistance pleine (ASSUMED)", 0.5, 2.0, 0.25),
+    ("ai.mil_per_civ", "ai", "literal", "hoi/ai.py:ai.mil_per_civ:0.35", "usines militaires voulues par usine civile (IA, en paix)", 0.2, 1.0, 0.05),
+    ("ai.dock_per_mil", "ai", "literal", "hoi/ai.py:ai.dock_per_mil:0.5", "chantiers navals voulus par usine militaire (IA des marines)", 0.1, 1.0, 0.1),
+    ("ai.field_strength", "ai", "literal", "hoi/forces.py:ai.field_strength:0.7", "équipement de l'armée en campagne sous lequel l'IA n'entraîne plus", 0.3, 1.0, 0.1),
+    ("ai.law_manpower", "ai", "literal", "hoi/engine.py:ai.law_manpower:0.55", "réserve d'hommes (part de l'armée) sous laquelle l'IA monte la conscription", 0.5, 2.0, 0.1),
+    ("ai.exchange", "ai", "literal", "hoi/war.py:ai.exchange:1.0", "échelle du rapport de pertes d'organisation qui décide une attaque", 0.4, 2.0, 0.2),
+    ("ai.wanted_units", "ai", "literal", "hoi/ai.py:ai.wanted_units:1.0", "échelle du nombre de divisions voulu par l'IA", 0.5, 2.0, 0.1),
+    ("supply.hub_call", "supply", "literal", "hoi/logistics.py:supply.hub_call:2.0", "manque de ravitaillement (divisions) qui déclenche un chantier de dépôt (IA)", 0.5, 2.5, 0.25),
+    ("supply.population", "supply", "literal", "hoi/war.py:supply.population:1.0", "ravitaillement tiré de la population d'un état (unité ASSUMED)", 0.5, 2.0, 0.25),
+    ("navy.national_bonus", "navy", "literal", "hoi/navy.py:navy.national_bonus:1.0", "effet des bonus navals nationaux sur la force d'une flotte (poids ASSUMED)", 0.5, 2.0, 0.25),
+    ("politics.casualties_morale", "politics", "literal", "hoi/morale.py:politics.casualties_morale:1.0", "soutien à la guerre perdu par les pertes (ASSUMED)", 0.5, 2.0, 0.25),
+    ("politics.mobilization_speed", "politics", "literal", "hoi/forces.py:politics.mobilization_speed:0.01", "part de la population appelée par jour, en %", 0.5, 2.0, 0.25),
 ]
 
 

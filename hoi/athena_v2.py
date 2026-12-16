@@ -739,7 +739,7 @@ def _run_episode_v2(args):
 
         w = new_world(Settings(seed=seed, historical=historical, player=tag), journal=False)
         ai = AI(w)
-        engine = Engine(w, ai, {tag: Player(ai, strat)})
+        engine = Engine(w, ai, {tag: Player(ai, strat, tag)})
         engine.start()
         states = []
         cap_dates = {}

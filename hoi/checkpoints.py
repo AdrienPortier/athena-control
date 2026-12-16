@@ -42,7 +42,7 @@ def load_checkpoint(path, policies_override=None):
         from .player import Player
         for tag, spec in policies_override.items():
             if isinstance(spec, dict):
-                engine.policies[tag] = Player(engine.ai, spec)
+                engine.policies[tag] = Player(engine.ai, spec, tag)
             else:
                 engine.policies[tag] = spec
             if hasattr(engine.policies[tag], "apply_intel"):
@@ -57,7 +57,7 @@ def clone_engine(engine, policies_override=None):
         from .player import Player
         for tag, spec in policies_override.items():
             if isinstance(spec, dict):
-                cloned.policies[tag] = Player(cloned.ai, spec)
+                cloned.policies[tag] = Player(cloned.ai, spec, tag)
             else:
                 cloned.policies[tag] = spec
             if hasattr(cloned.policies[tag], "apply_intel"):

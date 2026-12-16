@@ -565,26 +565,9 @@ def _retire(ctx, c, v):
     c.dead_characters.add(v)
 
 
-@country_effect("set_power_balance")
-def _set_bop(ctx, c, v):
-    c.balances[get(v, "id")] = value(ctx, get(v, "set_value"), 0.0)
-
-
-@country_effect("add_power_balance_value")
-def _bop(ctx, c, v):
-    ident = get(v, "id")
-    if ident in c.balances:
-        c.balances[ident] = max(-1.0, min(1.0, c.balances[ident] + value(ctx, get(v, "value"), 0)))
-
-
 @country_effect("remove_power_balance")
 def _remove_bop(ctx, c, v):
     c.balances.pop(get(v, "id"), None)
-
-
-@country_effect("add_power_balance_modifier", "remove_power_balance_modifier")
-def _bop_modifier(ctx, c, v):
-    ctx.w.deferred[("1", "balance of power daily modifiers")] += 1
 
 
 # ---------------------------------------------------------------- flags
@@ -855,7 +838,7 @@ def _create_template(ctx, c, v):
 def _add_faction(ctx, c, v):
     t = tag_of(ctx, v)
     if t and ctx.w.exists(t):
-        ctx.w.join_faction(t, c.tag)
+        ctx.w.join_faction(t, c.tag, scripted=True)
 
 
 @country_effect("remove_from_faction")

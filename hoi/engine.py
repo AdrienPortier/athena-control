@@ -9,6 +9,7 @@ from heapq import heappop
 
 from clausewitz import items, get, values
 
+from . import psi, balance_of_power, morale
 from . import focus as focuses
 from . import factions, justify, view
 from . import armies, civil_war, combat, forces, fuel, industry, intel, lendlease, majors, projects, navy, occupation, operations, subjects, research, sea, supply
@@ -46,6 +47,7 @@ ASSUMPTIONS = [
 ] + (justify.ASSUMPTIONS + factions.ASSUMPTIONS + view.ASSUMPTIONS + forces.ASSUMPTIONS + industry.ASSUMPTIONS + research.ASSUMPTIONS
      + land.ASSUMPTIONS + fuel.ASSUMPTIONS + sea.ASSUMPTIONS + supply.ASSUMPTIONS + combat.ASSUMPTIONS)
 
+URGENT_LAW = 10.0      # ASSUMED: script weight that makes the AI change a conscription law without lacking men
 LAW_SLOTS = ("economy", "trade_laws", "mobilization_laws")
 IDEOLOGIES = ("democratic", "communism", "fascism", "neutrality")
 
@@ -54,6 +56,7 @@ class Engine:
     def __init__(self, world, ai=None, policies=None):
         self.w = world
         self.ai = ai or AI(world)
+        world.human_tags = {t for t, p in (policies or {}).items() if not getattr(p, "ai_wars", False)}
         self.policies = policies or {}            # tag -> object with the AI's choosing methods
         if world.settings.player is None and len(self.policies) == 1:
             world.settings.player = next(iter(self.policies))
@@ -128,9 +131,12 @@ class Engine:
                     _p.push_air_orders(w, _t)
             occupation.weekly(w)
             navy.weekly(w)
+            balance_of_power.weekly(w)
+            morale.weekly(w)
             intel.weekly(w)
             subjects.weekly(w)
             majors.weekly_majors(w)
+            majors.weekly_volunteers(w, self.ai, {t for t, p in self.policies.items() if not getattr(p, "ai_wars", False)})
             lendlease.weekly(w, self.ai)
             operations.weekly(w, self.theatre)
             projects.weekly(w)
@@ -164,6 +170,7 @@ class Engine:
                 industry.construction(w, country, chooser)
                 industry.production(w, country)
                 forces.daily(w, country)
+                forces.mobilize(w, country)
                 research.daily(w, country, chooser)
                 if (w.date.toordinal() + n) % 7 == 3:
                     forces.weekly(w, country, chooser)
@@ -244,6 +251,15 @@ class Engine:
                 for k in country.popularity:
                     country.popularity[k] /= total
 
+    def _short_of_men(self, country):
+        """Free manpower under MANPOWER_RATIO_REQUIRED_TO_PRIO_MOBILIZATION_LAW of the men in the field, the present law being used up."""
+        d = self.w.c.defines.get("NAI", {})
+        if country.mobilized is not None and country.mobilized < d.get(
+                "MOBILIZATION_RATIO_REQUIRED_TO_RAISE_MOBILIZATION_LAW", 0.95) * forces.recruitable(self.w, country):
+            return False
+        ratio = psi.literal(self.w, "ai.law_manpower", 0.55)
+        return forces.manpower_free(self.w, country) < ratio * (forces.in_army(self.w, country) + forces.crews(self.w, country))
+
     def _laws(self, country):
         w = self.w
         if country.political_power < 150:
@@ -273,6 +289,8 @@ class Engine:
             override = (getattr(chooser, "has_law_policy", False)
                         or (getattr(chooser, "has_law_priorities", False)
                             and (chooser.strategy.get("law_priorities") or {}).get(picked, 0.0) > 0))
+            if slot == "mobilization_laws" and new < URGENT_LAW and not override and not self._short_of_men(country):
+                continue
             if new > old or override:
                 country.political_power -= value(ctx, get(body, "cost", "150"), 150)
                 run(ctx, [("add_ideas", "=", picked)])
@@ -303,7 +321,7 @@ class Engine:
         d = w.c.defines["NDiplomacy"]
         country.political_power -= d["GUARANTEE_COST"] * (1 + len(country.guarantees))
         country.guarantees.add(target)
-        w.add_tension(d["TENSION_GUARANTEE"] * w.tension_scale(), f"{country.tag} guarantees {target}")
+        w.add_tension(d["TENSION_GUARANTEE"] * w.tension_scale(country.tag), f"{country.tag} guarantees {target}")
         w.log(country.tag, "diplomacy", "guarantee", target)
 
     def _guarantees(self, country):
@@ -725,7 +743,7 @@ class Engine:
         avoid = sum(self.ai.strategy_values(country, "avoid_starting_wars").values())       # no target: for all
         wish = {target: conquer.get(target, 0) + avoid for target in country.wargoals}
         for target, goal in sorted(country.wargoals.items(), key=lambda x: -wish[x[0]]):
-            if (not w.exists(target) or w.at_war(country.tag, target) or stance.get(target, 0) < 0
+            if (not w.exists(target) or w.at_war(country.tag, target) or w.truce(country.tag, target) or stance.get(target, 0) < 0
                     or (wish[target] < 0 and stance.get(target, 0) < 500)):
                 continue
             since = goal.setdefault("since", w.date)

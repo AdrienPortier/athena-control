@@ -42,6 +42,7 @@ class Geography:
                                  extra=float(get(body, "combat_support_width", 35) or 35),
                                  cost=float(get(body, "movement_cost", 1) or 1),
                                  attack=float(get(units, "attack", 0) or 0),
+                                 attrition=float(get(body, "attrition", 0) or 0),
                                  supply=float(get(body, "supply_flow_penalty_factor", 0) or 0),
                                 air=float(get(body, "enemy_army_bonus_air_superiority_factor", 0) or 0))
         return out

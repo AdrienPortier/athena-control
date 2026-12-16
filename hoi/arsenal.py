@@ -183,13 +183,16 @@ class Arsenal:
             multipliers = numbers(unit)
             extra = bonus(name, unit) if bonus else {}
             for k in ("soft_attack", "hard_attack", "defense", "breakthrough", "max_organisation", "max_strength",
-                      "air_attack"):
+                      "air_attack", "armor_value", "ap_attack", "hardness"):
                 if extra.get(k):
                     multipliers[k] = multipliers.get(k, 0.0) + extra[k]
             for k in ("soft_attack", "hard_attack", "defense", "breakthrough"):
-                total[k] += equipped[k] * (1 + multipliers.get(k, 0.0))
+                total[k] += equipped[k] * max(0.0, 1 + multipliers.get(k, 0.0))
+            for k in ("armor_value", "ap_attack", "hardness"):          # only the bonuses: the battalion's own line is not a factor
+                equipped[k] *= 1 + extra.get(k, 0.0)
+            equipped["hardness"] = min(1.0, equipped["hardness"])
             total["hp"] += numbers(unit).get("max_strength", 0.0) + extra.get("max_strength", 0.0)
-            org.append(numbers(unit).get("max_organisation", 0.0) + extra.get("max_organisation", 0.0))
+            org.append((numbers(unit).get("max_organisation", 0.0) + extra.get("max_organisation", 0.0)) * (1 + extra.get("org_factor", 0.0)))
             armor.append(equipped["armor_value"])
             pierce.append(equipped["ap_attack"])
             hard.append(equipped["hardness"])
@@ -200,7 +203,8 @@ class Arsenal:
             designs[a]["stats"]["fuel_consumption"] for _, block in items(self.units[name], "need")
             for a in numbers(block))]
         total["fuel_share"] = len(motorised) / len(names) if names else 0.0
-        total["air_attack"] = sum(designs[a]["stats"]["air_attack"] * (1 + numbers(self.units[name]).get("air_attack", 0.0))
+        total["air_attack"] = sum(designs[a]["stats"]["air_attack"] * (1 + numbers(self.units[name]).get("air_attack", 0.0)
+                                                                       + (bonus(name, self.units[name]).get("air_attack", 0.0) if bonus else 0.0))
                                   for name in names if name in self.units
                                   for _, block in items(self.units[name], "need") for a in numbers(block))
         n = max(1, len(org))

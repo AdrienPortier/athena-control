@@ -47,7 +47,8 @@ class Start(unittest.TestCase):
     def test_manpower_adds_up(self):
         c = self.w.countries["GER"]
         total = forces.in_army(self.w, c) + forces.in_training(self.w, c) + forces.manpower_free(self.w, c)
-        self.assertAlmostEqual(total, forces.recruitable(self.w, c) + c.manpower_added, delta=1)
+        called = min(forces.recruitable(self.w, c), c.mobilized if c.mobilized is not None else float("inf"))
+        self.assertAlmostEqual(total + forces.crews(self.w, c), called + c.manpower_added, delta=1)
 
     def test_research_duration(self):
         w = new_world(Settings(seed=3))

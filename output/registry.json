@@ -266,6 +266,272 @@
    ],
    "prior_sigma": 0.15,
    "active": false
+  },
+  {
+   "id": "land.experience_factor",
+   "module": "land",
+   "kind": "define",
+   "source": "NMilitary.EXPERIENCE_COMBAT_FACTOR",
+   "description": "effet de l'expérience d'une division au combat",
+   "nominal": 0.25,
+   "factor_bounds": [
+    0.5,
+    2.0
+   ],
+   "prior_sigma": 0.2,
+   "active": false
+  },
+  {
+   "id": "land.first_target",
+   "module": "land",
+   "kind": "define",
+   "source": "NMilitary.DAMAGE_SPLIT_ON_FIRST_TARGET",
+   "description": "part des tirs sur la première cible",
+   "nominal": 0.35,
+   "factor_bounds": [
+    0.5,
+    2.0
+   ],
+   "prior_sigma": 0.2,
+   "active": false
+  },
+  {
+   "id": "land.national_bonus",
+   "module": "land",
+   "kind": "literal",
+   "source": "hoi/national.py:land.national_bonus:1.0",
+   "description": "effet des bonus nationaux et de doctrine au combat",
+   "nominal": 1.0,
+   "factor_bounds": [
+    0.5,
+    1.5
+   ],
+   "prior_sigma": 0.15,
+   "active": false
+  },
+  {
+   "id": "land.training_share",
+   "module": "land",
+   "kind": "literal",
+   "source": "hoi/war.py:land.training_share:0.5",
+   "description": "part des recrues formées qui gardent l'expérience (ASSUMED)",
+   "nominal": 0.5,
+   "factor_bounds": [
+    0.5,
+    2.0
+   ],
+   "prior_sigma": 0.25,
+   "active": false
+  },
+  {
+   "id": "land.initiative_skill",
+   "module": "land",
+   "kind": "literal",
+   "source": "hoi/war.py:land.initiative_skill:1.0",
+   "description": "effet de l'initiative sur le choix des tactiques (ASSUMED)",
+   "nominal": 1.0,
+   "factor_bounds": [
+    0.5,
+    2.0
+   ],
+   "prior_sigma": 0.25,
+   "active": false
+  },
+  {
+   "id": "land.attrition_scale",
+   "module": "land",
+   "kind": "literal",
+   "source": "hoi/war.py:land.attrition_scale:1.0",
+   "description": "usure du matériel (ASSUMED)",
+   "nominal": 1.0,
+   "factor_bounds": [
+    0.5,
+    2.0
+   ],
+   "prior_sigma": 0.25,
+   "active": false
+  },
+  {
+   "id": "occupation.men_per_suppression",
+   "module": "occupation",
+   "kind": "literal",
+   "source": "hoi/occupation.py:occupation.men_per_suppression:500.0",
+   "description": "hommes de garnison par point de répression (ASSUMED)",
+   "nominal": 500.0,
+   "factor_bounds": [
+    0.5,
+    2.0
+   ],
+   "prior_sigma": 0.25,
+   "active": false
+  },
+  {
+   "id": "occupation.sabotage",
+   "module": "occupation",
+   "kind": "literal",
+   "source": "hoi/occupation.py:occupation.sabotage:0.5",
+   "description": "production arrêtée à résistance pleine (ASSUMED)",
+   "nominal": 0.5,
+   "factor_bounds": [
+    0.5,
+    2.0
+   ],
+   "prior_sigma": 0.25,
+   "active": false
+  },
+  {
+   "id": "ai.mil_per_civ",
+   "module": "ai",
+   "kind": "literal",
+   "source": "hoi/ai.py:ai.mil_per_civ:0.35",
+   "description": "usines militaires voulues par usine civile (IA, en paix)",
+   "nominal": 0.35,
+   "factor_bounds": [
+    0.2,
+    1.0
+   ],
+   "prior_sigma": 0.05,
+   "active": false
+  },
+  {
+   "id": "ai.dock_per_mil",
+   "module": "ai",
+   "kind": "literal",
+   "source": "hoi/ai.py:ai.dock_per_mil:0.5",
+   "description": "chantiers navals voulus par usine militaire (IA des marines)",
+   "nominal": 0.5,
+   "factor_bounds": [
+    0.1,
+    1.0
+   ],
+   "prior_sigma": 0.1,
+   "active": false
+  },
+  {
+   "id": "ai.field_strength",
+   "module": "ai",
+   "kind": "literal",
+   "source": "hoi/forces.py:ai.field_strength:0.7",
+   "description": "équipement de l'armée en campagne sous lequel l'IA n'entraîne plus",
+   "nominal": 0.7,
+   "factor_bounds": [
+    0.3,
+    1.0
+   ],
+   "prior_sigma": 0.1,
+   "active": false
+  },
+  {
+   "id": "ai.law_manpower",
+   "module": "ai",
+   "kind": "literal",
+   "source": "hoi/engine.py:ai.law_manpower:0.55",
+   "description": "réserve d'hommes (part de l'armée) sous laquelle l'IA monte la conscription",
+   "nominal": 0.55,
+   "factor_bounds": [
+    0.5,
+    2.0
+   ],
+   "prior_sigma": 0.1,
+   "active": false
+  },
+  {
+   "id": "ai.exchange",
+   "module": "ai",
+   "kind": "literal",
+   "source": "hoi/war.py:ai.exchange:1.0",
+   "description": "échelle du rapport de pertes d'organisation qui décide une attaque",
+   "nominal": 1.0,
+   "factor_bounds": [
+    0.4,
+    2.0
+   ],
+   "prior_sigma": 0.2,
+   "active": false
+  },
+  {
+   "id": "ai.wanted_units",
+   "module": "ai",
+   "kind": "literal",
+   "source": "hoi/ai.py:ai.wanted_units:1.0",
+   "description": "échelle du nombre de divisions voulu par l'IA",
+   "nominal": 1.0,
+   "factor_bounds": [
+    0.5,
+    2.0
+   ],
+   "prior_sigma": 0.1,
+   "active": false
+  },
+  {
+   "id": "supply.hub_call",
+   "module": "supply",
+   "kind": "literal",
+   "source": "hoi/logistics.py:supply.hub_call:2.0",
+   "description": "manque de ravitaillement (divisions) qui déclenche un chantier de dépôt (IA)",
+   "nominal": 2.0,
+   "factor_bounds": [
+    0.5,
+    2.5
+   ],
+   "prior_sigma": 0.25,
+   "active": false
+  },
+  {
+   "id": "supply.population",
+   "module": "supply",
+   "kind": "literal",
+   "source": "hoi/war.py:supply.population:1.0",
+   "description": "ravitaillement tiré de la population d'un état (unité ASSUMED)",
+   "nominal": 1.0,
+   "factor_bounds": [
+    0.5,
+    2.0
+   ],
+   "prior_sigma": 0.25,
+   "active": false
+  },
+  {
+   "id": "navy.national_bonus",
+   "module": "navy",
+   "kind": "literal",
+   "source": "hoi/navy.py:navy.national_bonus:1.0",
+   "description": "effet des bonus navals nationaux sur la force d'une flotte (poids ASSUMED)",
+   "nominal": 1.0,
+   "factor_bounds": [
+    0.5,
+    2.0
+   ],
+   "prior_sigma": 0.25,
+   "active": false
+  },
+  {
+   "id": "politics.casualties_morale",
+   "module": "politics",
+   "kind": "literal",
+   "source": "hoi/morale.py:politics.casualties_morale:1.0",
+   "description": "soutien à la guerre perdu par les pertes (ASSUMED)",
+   "nominal": 1.0,
+   "factor_bounds": [
+    0.5,
+    2.0
+   ],
+   "prior_sigma": 0.25,
+   "active": false
+  },
+  {
+   "id": "politics.mobilization_speed",
+   "module": "politics",
+   "kind": "literal",
+   "source": "hoi/forces.py:politics.mobilization_speed:0.01",
+   "description": "part de la population appelée par jour, en %",
+   "nominal": 0.01,
+   "factor_bounds": [
+    0.5,
+    2.0
+   ],
+   "prior_sigma": 0.25,
+   "active": false
   }
  ],
  "active": [

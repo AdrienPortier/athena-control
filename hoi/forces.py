@@ -27,6 +27,8 @@ ASSUMPTIONS = [
     "force terrestre d'un pays = somme des attaques, défense et percée de ses divisions, au prorata de "
     "leur équipement (sert aux conditions de rapport de force)",
 ]
+DEPLOY_EXPERIENCE = 0.1       # UNIT_EXP_LEVELS[DEPLOY_TRAINING_MAX_LEVEL - 1]: a division deployed after full training
+WAITING_RECRUITS = 6     # ASSUMED: divisions that may train at once without half of their equipment
 TRAINING_MIN_STOCK = 0.5
 
 _OOB = {}
@@ -174,14 +176,35 @@ def designs_for(w, country, template):
 
 # ------------------------------------------------------------------ manpower
 def recruitable(w, country):
-    m = total(w, country, "conscription", "conscription_factor")
-    rate = max(0.0, m["conscription"]) * (1 + m["conscription_factor"])
-    non_core = w.c.defines["NCountry"].get("LOCAL_MANPOWER_ACCESSIBLE_NON_CORE_FACTOR", 0.02)
-    people = 0.0
+    from . import occupation
+    occupation.start(w)
+    m = total(w, country, "conscription", "conscription_factor", "non_core_manpower")
+    rate = max(0.0, m["conscription"]) * max(0.0, 1 + m["conscription_factor"])
+    home = abroad = 0.0
     for i in w.owned[country.tag]:
         state = w.states[i]
-        people += state.manpower * (1.0 if country.tag in state.cores else non_core)
-    return people * rate
+        if country.tag in state.cores:
+            home += state.manpower
+        elif state.controller == country.tag:
+            abroad += occupation.recruits(w, state, m["conscription"], m["conscription_factor"], m["non_core_manpower"])
+    return home * rate + abroad
+
+
+def crews(w, country):
+    """Men serving on the ships and in the air wings: they come out of the same pool as the army."""
+    return _men(w, country, country.fleet.items()) + _men(w, country, country.air.items(), True)
+
+
+def _men(w, country, rows, air=False):
+    a = arsenal(w.c)
+    out = 0.0
+    for name, n in rows:
+        if n > 0:
+            men = num(a.raw(name).get("manpower"))
+            if not men and air:
+                men = num(a.raw(a.best_model(name, country.techs)).get("manpower"), 20.0) or 20.0
+            out += n * men
+    return out
 
 
 def in_army(w, country):
@@ -195,7 +218,10 @@ def in_training(w, country):
 
 def manpower_free(w, country):
     from . import subjects
-    return (recruitable(w, country) + subjects.manpower_share(w, country.tag) + country.manpower_added - country.casualties - in_army(w, country)
+    called = recruitable(w, country)
+    if country.mobilized is not None:
+        called = min(called, country.mobilized)
+    return (called + subjects.manpower_share(w, country.tag) + country.manpower_added - country.casualties - in_army(w, country) - crews(w, country)
             - in_training(w, country) - country.garrison)
 
 
@@ -215,7 +241,8 @@ def deficit(country):
 
 
 def reinforce(w, country):
-    for d in country.divisions:
+    """Divisions in contact are served first, then the others in their order."""
+    for d in sorted(country.divisions, key=lambda d: not (d.get("fighting") or w.date.toordinal() - d.get("contact", -99) < 14)):
         template = country.templates.get(d["template"])
         if template is None:
             continue
@@ -225,6 +252,22 @@ def reinforce(w, country):
                 moved = min(need - have, country.equipment[item])
                 d["held"][item] = have + moved
                 country.equipment[item] -= moved
+    for d in country.training:                           # recruits are equipped with what the field leaves
+        for item, need in country.templates[d["template"]]["need"].items():
+            moved = min(max(0.0, need - d["held"].get(item, 0.0)), max(0.0, country.equipment[item]))
+            d["held"][item] = d["held"].get(item, 0.0) + moved
+            country.equipment[item] -= moved
+
+
+def field_strength(country):
+    """Share of their equipment the deployed divisions hold (mean over the items, then over the divisions)."""
+    total_, n = 0.0, 0
+    for d in country.divisions:
+        need = country.templates.get(d["template"], {}).get("need")
+        if need:
+            total_ += sum(min(1.0, d["held"].get(i, 0.0) / x) for i, x in need.items()) / len(need)
+            n += 1
+    return total_ / n if n else 1.0
 
 
 def can_train(w, country, name):
@@ -233,7 +276,17 @@ def can_train(w, country, name):
         return False
     if manpower_free(w, country) < template["manpower"]:
         return False
-    return all(country.equipment[item] >= TRAINING_MIN_STOCK * need for item, need in template["need"].items())
+    if all(country.equipment[item] >= TRAINING_MIN_STOCK * need for item, need in template["need"].items()):
+        return True
+    from . import psi
+    # recruits train without their equipment as long as the field army is equipped well enough (NAI.MIN_FIELD_STRENGTH_TO_BUILD_UNITS)
+    waiting = sum(1 for d in country.training if field_gap(country, d) > 0.5)
+    return waiting < WAITING_RECRUITS and field_strength(country) >= psi.literal(w, "ai.field_strength", 0.7)
+
+
+def field_gap(country, d):
+    need = country.templates[d["template"]]["need"]
+    return 1 - sum(min(1.0, d["held"].get(i, 0.0) / x) for i, x in need.items()) / len(need) if need else 0.0
 
 
 def start_training(w, country, name):
@@ -271,11 +324,39 @@ def daily(w, country):
     keep = []
     for d in country.training:
         if d["ready"] <= w.date:
-            country.divisions.append(dict(template=d["template"], province=0, held=d["held"], experience=0.25))
+            country.divisions.append(dict(template=d["template"], province=0, held=d["held"], experience=DEPLOY_EXPERIENCE))
             w.log(country.tag, "army", "deploy", d["template"])
         else:
             keep.append(d)
     country.training = keep
+
+
+def mobilize(w, country):
+    """A higher recruitment law calls men up gradually: BASE_MOBILIZATION_SPEED % of the population a day, times the speed modifiers."""
+    from . import psi
+    from .industry import static
+    from .modifiers import war_support
+    wanted = recruitable(w, country)
+    if country.mobilized is None or country.mobilized >= wanted:
+        country.mobilized = wanted
+    else:
+        ws = war_support(w, country)
+        side, weight = ("good", (ws - 0.5) / 0.5) if ws >= 0.5 else ("bad", (0.5 - ws) / 0.5)
+        fast = 1 + total(w, country, "mobilization_speed")["mobilization_speed"] \
+            + weight * static(f"war_support_{side}_modifier").get("mobilization_speed", 0.0)
+        people = sum(w.states[i].manpower for i in w.owned[country.tag])
+        rate = psi.literal(w, "politics.mobilization_speed", 0.01) / 100
+        country.mobilized = min(wanted, country.mobilized + people * rate * max(0.0, fast))
+    if w.date.toordinal() % 7 == 0:
+        m = total(w, country, "weekly_manpower", "monthly_population")
+        country.manpower_added += m["weekly_manpower"]
+        if w.date.day <= 7 and m["monthly_population"]:
+            for i in w.owned[country.tag]:
+                if country.tag in w.states[i].cores:
+                    w.states[i].manpower += int(w.states[i].manpower * m["monthly_population"] * NATURAL_GROWTH)
+
+
+NATURAL_GROWTH = 0.001          # ASSUMED: monthly growth of the population that `monthly_population` multiplies
 
 
 # ------------------------------------------------------------------ strength and script conditions

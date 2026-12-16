@@ -13,7 +13,7 @@ import re
 
 import gamedata as g
 from .industry import count
-from . import calibration, modifiers, naval_doctrine, sea as seamap
+from . import calibration, modifiers, naval_doctrine, psi, sea as seamap
 from .arsenal import arsenal
 from clausewitz import parse_file, items, get
 
@@ -147,6 +147,15 @@ def carrier_air_factor(fleet, w, country):
     return 1.0 + CARRIER_AIR_BONUS * fill * max(0.0, 1.0 + cv_atk + 0.5 * sortie)
 
 
+# national modifiers -> effect on the strength of a surface fleet (ASSUMED weights: gunnery counts whole, the rest in part)
+NAVAL_WEIGHT = {"naval_damage_factor": 1.0, "naval_defense_factor": 1.0, "naval_hit_chance": 1.0, "naval_coordination": 0.5,
+                "naval_detection": 0.25, "spotting_chance": 0.25, "screening_efficiency": 0.5, "screening_without_screens": 0.25,
+                "navy_fuel_consumption_factor": 0.0, "ships_at_battle_start": 0.25, "naval_morale_factor": 0.5, "naval_torpedo_damage_reduction_factor": 0.25,
+                "critical_receive_chance": -0.25, "positioning": 0.5, "naval_speed_factor": 0.25}
+NAVAL_NATIONAL = tuple(NAVAL_WEIGHT) + ("navy_capital_ship_attack_factor", "navy_capital_ship_defence_factor", "navy_screen_attack_factor",
+                                        "navy_submarine_attack_factor")
+
+
 def power(fleet, w=None, country=None):
     """(surface dominance, submarines); applies naval doctrines and carrier air groups when `w` and `country` are given."""
     h = hulls().stat
@@ -159,12 +168,14 @@ def power(fleet, w=None, country=None):
             else:
                 surface += n * dom
         return surface, subs
+    nat = modifiers.total(w, country, *NAVAL_NATIONAL)
+    quality = max(0.1, 1 + psi.literal(w, "navy.national_bonus", 1.0) * sum(NAVAL_WEIGHT[k] * nat[k] for k in NAVAL_WEIGHT))
     dmg = naval_doctrine.bonus(w, country, "naval_damage_factor")
     dfn = naval_doctrine.bonus(w, country, "naval_defense_factor")
-    cap_atk = naval_doctrine.bonus(w, country, "navy_capital_ship_attack_factor")
-    cap_def = naval_doctrine.bonus(w, country, "navy_capital_ship_defence_factor")
-    scr_atk = naval_doctrine.bonus(w, country, "navy_screen_attack_factor")
-    sub_atk = naval_doctrine.bonus(w, country, "navy_submarine_attack_factor")
+    cap_atk = naval_doctrine.bonus(w, country, "navy_capital_ship_attack_factor") + nat["navy_capital_ship_attack_factor"]
+    cap_def = naval_doctrine.bonus(w, country, "navy_capital_ship_defence_factor") + nat["navy_capital_ship_defence_factor"]
+    scr_atk = naval_doctrine.bonus(w, country, "navy_screen_attack_factor") + nat["navy_screen_attack_factor"]
+    sub_atk = naval_doctrine.bonus(w, country, "navy_submarine_attack_factor") + nat["navy_submarine_attack_factor"]
     cv_mult = carrier_air_factor(fleet, w, country)
     surface = subs = 0.0
     for hull, n in fleet.items():
@@ -181,7 +192,7 @@ def power(fleet, w=None, country=None):
             mult += scr_atk
         elif arch == "ship_hull_carrier":
             mult = cv_mult
-        surface += n * dom * max(0.1, mult)
+        surface += n * dom * max(0.1, mult) * quality
     surface *= max(0.1, 1.0 + dmg + 0.5 * dfn)
     return surface, subs
 
@@ -440,7 +451,11 @@ def produce(w, c):
     d = w.c.defines.get("NProduction", {})
     speed = float(d.get("BASE_FACTORY_SPEED_NAV", 2.0))
     top = float(d.get("BASE_FACTORY_MAX_EFFICIENCY_FACTOR", 50)) / 100.0
-    m = modifiers.total(w, c, "production_speed_dockyard_factor", "production_factory_max_efficiency_factor")
+    m = modifiers.total(w, c, "industrial_capacity_dockyard", "production_factory_max_efficiency_factor")
+    from .industry import static
+    s = modifiers.stability(w, c)
+    side, weight = ("stability_good_modifier", (s - 0.5) / 0.5) if s >= 0.5 else ("stability_bad_modifier", (0.5 - s) / 0.5)
+    output = max(0.0, 1 + m["industrial_capacity_dockyard"] + weight * static(side).get("industrial_capacity_dockyard", 0.0))
     top *= 1 + m["production_factory_max_efficiency_factor"]
     scale = min(1.0, docks / used)
     for l in c.dock_lines:
@@ -448,7 +463,7 @@ def produce(w, c):
         if f <= 0:
             continue
         l["efficiency"] = min(top, l["efficiency"] + EFFICIENCY_CLOSING * max(0.0, top - l["efficiency"]))
-        l["progress"] = l.get("progress", 0.0) + f * speed * 7 * l["efficiency"] * (1 + m["production_speed_dockyard_factor"])
+        l["progress"] = l.get("progress", 0.0) + f * speed * 7 * l["efficiency"] * output
         cost = line_cost(w, l)
         done = int(l["progress"] // cost)
         if done:

@@ -8,7 +8,9 @@ Let a country have strategic goals $i$ with weights $w_i$. If it has capitulated
 \[Z=\textstyle\sum_iw_i\,C_i+w_{\mathrm{end}}\,E+w_{\mathrm{state}}\,Q,\qquad \sum_iw_i+w_{\mathrm{end}}+w_{\mathrm{state}}=1,\]
 where $C_i\in[0,1]$ is the progress on goal $i$, $E\in[0,1]$ rewards an end of the war before the deadline, and $Q\in[0,1]$ measures the state of the country (industry relative to its enemies, casualties, territory kept, supply of its army).
 \end{definition}
-\noindent For a country on the defensive, the goals are to remain in the war until a given date and to keep its core territory. The runs reported below use $\sum_iw_i=0.55$, $w_{\mathrm{end}}=0.30$ and $w_{\mathrm{state}}=0.15$. The weights are conventions, not estimates, and other weights give other strategies.
+\noindent For a country on the defensive, we use a second form. If $H\in[0,1]$ is the share of the war, up to the deadline, before the country capitulates, and $K\in[0,1]$ the share of its core provinces that it still controls, then $Z=0.40\,H$ after a capitulation and $Z=0.40+0.40\,K+0.20\,Q$ otherwise. A country that usually falls needs this form, because a score of zero for every lost game would give the search no direction. 
+
+The runs reported below use $\sum_iw_i=0.55$, $w_{\mathrm{end}}=0.30$ and $w_{\mathrm{state}}=0.15$. The weights are conventions, not estimates, and other weights give other strategies.
 
 A full campaign takes more than an hour in the game. In Athena it takes $38$ to $47$ minutes, but twelve run in parallel on a six-core processor, which gives about sixteen campaigns per hour. Audits are the bottleneck, since one audit of $40$ games takes about $40$ hours of the game.
 

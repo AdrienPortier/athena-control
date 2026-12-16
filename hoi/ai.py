@@ -11,7 +11,21 @@ from clausewitz import items, get, values
 
 from .script import Ctx, check, value, weight
 from . import focus as focuses
-from . import forces, industry, research
+from . import forces, industry, logistics, psi, research
+
+
+OTHER_EVERY = 6        # ASSUMED: one project in six is not a factory; the weights of the game's AI (CONSTRUCTION_PRIO_*) are not all in the files
+FORT_LEVEL = 3         # ASSUMED: level at which the AI stops fortifying a province
+CIVILIAN_MODE_END = dt.date(1938, 1, 1)      # ASSUMED: the recorded games show next to no military factory built before 1938
+NAVY = 100             # ASSUMED: ships from which a country keeps building dockyards
+THREAT_TENSION, THREAT_CAP = 40.0, 1.6       # ASSUMED: "normalized threat" = base + tension / 40, at most 1.6; fitted to the armies of 1936-1940
+WAR_ECONOMY = 1.6      # ASSUMED: military factories wanted per civilian one, at war against at peace
+ASSUMPTIONS = [
+    "IA, usines : la cible industrial_complex passe d'abord, un chantier sur deux va aux autres cibles (building_target), le reste suit "
+    "un rapport militaires / civiles (paramètre ai.mil_per_civ, plus added_military_to_civilian_factory_ratio) et chantiers navals / militaires (ai.dock_per_mil)",
+    "IA, armée : le nombre de divisions voulu somme les trois poids WANTED_UNITS_* ; la menace est la tension mondiale ; les fronts sont "
+    "les provinces au contact d'un pays qui n'est ni allié ni sujet (paramètre ai.wanted_units)",
+]
 
 
 class AI:
@@ -180,14 +194,79 @@ class AI:
             weights.append(max(0.0, x) * (0.5 if ahead > 0 else 1.0))
         return draw(w.rng, options, weights)
 
-    def choose_construction(self, w, country, queued, civ_until=dt.date(1937, 7, 1), targets=None):
-        """(state id, building) or None. `civ_until` and `targets` are the player's choices."""
-        late = w.date >= civ_until or w.enemies(country.tag)
-        kinds = ("arms_factory", "industrial_complex") if late else ("industrial_complex", "arms_factory")
+    def choose_supply(self, w, country, queued):
+        """Railways and hubs of a hungry front come before everything else (CONSTRUCTION_PRIO_RAILWAY)."""
+        return logistics.wanted(w, country, queued) if w.enemies(country.tag) else None
+
+    def factory_order(self, w, country, queued, wanted):
+        """Factory kinds in order of need, from the targets and ratios of common/ai_strategy (see ASSUMPTIONS)."""
+        have = {kind: sum(w.states[i].buildings[kind] for i in w.owned[country.tag]) + sum(1 for p in queued if p["kind"] == kind)
+                for kind in ("industrial_complex", "arms_factory", "dockyard")}
+        civ, mil, dock = have["industrial_complex"], have["arms_factory"], have["dockyard"]
+        rest = ("industrial_complex", "arms_factory", "dockyard")
+        if wanted.get("industrial_complex", 0) > civ:              # BUILDING_TARGETS_BUILDING_PRIORITIES
+            return rest
+        missing = {k: 1 - have[k] / wanted[k] for k in ("arms_factory", "dockyard") if wanted.get(k, 0) > have[k]}
+        if missing and country.projects_started % 2 == 0:          # one project in two goes to the other targets
+            first = max(missing, key=lambda k: (missing[k], k))
+            return (first,) + tuple(k for k in rest if k != first)
+        # "first year civilian factory mode" of NAI.MAX_THREAT_FOR_FIRST_YEAR_CIVILIAN_MODE
+        added = sum(self.strategy_values(country, "added_military_to_civilian_factory_ratio").values()) / 100
+        early = w.date < CIVILIAN_MODE_END and w.tension < 60 and not w.enemies(country.tag) and added <= 0
+        share = (psi.literal(w, "ai.mil_per_civ", 0.35) + added) * (WAR_ECONOMY if w.enemies(country.tag) else 1.0)
+        docks = sum(self.strategy_values(country, "dockyard_to_military_factory_ratio").values()) / 100
+        if sum(n for n in country.fleet.values() if n > 0) >= NAVY and not early:
+            docks = max(docks, psi.literal(w, "ai.dock_per_mil", 0.5))
+        if not early and dock < docks * mil:
+            return ("dockyard", "arms_factory", "industrial_complex")
+        if not early and mil < share * civ:
+            return ("arms_factory", "industrial_complex", "dockyard")
+        return rest
+
+    def wanted_divisions(self, w, country):
+        """Size of the army the AI aims at (NAI.WANTED_UNITS_*: weights of factories, manpower and fronts)."""
+        d = w.c.defines["NAI"]
+        threats = set(w.enemies(country.tag))
+        front = 0
+        theatre = getattr(w, "theatre", None)
+        if theatre is not None and getattr(theatre, "ctrl", None):
+            if getattr(self, "_fronts_day", None) != w.date:
+                self._fronts_day, self._fronts = w.date, Counter()
+                friends = {}
+                for p, t in theatre.ctrl.items():
+                    if t is None:
+                        continue
+                    near = friends.setdefault(t, {t} | set(w.allies(t)) | set(w.subjects(t)) | {w.countries[t].overlord})
+                    if any(theatre.ctrl.get(q) not in near for q in theatre.geo.near.get(p, ())):
+                        self._fronts[t] += 1
+            front = self._fronts[country.tag]
+        total_men = forces.recruitable(w, country)
+        want = (d.get("WANTED_UNITS_WEIGHT_FACTORIES", 0.45) * d.get("WANTED_UNITS_INDUSTRY_FACTOR", 1.6) * country.eco["mil"]
+                + d.get("WANTED_UNITS_WEIGHT_MANPOWER", 0.3) * total_men / d.get("WANTED_UNITS_MANPOWER_DIVISOR", 21000)
+                + d.get("WANTED_UNITS_WEIGHT_FRONTS_WANT", 0.35) * front)
+        want *= min(THREAT_CAP, d.get("WANTED_UNITS_THREAT_BASE", 0.7) + w.tension / THREAT_TENSION)
+        if threats:
+            want *= d.get("WANTED_UNITS_WAR_THREAT_FACTOR", 1.15)
+        for v in self.strategy_values(country, "ai_wanted_divisions_factor").values():
+            want *= max(0.1, 1 + (v if abs(v) < 1 else v / 100))
+        return min(d.get("WANTED_UNITS_MAX_WANTED_CAP", 500), want * psi.literal(w, "ai.wanted_units", 1.0))
+
+    def choose_construction(self, w, country, queued, civ_until=None, targets=None):
+        """(state id, building[, province]) or None. `civ_until` and `targets` are the player's choices."""
         wanted = self.strategy_values(country, "building_target") if targets is None else targets
+        if civ_until is None:
+            kinds = self.factory_order(w, country, queued, wanted)
+        else:                                                     # a player's switch date
+            late = w.date >= civ_until or w.enemies(country.tag)
+            kinds = ("arms_factory", "industrial_complex") if late else ("industrial_complex", "arms_factory")
         first = tuple(kind for kind in ("synthetic_refinery", "fuel_silo")       # ASSUMED: before factories
                       if wanted.get(kind, 0) > sum(w.states[i].buildings[kind] for i in w.owned[country.tag])
                       + sum(1 for p in queued if p["kind"] == kind))
+        every = OTHER_EVERY
+        if every and country.projects_started % every == every - 1:
+            other = self.other_building(w, country, queued)
+            if other:
+                return other
         for kind in first + kinds:
             best = None
             for i in w.owned[country.tag]:
@@ -200,9 +279,56 @@ class AI:
                 return best[1], kind
         return None
 
+    def other_building(self, w, country, queued):
+        """Infrastructure, anti-air, air bases, radars and forts, which the game's AI builds between factories (see OTHER_EVERY)."""
+        mine = [w.states[i] for i in w.owned[country.tag] & w.controlled[country.tag]]
+        fight = bool(w.enemies(country.tag))
+        turn = country.projects_started // OTHER_EVERY
+
+        def industry_of(s):
+            return s.buildings["industrial_complex"] + s.buildings["arms_factory"] + s.buildings["dockyard"]
+
+        def most(kind, limit, key):
+            rows = [s for s in mine if s.buildings[kind] < limit and industry.room(w, country, s, kind, queued)]
+            s = max(rows, key=lambda s: (key(s), -s.id), default=None)
+            return (s.id, kind) if s is not None and key(s) > 0 else None
+        if fight or country.justifying or w.tension > 30:
+            order = ("bunker", "anti_air_building", "infrastructure", "air_base", "radar_station")
+        else:
+            order = ("infrastructure", "infrastructure", "air_base", "anti_air_building", "bunker")
+        kind = order[turn % len(order)]
+        if kind == "bunker":
+            return self.fort(w, country, mine, queued)
+        if kind == "radar_station" and not industry.unlocked(w, country, kind):
+            kind = "anti_air_building"
+        return most(kind, 5 if kind != "air_base" else 10, industry_of if kind != "infrastructure" else
+                    lambda s: industry_of(s) + 0.1 * sum(s.resources.values()))
+
+    def fort(self, w, country, mine, queued):
+        """One more level of land fort on the border with an enemy or with a country that claims or justifies against us."""
+        from .geography import geography
+        geo = geography(w.c)
+        threats = set(w.enemies(country.tag)) | {t for t, c in w.countries.items() if country.tag in c.justifying or country.tag in c.wargoals}
+        if not threats:
+            return None
+        busy = {p.get("province") for p in queued}
+        rows = []
+        for s in mine:
+            for p in s.provinces:
+                if p in geo.near and p not in busy:
+                    level = s.province_buildings.get(p, {}).get("bunker", 0)
+                    if level < FORT_LEVEL and any(q in geo.state_of and w.states[geo.state_of[q]].controller in threats for q in geo.near[p]):
+                        rows.append((level, -s.victory_points.get(p, 0), p, s.id))
+        if not rows:
+            return None
+        _, _, p, i = min(rows)
+        return i, "bunker", p
+
     def choose_training(self, w, country):
         mix = forces.training_mix(country)
         if not mix or len(country.training) >= max(2, country.eco["mil"] // 3):
+            return None
+        if len(country.divisions) + len(country.training) >= self.wanted_divisions(w, country):
             return None
         have = Counter(d["template"] for d in country.divisions + country.training)
         ready = [name for name in mix if forces.can_train(w, country, name)]
@@ -224,6 +350,7 @@ class AI:
         wanted = industry.apportion(mix, air_seats)
         need = forces.deficit(country)
         build = forces.training_mix(country)
+        need["motorized_equipment"] += country.truck_need      # lorries of the supply hubs
         reserve = max(4, total_mil // 4)
         if build:
             whole = sum(build.values())

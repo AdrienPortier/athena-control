@@ -28,12 +28,18 @@ DEFINES = {
     "supply.rail_base_flow": ("NSupply", "RAILWAY_BASE_FLOW", 10.0),
     "supply.river_penalty": ("NSupply", "SUPPLY_FLOW_PENALTY_CROSSING_RIVERS", 0.2),
     "supply.out_of_supply_attrition": ("NMilitary", "OUT_OF_SUPPLY_ATTRITION", 0.2),   # perte quotidienne hors ravitaillement (war.py)
+    "land.experience_factor": ("NMilitary", "EXPERIENCE_COMBAT_FACTOR", 0.25),
+    "land.first_target": ("NMilitary", "DAMAGE_SPLIT_ON_FIRST_TARGET", 0.35),
     "industry.speed_civ": ("NProduction", ("BASE_FACTORY_SPEED", "POWERED_FACTORY_SPEED"), 4.0),   # le facteur porte sur les deux taux (voir note)
     "industry.speed_mil": ("NProduction", ("BASE_FACTORY_SPEED_MIL", "POWERED_FACTORY_SPEED_MIL"), 3.5),
     "industry.resource_lack_penalty": ("NProduction", "PRODUCTION_RESOURCE_LACK_PENALTY", -0.05),
 }
 CONSTANTS = {"combat.retreat_org": 0.05}
-LITERALS = {"industry.efficiency_gain": 0.001, "industry.model_change_keep": 0.7}
+LITERALS = {"industry.efficiency_gain": 0.001, "industry.model_change_keep": 0.7,
+            "land.national_bonus": 1.0, "land.training_share": 0.5, "land.initiative_skill": 1.0, "land.attrition_scale": 1.0,
+            "occupation.men_per_suppression": 500.0, "occupation.sabotage": 0.5, "politics.casualties_morale": 1.0,
+            "politics.mobilization_speed": 0.01, "navy.national_bonus": 1.0, "supply.population": 1.0, "supply.hub_call": 2.0,
+            "ai.mil_per_civ": 0.35, "ai.dock_per_mil": 0.5, "ai.wanted_units": 1.0, "ai.field_strength": 0.7, "ai.exchange": 1.0, "ai.law_manpower": 0.55}
 LEGACY = tuple("legacy." + k for k in calibration.DEFAULT_PSI)
 WIRED = tuple(DEFINES) + tuple(CONSTANTS) + tuple(LITERALS) + LEGACY
 
