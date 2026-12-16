@@ -50,7 +50,7 @@ def _release_if_stopped(doc_dir: str) -> None:
         release_dlc(doc_dir)
 
 
-MIN_GAP_S = 600           # 10 min entre deux lancements : Steam doit avoir libéré l'instance précédente
+MIN_GAP_S = 30            # le temps que Steam libère l'instance précédente (10 min jusqu'au 16/12/2026, trop long : demande de l'utilisateur)
 
 
 def check_can_launch(doc_dir: str, quiet_after_crash_s: int = 3600) -> None:
@@ -63,7 +63,7 @@ def check_can_launch(doc_dir: str, quiet_after_crash_s: int = 3600) -> None:
     save_guard.restore(doc_dir, crashed=True)
     stamp = os.path.join(SIM_DIR, "output", ".last_game_launch")
     if os.path.exists(stamp) and time.time() - os.path.getmtime(stamp) < MIN_GAP_S:
-        raise SystemExit(f"Lancement refusé : moins de {MIN_GAP_S // 60} min depuis le précédent.")
+        raise SystemExit(f"Lancement refusé : moins de {MIN_GAP_S} s depuis le précédent.")
     crashes = os.path.join(doc_dir, "crashes")
     if os.path.isdir(crashes):
         newest = max((os.path.getmtime(os.path.join(crashes, d)) for d in os.listdir(crashes)), default=0)
