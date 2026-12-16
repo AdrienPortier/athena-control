@@ -25,6 +25,14 @@ def load(rel):
 # macro, fichier, extraction, format
 NUMBERS = [
     # Banc de référence : critères d'acceptation, tools/control_check.py
+    ('numShortChains', 'output/control/penurie.json', lambda d: d['lab5']['chains'], '{:d}'),
+    ('numShortCountries', 'output/control/penurie.json', lambda d: d['lab5']['countries'], '{:d}'),
+    ('numShortBound', 'output/control/penurie.json', lambda d: d['lab5']['bound_percent'], '{:.1f}'),
+    ('numShortLongFail', 'output/control/penurie.json', lambda d: d['grand1']['failed_rule'], '{:d}'),
+    ('numShortLongChains', 'output/control/penurie.json', lambda d: d['grand1']['chains'], '{:d}'),
+    ('numShortAlone', 'output/control/penurie.json', lambda d: d['lab5']['failed']['R'], '{:d}'),
+    ('numShortWeighted', 'output/control/penurie.json', lambda d: d['lab5']['failed']['C-max'], '{:d}'),
+    ('numShortFactoryMax', 'output/control/penurie.json', lambda d: d['lab5']['failed']['C-moy'], '{:d}'),
     ('numOptValue', 'output/control/check.json', lambda d: d['opt']['value'], '{:.3f}'),
     ('numChkMargin', 'output/control/check.json', lambda d: d['c1']['min_margin'], '{:.3f}'),
     ('numChkRandGap', 'output/control/check.json', lambda d: d['c2']['gap'], '{:.3f}'),

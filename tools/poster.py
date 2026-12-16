@@ -183,7 +183,7 @@ CARDS = (
     ("Does it work on Hearts of Iron IV?",
      r"Not yet. Over $m$ indicators $x_i$ of the game and of the replica,",
      r"\[e=\frac1m\sum_{i=1}^{m}\min\Bigl(1,\frac{|x_i^{\mathrm A}-x_i^{\mathrm H}|}{|x_i^{\mathrm H}|}\Bigr)\]",
-     "distance", r"Constants hidden in a copy of the replica are recovered within $2\%$."),
+     "distance", r"One game rule, how lines share a shortage, fits \numShortChains{} random lines."),
 )
 
 PAGE = r"""\documentclass{article}

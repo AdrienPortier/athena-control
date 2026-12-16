@@ -4,7 +4,7 @@ Le but du projet : une liste de mécanismes de *Hearts of Iron IV* que les fichi
 
 ## Les trois listes
 
-- **Redécouverts** (un au 16/12/2026, comme précision d'une règle publiée : la pénurie le long de la file) : ni dans les fichiers ni dans la documentation publique, départagés d'une concurrente, certifiés sur des configurations tirées après coup.
+- **Redécouverts** (vide au 16/12/2026) : ni dans les fichiers ni dans la documentation publique, départagés d'une concurrente, certifiés sur des configurations tirées après coup.
 - **Vérifiés** (vide) : publiés par la communauté, confirmés ici ; ils servent de contrôle.
 - **Corrigés** (vide) : publiés, contredits par les données.
 
@@ -30,32 +30,42 @@ Un mécanisme n'entre dans la liste qu'au statut « certifié », avec : formule
 
 ## Compatibles avec les observations (parties IA, non certifiés)
 
+Réserve sur la relation `speed` sans pénurie : 5 chaînes italiennes sans manque sortent de base · (1 + M) · Σe au
+laboratoire 5 (jusqu'à +2,5 %, relecteur) ; cause inconnue.
+
 | Relation | Données | Déjà publié |
 |---|---|---|
 | speed(D) = base × Σ e(D−1) × (1 + M) : la production du jour utilise l'efficacité de la veille | étape 0, 1.20.2.1 ; 64 chaînes sans organisation ni pénurie, dont 13 dont l'efficacité change ; `produced` avance de `speed` chaque jour (189 chaînes sur 189 en février) | la formule oui, l'ordre de mise à jour non trouvé ; détail d'ordonnancement, ne compte pas parmi les mécanismes visés |
 
-## Certifié (précision d'une règle publiée) : la pénurie le long de la file de production (16/12/2026, jeu 1.20.2.1)
+## Précision d'une règle publiée, certifiée en laboratoire : la pénurie le long de la file (16/12/2026, jeu 1.20.2.1)
 
 speed = base · (1 + M) · Σ_j e_j(D−1) · (1 − q), avec q = max sur les ressources r de la moyenne, sur les n usines de la
 chaîne, de min(1 ; 0,05 · cumul_r(j) · (1 + f)) — terme nul si l'usine j ne manque pas de r ; cumul_r(j) = manque de r
 additionné chaîne après chaîne, dans l'ordre de priorité, jusqu'à l'usine j. M et f sont les `modifier@` du jour.
 Variante `C-res2` de `tools/queue_penalty.py`.
 
-- Publié (wiki Production, résumés de recherche à relire) : −5 % par unité manquante, usine par usine, moyenne sur la
-  chaîne, ressource la plus pénalisante. Non trouvé : le report d'une chaîne à la suivante, et l'ordre mesuré (moyenne
-  par ressource, puis maximum).
-- Certificat : laboratoire 5 (graine 5 ; formule, juge, tolérance et domaine figés avant) : 1102/1102 observations,
-  325 chaînes distinctes dans 69 pays, **aucun échec**. Proportion de chaînes hors règle ≤ ln(20)/325 = 0,9 % à 95 %
-  (chaînes d'un même pays liées par la file : par pays, ≤ 4,3 %).
-- Concurrentes rejetées au même laboratoire (chaînes en échec sur 325) : sans report 284 ; report pondéré par
-  l'efficacité 67 ; somme des ressources 157 ; maximum par usine puis moyenne 2.
-- Autres données (même règle) : aucun échec aux laboratoires 1 à 3 et aux parties d'observation n° 1 et 2 ; 2 chaînes
-  sur 356 au laboratoire 4 (ITA, inexpliquées) ; 6 sur 95 sur la partie longue 1936-1942 (inexpliquées, probablement des
-  bonus propres à un matériel).
-- Domaine : sans organisation industrielle, sans licence, matériel inchangé depuis la veille, pays sans manque
-  d'électricité ; chaînes navales peu testées.
+- Publié : selon le wiki communautaire (page Production, lue seulement par des résumés de recherche ; la page bloque la
+  lecture automatique le 16/12/2026 : **à relire**), −5 % par unité manquante, usine par usine, moyenne sur la chaîne.
+  Non trouvé dans la documentation consultée : le report d'une chaîne à la suivante et l'ordre « moyenne par ressource,
+  puis maximum ». Ce n'est donc ni un mécanisme « redécouvert » ni un mécanisme nouveau.
+- Loi de tirage μ : au premier jour, chaque pays qui commence avec une production militaire reçoit 1 à 4 chaînes (matériel
+  parmi six, 1 à 8 usines demandées, efficacité 20 à 90 %), les usines correspondantes et du charbon ; un pays sur deux
+  reçoit un facteur f parmi −0,5, −0,25, +0,25 (`tools/lab_lines.py`, graine 5). Sauvegardes de janvier-février 1936.
+- Lecture η : `speed` à 5·10⁻⁵ · (1 + n) près ; `modifier@` écrit à 10⁻³.
+- Certificat : laboratoire 5, formule, juge, tolérance et domaine figés avant : 1102/1102 observations, 325 chaînes
+  distinctes dans 69 pays, aucun échec. Les chaînes d'un pays partagent une file : p_f ≤ ln(20)/69 = 4,3 % à 95 %
+  (0,9 % si les chaînes étaient indépendantes, ce qu'elles ne sont pas).
+- Concurrentes, chaînes en échec sur 325 : sans report 284 ; report pondéré par l'efficacité 67 ; somme des ressources
+  157 ; maximum par usine puis moyenne 2 seulement (BOL 181, LAT 264) : cet ordre est faiblement départagé. Ordre par
+  identifiant : 164 (relecteur) ; priorité et ordre du fichier coïncident dans toutes les files : confondus.
+- Non prédit : le manque de chaque chaîne est lu dans la sauvegarde (champ `need`) ; la répartition des ressources entre
+  chaînes n'est pas établie.
+- Hors du laboratoire : 6 chaînes sur 95 hors règle sur la partie 1936-1942 (inexpliquées), 2 sur 356 au laboratoire 4
+  (ITA). Le certificat ne vaut que pour le support de μ.
+- Domaine : sans organisation industrielle, sans licence, matériel et nombre d'usines inchangés depuis la veille, pays sans
+  manque d'électricité ; chaînes navales peu testées.
 - Histoire : forme, juge et domaine ont été retouchés après lecture des laboratoires 2 à 4 (détail dans
-  `PREDICTIONS_penurie.md`) ; seul le laboratoire 5 compte pour le certificat.
+  `PREDICTIONS_penurie.md`) ; seul le laboratoire 5 compte.
 
 ## Combat (suspendu : le pilote est économique)
 

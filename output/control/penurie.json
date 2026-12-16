@@ -57,7 +57,8 @@
    "R-moy": 34,
    "C-res": 6,
    "C-res2": 6
-  }
+  },
+  "failed_rule": 6
  },
  "lab1": {
   "observations": 555,
@@ -133,6 +134,6 @@
    "C-res": 47,
    "C-res2": 0
   },
-  "bound_percent": 0.921763776478151
+  "bound_percent": 4.341640976165204
  }
 }

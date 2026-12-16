@@ -22,7 +22,9 @@ def read(name):
 if __name__ == "__main__":
     out = {name: read(name) for name in RUNS}
     last = out["lab5"]
-    last["bound_percent"] = (100 * math.log(20) / last["chains"]) if not last["failed"]["C-res2"] else None
+    # les chaînes d'un pays partagent une file : l'unité indépendante du tirage est le pays
+    last["bound_percent"] = (100 * math.log(20) / last["countries"]) if not last["failed"]["C-res2"] else None
+    out["grand1"]["failed_rule"] = out["grand1"]["failed"]["C-res2"]
     with open(os.path.join(ROOT, "output", "control", "penurie.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, indent=1, ensure_ascii=False)
     print(json.dumps(last, ensure_ascii=False))
