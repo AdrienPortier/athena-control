@@ -48,7 +48,7 @@ Le papier s'améliore par retouches successives sur une base qui reste potable �
 - les mots interdits et les notations en collision ;
 - que `numbers.tex` est à jour.
 
-Après une compilation du papier, lancer `python tools/publier.py` ; pour le poster (`docs/poster.tex`), `python tools/poster.py`. Sont recopiés `Papier.pdf`, `Poster.pdf` et l'image du poster.
+Après une compilation du papier, lancer `python tools/publier.py` ; pour le poster (page HTML et figures écrites dans `tools/poster.py`, imprimée par Edge), `python tools/poster.py`. Sont recopiés `Papier.pdf`, `Poster.pdf` et l'image du poster.
 
 Commit et push à la fin de chaque lot, **sans** ligne Co-Authored-By ni Generated-with.
 
