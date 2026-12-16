@@ -2,35 +2,35 @@
 Experiments~\ref{exp:conv}, \ref{exp:extension} and~\ref{exp:strategy} run the loop of Procedure~\ref{proc:loops} from $\psi=\mathbf1$ with audits of $40$ games. A run has $15$ iterations and \numBudget\ games unless stated otherwise, and each variant is run $20$ times. These three experiments use the plain alarm $R_k$ and no offset $c$ in the fit; the offset and the second alarm were tested separately. To measure the loop and not the search, step~1 is solved there by enumerating the $23$ discrete combinations and following gradients, which only a known formula allows. The predictions of Experiments~\ref{exp:search}, \ref{exp:error}, \ref{exp:extension}, \ref{exp:exploit} and~\ref{exp:hidden} were written before their final runs.
 
 \exper{Which search method wins?}{exp:search}
-\noindent Which method finds the best strategy of Athena for a given number of simulations, and does its advantage survive in the game?
+\noindent Which method finds the best strategy of the replica for a given number of simulations, and does its advantage survive in the game?
 
-We compare the funnel, the tree, their mix, a flat search, CMA-ES, the tree with a learned value and Bayesian optimization at equal budgets, from $3\cdot10^3$ to $3\cdot10^6$ simulated periods, $20$ runs each. The smallest budget is the realistic one, since it corresponds to a day of campaigns of our replica of \emph{Hearts of Iron IV}. Athena has either its default constants or those fitted by the loop.
+We compare the funnel, the tree, their mix, a flat search, CMA-ES, the tree with a learned value and Bayesian optimization at equal budgets, from $3\cdot10^3$ to $3\cdot10^6$ simulated periods, $20$ runs each. The smallest budget is the realistic one, since it corresponds to a day of campaigns of our replica of \emph{Hearts of Iron IV}. The replica has either its default constants or those fitted by the loop.
 
 We expected Bayesian optimization to lead at small budgets, CMA-ES at large ones, and the learned value to improve the tree.
 
-All three predictions were wrong (Figure~\ref{fig:searchcmp}). At the realistic budget the tree is the best method. With the default constants it stops \numSrchTreeSmall\ below the best value of Athena, against \numSrchOthSmallLo\ to \numSrchOthSmallHi\ for the others. At the largest budget Bayesian optimization leads (\numSrchBoLarge), ahead of CMA-ES (\numSrchCmaLarge). The learned value hurts at every budget, because its error (\numSrchVtreeRmse) exceeds the differences it must rank. The most useful finding concerns the game itself. With an uncalibrated Athena, a larger budget makes the tree \emph{worse} in the game, its gap rising from \numSrchTreeGsSmall\ to \numSrchTreeGsLarge, because a better search exploits Athena's errors better. Once Athena is calibrated, progress in Athena carries over to the game.
+All three predictions were wrong (Figure~\ref{fig:searchcmp}). At the realistic budget the tree is the best method. With the default constants it stops \numSrchTreeSmall\ below the best value of the replica, against \numSrchOthSmallLo\ to \numSrchOthSmallHi\ for the others. At the largest budget Bayesian optimization leads (\numSrchBoLarge), ahead of CMA-ES (\numSrchCmaLarge). The learned value hurts at every budget, because its error (\numSrchVtreeRmse) exceeds the differences it must rank. The most useful finding concerns the game itself. With an uncalibrated replica, a larger budget makes the tree \emph{worse} in the game, its gap rising from \numSrchTreeGsSmall\ to \numSrchTreeGsLarge, because a better search exploits the replica's errors better. Once the replica is calibrated, progress in the replica carries over to the game.
 \begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{figures/search_compare.png}
-\caption{Search methods at equal budgets, medians and quartiles of $20$ runs. A larger budget helps in Athena, and helps in the game only when Athena is calibrated. (a) Gap to the best value of the calibrated Athena. (b) Gap to the optimum in the game; dotted: the tree with an uncalibrated Athena. Grey band: realistic budget on \emph{Hearts of Iron IV}.}\label{fig:searchcmp}
+\caption{Search methods at equal budgets, medians and quartiles of $20$ runs. A larger budget helps in the replica, and helps in the game only when the replica is calibrated. (a) Gap to the best value of the calibrated replica. (b) Gap to the optimum in the game; dotted: the tree with an uncalibrated replica. Grey band: realistic budget on \emph{Hearts of Iron IV}.}\label{fig:searchcmp}
 \end{figure}
 
 \exper{Does the loop converge?}{exp:conv}
 \noindent Does the loop converge, how fast, and to what (Theorem~\ref{thm:conv})?
 
-Three variants are compared. The first calibrates the six base constants only. The second may also free $\psi_7$, the missing mix bonus, or the decoy $\psi_8$, when the alarm fires and the held-out test agrees. The third, a reference, has $\psi_7$ free from the start. We measure the error of Athena on $200$ strategies near the optimum that are never audited, and the gap to the optimum of Athena's choice.
+Three variants are compared. The first calibrates the six base constants only. The second may also free $\psi_7$, the missing mix bonus, or the decoy $\psi_8$, when the alarm fires and the held-out test agrees. The third, a reference, has $\psi_7$ free from the start. We measure the error of the replica on $200$ strategies near the optimum that are never audited, and the gap to the optimum of the replica's choice.
 
 With the right rule the error should fall like $B^{-1/2}$ and then level off at what the other missing rules impose. Without it, the error should level off much higher.
 
 Figure~\ref{fig:rate} agrees. In the reference variant the error falls from \numPredStart\ to \numPredEndSeven, and the gap from \numGapStart\ to \numGapEndSeven, mostly within $500$ games. With six constants only, calibration does harm: the constants bend to fit audits they cannot fit, and the gap ends at \numGapEndNone. When the loop may grow, it frees $\psi_7$ in \numNamedSeven\ runs of $20$, at iteration \numIterFreed\ in median, never frees the decoy, and joins the reference with a final gap of \numGapEndAuto. The floor is set by the rules of the model and not by the budget.
 \begin{figure}[htbp]\centering\includegraphics[width=0.68\textwidth]{figures/ref_rate.png}
-\caption{Adding the missing rule repairs the choice, and calibration alone makes it worse. Gap to the optimum of Athena's choice, medians and quartiles of $20$ runs.}\label{fig:rate}
+\caption{Adding the missing rule repairs the choice, and calibration alone makes it worse. Gap to the optimum of the replica's choice, medians and quartiles of $20$ runs.}\label{fig:rate}
 \end{figure}
 
 \exper{How tight are the bounds?}{exp:error}
 \noindent Do the bounds hold, how tight are they, and can a few games certify a strategy (Theorems~\ref{thm:sim} and~\ref{thm:rank}, Propositions~\ref{prop:certfinite} and~\ref{prop:certpaired})?
 
-Along the loop with growth, we compare the loss of Athena's choice among the $23$ best strategies, one per discrete combination, with $2\delta$ and $2\delta_{\mathrm{rank}}$. In a separate run of $15$ iterations, we compute three $95\%$ certificates on the audited strategies, each with \numBudget\ games at the end: the unpaired one of Proposition~\ref{prop:certfinite}, the paired one of Proposition~\ref{prop:certpaired}, and a racing variant whose margin assumes light tails.
+Along the loop with growth, we compare the loss of the replica's choice among the $23$ best strategies, one per discrete combination, with $2\delta$ and $2\delta_{\mathrm{rank}}$. In a separate run of $15$ iterations, we compute three $95\%$ certificates on the audited strategies, each with \numBudget\ games at the end: the unpaired one of Proposition~\ref{prop:certfinite}, the paired one of Proposition~\ref{prop:certpaired}, and a racing variant whose margin assumes light tails.
 
-The rank bound should be much tighter than the value bound, since Athena's errors are largely errors of level, and pairing should tighten the certificate.
+The rank bound should be much tighter than the value bound, since the replica's errors are largely errors of level, and pairing should tighten the certificate.
 
 Both hold (Figure~\ref{fig:error}, Table~\ref{tab:cert}). The median ratio of bound to loss is \numRatioValue\ for $2\delta$ and \numRatioRank\ for $2\delta_{\mathrm{rank}}$. The unpaired certificate ends at \numRefCertHoeff\ and the paired one at \numRefCertPairDf. Both were valid at all $300$ points, as they must be with high probability, but on a scale from $0$ to $1$ neither is yet useful, because $40$ games per audit are too few for a guarantee without assumptions. The racing variant ends at \numRefCertRaceSg, which states that the chosen strategy is the best of the audited ones. It was also valid at all $300$ points. Its margin, however, assumes tails lighter than those of \Forge{} and its elimination thresholds were set by hand, so we report it as an indication and not as a guarantee.
 \begin{figure}[htbp]\centering\includegraphics[width=0.68\textwidth]{figures/ref_error.png}
@@ -46,16 +46,16 @@ racing & light tails & \numRefCertRaceSg\\\bottomrule
 \caption{Certificates computed from \numBudget\ games, on a score between $0$ and $1$. The actual loss against the best audited strategy is $0$.}\label{tab:cert}
 \end{table}
 
-\exper{Can Athena find its missing rules?}{exp:extension}
-\noindent Without any list of candidates, does Athena find the rules it lacks, and does it stop growing (Procedure~\ref{proc:discover}, Proposition~\ref{prop:dimconv})?
+\exper{Can the replica find its missing rules?}{exp:extension}
+\noindent Without any list of candidates, does the replica find the rules it lacks, and does it stop growing (Procedure~\ref{proc:discover}, Proposition~\ref{prop:dimconv})?
 
 The grammar $\mathcal G_1$ generates $43$ extensions. Four are the true missing rules and $39$ are distractors. The loop runs $20$ iterations and tries at most three additions per alarm, each with three finalists and three extra audits.
 
 We expected the mix bonus first in most runs, then the delay and the raids, then perhaps the adaptation of the opponent, and between $8$ and $10$ constants in the end.
 
-The size was predicted well, the order was not (Figure~\ref{fig:discover}). Athena grows from $6$ to \numDiscDimsEnd\ constants in median, and in \numDiscConverged\% of runs no leading candidate would improve it further. The first addition is a true rule in \numDiscFirstTrue\% of runs. The mix bonus is found in \numDiscFoundMix\ runs of $20$, the delay in \numDiscFoundDelay, the adaptation in \numDiscFoundAdapt, and the raids, whose effect is small, in none. Only $2$ runs find the first three together. A median of \numDiscDistract\ distractors also enter, in place of rules not yet found. The gap to the optimum falls from \numDiscGapN\ with six constants to \numDiscGapD, with \numDiscGamesD\ games instead of \numDiscGamesN. Discovery without a list thus removes most of the loss, but less than Experiment~\ref{exp:conv}, where the missing rule was offered by name. With $40$ games per audit, a true rule and a good imitation often cannot be told apart.
+The size was predicted well, the order was not (Figure~\ref{fig:discover}). The replica grows from $6$ to \numDiscDimsEnd\ constants in median, and in \numDiscConverged\% of runs no leading candidate would improve it further. The first addition is a true rule in \numDiscFirstTrue\% of runs. The mix bonus is found in \numDiscFoundMix\ runs of $20$, the delay in \numDiscFoundDelay, the adaptation in \numDiscFoundAdapt, and the raids, whose effect is small, in none. Only $2$ runs find the first three together. A median of \numDiscDistract\ distractors also enter, in place of rules not yet found. The gap to the optimum falls from \numDiscGapN\ with six constants to \numDiscGapD, with \numDiscGamesD\ games instead of \numDiscGamesN. Discovery without a list thus removes most of the loss, but less than Experiment~\ref{exp:conv}, where the missing rule was offered by name. With $40$ games per audit, a true rule and a good imitation often cannot be told apart.
 \begin{figure}[htbp]\centering\includegraphics[width=0.7\textwidth]{figures/ref_discover.png}
-\caption{The loop finds true rules, and some imitations. Number of the $20$ runs in which each extension of the grammar of $43$ is added; green: the rules of the game that Athena lacks.}\label{fig:discover}
+\caption{The loop finds true rules, and some imitations. Number of the $20$ runs in which each extension of the grammar of $43$ is added; green: the rules of the game that the replica lacks.}\label{fig:discover}
 \end{figure}
 
 \exper{Can the strategy grow safely?}{exp:strategy}
@@ -65,9 +65,9 @@ The strategy starts in $\Pi_0$, where one split of output is repeated at every p
 
 Every real expansion should be accepted, and the decoy never.
 
-The splits per period and the upgrades are always accepted, and the decoy never (Figure~\ref{fig:strategy}, Table~\ref{tab:strategy}). The best value rises from \numSupPzero\ to \numSupPone, \numSupPtwo\ and \numSupPthree, and the strategies become recognizable: invest first, then build A, then B, and change plan when behind. The reaction rule is accepted in only \numAccPtwo\ runs of $20$. It is worth $0.05$ in the game, but the version Athena proposes gains only \numGainPtwo, because it reacts to a course of the war that depends on rules Athena lacks. A choice is worth no more than Athena's knowledge of what it acts on. The minimal gain $\varepsilon$ is needed too, since a first version of the test without it accepted the decoy on rounding differences.
+The splits per period and the upgrades are always accepted, and the decoy never (Figure~\ref{fig:strategy}, Table~\ref{tab:strategy}). The best value rises from \numSupPzero\ to \numSupPone, \numSupPtwo\ and \numSupPthree, and the strategies become recognizable: invest first, then build A, then B, and change plan when behind. The reaction rule is accepted in only \numAccPtwo\ runs of $20$. It is worth $0.05$ in the game, but the version the replica proposes gains only \numGainPtwo, because it reacts to a course of the war that depends on rules the replica lacks. A choice is worth no more than the replica's knowledge of what it acts on. The minimal gain $\varepsilon$ is needed too, since a first version of the test without it accepted the decoy on rounding differences.
 \begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{figures/ref_strategy.png}
-\caption{Each larger space gives a more structured strategy. Athena's choice in each space, as shares of output per period; hatched: the plan used when behind.}\label{fig:strategy}
+\caption{Each larger space gives a more structured strategy. The replica's choice in each space, as shares of output per period; hatched: the plan used when behind.}\label{fig:strategy}
 \end{figure}
 \begin{table}[htbp]\centering\small
 \begin{tabular}{llcc}\toprule
@@ -82,7 +82,7 @@ decoy & a plan without a trigger & \numSupPone & \numAccDecoy{} runs of $20$\\\b
 \end{table}
 
 \exper{Who finds planted exploits?}{exp:exploit}
-\noindent When an exploit exists in Athena, which methods find it on a small budget, and does a language model that reads reports help (Section~\ref{sec:qdllm})?
+\noindent When an exploit exists in the replica, which methods find it on a small budget, and does a language model that reads reports help (Section~\ref{sec:qdllm})?
 
 We plant two exploits in \Forge{} and in its white box. Case~A rewards one rare discrete combination together with a late threshold. Case~B rewards a heavy early investment followed by a late switch. Each method has \numExpBudget\ evaluations and no hint about which choices matter. The archive is run alone and with the language model, which edits the vector of choices with or without reports. There are \numExpLlmSeeds\ runs per method.
 
@@ -103,14 +103,14 @@ archive and model, with reports & \numExpDiscLlmRep\% & \numExpMultiLlmRep\%\\\b
 \caption{Share of runs that find a planted exploit within \numExpBudget\ evaluations, \numExpLlmSeeds\ runs per method.}\label{tab:exploit}
 \end{table}
 
-\exper{What if Athena ignores the exploit?}{exp:hidden}
-\noindent When an exploit exists in the game and not in Athena, do random explorers find it (Proposition~\ref{prop:reach})?
+\exper{What if the replica ignores the exploit?}{exp:hidden}
+\noindent When an exploit exists in the game and not in the replica, do random explorers find it (Proposition~\ref{prop:reach})?
 
-The exploit, a rare discrete combination with a threshold, fills $2.8\%$ of the strategy space. Two policies play four audits per iteration for $25$ iterations, over \numHidSeeds\ seeds. The greedy policy audits four of Athena's top candidates, and the other audits two of them and two strategies drawn uniformly. When an audit hits the exploit and the alarm fires, the true rule is added to Athena. The experiment therefore tests detection, and not the identification of the rule.
+The exploit, a rare discrete combination with a threshold, fills $2.8\%$ of the strategy space. Two policies play four audits per iteration for $25$ iterations, over \numHidSeeds\ seeds. The greedy policy audits four of the replica's top candidates, and the other audits two of them and two strategies drawn uniformly. When an audit hits the exploit and the alarm fires, the true rule is added to the replica. The experiment therefore tests detection, and not the identification of the rule.
 
 The greedy policy should never find the exploit. With two explorers per iteration, Proposition~\ref{prop:reach} gives a probability of $76\%$ after $25$ iterations.
 
-The greedy policy finds it in \numHidGreedyRate\% of runs and its gap stays at \numHidGreedyGap\ (Figure~\ref{fig:hidden}). With explorers it is found in \numHidExpRate\% of runs, at iteration \numHidExpIter\ in median, and the median gap falls to \numHidExpGap. The remaining gap comes from the other rules that Athena lacks and from its uncalibrated constants.
+The greedy policy finds it in \numHidGreedyRate\% of runs and its gap stays at \numHidGreedyGap\ (Figure~\ref{fig:hidden}). With explorers it is found in \numHidExpRate\% of runs, at iteration \numHidExpIter\ in median, and the median gap falls to \numHidExpGap. The remaining gap comes from the other rules that the replica lacks and from its uncalibrated constants.
 \begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{figures/exp_hidden_exploit.png}
 \caption{Random explorers find an exploit that greedy audits never see, \numHidSeeds\ runs at equal budget. (a) Gap to the optimum, median and quartiles. (b) Share of runs that have found the exploit; dashed: prediction of Proposition~\ref{prop:reach}.}\label{fig:hidden}
 \end{figure}

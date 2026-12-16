@@ -54,7 +54,7 @@ def panel(ax, name, game):
     ax.axhline(o, color='black', lw=1.4, ls='-.', label='Yardstick (known formula)')
     ax.text(3.2e6, o * 0.88, f'yardstick {o:.3f}', ha='right', va='top', fontsize=8.5)
     ax.axvspan(2.5e3, 4.5e3, color='#999999', alpha=0.18, lw=0, label='HOI4 realistic budget (1 day)')
-    ax.set_xscale('log'); ax.set_yscale('log'); ax.set_xlabel('budget (simulated periods of Athena)')
+    ax.set_xscale('log'); ax.set_yscale('log'); ax.set_xlabel('budget (simulated periods of the replica)')
     from matplotlib.ticker import FixedLocator, FuncFormatter
     ax.yaxis.set_major_locator(FixedLocator([0.01, 0.02, 0.05, 0.1, 0.2, 0.4]))
     ax.yaxis.set_minor_locator(FixedLocator([0.006, 0.007, 0.008, 0.009, 0.03, 0.04, 0.06, 0.07, 0.08, 0.09, 0.3]))
@@ -66,7 +66,7 @@ def panel(ax, name, game):
 
 fig, axs = plt.subplots(1, 2, figsize=(11.5, 4.6), sharey=True)
 panel(axs[0], 'calibrated', False)
-axs[0].set_title('(a) Gap inside calibrated Athena (lower is better)', fontsize=10)
+axs[0].set_title('(a) Gap inside the calibrated replica (lower is better)', fontsize=10)
 axs[0].set_ylabel(r'gap to best strategy ($\max J_A - J_A$)')
 axs[0].annotate('HOI4 budget:\ntree wins', xy=(3.2e3, 0.14), xytext=(1.2e4, 0.03),
                 arrowprops=dict(arrowstyle='->', color='#2e8b57', lw=1.2), fontsize=8.5, color='#2e8b57', fontweight='bold')
@@ -79,8 +79,8 @@ panel(axs[1], 'calibrated', True)
 # Overlay uncalibrated tree G* to show visually that better search without calibration worsens real-game gap
 B_all = res['budgets']
 uncal_med = [np.median([res['vopt'] - q['jh'] for q in res['default']['runs'] if q['method'] == 'tree' and q['budget'] == b]) for b in B_all]
-axs[1].plot(B_all, uncal_med, ':', color='#666666', marker='s', mfc='none', ms=5, lw=1.8, label='Tree on uncalibrated Athena')
-axs[1].annotate('uncalibrated Athena:\nmore search worsens $G^\\star$', xy=(3e5, uncal_med[3]), xytext=(6e3, 0.375),
+axs[1].plot(B_all, uncal_med, ':', color='#666666', marker='s', mfc='none', ms=5, lw=1.8, label='Tree on uncalibrated replica')
+axs[1].annotate('uncalibrated replica:\nmore search worsens $G^\\star$', xy=(3e5, uncal_med[3]), xytext=(6e3, 0.375),
                 arrowprops=dict(arrowstyle='->', color='#555555', lw=1.1), fontsize=8.2, color='#444444', fontweight='bold')
 axs[1].set_title(r'(b) True gap $G^\star$ in the game (calibrated vs uncalibrated)', fontsize=10)
 axs[1].set_ylabel(r'gap to optimum $G^\star$')

@@ -61,7 +61,7 @@ NAMES = ("consumer_goods_expected_value", "consumer_goods_factor", "min_export",
          "production_speed_radar_station_factor", "production_speed_synthetic_refinery_factor", "production_speed_fuel_silo_factor",
          "country_resource_steel", "country_resource_aluminium", "country_resource_rubber", "country_resource_oil",
          "country_resource_tungsten", "country_resource_chromium", "country_resource_coal", "cic_construction_boost",
-         "industry_repair_factor")
+         "industry_repair_factor", "production_lack_of_resource_penalty_factor")
 
 _STATIC = {}
 
@@ -486,6 +486,28 @@ def efficiency_cap(eco):
     return 0.50 + eco["mods"]["production_factory_max_efficiency_factor"]
 
 
+def lack_penalty(resources, n, available, short, rate=0.05, factor=0.0):
+    """Part de production perdue par une chaîne de `n` usines qui demandent chacune `resources`.
+
+    `available` (stock restant) et `short` (manque cumulé des chaînes déjà servies) sont mis à jour : les chaînes sont
+    servies dans l'ordre de priorité, les premières usines d'abord. Chaque usine qui manque d'une ressource perd
+    `rate` par unité manquante depuis le début de la file (plafond 100 %) ; la perte de la chaîne est la moyenne sur
+    ses usines, ressource par ressource, puis la plus grande. Règle mesurée dans le jeu 1.20.2.1
+    (notes/REGISTRE_MECANISMES.md)."""
+    worst = 0.0
+    for name, amount in resources.items():
+        got = min(available[name], amount * n)
+        available[name] -= got
+        lost = 0.0
+        for j in range(n):
+            deficit = amount - max(0.0, min(amount, got - amount * j))
+            if deficit > 1e-9:
+                short[name] = short.get(name, 0.0) + deficit
+                lost += min(1.0, rate * short[name] * (1 + factor))
+        worst = max(worst, lost / n)
+    return worst
+
+
 def production(w, country):
     eco = country.eco
     available = eco["kept"] + eco["imports"]
@@ -494,6 +516,8 @@ def production(w, country):
                         define(w, "NProduction", "POWERED_FACTORY_SPEED_MIL", 4.5))
     cap = efficiency_cap(eco)
     gain = 1 + eco["mods"]["production_factory_efficiency_gain_factor"]
+    short = {}                                  # manque cumulé le long de la file, par ressource
+    rate = -define(w, "NProduction", "PRODUCTION_RESOURCE_LACK_PENALTY", -0.05)
     for line in country.lines:
         n = min(line["factories"], factories)
         if n <= 0:
@@ -502,13 +526,8 @@ def production(w, country):
         d = line_design(w, country, line)
         if d is None or d["ic"] <= 0:
             continue
-        missing = 0.0
-        for name, amount in d["resources"].items():
-            wanted = amount * n
-            got = min(available[name], wanted)
-            available[name] -= got
-            missing += wanted - got
-        penalty = min(0.9, -define(w, "NProduction", "PRODUCTION_RESOURCE_LACK_PENALTY", -0.05) * missing / n)
+        penalty = lack_penalty(d["resources"], n, available, short, rate,
+                               eco["mods"].get("production_lack_of_resource_penalty_factor", 0.0))
         line["progress"] += n * per_factory * line["efficiency"] * max(0.0, 1 + eco["output"]) * (1 - penalty)
         pieces = int(line["progress"] // d["ic"])
         if pieces:

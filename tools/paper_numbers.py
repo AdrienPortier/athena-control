@@ -30,6 +30,7 @@ NUMBERS = [
     ('numShortBound', 'output/control/penurie.json', lambda d: d['lab5']['bound_percent'], '{:.1f}'),
     ('numShortLongFail', 'output/control/penurie.json', lambda d: d['grand1']['failed_rule'], '{:d}'),
     ('numShortLongChains', 'output/control/penurie.json', lambda d: d['grand1']['chains'], '{:d}'),
+    ('numShortAllocCases', 'output/control/allocation.json', lambda d: d['cases'], '{:d}'),
     ('numShortAlone', 'output/control/penurie.json', lambda d: d['lab5']['failed']['R'], '{:d}'),
     ('numShortWeighted', 'output/control/penurie.json', lambda d: d['lab5']['failed']['C-max'], '{:d}'),
     ('numShortFactoryMax', 'output/control/penurie.json', lambda d: d['lab5']['failed']['C-moy'], '{:d}'),

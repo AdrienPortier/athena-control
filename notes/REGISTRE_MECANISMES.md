@@ -58,8 +58,11 @@ Variante `C-res2` de `tools/queue_penalty.py`.
 - Concurrentes, chaînes en échec sur 325 : sans report 284 ; report pondéré par l'efficacité 67 ; somme des ressources
   157 ; maximum par usine puis moyenne 2 seulement (BOL 181, LAT 264) : cet ordre est faiblement départagé. Ordre par
   identifiant : 164 (relecteur) ; priorité et ordre du fichier coïncident dans toutes les files : confondus.
-- Non prédit : le manque de chaque chaîne est lu dans la sauvegarde (champ `need`) ; la répartition des ressources entre
-  chaînes n'est pas établie.
+- Lu : le manque de chaque chaîne (champ `need`). Répartition (hypothèse G, écrite avant de regarder, `tools/allocation.py`) :
+  les chaînes sont servies dans l'ordre de priorité, 0 inversion sur 907 cas départageants (laboratoire 5 et partie longue) ;
+  observation sur des données existantes, pas un certificat.
+- Athena : `hoi/industry.lack_penalty` applique la règle depuis le 16/12/2026 (l'ancienne formule, moyenne par chaîne, était
+  la concurrente rejetée L-moy) ; les runs archivés du papier précèdent ce changement.
 - Hors du laboratoire : 6 chaînes sur 95 hors règle sur la partie 1936-1942 (inexpliquées), 2 sur 356 au laboratoire 4
   (ITA). Le certificat ne vaut que pour le support de μ.
 - Domaine : sans organisation industrielle, sans licence, matériel et nombre d'usines inchangés depuis la veille, pays sans

@@ -133,3 +133,10 @@ place du `modifier@` que la formule désigne ; le `modifier@` les explique à 10
 
 Figé avant le laboratoire 5 (graine 5) : formule `C-res2`, juge, tolérance et domaine actuels. Résultat à rapporter tel
 quel : nombre de chaînes hors règle et borne binomiale supérieure à 95 %.
+
+## Répartition des ressources entre les chaînes (écrit avant de regarder, 16/12/2026)
+
+Hypothèse G : les ressources d'un pays sont servies dans l'ordre de priorité des chaînes (le premier arrivé est servi) :
+dès qu'une chaîne manque d'une ressource r (`need` > 0), aucune chaîne suivante n'en reçoit (`amount` = 0 pour r).
+Concurrente : partage proportionnel entre les chaînes. Données : toutes les sauvegardes datées (chaînes navales et
+militaires, ordre `priority`). G est réfutée par une seule inversion.

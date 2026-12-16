@@ -165,21 +165,21 @@ CARDS = (
     ("How is a good strategy found?",
      r"Search in the replica, then replay the finalists on fresh seeds. With $K$ finalists,",
      r"\[n\ge\frac{\ln(2K/\gamma)}{2t^2}\ \Longrightarrow\ \text{the best of them is found within }2t\quad(\text{prob.}\ge1-\gamma)\]",
-     "search_methods", r"The guarantee does not depend on how the candidates were found."),
+     "search_methods", r"Ranking measured on \Forge. The guarantee does not depend on it."),
     ("Can a few real games correct it?",
      r"The constants $\psi$ are fitted to the audits. With $\delta_k=\nu+2t_k+(L_{\mathrm H}+L_{\mathrm A})h_k$,",
      r"\[G^\star(\hat\theta_k)\le 2\,\delta_k\ \xrightarrow[t_k,\,h_k\to0]{}\ 2\nu,\qquad"
      r"\nu=\inf_\psi\sup_\theta|J_{\mathrm H}-J_{\mathrm A}(\cdot;\psi)|\]",
-     "calibration", r"A missing rule keeps $\nu$ large, whatever the number of games."),
+     "calibration", r"On \Forge. A missing rule keeps $\nu$ large, whatever the number of games."),
     ("Can it find a missing rule?",
      r"A candidate rule $g$ is scored on the residuals $r_a$, then tested on new games.",
      r"\[T_g=\frac{\bigl(\sum_a r_a\,s_g^{\perp}(a)\bigr)^2}{\sigma^2\sum_a s_g^{\perp}(a)^2}"
      r"\ \sim\ \chi^2_1\ \text{if }g\text{ explains nothing}\]",
-     "discovery", r"Four rules of the game were hidden from the replica."),
+     "discovery", r"On \Forge: four of its rules were hidden from its replica."),
     ("What if the game has a trick?",
      r"If each iteration draws a random strategy, with density at least $\varepsilon$, a region $E$ is reached:",
      r"\[\mathbb P\bigl(\text{an audit in }E\text{ by iteration }k\bigr)\ge1-\bigl(1-\varepsilon\,\mu(E)\bigr)^{k}\]",
-     "explorers", r"The replica cannot suggest a trick that it does not know."),
+     "explorers", r"On \Forge. The replica cannot suggest a trick that it does not know."),
     ("Does it work on Hearts of Iron IV?",
      r"Not yet. Over $m$ indicators $x_i$ of the game and of the replica,",
      r"\[e=\frac1m\sum_{i=1}^{m}\min\Bigl(1,\frac{|x_i^{\mathrm A}-x_i^{\mathrm H}|}{|x_i^{\mathrm H}|}\Bigr)\]",
@@ -216,7 +216,7 @@ STYLES
 than an hour. We seek a small \emph{gap to the optimum}
 \[G^\star(\hat\theta)=\sup_{\theta\in\Pi}J_{\mathrm H}(\theta)-J_{\mathrm H}(\hat\theta).\]
 We rewrite the readable rules as a fast replica, \textbf{Athena}, with value $J_{\mathrm A}(\theta;\psi)$ and unknown
-constants $\psi$. We search in Athena and play only a few strategies in the game, to correct $\psi$.
+constants $\psi$. We search in Athena and play only a few strategies in the game, to correct $\psi$. Panels 2 to 5 are measured on \Forge, a separate toy game that plays both parts and shares nothing with Athena; panel 6 is about \emph{Hearts of Iron IV}.
 \end{minipage}\hspace{27mm}\begin{minipage}[c][128mm][c]{550mm}\centering
 \resizebox{540mm}{!}{HERO}
 \end{minipage}\par

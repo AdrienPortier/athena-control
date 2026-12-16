@@ -48,3 +48,14 @@ Each step protects against a specific failure. An uncalibrated search finds stra
 On \emph{Hearts of Iron IV} we know neither the optimum nor Athena's error, and one run of the loop takes weeks. We therefore test every mechanism on \Forge{}, a synthetic war economy that costs two microseconds per game. Over eight periods the player splits output between investing, producing unit A and producing unit B, may switch to a fallback plan when behind after period~3, and takes three upgrades among $23$ valid combinations. A strategy has $19$ continuous and $3$ discrete choices, and the best one is worth \numOptValue.
 
 The white box of \Forge{} is wrong on purpose. It ignores four rules of the game: a two-period production delay, enemy raids on capital, a bonus for mixing A and B, and an opponent who adapts. It has six free constants and two frozen ones, $\psi_7$, which switches on the mix bonus, and $\psi_8$, a decoy that corresponds to nothing in the game. Appendix~\ref{app:refgame} gives the equations and the six acceptance tests that \Forge{} passed before any experiment.
+
+\Forge{} is not Athena. It is a second game, written apart, which shares neither rules nor code with \emph{Hearts of Iron IV}, and it plays both parts of the method itself. The theory is stated for a game and a replica of it, and Table~\ref{tab:roles} says what plays these two parts in each result of the paper. A change in Athena leaves the results on \Forge{} unchanged. Conversely, a result on \Forge{} shows that the method works on a game whose answer is known, and says nothing about the agreement between Athena and \emph{Hearts of Iron IV}.
+\begin{table}[htbp]\centering\small
+\begin{tabular}{p{0.27\textwidth}p{0.23\textwidth}p{0.25\textwidth}p{0.14\textwidth}}\toprule
+Result & Game & Replica & Uses Athena\\\midrule
+Experiments of Section~\ref{sec:experiments} & \Forge{} with all its rules & \Forge{} without four of them & no\\
+Test on a hidden copy, Section~\ref{sec:hoidone} & Athena with secret constants & Athena & yes\\
+Measurements of Sections~\ref{sec:valid} and~\ref{sec:measure} & \emph{Hearts of Iron IV} & Athena & yes\\\bottomrule
+\end{tabular}
+\caption{What plays the game and its replica in each result.}\label{tab:roles}
+\end{table}
