@@ -1,0 +1,111 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{procedure}[definition]{Procedure}
+\theoremstyle{plain}
+\newtheorem{proposition}[definition]{Proposition}
+\title{Generating the replica from saved games\\[2pt]\large Draft, not yet part of the paper}
+\author{Adrien Portier}
+\date{December 16, 2026}
+\begin{document}
+\maketitle
+
+\section{What is observed}
+A saved game is a text file that holds the whole state of a campaign on one day. We therefore compare the replica with the game variable by variable, instead of comparing scores of whole campaigns.
+
+\begin{definition}[Saved state]
+A \emph{state} $s$ is a finite map from paths of the save file to values. An \emph{object} $o$ is a block that carries an identifier, its \emph{fields} are the values it holds, and a \emph{link} is a field whose value is the identifier of another object. The \emph{family} of an object is its path with the identifiers removed.
+\end{definition}
+
+The game moves the state by $s_{t+1}=F(s_t,a_t,\xi_t)$, where $a_t$ are the actions of the players, $\xi_t$ the dice and $F$ is unknown. A saved value is written with a fixed number of decimals, so a reading is within $\eta$ of the value used by the game. Besides the state we know the constants $C$ of the game files and the modifier totals $M_t$ that a script writes to the log.
+
+\section{Local rules}
+A single formula for $F$ is out of reach. We look for one small rule per family and field.
+
+\begin{definition}[Local rule]
+For a family $\kappa$ and a field $g$, a \emph{local rule} is a function $f$ such that $s_{t+1}(o.g)=f(X_t(o))$ for every object $o$ of $\kappa$. The inputs $X_t(o)$ are the fields of $o$ at day $t$, the fields of $o$ at day $t+1$ other than $g$, aggregates over the objects that link to $o$, the constants $C$ and the modifiers $M_{t+1}$.
+\end{definition}
+
+A rule may use a value of day $t+1$. The dependencies between fields of the same day must then form an acyclic graph, so that the rules can be applied in order. The program does not yet check this condition.
+
+\section{Terms and search}
+The rules of an economy are short compositions of a few operations. We fix these operations before searching.
+
+\begin{definition}[Terms]
+The atoms are the numerical inputs of $X_t(o)$ and the number $1$. A \emph{term} is an atom, $\lfloor \tau\rfloor$, or $\tau_1\star\tau_2$ with $\star\in\{+,-,\times,\div,\min,\max,\mathrm{mod}\}$. The atoms also include, for a link $\ell$ and a term $\sigma$ on the linking objects, the sum $\sum_{o'\in\ell^{-1}(o)}\sigma(o')$, and, for a list $L$ of $o$ and an integer field $n$, the sum of the first $n$ entries of $L$. The \emph{size} $|\tau|$ counts the atoms and operations, and $\mathcal T_k$ is the set of terms of size at most $k$.
+\end{definition}
+
+Products and quotients of at most four factors, among them $1+m$ for a modifier $m$, are also searched exhaustively on their own, since they are too long to be reached by size. The number of terms grows quickly with $k$, but most terms take the same values as a shorter one.
+
+\begin{procedure}[Search by size, after Gulwani et al., 2017]
+\emph{Input:} examples $(X,y)$ grouped by country, a size $K$, a tolerance $\epsilon$.
+\begin{enumerate}
+\item Split the countries into a search half and a held-out half.
+\item For $k=1,\dots,K$, form the terms of size $k$ from the terms already kept, and keep a term only if no kept term takes the same value on every example.
+\item Rank the kept terms by the share of search examples with $|\tau(X)-y|\le\epsilon$, averaged over the examples where $y$ changes and those where it does not, then by size.
+\item Return the best terms, shortest first, their share on the held-out countries and the share obtained by predicting that nothing changes.
+\end{enumerate}
+\end{procedure}
+
+Two terms that rank equally on all examples cannot be told apart by these data. A new game situation where they disagree decides between them.
+
+\begin{proposition}[Pruning loses nothing]\label{prop:prune}
+Suppose that the number of kept terms stays below the ceiling of the program. Then for every $\tau\in\mathcal T_K$ there is a kept term of size at most $|\tau|$ that takes the same values as $\tau$ on every example.
+\end{proposition}
+
+It follows that if some term of $\mathcal T_K$ reproduces all the examples, the search returns one that is no longer. The program compares values after rounding to $10^{-9}$, and keeps a combination with a sum over a link only if it is exact on more than $60\,\%$ of the search examples. The proposition does not cover these last combinations.
+
+\section{What a rule that passes is worth}
+A rule found among many candidates may fit the data by chance.
+
+\begin{proposition}[Finite class, after Shalev-Shwartz and Ben-David, 2014]\label{prop:finite}
+Let $N$ terms be candidates, let $m$ configurations be drawn independently from a law $\mu$, and suppose that one candidate reproduces every configuration. With probability at least $1-\alpha$, every candidate that reproduces the $m$ configurations fails on a configuration drawn from $\mu$ with probability at most $(\ln N+\ln(1/\alpha))/m$.
+\end{proposition}
+
+The independent unit is the country, since the lines of a country share their resources. With $N\approx3\cdot10^5$, $\alpha=0.05$ and about $35$ search countries the bound is $45\,\%$, which says almost nothing. We therefore freeze the selected rule and test it on new configurations.
+
+\begin{proposition}[Certificate of a selected rule]\label{prop:cert}
+Fix a rule after the search, then draw $m$ new configurations from $\mu$. If the probability $p$ that a configuration rejects the rule exceeds $\ln(1/\alpha)/m$, the probability that none of the $m$ rejects it is smaller than $\alpha$.
+\end{proposition}
+
+With $69$ new countries and no rejection, $p\le4.3\,\%$ at confidence $95\,\%$. The number of candidates no longer enters.
+
+\section{Rules that are only partly right}
+A term $f$ that is exact on part of the examples defines its domain $D_f$ and the set $R_f$ of the other examples. The next search runs on $R_f$ with $f$ among the atoms, for instance for a correction $g$ in $y=f\,(1-g)$. This step is not yet implemented.
+
+\section{First results}
+\begin{center}\small
+\begin{tabular}{llccc}\toprule
+Variable & Saves & Search & Held out & Nothing changes\\\midrule
+progress of a production line & peace, 1936 & 100 & 99.6 & 6.6\\
+progress of a production line & war, 1940--41 & 93.3 & 93.0 & 11.4\\
+equipment stock & peace, 1936 & 94.9 & 94.6 & 66.1\\
+equipment stock & war, 1940--41 & 64.6 & 60.4 & 66.1\\
+daily output of a line & peace, 1936 & 37.9 & 44.8 & 0\\\bottomrule
+\end{tabular}
+\end{center}
+The entries are percentages of examples reproduced exactly. The progress of a line is $(\text{progress}_t+\text{output}_{t+1})\ \mathrm{mod}\ \text{cost}$. The stock is the stock of the day before plus the whole units produced by the lines that make it. In war the number of terms reaches the ceiling before the right one is formed, and the result is worse than predicting no change.
+
+The output of a line is the sum of the efficiencies of the day before over its active factories, times one plus the industrial capacity of the country, times a constant of the files. The sum of the first $n$ entries of a list and the product form were added to the language after a first search for this variable had failed, with the held-out countries already seen. This result is therefore neither blind nor held out, and it needs a new run.
+
+The tolerance is $3\cdot10^{-5}$ on values read in saves, which have five decimals. For the output of a line it is a relative $6\cdot10^{-4}$, because the logged modifiers have three decimals.
+
+\appendix
+\section{Proofs}
+\begin{proof}[Proof of Proposition~\ref{prop:prune}]
+Say that two terms are equivalent if they take the same value on every example. Every operation is evaluated example by example from the values of its arguments, and a sum over a link is computed from the values of its term on the linking objects. Replacing a subterm by an equivalent one therefore preserves the values. We argue by induction on $|\tau|$. An atom is kept, or an equivalent atom was kept before it. If $\tau=\tau_1\star\tau_2$, the induction gives kept terms $\rho_1,\rho_2$ equivalent to $\tau_1,\tau_2$ and no longer. The procedure forms $\rho_1\star\rho_2$, or $\rho_2\star\rho_1$ when $\star$ is commutative, at its size, which is at most $|\tau|$. It keeps it, or it has already kept an equivalent term that is no longer. The case $\lfloor\tau_1\rfloor$ is the same.
+\end{proof}
+\begin{proof}[Proof of Proposition~\ref{prop:finite}]
+A candidate that fails with probability more than $\varepsilon$ reproduces $m$ independent configurations with probability at most $(1-\varepsilon)^m\le e^{-\varepsilon m}$. There are at most $N$ such candidates, so one of them survives with probability at most $Ne^{-\varepsilon m}$, which equals $\alpha$ for $\varepsilon=(\ln N+\ln(1/\alpha))/m$.
+\end{proof}
+\begin{proof}[Proof of Proposition~\ref{prop:cert}]
+The rule is fixed before the draw, so the $m$ configurations reject it independently with probability $p$ each. None rejects it with probability $(1-p)^m\le e^{-pm}<\alpha$.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{g} S. Gulwani, O. Polozov and R. Singh. \emph{Program Synthesis}. Foundations and Trends in Programming Languages, 2017.
+\bibitem{s} S. Shalev-Shwartz and S. Ben-David. \emph{Understanding Machine Learning}, chapter 2. Cambridge University Press, 2014.
+\end{thebibliography}
+\end{document}

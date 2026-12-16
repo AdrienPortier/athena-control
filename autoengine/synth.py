@@ -1,6 +1,8 @@
 """Recherche de formules par énumération : toutes les expressions courtes, une seule gardée par vecteur de valeurs.
 
 Aucune connaissance du jeu : des variables, les constantes 1, et les opérations + - * / min max modulo, plancher."""
+import hashlib
+
 import numpy as np
 
 TOL = 3e-5
@@ -10,7 +12,8 @@ BINARY = (("+", np.add, True), ("-", np.subtract, False), ("*", np.multiply, Tru
 
 
 def _key(values):
-    return np.nan_to_num(values[:400], nan=1e30, posinf=2e30, neginf=-2e30).round(4).tobytes()
+    """Deux expressions ne sont confondues que si elles valent la même chose sur tous les exemples."""
+    return hashlib.blake2b(np.nan_to_num(values, nan=1e30, posinf=2e30, neginf=-2e30).round(9).tobytes(), digest_size=16).digest()
 
 
 def enumerate_expressions(inputs, max_size, limit=200000):

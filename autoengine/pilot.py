@@ -127,7 +127,7 @@ def main(family, field, folders=None):
           % (len(rows), changed, train.sum(), (~train).sum(), time.time() - t), flush=True)
     t = time.time()
     found = search(rows, field, train)
-    print("recherche %.0f s" % (time.time() - t))
+    print("recherche %.0f s ; « rien ne change » est exact sur %.1f %% des exemples" % (time.time() - t, 100 * (1 - changed / len(rows))))
     for value, held, size, text, _ in found:
         print("  %.4f (pays neufs %.4f)  %s" % (value, held, text))
     return found, rows
