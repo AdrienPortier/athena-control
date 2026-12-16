@@ -17,7 +17,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 import gamedata as g
-from tools import game_guard, lab_mod, probe_read, record_tokens, sandbox_mod, step0
+from tools import game_guard, lab_lines, lab_mod, probe_read, record_tokens, sandbox_mod, step0
 
 
 def main():
@@ -29,6 +29,7 @@ def main():
     ap.add_argument("--step0", action="store_true", help="voies d'observation (tools/step0.py)")
     ap.add_argument("--pairs", nargs="+", metavar="AAAA.M.J", help="avec --step0 : une paire de sauvegardes après chaque jour")
     ap.add_argument("--name", help="nom des fichiers écrits dans output/probe")
+    ap.add_argument("--lab-lines", type=int, metavar="GRAINE", help="injecter des chaînes de production tirées au sort")
     ap.add_argument("--all", type=int, metavar="N", help="journaliser aussi les N modificateurs les plus employés")
     a = ap.parse_args()
     name = a.name or ("step0" if a.step0 else "lab_" + a.lab if a.lab else "no_dice" if a.no_dice else "dice")
@@ -45,6 +46,9 @@ def main():
         if a.all:
             step0.TOKENS += tuple(t for t in record_tokens.top(a.all) if t not in step0.TOKENS)
         a.until = step0.build(mod_dir, a.pairs)
+        if a.lab_lines is not None:
+            with open(os.path.join(mod_dir, "common", "on_actions", "zz_athena_lab.txt"), "w", encoding="utf-8") as f:
+                f.write(lab_lines.script(a.lab_lines, lab_lines.countries()))
         replace = 'replace_path="tests"\n'
     elif a.lab:
         lab_mod.build(mod_dir, a.lab)

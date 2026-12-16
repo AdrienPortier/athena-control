@@ -61,6 +61,7 @@ def judge(folder, log_path):
     """Chaînes sans organisation dont le matériel ne change pas : (jugées, compatibles par variante, contre-exemples)."""
     saves, log, pairs = shortage.load(folder, log_path)
     total, ok, wrong = collections.Counter(), collections.Counter(), collections.defaultdict(list)
+    seen, bad = set(), collections.defaultdict(set)      # chaînes distinctes jugées, et en échec au moins une fois
     energy = {}                                   # pénurie d'électricité : cause distincte, ces pays sont écartés
     for path in glob.glob(folder + "/TEST_FAIL_*.hoi4"):
         found = {}
@@ -99,6 +100,7 @@ def judge(folder, log_path):
                 if x.get("energy_need"):
                     continue
                 total["chaînes"] += 1
+                seen.add((country, key[2]))
                 f = said.get((country, "production_lack_of_resource_penalty_factor"), 0.0)
                 for v in VARIANTS:
                     if v.endswith("-moy") and v != "L-moy":
@@ -107,17 +109,20 @@ def judge(folder, log_path):
                         written = step0.BASE[key[1]] * sum(y["efficiencies"][:x["n"]]) * (1 - mean)
                     else:
                         written = step0.BASE[key[1]] * sum(e * max(0.0, 1 - p * (1 + f)) for e, p in zip(y["efficiencies"], per[key][v]))
-                    slack = 3e-5 + 2e-5 * x["n"]
+                    slack = 5e-5 + 5e-5 * x["n"]        # troncatures en virgule fixe du jeu (fixée après le laboratoire 1)
                     if written * (1 + low) - slack <= x["speed"] <= written * (1 + high) + slack:
                         ok[v] += 1
                     else:
+                        bad[v].add((country, key[2]))
                         wrong[v].append((str(after[0]), country, key[2], x["n"], round(x["speed"], 5), round(written * (1 + (low + high) / 2), 5),
                                          [(r, a, m) for r, a, m in x["resources"] if a or m]))
+    judge.distinct = (len(seen), {v: len(bad[v]) for v in VARIANTS}, len({c for c, _ in seen}))
     return total["chaînes"], ok, wrong
 
 
 if __name__ == "__main__":
     total, ok, wrong = judge(sys.argv[1], sys.argv[2])
     print("chaînes en manque jugées :", total)
+    print("chaînes distinctes : %d dans %d pays ; en échec : %s" % (judge.distinct[0], judge.distinct[2], judge.distinct[1]))
     for v in VARIANTS:
         print("  %-6s compatible %d/%d ; contre-exemples : %s" % (v, ok[v], total, wrong[v][:5]))

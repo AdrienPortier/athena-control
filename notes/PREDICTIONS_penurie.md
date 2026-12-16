@@ -89,3 +89,10 @@ Sur les quatre parties d'observation : 250/268 chaînes dans l'intervalle ; 13 d
 Certificat prévu : chaînes aléatoires injectées dans un mod (nombre d'usines et matériel tirés au sort, graine 1),
 jugées sur les deux premiers jours ; aucune retouche de la formule après lecture. Avec m chaînes neuves toutes
 compatibles, proportion d'échecs ≤ ln(1/0,05)/m au niveau 95 %.
+
+### Laboratoire 1 (graine 1), puis ce qui est figé avant le laboratoire 2
+
+394 observations de chaînes en manque : C-moy + f 374, C-max 303, C-som 164, R 104. 19 des 20 échecs sont des `speed`
+plus basses que l'intervalle d'environ 0,01 % (multiplicateur implicite 1,15988 à 1,15999 pour 1,16) : troncatures en
+virgule fixe. La tolérance d'arrondi est portée à 5·10⁻⁵ · (1 + n), **après lecture de ces données**. Formule et
+tolérance sont figées ici ; le laboratoire 2 (graine 2) les juge sans retouche.
