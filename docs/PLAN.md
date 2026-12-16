@@ -3,6 +3,19 @@
 Mis à jour le 10 déc. 2026. Le détail des lots J à M est dans `PLAN_V11.md`. HOI4 ne fait pas partie de ce plan.
 Ordre : **R → J → K, avec L et M en parallèle de K**.
 
+## Reconstruire les mécanismes cachés (plan approuvé le 16/12/2026)
+Deux buts : Athena classe les stratégies comme le jeu, et une liste de formules cachées retrouvées, entre variables observables (`notes/REGISTRE_MECANISMES.md`). Un second agent relit chaque lot avant l'auteur. Chaque partie est annoncée avec sa durée et attend son accord.
+- [ ] 0. Voies d'observation : sauvegardes protégées (`tools/save_guard.py`), `modifier@`, sauvegardes datées par `tests/`, champ `speed` (`python tools/run_probe.py --step0`, moins de 10 min). Sans lecture de la production et de l'efficacité à dates rapprochées : arrêt et compte rendu.
+- [ ] 1. Dictionnaire des variables, triage des mécanismes (fichiers / publié / inconnu), effet de chaque règle sur le classement (environ 8 h de calcul), écarts du niveau 0.
+- [ ] 2. Laboratoire économique : cellules à industrie identique sans guerre, deux témoins, loi de tirage, m et α.
+- [ ] 3. Pilote : un mécanisme économique inconnu et certifiable.
+- [ ] 4. Série : trois mécanismes certifiés.
+- [ ] 5. Chargeur sauvegarde → Athena (à chiffrer avant).
+- [ ] 6. Choix de l'IA, puis campagnes et classement contre le jeu.
+Le papier n'est pas refondu avant trois mécanismes certifiés ; d'ici là seule la section 6 est retouchée.
+
+**Suspendus par ce plan** : les interrupteurs de combat et les relances des expériences Forge (sections ci-dessous).
+
 ## Reconstruire les formules dans le jeu (monde de laboratoire, 16/12/2026)
 Chaque essai est annoncé à l'auteur, avec sa durée, avant d'être lancé.
 - [ ] `python tools/run_probe.py --lab no_dice` : les deux cellules témoins donnent-elles les mêmes relevés ? (2 à 3 min, 7 au plus)
@@ -10,7 +23,7 @@ Chaque essai est annoncé à l'auteur, avec sa durée, avant d'être lancé.
 - [ ] Cellules d'économie (industrie identique, sans guerre) pour la construction et la production.
 - [ ] Écrire le moteur d'hypothèses : ensembles de prédiction, élimination, choix de la configuration suivante, régression symbolique, certificat. Le registre des résultats est `notes/REGISTRE_MECANISMES.md`.
 
-## À faire en premier (demandé le 16/12/2026) : relancer les expériences pour de vrais résultats
+## Suspendu : relancer les expériences pour de vrais résultats (demandé le 16/12/2026)
 Les runs peuvent être longs. On veut savoir ce que la méthode atteint quand on lui laisse le budget.
 - [ ] Découverte de règles (exp. 4) : plus d'itérations, d'audits et de parties par audit, plus de runs, jusqu'à voir si les quatre règles cachées sont toutes débloquées (aujourd'hui 2 runs sur 20 en trouvent trois, les raids jamais). Sinon, dire pourquoi (effet sous le bruit, imitation par une fausse règle) et à partir de quel budget.
 - [ ] Croissance de la stratégie (exp. 5) : la règle de réaction n'est acceptée que dans 2 runs sur 20 ; la relancer avec un moteur dont les règles ont été découvertes.

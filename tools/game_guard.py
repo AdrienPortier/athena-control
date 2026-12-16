@@ -4,13 +4,17 @@
 - Pas de seconde instance, et pas de lancement juste après un plantage (dossier `crashes/` récent).
 - `dlc_load.json` : copie de secours avant modification ; restaurée au démarrage suivant si un arrêt brutal
   a empêché le `finally` de s'exécuter.
+- Sauvegardes et réglages : copiés avant la partie, remis ensuite (tools/save_guard.py).
+- Le jeu est attaché à un « job » Windows : il s'arrête si l'outil qui l'a lancé est tué.
 - Arrêt unique : un échec ne relance jamais automatiquement (pas de boucle de nouvelles tentatives).
 """
-import os, shutil, subprocess, time
+import atexit, os, shutil, subprocess, sys, time
 
 SIM_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOCK = os.path.join(SIM_DIR, "output", "NO_GAME_LAUNCH")
 BACKUP = "dlc_load.json.athena_orig"
+sys.path.insert(0, SIM_DIR)
+from tools import save_guard  # noqa: E402
 
 
 def hoi4_running() -> bool:
@@ -31,10 +35,19 @@ def backup_dlc(doc_dir: str) -> None:
     dlc, bak = os.path.join(doc_dir, "dlc_load.json"), os.path.join(doc_dir, BACKUP)
     if os.path.exists(dlc) and not os.path.exists(bak):
         shutil.copy2(dlc, bak)
+    save_guard.snapshot(doc_dir)
+    atexit.register(_release_if_stopped, doc_dir)
 
 
-def release_dlc(doc_dir: str) -> None:
+def release_dlc(doc_dir: str):
+    """Rend dlc_load.json et les fichiers du joueur ; rend ce que save_guard.restore rend."""
     recover_dlc(doc_dir)
+    return save_guard.restore(doc_dir)
+
+
+def _release_if_stopped(doc_dir: str) -> None:
+    if os.path.exists(os.path.join(doc_dir, save_guard.PENDING)) and not hoi4_running():
+        release_dlc(doc_dir)
 
 
 MIN_GAP_S = 600           # 10 min entre deux lancements : Steam doit avoir libéré l'instance précédente
@@ -47,6 +60,7 @@ def check_can_launch(doc_dir: str, quiet_after_crash_s: int = 3600) -> None:
         raise SystemExit(f"Lancement bloqué : {LOCK} existe (l'utilisateur doit le supprimer).")
     if hoi4_running():
         raise SystemExit("Lancement refusé : hoi4.exe tourne déjà.")
+    save_guard.restore(doc_dir, crashed=True)
     stamp = os.path.join(SIM_DIR, "output", ".last_game_launch")
     if os.path.exists(stamp) and time.time() - os.path.getmtime(stamp) < MIN_GAP_S:
         raise SystemExit(f"Lancement refusé : moins de {MIN_GAP_S // 60} min depuis le précédent.")
@@ -142,6 +156,34 @@ def _show_hook(pid: int, st: dict) -> None:
         user32.TranslateMessage(ctypes.byref(msg)); user32.DispatchMessageW(ctypes.byref(msg))
 
 
+def _kill_on_close_job(process):
+    """Job Windows qui tue le processus quand son dernier descripteur se ferme, donc aussi si Python est tué."""
+    import ctypes
+    from ctypes import wintypes
+    k32 = ctypes.windll.kernel32
+
+    class BASIC(ctypes.Structure):
+        _fields_ = [("PerProcessUserTimeLimit", ctypes.c_int64), ("PerJobUserTimeLimit", ctypes.c_int64),
+                    ("LimitFlags", wintypes.DWORD), ("MinimumWorkingSetSize", ctypes.c_size_t),
+                    ("MaximumWorkingSetSize", ctypes.c_size_t), ("ActiveProcessLimit", wintypes.DWORD),
+                    ("Affinity", ctypes.c_size_t), ("PriorityClass", wintypes.DWORD), ("SchedulingClass", wintypes.DWORD)]
+
+    class EXTENDED(ctypes.Structure):
+        _fields_ = [("Basic", BASIC), ("IoInfo", ctypes.c_uint64 * 6), ("ProcessMemoryLimit", ctypes.c_size_t),
+                    ("JobMemoryLimit", ctypes.c_size_t), ("PeakProcessMemoryUsed", ctypes.c_size_t),
+                    ("PeakJobMemoryUsed", ctypes.c_size_t)]
+    k32.CreateJobObjectW.restype = wintypes.HANDLE
+    k32.SetInformationJobObject.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+    k32.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
+    job = k32.CreateJobObjectW(None, None)
+    info = EXTENDED()
+    info.Basic.LimitFlags = 0x2000          # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+    if job and k32.SetInformationJobObject(job, 9, ctypes.byref(info), ctypes.sizeof(info)) \
+            and k32.AssignProcessToJobObject(job, process):
+        return job
+    return None
+
+
 class HiddenProcess:
     """Processus lancé sur un bureau Windows séparé (CreateDesktop) : ses fenêtres n'apparaissent jamais dans la barre des tâches de
     l'utilisateur et ne peuvent pas prendre le premier plan (exigence de l'utilisateur, 12/12/2026 : « je ne veux pas voir l'icône
@@ -176,11 +218,18 @@ class HiddenProcess:
         line = subprocess.list2cmdline(cmd)
         k32.CreateProcessW.argtypes = [wintypes.LPCWSTR, wintypes.LPWSTR, ctypes.c_void_p, ctypes.c_void_p, wintypes.BOOL,
                                        wintypes.DWORD, ctypes.c_void_p, wintypes.LPCWSTR, ctypes.c_void_p, ctypes.c_void_p]
-        ok = k32.CreateProcessW(None, ctypes.create_unicode_buffer(line), None, None, False, 0, None, cwd,
+        CREATE_SUSPENDED = 0x4
+        ok = k32.CreateProcessW(None, ctypes.create_unicode_buffer(line), None, None, False, CREATE_SUSPENDED, None, cwd,
                                 ctypes.byref(si), ctypes.byref(pi))
         if not ok:
             u32.CloseDesktop(self._desk)
             raise OSError(f"CreateProcessW a échoué ({ctypes.GetLastError()})")
+        self._job = _kill_on_close_job(pi.hProcess)
+        if not self._job:
+            k32.TerminateProcess(pi.hProcess, 1)
+            u32.CloseDesktop(self._desk)
+            raise OSError("Lancement refusé : le jeu ne peut pas être attaché à un job.")
+        k32.ResumeThread(pi.hThread)
         k32.CloseHandle(pi.hThread)
         self._h, self.pid, self.returncode = pi.hProcess, pi.dwProcessId, None
 

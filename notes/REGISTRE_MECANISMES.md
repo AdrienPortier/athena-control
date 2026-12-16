@@ -2,7 +2,13 @@
 
 Le but du projet : une liste de mécanismes de *Hearts of Iron IV* que les fichiers ne donnent pas, retrouvés à partir de parties. La méthode et ses garanties sont dans le papier (section « Reconstructing a formula from controlled battles »).
 
-**Liste des mécanismes redécouverts : vide** (au 16/12/2026).
+## Les trois listes
+
+- **Redécouverts** (vide au 16/12/2026) : ni dans les fichiers ni dans la documentation publique, départagés d'une concurrente, certifiés sur des configurations tirées après coup.
+- **Vérifiés** (vide) : publiés par la communauté, confirmés ici ; ils servent de contrôle.
+- **Corrigés** (vide) : publiés, contredits par les données.
+
+Pour chaque mécanisme dit inconnu : les sources consultées et la date.
 
 ## Statuts
 
@@ -22,7 +28,7 @@ Un mécanisme n'entre dans la liste qu'au statut « certifié », avec : formule
 - [ ] Une constante changée par nous (coefficient de dégâts) est retrouvée à partir des relevés.
 - [ ] Une hypothèse fausse connue est rejetée.
 
-## Mécanismes visés
+## Combat (suspendu : le pilote est économique)
 
 Les valeurs de départ sont celles d'Athena ; ce sont des hypothèses, pas des résultats.
 
@@ -39,4 +45,4 @@ Les valeurs de départ sont celles d'Athena ; ce sont des hypothèses, pas des r
 | expérience des unités | les paliers | effet exact sur l'attaque et la défense | ouvert |
 | récupération d'organisation | default_morale | effet du ravitaillement et des modificateurs | ouvert (une première lecture : environ +0,008 par heure, une partie, non confirmée) |
 
-L'économie (vitesse de construction, gain de rendement des chaînes) attend des cellules avec industrie. Les autres hypothèses du moteur sont dans `MECANIQUES_INCONNUES.md`.
+L'économie (production, efficacité, construction) vient d'abord ; son inventaire est fait à l'étape 1 de `docs/PLAN.md`. Les autres hypothèses du moteur sont dans `MECANIQUES_INCONNUES.md`.

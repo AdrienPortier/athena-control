@@ -1,12 +1,14 @@
 """Lance le jeu avec le seul mod de mesure, en silence, et garde les relevés (accord de l'auteur, 16/12/2026).
 
-    python tools/run_probe.py [--lab no_dice] [--no-dice] [--until 1936-02-14] [--timeout 420]
+    python tools/run_probe.py [--step0] [--lab no_dice] [--no-dice] [--until 1936-02-14] [--timeout 420]
 
 Mêmes garde-fous que tools/run_hoi4_telemetry.py : bureau Windows séparé, sans son, `dlc_load.json` rendu tel quel, mod
 retiré du dossier Documents à la fin. Écrit output/probe/<nom>.log (les lignes PROBE) et <nom>.csv."""
 import argparse
+import glob
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -15,7 +17,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 import gamedata as g
-from tools import game_guard, lab_mod, probe_read, sandbox_mod
+from tools import game_guard, lab_mod, probe_read, sandbox_mod, step0
 
 
 def main():
@@ -24,8 +26,9 @@ def main():
     ap.add_argument("--lab", choices=lab_mod.SWITCHES, help="monde de laboratoire (tools/lab_mod.py) avec cet interrupteur")
     ap.add_argument("--until", default="1936-02-14")
     ap.add_argument("--timeout", type=int, default=420)
+    ap.add_argument("--step0", action="store_true", help="voies d'observation (tools/step0.py)")
     a = ap.parse_args()
-    name = "lab_" + a.lab if a.lab else "no_dice" if a.no_dice else "dice"
+    name = "step0" if a.step0 else "lab_" + a.lab if a.lab else "no_dice" if a.no_dice else "dice"
     out = os.path.join(ROOT, "output", "probe")
     os.makedirs(out, exist_ok=True)
     doc = os.path.expanduser(r"~\Documents\Paradox Interactive\Hearts of Iron IV")
@@ -35,7 +38,11 @@ def main():
     mod_file = mod_dir + ".mod"
     shutil.rmtree(mod_dir, ignore_errors=True)
     replace = ""
-    if a.lab:
+    if a.step0:
+        a.until = step0.STOP
+        step0.build(mod_dir)
+        replace = 'replace_path="tests"\n'
+    elif a.lab:
         lab_mod.build(mod_dir, a.lab)
         replace = "".join('replace_path="%s"\n' % p for p in lab_mod.REPLACE)
         shutil.copy2(os.path.join(mod_dir, "cells.json"), os.path.join(out, name + ".cells.json"))
@@ -46,7 +53,7 @@ def main():
     dlc = os.path.join(doc, "dlc_load.json")
     log = os.path.join(doc, "logs", "game.log")
     game_guard.backup_dlc(doc)
-    proc, silent = None, {}
+    proc, silent, started = None, {}, time.time()
     try:
         data = json.loads(open(dlc, encoding="utf-8-sig").read())
         data["enabled_mods"] = ["mod/athena_probe.mod"]
@@ -63,9 +70,10 @@ def main():
             date, rows = None, 0
             if os.path.exists(log):
                 with open(log, encoding="utf-8", errors="replace") as f:
-                    lines = [line for line in f if "PROBE|" in line]
-                rows, read = len(lines), probe_read.read(lines)
-                date = read[-1][0] if read else None
+                    text = f.read()
+                rows = text.count("ATHENA|") if a.step0 else text.count("PROBE|")
+                dates = re.findall(r"\[(\d{4}\.\d\d\.\d\d)\.\d\d\]", text[-4000:])
+                date = dates[-1] if dates else None
             if (date, rows) != last:
                 print(f"[{time.monotonic() - t0:5.1f}s] date={date} PROBE={rows}", flush=True)
                 last = (date, rows)
@@ -81,13 +89,22 @@ def main():
                 proc.wait(timeout=10)
             except subprocess.TimeoutExpired:
                 proc.kill()
-        game_guard.release_dlc(doc)
+        keep = [(log, name + ".log"), (os.path.join(doc, "logs", "error.log"), name + ".error.log")]
+        tests = glob.glob(os.path.join(doc, "logs", "tests", "tests_*.log"))
+        keep += [(p, name + ".tests.log") for p in sorted(tests, key=os.path.getmtime)[-1:]]
+        for source, copy in keep:
+            if os.path.exists(source) and os.path.getmtime(source) >= started:
+                shutil.copy2(source, os.path.join(out, copy))
         shutil.rmtree(mod_dir, ignore_errors=True)
         if os.path.exists(mod_file):
             os.remove(mod_file)
-        if os.path.exists(log):
-            shutil.copy2(log, os.path.join(out, name + ".log"))
+        moved, left, folder = game_guard.release_dlc(doc)
         print("silence :", silent)
+        print("fichiers écrits par la partie, mis de côté dans", folder, ":", moved)
+        print("fichiers changés et laissés tels quels :", left)
+    if a.step0:
+        step0.report(os.path.join(folder, "save games"))
+        return
     with open(os.path.join(out, name + ".log"), encoding="utf-8", errors="replace") as f:
         rows = probe_read.read(f)
     with open(os.path.join(out, name + ".csv"), "w", encoding="utf-8") as f:
