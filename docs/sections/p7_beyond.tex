@@ -37,6 +37,32 @@ We then hid a third constant, the efficiency gain of production lines, and left 
 
 Three steps remain before the loop can run against the real game: passing Level~$0$, measuring the noise $\sigma_{\mathrm H}$ of full campaigns, known so far from two campaigns only, and passing the war levels. Ten iterations of four audits will then take weeks of computer time. Nothing in this section is a claim about the best strategy of \emph{Hearts of Iron IV}.
 
+\subsection{Measuring a mechanism in controlled battles}\label{sec:measure}
+Some formulas of the game cannot be read in its files, and a full campaign mixes them all. The game can however be set up so that one of them acts alone. A small modification places identical divisions of two minor countries on a flat border, declares war, and writes the organization and the strength of every division to the log at every hour. It can also remove the dice.
+\begin{definition}[Controlled experiment, after \citealp{ljung1999}]\label{def:experiment}
+A \emph{configuration} $x\in\mathcal X$ fixes the divisions of both sides, the terrain, the modifiers and whether the dice act. The \emph{state} $s_t\in[0,1]^{p}$ holds the organization and the strength of the divisions at hour $t$, and follows $s_{t+1}=F(x,s_t,\xi_t)$, where the transition $F$ of the game is unknown and $\xi_t$ are its dice. A \emph{reading} $y_t$ is $s_t$ with an error of at most $\eta$ on each coordinate. A \emph{candidate} is the transition $F_g(\cdot;\psi_g)$ of Athena with the extension $g$ of a grammar $\mathcal G$ (Definition~\ref{def:grammar}).
+\end{definition}
+\noindent The readings are obtained by comparing each value with thresholds, so that $\eta\approx2\cdot10^{-3}$. Without dice, a candidate can be rejected on a single hour.
+\begin{proposition}[Rejection of a candidate]\label{prop:reject}
+Suppose that the dice are removed and that $F_g(x,\cdot;\psi)$ is $L$-Lipschitz for the largest coordinate. If $F=F_g(\cdot;\psi)$, then $\|y_{t+1}-F_g(x,y_t;\psi)\|_\infty\le(1+L)\,\eta$ for all $t$. A pair $(g,\psi)$ that violates this inequality at one hour is not the mechanism of the game.
+\end{proposition}
+\stmtlinks{prop:reject}
+\begin{procedure}[Identification of a mechanism, after \citealp{ljung1999,atkinson2007,brunton2016}]\label{proc:identify}
+\hfill\mbox{}
+\begin{algorithmic}[1]
+\Require \parbox[t]{\dimexpr\linewidth-3.6em\relax}{\raggedright a grammar $\mathcal G$; configurations $\mathcal X$; the reading error $\eta$}
+\Repeat
+  \State choose $x\in\mathcal X$ where the remaining candidates disagree most \Comment{no game}
+  \State run $x$ in the game without dice and record $y_t$
+  \State remove the pairs $(g,\psi)$ rejected by Proposition~\ref{prop:reject}
+  \State \textbf{if} none remains \textbf{then} extend $\mathcal G$
+\Until{one candidate remains, or no configuration separates them}
+\State fit its constants with the dice, by maximum likelihood over repeated runs
+\State \textbf{return} it if it predicts configurations that were not used
+\end{algorithmic}
+\end{procedure}
+\noindent To extend $\mathcal G$, we regress the residuals $y_{t+1}-F_{\mathrm A}(x,y_t;\psi)$ on features of $(x,y_t)$ by gradient boosting \citep{hastie2009}. The regression only serves to find which features matter. It is not added to Athena, since it would not extrapolate to configurations far from the measured ones. The selected features enter new extensions of the grammar, whose sparse form is then tested as above \citep{brunton2016}. The method has not yet identified any formula of the game; the first runs serve to check the readings.
+
 \subsection{Opponents who change}\label{sec:adv}
 So far the opponents belong to the seed. Against human players, or in a non-historical game, their behaviour is something the value depends on. We then optimize over a set of behaviours, as in robust optimization.
 \begin{definition}[Opponent behaviours, after \citealp{bental2009}]\label{def:opp}

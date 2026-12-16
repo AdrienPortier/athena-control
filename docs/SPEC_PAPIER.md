@@ -21,7 +21,7 @@ Une campagne d'un jeu fermé (*Hearts of Iron IV*) coûte plus d'une heure : nou
 | **3. Guarantees** | `p2_tools.tex`, `p3_adjusted.tex`, `p5_loop.tex` | Transfert par rang, certificats, calibration et convergence, arrêt, croissance d'Athena, croissance de la stratégie, exploits |
 | **4. Searching inside Athena** | `p4_search.tex` | Graines fraîches, arbre, archive et LLM local, choix de la méthode |
 | **5. Experiments on Forge** | `p6_experiments.tex` | Sept expériences de quatre paragraphes et une figure |
-| **6. Hearts of Iron IV** | `p7_beyond.tex` | État exact, score quelconque construit à partir des préférences du joueur, sans pays nommé, copie cachée, adversaires, self-play, limites |
+| **6. Hearts of Iron IV** | `p7_beyond.tex` | État exact, score quelconque construit à partir des préférences du joueur, sans pays nommé, copie cachée, mesure d’un mécanisme dans des batailles contrôlées (16/12/2026), adversaires, self-play, limites |
 | **Annexes A–C** | `s11_appendix.tex`, `refgame.tex` | Preuves ; Forge ; certificat par duels, critères de calibration, identifiabilité, optimiseurs standards, implémentation |
 
 ## Notations réservées

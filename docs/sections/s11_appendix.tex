@@ -80,6 +80,10 @@ Each draw falls in $E$ with probability at least $c\,\mu(E)$, independently of t
 The seeds of the last pass, and the rollout seeds, are independent of how the candidates or nodes were selected; conditionally on them, Proposition~\ref{prop:union} applies, then Proposition~\ref{prop:select}. The rollouts are independent continuations from $s_k$, each of mean $V(\chi)$, hence (i). The cost (iii) counts the game time simulated: each child once over its segment, then $R$ continuations to $T$. (iv) holds because the expectation is over the seeds after $t_k$ with the prefix fixed, and the default end is one admissible continuation among others.
 \end{proof}
 
+\begin{proof}[Proof of Proposition~\ref{prop:reject}]\pflabel{prop:reject}
+Let $F=F_g(\cdot;\psi)$ and remove the dice. Then $y_{t+1}-F_g(x,y_t;\psi)=(y_{t+1}-s_{t+1})+\big(F_g(x,s_t;\psi)-F_g(x,y_t;\psi)\big)$. The first term is at most $\eta$ in the largest coordinate and the second at most $L\eta$.
+\end{proof}
+
 \begin{proof}[Proof of Propositions~\ref{prop:opp} and~\ref{prop:human}]\pflabel{prop:opp}\pflabel{prop:human}
 A mean over $\mu$ is linear and a minimum over $\mathcal B$ is $1$-Lipschitz in the sup norm, so both criteria inherit the discrepancy $\delta$; Theorem~\ref{thm:sim} applied to the criterion gives the transfer. For the second, let $\beta^\circ$ attain $\varepsilon_{\mathcal B}(\beta_{\mathrm h})$: $\JH(\theta,\beta_{\mathrm h})\ge\JH(\theta,\beta^\circ)-\varepsilon_{\mathcal B}\ge J^{\mathrm{rob}}_{\mathrm H}(\theta)-\varepsilon_{\mathcal B}$.
 \end{proof}
