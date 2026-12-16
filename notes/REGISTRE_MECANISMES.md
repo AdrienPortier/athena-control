@@ -1,0 +1,42 @@
+# Registre des mécanismes cachés
+
+Le but du projet : une liste de mécanismes de *Hearts of Iron IV* que les fichiers ne donnent pas, retrouvés à partir de parties. La méthode et ses garanties sont dans le papier (section « Reconstructing a formula from controlled battles »).
+
+**Liste des mécanismes redécouverts : vide** (au 16/12/2026).
+
+## Statuts
+
+| Statut | Ce qu'il faut |
+|---|---|
+| ouvert | les formules candidates ne sont pas encore écrites |
+| candidats écrits | hypothèses et loi de tirage μ enregistrées dans le dépôt **avant** la partie |
+| seule survivante | toutes les autres candidates sont rejetées par les relevés |
+| certifié | m configurations tirées au hasard après coup, aucun rejet ; p_f ≤ ln(1/α)/m |
+| indéterminé | plusieurs candidates qu'aucune configuration ne sépare : on donne la famille, pas une formule |
+
+Un mécanisme n'entre dans la liste qu'au statut « certifié », avec : formule, domaine testé, μ, m, α, erreur de lecture η, version du jeu.
+
+## Contrôles à passer avant tout résultat
+
+- [ ] Deux cellules identiques, sans dés : relevés égaux.
+- [ ] Une constante changée par nous (coefficient de dégâts) est retrouvée à partir des relevés.
+- [ ] Une hypothèse fausse connue est rejetée.
+
+## Mécanismes visés
+
+Les valeurs de départ sont celles d'Athena ; ce sont des hypothèses, pas des résultats.
+
+| Mécanisme | Donné par les fichiers | Caché | Statut |
+|---|---|---|---|
+| combinaison des modificateurs d'attaque | la valeur de chaque modificateur | somme ou produit, et dans quel ordre | ouvert |
+| arrondi de la valeur d'attaque | les statistiques | aucun, inférieur ou au plus proche | ouvert |
+| effet de la défense et de la percée | les chances d'esquive (90 % / 60 %) | forme du seuil | ouvert |
+| loi du nombre de touches | les chances d'esquive | binomiale, Poisson ou autre | ouvert |
+| dés de dégâts | tailles 4 (organisation) et 2 (force) | un dé par touche ou par heure | ouvert |
+| répartition entre plusieurs cibles | 35 % sur la première | choix de la première, arrondis | ouvert |
+| largeur de combat et pénalités d'empilement | les constantes | qui entre au combat, et quand | ouvert |
+| terrain et rivière | les pourcentages | où ils s'appliquent dans le calcul | ouvert |
+| expérience des unités | les paliers | effet exact sur l'attaque et la défense | ouvert |
+| récupération d'organisation | default_morale | effet du ravitaillement et des modificateurs | ouvert (une première lecture : environ +0,008 par heure, une partie, non confirmée) |
+
+L'économie (vitesse de construction, gain de rendement des chaînes) attend des cellules avec industrie. Les autres hypothèses du moteur sont dans `MECANIQUES_INCONNUES.md`.

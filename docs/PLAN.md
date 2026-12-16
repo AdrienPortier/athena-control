@@ -8,6 +8,7 @@ Chaque essai est annoncé à l'auteur, avec sa durée, avant d'être lancé.
 - [ ] `python tools/run_probe.py --lab no_dice` : les deux cellules témoins donnent-elles les mêmes relevés ? (2 à 3 min, 7 au plus)
 - [ ] Puis les interrupteurs un par un : `threshold`, `hit_law`, `vanilla` (tools/lab_mod.py), et les hypothèses comparées aux relevés.
 - [ ] Cellules d'économie (industrie identique, sans guerre) pour la construction et la production.
+- [ ] Écrire le moteur d'hypothèses : ensembles de prédiction, élimination, choix de la configuration suivante, régression symbolique, certificat. Le registre des résultats est `notes/REGISTRE_MECANISMES.md`.
 
 ## À faire en premier (demandé le 16/12/2026) : relancer les expériences pour de vrais résultats
 Les runs peuvent être longs. On veut savoir ce que la méthode atteint quand on lui laisse le budget.

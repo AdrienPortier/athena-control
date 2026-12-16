@@ -40,19 +40,20 @@ Three steps remain before the loop can run against the real game: passing Level~
 \subsection{Reconstructing a formula from controlled battles}\label{sec:measure}
 Athena is useful only if its rules are those of the game. Its files give most constants but not the way the compiled engine combines them, and a full campaign mixes all the rules. A modification of the game can however let one rule act alone. It creates fictional countries that differ only in the variable studied, places each pair of them on two provinces of the same terrain surrounded by impassable land, declares their wars, and writes the organization and the strength of every division to the log at every hour.
 \begin{definition}[Controlled experiment, after \citealp{ljung1999}]\label{def:experiment}
-A \emph{configuration} $x\in\mathcal X$ fixes the divisions of both sides, their terrain and modifiers, and the constants of the game. The \emph{state} $s_t\in[0,1]^{p}$ holds the organization and the strength of the divisions at hour $t$ and follows $s_{t+1}=F(x,s_t,\xi_t)$, where the transition $F$ of the game is unknown and $\xi_t$ are its dice. A \emph{reading} $y_t$ is $s_t$ with an error of at most $\eta$ on each coordinate. A \emph{hypothesis} $f\in\mathcal F$ is a candidate transition written as a program.
+A \emph{configuration} $x\in\mathcal X$ fixes the divisions of both sides, their terrain and modifiers, and the constants of the game. The \emph{state} $s_t\in[0,1]^{p}$ holds the organization and the strength of the divisions at hour $t$ and follows $s_{t+1}=F(x,s_t,\xi_t)$, where the transition $F$ of the game is unknown and $\xi_t$ are its dice. A \emph{reading} $y_t$ is $s_t$ with an error of at most $\eta$ on each coordinate. A \emph{hypothesis} $f\in\mathcal F$ is a candidate transition written as a program. The \emph{prediction set} $P_f(x,y)$ holds the readings that $f$ allows after the reading $y$, that is all vectors within $\eta$ of some $f(x,s)$ with $s$ within $\eta$ of $y$.
 \end{definition}
 \noindent The readings are obtained by comparing each value with thresholds, and $\eta\approx2\cdot10^{-3}$. The constants of the game, such as the sizes of its dice or the chance to avoid a hit, can be changed by the modification. This turns them into switches that remove one term of a formula while the others remain.
 \begin{assumption}[Constants as switches]\label{ass:switch}
 Changing a constant of the game changes the value used by $F$ and not the order of its operations.
 \end{assumption}
 \noindent The assumption is checked at the end, by predicting a configuration with the original constants. Without dice, one hour of one battle can reject a hypothesis, and the number of experiments needed is then bounded.
-\begin{proposition}[Rejection of a hypothesis]\label{prop:reject}
-Suppose that the dice are removed and that $f(x,\cdot)$ is $L$-Lipschitz for the largest coordinate. If $F=f$, then $\|y_{t+1}-f(x,y_t)\|_\infty\le(1+L)\,\eta$ for all $t$. A hypothesis that violates this inequality at one hour is not the transition of the game.
+\begin{proposition}[Rejection of a hypothesis, after \citealp{milanese1991}]\label{prop:reject}
+Suppose that the dice are removed. If $F=f$, then $y_{t+1}\in P_f(x,y_t)$ for all $t$. A hypothesis whose prediction set misses the reading at one hour is therefore not the transition of the game.
 \end{proposition}
 \stmtlinks{prop:reject}
+\noindent The statement allows roundings and thresholds, which make $f$ discontinuous.
 \begin{proposition}[Identification in a finite class, after \citealp{ljung1999}]\label{prop:identify}
-Let $\mathcal F$ be finite, $F\in\mathcal F$, and every $f\in\mathcal F$ be $L$-Lipschitz in the state. A configuration \emph{separates} $f$ and $f'$ if at some hour their predictions from the same reading differ by more than $2(1+L)\eta$. If every pair of $\mathcal F$ is separated by some configuration, then running each time a configuration that separates two surviving hypotheses leaves only $F$ after at most $|\mathcal F|-1$ experiments.
+Let $\mathcal F$ be finite and $F\in\mathcal F$. Say that the run of a configuration \emph{separates} $f$ and $f'$ if at some hour $P_f(x,y_t)$ and $P_{f'}(x,y_t)$ do not meet. If each time a configuration can be run that separates two surviving hypotheses, only $F$ is left after at most $|\mathcal F|-1$ experiments.
 \end{proposition}
 \stmtlinks{prop:identify}
 \noindent When a formula makes $k$ independent choices with $m_1,\dots,m_k$ options, $\mathcal F$ has $\prod_i m_i$ elements. A switch that isolates the $i$th choice reduces its identification to $m_i-1$ experiments, so that $\sum_i(m_i-1)$ experiments replace $\prod_i m_i-1$. Land combat is an example. From the constants of the files, Athena computes an attack value $A$ and a defence value $D$, draws a number $N$ of hits with mean $\lambda=p_1\min(A,D)+p_0\max(0,A-D)$, where $p_1=0.1$ and $p_0=0.4$, and removes $\kappa\,\bar d\,N$ of organization, where $\kappa=0.053$ and $\bar d=2.5$ is the mean of a four-sided die. Table~\ref{tab:switches} lists what the files do not say and how each point is decided.
@@ -85,9 +86,18 @@ share between two targets & no dice; one division against two & ratio of the two
 \State \textbf{return} the rule and write it into Athena if the predictions hold
 \end{algorithmic}
 \end{procedure}
-\noindent Before any of this, two identical cells run without dice must give identical readings. A difference would reveal a factor that the configuration does not control. To extend $\mathcal F$, we regress the residuals on features of the configuration and the state by gradient boosting \citep{hastie2009}. The regression only finds which features matter and is not added to Athena, since it would not extrapolate. The selected features enter new hypotheses of the grammar (Definition~\ref{def:grammar}), whose sparse form is tested as above \citep{brunton2016}.
+\noindent Three controls come before any result. Two identical cells run without dice must give identical readings. A constant that we change ourselves must be recovered from the readings. A hypothesis known to be false must be rejected. If the dice act, a hypothesis is a law for the next reading. The candidates are then compared by their likelihood \citep{ljung1999}, and the best one is tested for goodness of fit on cells that were not used to choose it \citep{lehmann2005}.
 
-Each rule found this way costs a few battles of a few minutes instead of campaigns of more than an hour. Rules that no switch can isolate, such as the decisions of the computer players, are left to the loop of Section~\ref{sec:method}, whose alarm measures on full campaigns what Athena still misses. No rule of the game has yet been identified by this procedure.
+When every hypothesis is rejected, new ones are proposed by symbolic regression, which searches for a short expression that reproduces the readings. We use sparse regression over a dictionary when the constants enter linearly \citep{brunton2016}, and a search over expression trees otherwise \citep{cranmer2023}. Its output is only a hypothesis and has to pass the same rejection on new configurations. Boosted trees and neural networks are not used to state a rule, since they give no formula and need not extrapolate.
+
+The truth may lie outside every class that we write, so the claim made for a rule cannot rest on Proposition~\ref{prop:identify}. It rests on configurations drawn at random after the rule is written.
+\begin{proposition}[Certificate of a rule]\label{prop:rulecert}
+Fix a hypothesis $f$, then draw $x_1,\dots,x_m$ independently from a law $\mu$ on $\mathcal X$ and run them without dice. Let $p_f$ be the probability under $\mu$ that the run of a configuration rejects $f$. If $p_f>\ln(1/\alpha)/m$, the chance that none of the $m$ runs rejects $f$ is smaller than $\alpha$.
+\end{proposition}
+\stmtlinks{prop:rulecert}
+\noindent A rule that passes is reported with $p_f\le\ln(1/\alpha)/m$ at confidence $1-\alpha$. With $\alpha=0.05$, $30$ runs without rejection give $p_f\le0.10$ and $300$ give $p_f\le0.01$. For $K$ rules, $\alpha/K$ replaces $\alpha$. The certificate says nothing outside the support of $\mu$, nor about differences smaller than the reading error. The list of rediscovered mechanisms records, for each rule, its domain, $\mu$, $m$, $\eta$ and the version of the game. The hypotheses and the law $\mu$ are committed to the repository before the runs.
+
+Each rule found this way costs a few battles of a few minutes instead of campaigns of more than an hour. Rules that no switch can isolate, such as the decisions of the computer players, are left to the loop of Section~\ref{sec:method}, whose alarm measures on full campaigns what Athena still misses. No rule of the game has yet been identified by this procedure, and the list is empty.
 
 \subsection{Opponents who change}\label{sec:adv}
 So far the opponents belong to the seed. Against human players, or in a non-historical game, their behaviour is something the value depends on. We then optimize over a set of behaviours, as in robust optimization.

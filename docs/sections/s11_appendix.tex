@@ -81,11 +81,15 @@ The seeds of the last pass, and the rollout seeds, are independent of how the ca
 \end{proof}
 
 \begin{proof}[Proof of Proposition~\ref{prop:reject}]\pflabel{prop:reject}
-Without dice, $s_{t+1}=f(x,s_t)$ if $F=f$. Then $y_{t+1}-f(x,y_t)=(y_{t+1}-s_{t+1})+\big(f(x,s_t)-f(x,y_t)\big)$. The first term is at most $\eta$ in the largest coordinate and the second at most $L\eta$.
+Without dice, $s_{t+1}=f(x,s_t)$ if $F=f$. The state $s_t$ is within $\eta$ of $y_t$ and the reading $y_{t+1}$ is within $\eta$ of $s_{t+1}$, so $y_{t+1}\in P_f(x,y_t)$.
 \end{proof}
 
 \begin{proof}[Proof of Proposition~\ref{prop:identify}]\pflabel{prop:identify}
-By Proposition~\ref{prop:reject}, $F$ is never rejected. Let the configuration separate $f$ and $f'$ at hour $t$. If $y_{t+1}$ were within $(1+L)\eta$ of both $f(x,y_t)$ and $f'(x,y_t)$, the two predictions would differ by at most $2(1+L)\eta$, a contradiction. Each experiment therefore rejects at least one hypothesis.
+By Proposition~\ref{prop:reject}, $F$ is never rejected. If $P_f(x,y_t)$ and $P_{f'}(x,y_t)$ do not meet, the reading $y_{t+1}$ misses at least one of them, and that hypothesis is rejected. Each experiment therefore removes at least one hypothesis.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:rulecert}]\pflabel{prop:rulecert}
+Without dice, a run is determined by its configuration. Each of the independent runs rejects $f$ with probability $p_f$, so that none does with probability $(1-p_f)^m\le e^{-mp_f}$, which is smaller than $\alpha$ when $p_f>\ln(1/\alpha)/m$.
 \end{proof}
 
 \begin{proof}[Proof of Propositions~\ref{prop:opp} and~\ref{prop:human}]\pflabel{prop:opp}\pflabel{prop:human}
