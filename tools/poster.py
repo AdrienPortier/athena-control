@@ -2,13 +2,14 @@
 
     python tools/poster.py
 
-La page est écrite en HTML et imprimée en PDF par Edge. Les courbes sont redessinées ici, en grands caractères et avec un
-seul message chacune, à partir des mêmes résultats archivés que celles du papier ; les deux schémas sont ceux du papier."""
+La page est écrite en LaTeX, avec la police du papier. Chaque case donne un énoncé avec sa formule, puis une figure. Les
+courbes sont redessinées ici, en grands caractères et avec un seul message chacune, à partir des mêmes résultats archivés
+que celles du papier ; les deux schémas sont ceux du papier."""
 import json
 import os
+import shutil
 import subprocess
 import tempfile
-import time
 
 import matplotlib
 matplotlib.use("Agg")
@@ -17,11 +18,11 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, "docs")
-EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 NAVY, GREEN, RED, GREY, ORANGE = "#16365c", "#1e8449", "#c0392b", "#8c969d", "#d98324"
 
-plt.rcParams.update({"font.family": "Segoe UI", "font.size": 19, "axes.spines.top": False, "axes.spines.right": False,
-                     "axes.edgecolor": "#777777", "svg.fonttype": "path", "axes.linewidth": 1.2})
+plt.rcParams.update({"font.family": "serif", "font.serif": ["cmr10"], "mathtext.fontset": "cm", "font.size": 20,
+                     "axes.formatter.use_mathtext": True, "axes.unicode_minus": False, "axes.spines.top": False, "axes.spines.right": False,
+                     "axes.edgecolor": "#777777", "pdf.fonttype": 42, "axes.linewidth": 1.2})
 
 
 def result(name):
@@ -30,7 +31,7 @@ def result(name):
 
 def save(fig, out, name):
     fig.tight_layout(pad=0.4)
-    fig.savefig(os.path.join(out, name + ".svg"))
+    fig.savefig(os.path.join(out, name + ".pdf"))
     plt.close(fig)
 
 
@@ -49,13 +50,13 @@ def ranking(out):
         ax.plot([x[k], x[k]], [0.2, replica[k]], color=colour, lw=2.5, ls=":")
         ax.plot(x[k], game[k], "o", color=colour, ms=17)
         ax.set_title(title, fontsize=21)
-        ax.set_xlabel(verdict, color=colour, fontsize=22, fontweight="bold")
+        ax.set_xlabel(verdict, color=colour, fontsize=23)
         ax.set_xticks([])
         ax.set_yticks([])
         ax.set_ylim(0.2, 1.12)
-    axes[0].set_ylabel("value of a strategy")
-    axes[0].text(0.02, 0.33, "game", color="#222222")
-    axes[0].text(0.02, 0.57, "replica", color=NAVY)
+    axes[0].set_ylabel(r"value $J(\theta)$")
+    axes[0].text(0.02, 0.33, r"$J_{\mathrm{H}}$ game", color="#222222")
+    axes[0].text(0.02, 0.57, r"$J_{\mathrm{A}}$ replica", color=NAVY)
     save(fig, out, "ranking")
 
 
@@ -73,8 +74,8 @@ def calibration(out):
     ax.set_xscale("log")
     ax.set_xticks([300, 1000, 2500], ["300", "1000", "2500"])
     ax.minorticks_off()
-    ax.set_xlabel("games played in the real game")
-    ax.set_ylabel("value lost (0 = optimum)")
+    ax.set_xlabel("games played in the real game $B$")
+    ax.set_ylabel(r"gap to the optimum $G^\star$")
     ax.set_ylim(0, 0.56)
     ax.legend(frameon=False, loc="upper right", fontsize=18)
     save(fig, out, "calibration")
@@ -116,10 +117,10 @@ def explorers(out):
                                ("greedy", RED, "only the replica's favourites are tried")):
         rate = 100 * np.array(d[key]["cum_found_rate"])
         ax.plot(k, rate, color=colour, lw=5, label=label)
-        ax.text(k[-1] + 0.4, rate[-1], "%.0f%%" % rate[-1], color=colour, va="center", fontsize=24, fontweight="bold")
+        ax.text(k[-1] + 0.4, rate[-1], "%.0f%%" % rate[-1], color=colour, va="center", fontsize=24)
     ax.set_xlim(1, d["iters"] + 3.5)
     ax.set_ylim(-4, 110)
-    ax.set_xlabel("round of the loop")
+    ax.set_xlabel("iteration $k$")
     ax.set_ylabel("runs that found the trick (%)")
     ax.legend(frameon=False, loc="upper left", fontsize=18)
     save(fig, out, "explorers")
@@ -132,10 +133,10 @@ def distance(out):
     x = np.array([0, 1, 2.4])
     ax.bar(x, values, width=0.72, color=[GREY, GREEN, RED])
     for xx, v, f in zip(x, values, floor):
-        ax.text(xx, v + 0.02, "%.2f" % v, ha="center", fontsize=23, fontweight="bold")
+        ax.text(xx, v + 0.02, "%.2f" % v, ha="center", fontsize=23)
         ax.plot([xx - 0.45, xx + 0.45], [f, f], color="#111111", lw=4, ls=(0, (3, 2)))
     ax.set_xticks(x, ["peace,\nfirst version", "peace,\nrules repaired", "war,\nrules repaired"])
-    ax.set_ylabel("error against the game")
+    ax.set_ylabel("error $e$")
     ax.set_ylim(0, 0.95)
     ax.text(-0.45, 0.88, "dashed: difference between two runs of the game itself", fontsize=18)
     save(fig, out, "distance")
@@ -149,65 +150,79 @@ def enlarge(source):
     return source.replace("\\node[ttl] at (0,3.55)", "\\node[ttl] at (0,3.3)")
 
 
-def scheme(out, name):
-    """Un schéma TikZ du papier, compilé seul puis converti en SVG."""
-    main = open(os.path.join(DOCS, "paper_outline.tex"), encoding="utf-8").read()
-    styles = main[main.index("\\usepackage{tikz}"):main.index("\\usepackage[colorlinks")]
+def scheme(name):
     source = open(os.path.join(DOCS, "figures", "schemes", name + ".tex"), encoding="utf-8").read()
-    if name == "search_methods":
-        source = enlarge(source)
-    tex = os.path.join(out, name + ".tex")
-    with open(tex, "w", encoding="utf-8") as f:
-        f.write("\\documentclass[border=2pt,varwidth=30cm]{standalone}\n\\usepackage[T1]{fontenc}\\usepackage{lmodern}\n"
-                "\\usepackage{amsmath,amssymb}\n\\newcommand{\\Forge}{\\textsc{Forge}}\n" + styles
-                + "\\begin{document}\n\\sffamily\\input{sections/numbers}\n" + source + "\n\\end{document}\n")
-    subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "-output-directory", out, tex],
-                   cwd=DOCS, check=True, stdout=subprocess.DEVNULL)
-    subprocess.run(["pdftocairo", "-svg", os.path.join(out, name + ".pdf"), os.path.join(out, name + ".svg")], check=True)
+    return enlarge(source) if name == "search_methods" else source
 
 
+# (question, énoncé, formule, figure, remarque)
 CARDS = (
-    ("1", "Must the replica be exact?", "No. It only has to <b>rank</b> strategies in the right order.", "ranking",
-     "We prove that the value lost is at most twice the largest ranking error."),
-    ("2", "How is a good strategy found?", "By searching <b>inside the replica</b>, where games are cheap.", "search_methods",
-     "Whatever the search proposes is replayed and then checked in the game."),
-    ("3", "Can a few real games correct it?", "Only if the replica has <b>all the rules</b>.", "calibration",
-     "Fitting constants around a missing rule makes the choice worse."),
-    ("4", "Can it find a missing rule?", "Often. It adds a rule only if <b>new games</b> confirm it.", "discovery",
-     "Four rules of the game were hidden from the replica."),
-    ("5", "What if the game has a trick?", "Try some <b>random</b> strategies in the real game.", "explorers",
-     "The replica cannot suggest a trick that it does not know."),
-    ("6", "Does it work on Hearts of Iron IV?", "<b>Not yet.</b> Close in peace, far in war.", "distance",
-     "Constants hidden in a copy of the replica are recovered within 2%."),
+    ("Must the replica be exact?",
+     r"Only its \emph{ranking} matters. For $\hat\theta\in\arg\max_{\mathcal C}J_{\mathrm A}$,",
+     r"\[J_{\mathrm H}(\hat\theta)\ge\max_{\mathcal C}J_{\mathrm H}-2\,\delta_{\mathrm{rank}},\quad"
+     r"\delta_{\mathrm{rank}}=\tfrac12\max_{J_{\mathrm A}(a)\le J_{\mathrm A}(b)}\{J_{\mathrm H}(a)-J_{\mathrm H}(b)\}^{+}\]",
+     "ranking", r"A shift or an increasing distortion of $J_{\mathrm A}$ costs nothing."),
+    ("How is a good strategy found?",
+     r"Search in the replica, then replay the finalists on fresh seeds. With $K$ finalists,",
+     r"\[n\ge\frac{\ln(2K/\gamma)}{2t^2}\ \Longrightarrow\ \text{the best of them is found within }2t\quad(\text{prob.}\ge1-\gamma)\]",
+     "search_methods", r"The guarantee does not depend on how the candidates were found."),
+    ("Can a few real games correct it?",
+     r"The constants $\psi$ are fitted to the audits. With $\delta_k=\nu+2t_k+(L_{\mathrm H}+L_{\mathrm A})h_k$,",
+     r"\[G^\star(\hat\theta_k)\le 2\,\delta_k\ \xrightarrow[t_k,\,h_k\to0]{}\ 2\nu,\qquad"
+     r"\nu=\inf_\psi\sup_\theta|J_{\mathrm H}-J_{\mathrm A}(\cdot;\psi)|\]",
+     "calibration", r"A missing rule keeps $\nu$ large, whatever the number of games."),
+    ("Can it find a missing rule?",
+     r"A candidate rule $g$ is scored on the residuals $r_a$, then tested on new games.",
+     r"\[T_g=\frac{\bigl(\sum_a r_a\,s_g^{\perp}(a)\bigr)^2}{\sigma^2\sum_a s_g^{\perp}(a)^2}"
+     r"\ \sim\ \chi^2_1\ \text{if }g\text{ explains nothing}\]",
+     "discovery", r"Four rules of the game were hidden from the replica."),
+    ("What if the game has a trick?",
+     r"If each iteration draws a random strategy, with density at least $\varepsilon$, a region $E$ is reached:",
+     r"\[\mathbb P\bigl(\text{an audit in }E\text{ by iteration }k\bigr)\ge1-\bigl(1-\varepsilon\,\mu(E)\bigr)^{k}\]",
+     "explorers", r"The replica cannot suggest a trick that it does not know."),
+    ("Does it work on Hearts of Iron IV?",
+     r"Not yet. Over $m$ indicators $x_i$ of the game and of the replica,",
+     r"\[e=\frac1m\sum_{i=1}^{m}\min\Bigl(1,\frac{|x_i^{\mathrm A}-x_i^{\mathrm H}|}{|x_i^{\mathrm H}|}\Bigr)\]",
+     "distance", r"Constants hidden in a copy of the replica are recovered within $2\%$."),
 )
 
-PAGE = """<!doctype html><meta charset="utf-8"><style>
-@page {{ size: 1189mm 841mm; margin: 0 }}
-html, body {{ margin: 0; width: 1189mm; height: 840mm; overflow: hidden; font-family: 'Segoe UI', sans-serif; color: #17212b;
-  -webkit-print-color-adjust: exact; print-color-adjust: exact }}
-header {{ background: {navy}; color: white; height: 92mm; padding: 0 26mm; display: flex; flex-direction: column;
-  justify-content: center }}
-h1 {{ margin: 0; font-size: 33mm; line-height: 1.1; font-weight: 600 }}
-header p {{ margin: 3mm 0 0; font-size: 13mm; opacity: .85 }}
-.top {{ display: flex; align-items: center; gap: 22mm; padding: 0 26mm; height: 158mm; background: #eef2f7 }}
-.top div {{ width: 470mm; font-size: 15.5mm; line-height: 1.38 }}
-.top img {{ flex: 1; min-width: 0; max-height: 140mm }}
-main {{ display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; gap: 12mm 18mm;
-  padding: 14mm 26mm; height: 562mm; box-sizing: border-box }}
-section {{ display: flex; flex-direction: column; min-height: 0; border-top: 2.4mm solid {navy}; padding-top: 5mm }}
-h2 {{ margin: 0; font-size: 16mm; color: {navy}; display: flex; gap: 7mm; align-items: baseline }}
-h2 span {{ font-size: 25mm; line-height: .9; font-weight: 700 }}
-.answer {{ font-size: 13.5mm; margin: 3mm 0 4mm }}
-.fig {{ flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center }}
-.fig img {{ width: 100%; height: 100%; object-fit: contain }}
-.note {{ font-size: 10.5mm; color: #4a5560; margin-top: 3mm }}
-</style>
-<header><h1>Finding a good strategy in a game whose engine is closed</h1>
-<p>Adrien Portier &nbsp;·&nbsp; Optimal Strategy in a Closed Game through an Audited White-Box Replica &nbsp;·&nbsp; github.com/AdrienPortier/athena-control</p></header>
-<div class="top"><div><b>The problem.</b> One campaign of <i>Hearts of Iron IV</i> takes more than an hour, so millions of
-tries are impossible.<br><br><b>The idea.</b> Rewrite the game's readable rules as a fast replica, <b>Athena</b>. Search
-there, play only a few strategies in the real game, and use them to correct Athena.</div><img src="hero_overview.svg"></div>
-<main>{cards}</main>
+PAGE = r"""\documentclass{article}
+\usepackage[paperwidth=1189mm,paperheight=841mm,margin=0mm]{geometry}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage{exscale,amsmath,amssymb,graphicx,xcolor}
+\newcommand{\Forge}{\textsc{Forge}}
+STYLES
+\definecolor{navy}{HTML}{16365C}\definecolor{paper}{HTML}{EEF2F7}
+\pagestyle{empty}\setlength{\parindent}{0pt}\setlength{\fboxsep}{0pt}
+\newcommand{\sz}[1]{\fontsize{#1mm}{\dimexpr#1mm*13/10\relax}\selectfont}
+\newcommand{\card}[6]{\begin{minipage}[t][288mm][t]{366mm}
+{\color{navy}\rule{366mm}{1.6mm}}\par\vspace{5mm}
+{\color{navy}\sz{17}\textbf{#1.\quad #2}\par}\vspace{3mm}
+\colorbox{paper}{\begin{minipage}[t][70mm][t]{366mm}\vspace{4mm}\leftskip6mm\rightskip6mm
+\sz{11}#3\par\abovedisplayskip=3mm\belowdisplayskip=0mm\abovedisplayshortskip=3mm\belowdisplayshortskip=0mm #4\end{minipage}}\par\vspace{4mm}
+\begin{minipage}[c][161mm][c]{366mm}\centering #5\end{minipage}\par\vspace{2mm}
+{\sz{10.5}\itshape\color{black!70}#6\par}
+\end{minipage}}
+\begin{document}
+\input{sections/numbers}%
+\colorbox{navy}{\begin{minipage}[c][88mm][c]{1189mm}\color{white}\leftskip26mm
+{\sz{31}Finding a good strategy in a game whose engine is closed\par}\vspace{5mm}
+{\sz{13}Adrien Portier\quad$\cdot$\quad Optimal Strategy in a Closed Game through an Audited White-Box Replica\quad$\cdot$\quad
+\texttt{github.com/AdrienPortier/athena-control}\par}
+\end{minipage}}\par\nointerlineskip
+\vspace{9mm}
+\hspace*{26mm}\begin{minipage}[c][128mm][c]{560mm}
+\sz{13.5}The game gives a value $J_{\mathrm H}(\theta)=\mathbb E[Z]\in[0,1]$ to a strategy $\theta\in\Pi$, and one play takes more
+than an hour. We seek a small \emph{gap to the optimum}
+\[G^\star(\hat\theta)=\sup_{\theta\in\Pi}J_{\mathrm H}(\theta)-J_{\mathrm H}(\hat\theta).\]
+We rewrite the readable rules as a fast replica, \textbf{Athena}, with value $J_{\mathrm A}(\theta;\psi)$ and unknown
+constants $\psi$. We search in Athena and play only a few strategies in the game, to correct $\psi$.
+\end{minipage}\hspace{27mm}\begin{minipage}[c][128mm][c]{550mm}\centering
+\resizebox{540mm}{!}{HERO}
+\end{minipage}\par
+\vspace{8mm}
+CARDS
+\end{document}
 """
 
 
@@ -215,29 +230,27 @@ def main():
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as out:
         for draw in (ranking, calibration, discovery, explorers, distance):
             draw(out)
-        for name in ("hero_overview", "search_methods"):
-            scheme(out, name)
-        cards = "".join(
-            '<section><h2><span>%s</span>%s</h2><div class="answer">%s</div><div class="fig"><img src="%s.svg"></div>'
-            '<div class="note">%s</div></section>' % card for card in CARDS)
-        page = os.path.join(out, "poster.html")
-        with open(page, "w", encoding="utf-8") as f:
-            f.write(PAGE.format(navy=NAVY, cards=cards))
-        pdf = os.path.join(DOCS, "poster.pdf")
-        if os.path.exists(pdf):
-            os.remove(pdf)
-        subprocess.run([EDGE, "--headless", "--disable-gpu", "--no-pdf-header-footer", "--allow-file-access-from-files",
-                        "--user-data-dir=" + os.path.join(out, "profile"), "--print-to-pdf=" + pdf,
-                        "file:///" + page.replace("\\", "/")], check=True, capture_output=True, timeout=120)
-        # Edge rend parfois la main avant d'avoir fini d'écrire : attendre le fichier avant de vider le dossier temporaire
-        size = -1
-        for _ in range(120):
-            time.sleep(1)
-            if os.path.exists(pdf) and os.path.getsize(pdf) == size > 0:
-                break
-            size = os.path.getsize(pdf) if os.path.exists(pdf) else -1
-        else:
-            raise RuntimeError("Edge n'a pas écrit " + pdf)
+        paper = open(os.path.join(DOCS, "paper_outline.tex"), encoding="utf-8").read()
+        styles = paper[paper.index("\\usepackage{tikz}"):paper.index("\\usepackage[colorlinks")]
+        cards = []
+        for number, (question, statement, formula, figure, note) in enumerate(CARDS, 1):
+            if figure == "search_methods":
+                drawing = "\\resizebox{!}{158mm}{%s}" % scheme(figure)
+            else:
+                drawing = "\\includegraphics[width=362mm,height=160mm,keepaspectratio]{%s}" % (
+                    os.path.join(out, figure + ".pdf").replace("\\", "/"))
+            cards.append("\\card{%d}{%s}{%s}{%s}{%s}{%s}" % (number, question, statement, formula, drawing, note))
+        rows = ["\\hspace*{26mm}" + "\\hspace{19.5mm}".join(cards[i:i + 3]) + "\\par" for i in (0, 3)]
+        page = (PAGE.replace("STYLES", styles).replace("HERO", scheme("hero_overview"))
+                .replace("CARDS", "\n\\vspace{7mm}\n".join(rows)))
+        tex = os.path.join(out, "poster.tex")
+        with open(tex, "w", encoding="utf-8") as f:
+            f.write(page)
+        run = subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "-output-directory", out, tex],
+                             cwd=DOCS, capture_output=True, text=True, errors="replace")
+        if run.returncode:
+            raise RuntimeError(run.stdout[-3000:])
+        shutil.copyfile(os.path.join(out, "poster.pdf"), os.path.join(DOCS, "poster.pdf"))
     subprocess.run(["python", os.path.join(ROOT, "tools", "publier.py")], check=True)
 
 
