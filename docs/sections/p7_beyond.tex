@@ -34,9 +34,6 @@ Level & Scope & Compared & Acceptance\\\midrule
 To test the method on the full engine without the cost of the game, we let a copy of Athena with secret constants play the role of the game. With two secret constants ($1.25$ and $1.15$), four iterations of four audits recover both within $2\%$, and the error on unaudited strategies falls by a factor of three to six.
 
 We then hid a third constant, the efficiency gain of production lines, and left it out of the active set. The alarm stayed silent ($R=\numHfRpos$, threshold \numHfThr), because the two active factory speeds absorb \numHfCollinear\% of its effect on these audits, which stop in mid-1937. The held-out test then refused to add anything. The score nevertheless ranked the hidden constant first (Figure~\ref{fig:h4}). With sensitivities averaged over three seeds and taken at the fitted constants, it is \numHfdTpos, against at most \numHfdTzeroMax\ in a control where nothing is hidden. The test also revealed that two constants of the registry were never read by the code.
-\begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{figures/h4_discover.png}
-\caption{Score of the frozen constants on \numHfAudits\ audits against a hidden copy of Athena, with sensitivities from one seed. (a) One constant is hidden (green). (b) Control, nothing is hidden. Dotted: $95\%$ quantile of the score when nothing is missing; dashed: the same corrected for the number of candidates.}\label{fig:h4}
-\end{figure}
 
 Three steps remain before the loop can run against the real game: passing Level~$0$, measuring the noise $\sigma_{\mathrm H}$ of full campaigns, known so far from two campaigns only, and passing the war levels. Ten iterations of four audits will then take weeks of computer time. Nothing in this section is a claim about the best strategy of \emph{Hearts of Iron IV}.
 

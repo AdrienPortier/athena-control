@@ -30,10 +30,6 @@ Split the audits at random into three folds. For the current model and for the m
 \EndFor
 \end{algorithmic}
 \end{procedure}
-\begin{figure}[htbp]\centering
-\resizebox{0.92\textwidth}{!}{\input{figures/schemes/growth_clean}}
-\caption{\textbf{Takeaway: both spaces grow by the same four steps, and real games are spent only on the last two.} Left: a rule enters Athena if it predicts held-out audits better. Right: a group of choices enters the strategy if it wins paired games against the incumbent.}\label{fig:growth}
-\end{figure}
 \begin{proposition}[Growth stops]\label{prop:dimconv}
 Let $\mathcal G$ be finite, let $\mathcal L_0$ be the held-out error of the base engine, and suppose that every accepted extension lowers this error by at least $\mu>0$. Then at most $\min(|\mathcal G|,\mathcal L_0/\mu)$ extensions are ever added. After the last one, the extensions ranked first fail the held-out test at every alarm.
 \end{proposition}

@@ -95,29 +95,6 @@ A duel is won by $a$ with probability $p_{ab}=\Phi\bigl((\JH(a)-\JH(b))/(\sqrt2\
 \section{The game \texorpdfstring{\Forge}{Forge}}\label{app:refgame}
 \input{sections/refgame}
 
-\begin{figure}[htbp]\centering
-\begin{tikzpicture}[x=1cm,y=1cm]
-\begin{scope}[shift={(-4.2,0)}]
-\draw[rounded corners=6pt, thick, blue!60!black, fill=blue!4] (-3.0,-2.0) rectangle (3.0,2.0);
-\draw[rounded corners=6pt, thick, blue!60!black, fill=blue!9] (-2.3,-1.4) rectangle (2.3,1.35);
-\draw[rounded corners=6pt, thick, blue!60!black, fill=blue!16] (-1.6,-0.8) rectangle (1.6,0.7);
-\node[font=\footnotesize, align=center] at (0,-0.05) {$\Psi_{\mathcal J_0}$: $\psi_1,\dots,\psi_6$};
-\node[font=\footnotesize] at (0,1.02) {$\Psi_{\mathcal J_1}$: $+\psi_7$ (useful)};
-\node[font=\footnotesize] at (0,1.67) {$\Psi$: $+\psi_8$ (decoy, never freed)};
-\end{scope}
-\begin{scope}[shift={(4.2,0)}]
-\draw[rounded corners=6pt, thick, green!45!black, fill=green!3] (-3.0,-2.0) rectangle (3.0,2.0);
-\draw[rounded corners=6pt, thick, green!45!black, fill=green!7] (-2.45,-1.55) rectangle (2.45,1.5);
-\draw[rounded corners=6pt, thick, green!45!black, fill=green!11] (-1.9,-1.1) rectangle (1.9,1.0);
-\draw[rounded corners=6pt, thick, green!45!black, fill=green!17] (-1.35,-0.65) rectangle (1.35,0.5);
-\node[font=\footnotesize, align=center] at (0,-0.08) {$\Pi_0$: one split};
-\node[font=\footnotesize] at (0,0.75) {$\Pi_1$: a split per period};
-\node[font=\footnotesize] at (0,1.25) {$\Pi_2$: $+$ reaction rule};
-\node[font=\footnotesize] at (0,1.72) {$\Pi_3$: $+$ discrete choices};
-\end{scope}
-\end{tikzpicture}
-\caption{The nested spaces of \Forge{}. Left: constants of Athena. Right: choices of the strategy, in the order of Experiment~\ref{exp:strategy}.}\label{fig:nested}
-\end{figure}
 
 \section{Additional results and details}\label{app:extra}
 \subsection{A certificate from duels}\label{app:duel}
@@ -165,3 +142,15 @@ For each discrete combination, a Gaussian process with mean $\mu_k(\theta)$ and 
 
 \subsection{Implementation}\label{sec:impl}
 The double loop is implemented once, independently of the game. The same code runs on \Forge{}, on a hidden copy of Athena and on the real game, so that a failure on a cheap evaluator rules a method out before an expensive one is tried. Every random draw is a function of an integer seed, and the seeds used for search, selection and test are disjoint. Setting $\psi=\mathbf1$ reproduces the uncalibrated engine bit for bit. Each of these properties is checked by a test in the repository.
+
+\subsection{An example of an edit by the language model}
+Figure~\ref{fig:llmexample} shows what the archive of Section~\ref{sec:qdllm} sends to the model and what comes back.
+\begin{figure}[htbp]\centering
+\resizebox{\textwidth}{!}{\input{figures/schemes/llm_example}}
+\caption{\textbf{The model reads why a strategy failed and edits only the part that failed.} An invented example, simplified, for a country that tries to resist an invasion. The child keeps the opening and adds one rule.}\label{fig:llmexample}
+\end{figure}
+\subsection{Scores of the frozen constants}
+Figure~\ref{fig:h4} details the test on the hidden copy of Athena of Section~\ref{sec:hoidone}.
+\begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{figures/h4_discover.png}
+\caption{Score of the frozen constants on \numHfAudits\ audits against a hidden copy of Athena, with sensitivities from one seed. (a) One constant is hidden (green). (b) Control, nothing is hidden. Dotted: $95\%$ quantile of the score when nothing is missing; dashed: the same corrected for the number of candidates.}\label{fig:h4}
+\end{figure}

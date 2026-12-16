@@ -15,7 +15,6 @@ for a, ja, tt, ok in zip(ax, (shift, warp, wrong), ("Athena = game + 0.2", "Athe
     loss = jh[ih] - jh[ia]
     a.text(0.02, 0.05, f"loss of Athena's choice: {loss:.2f}", transform=a.transAxes, fontsize=8, color="#c0392b" if loss > 1e-3 else "k")
 ax[0].set_ylabel("value"); ax[0].legend(fontsize=8, loc="upper left")
-fig.suptitle("Only the order matters: dotted, the best strategy of the game; dashed, the strategy Athena prefers", fontsize=10)
 fig.tight_layout(); fig.savefig("docs/figures/rank_shift.png", dpi=150); plt.close(fig)
 
 # 2. parties nécessaires par audit pour une marge t, Hoeffding contre sous-gaussienne

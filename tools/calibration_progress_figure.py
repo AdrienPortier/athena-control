@@ -13,9 +13,9 @@ import matplotlib.pyplot as plt
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BLUE, ORANGE, INK, GREY = '#2471a3', '#e08e2b', '#222222', '#7f8c8d'
-PEACE = dict(labels=['iteration 0\nbaseline', 'iteration 1\nstructural repairs'], ger=[0.436, 0.305], all=[0.506, 0.392],
+PEACE = dict(labels=['first version', 'missing rules\nwritten'], ger=[0.436, 0.305], all=[0.506, 0.392],
              floor_ger=0.258, floor_all=None)
-WAR = dict(labels=['iteration 2\nbefore repairs', 'iteration 3\nwar-time repairs', 'iteration 4\nother seeds'],
+WAR = dict(labels=['war rules\nbefore repairs', 'war rules\nrepaired', 'same engine,\nother seeds'],
            ger=[0.744, 0.701, 0.730], all=[0.832, 0.811, 0.827], floor_ger=0.421, floor_all=0.348)
 
 plt.rcParams.update({'axes.spines.top': False, 'axes.spines.right': False})

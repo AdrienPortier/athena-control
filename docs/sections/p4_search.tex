@@ -10,14 +10,10 @@ If the last pass plays its $K_P$ candidates on $n\ge\ln(2K_P/\gamma)/(2t^2)$ fre
 \stmtlinks{prop:funnel}
 
 \subsection{Trees that share prefixes}\label{sec:rtree}
-A campaign is a sequence of decisions. A tree that saves the state of Athena at checkpoints and branches from there avoids replaying the common past (Figure~\ref{fig:rtree}). Nodes must not be ranked on an intermediate indicator: in our early campaigns, branches that rushed early led at every checkpoint and collapsed at the deadline. We score a node by what follows it.
+A campaign is a sequence of decisions. A tree that saves the state of Athena at checkpoints and branches from there avoids replaying the common past. Nodes must not be ranked on an intermediate indicator: in our early campaigns, branches that rushed early led at every checkpoint and collapsed at the deadline. We score a node by what follows it.
 \begin{definition}[Rollout-scored tree, after \citealp{bertsekas2019}]\label{def:rtree}
 Fix dates $t_0<t_1<\dots<t_m<T$ and a seed for the prefix. A \emph{node} $\chi$ of depth $k$ is a strategy for the first $k$ phases together with the state $s_k$ of Athena at $t_k$ that it produces. Its \emph{continuation value} $V(\chi)$ is the mean score at $T$ when the game continues from $s_k$ with fresh randomness and a fixed default strategy. It is estimated by the mean $\hat V(\chi)$ of $R$ such rollouts. At each step every retained node is expanded into modified children, and the $b$ children of largest $\hat V$ are retained. The final path is replayed from $t_0$ on fresh seeds, and only this replay is reported.
 \end{definition}
-\begin{figure}[htbp]\centering
-\resizebox{0.86\textwidth}{!}{\input{figures/schemes/rtree}}
-\caption{\textbf{Takeaway: a node is judged at the deadline, never at its checkpoint.} Solid: simulated once and shared. Dashed: rollouts to the deadline $T$. Green: retained nodes.}\label{fig:rtree}
-\end{figure}
 \begin{proposition}[Properties of the tree]\label{prop:rtree}
 (i) $\hat V(\chi)$ is unbiased for $V(\chi)$. (ii) If $R\ge\ln(2K/\gamma)/(2t^2)$ and $K$ nodes are scored at one step, the node of largest $\hat V$ has $V\ge\max V-2t$ among them with probability at least $1-\gamma$. (iii) Scoring $K_k$ nodes at depth $k$ costs $\sum_kK_k[(t_k-t_{k-1})+R(T-t_k)]$ of game time, against $n(T-t_0)$ per candidate for a flat search on $n$ seeds. (iv) $V(\chi)$ is conditional on the prefix seed and on the default strategy, and it is at most the value of the best continuation from $s_k$.
 \end{proposition}
@@ -30,10 +26,10 @@ Local search misses two kinds of strategies. Some need a rare discrete choice to
 A strategy of $\mathcal H$ is written as a list of legal choices and \texttt{when/then} rules. An \emph{archive} divides strategies into cells by style of play and keeps the best one of each cell, with its score and a short report of its campaign. At each step a language model receives a few stored strategies with their reports and returns modified ones. A proposal that violates $\mathcal H$ is sent back with its errors at most twice. Valid proposals are played in Athena and update the archive.
 \end{definition}
 \noindent The report describes the state before the turning point of the campaign, the bottleneck at that point, the final state, and the difference with the parent strategy (Figure~\ref{fig:llmexample}). We use an open model run locally, \texttt{qwen2.5-coder:7b}, with fixed weights and seed, and log every exchange so that a search can be replayed without the model. The model only proposes. Since its strategies are replayed on fresh seeds and audited like any other, no guarantee depends on it.
-\begin{figure}[htbp]\centering
-\resizebox{\textwidth}{!}{\input{figures/schemes/llm_example}}
-\caption{\textbf{Takeaway: the model reads why a strategy failed and edits only the part that failed.} An invented example, simplified, for a country that tries to resist an invasion. The child keeps the opening and adds one rule.}\label{fig:llmexample}
-\end{figure}
 
 \subsection{Which method to use}\label{sec:choosesearch}
-Every method above only supplies candidates, so the loop accepts any of them. We also compare three standard optimizers: CMA-ES \citep{hansen2016}, which learns the shape of the region to sample; a tree whose rollouts are replaced by a learned value, in the manner of AlphaZero \citep{silver2018}; and Bayesian optimization \citep{garnett2023}. Appendix~\ref{app:ml} defines them precisely. From Experiments~\ref{exp:search} and~\ref{exp:exploit} we retain the following rule. The tree is the default at the budgets possible on \emph{Hearts of Iron IV}. Bayesian optimization is better when the budget is a hundred times larger. Part of the budget goes to a method that keeps diverse candidates, because the tree misses rare exploits.
+\begin{figure}[!ht]\centering
+\resizebox{\textwidth}{!}{\input{figures/schemes/search_methods}}
+\caption{The search methods side by side. Each one only proposes candidates, which the loop then replays and audits. The bottom line of each panel summarizes Experiments~\ref{exp:search} and~\ref{exp:exploit} on \Forge{}.}\label{fig:methods}
+\end{figure}
+Every method above only supplies candidates, so the loop accepts any of them. Figure~\ref{fig:methods} puts the methods side by side. We also compare three standard optimizers: CMA-ES \citep{hansen2016}, which learns the shape of the region to sample; a tree whose rollouts are replaced by a learned value, in the manner of AlphaZero \citep{silver2018}; and Bayesian optimization \citep{garnett2023}. Appendix~\ref{app:ml} defines them precisely. From Experiments~\ref{exp:search} and~\ref{exp:exploit} we retain the following rule. The tree is the default at the budgets possible on \emph{Hearts of Iron IV}. Bayesian optimization is better when the budget is a hundred times larger. Part of the budget goes to a method that keeps diverse candidates, because the tree misses rare exploits.

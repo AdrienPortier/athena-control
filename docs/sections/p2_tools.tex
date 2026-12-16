@@ -18,7 +18,7 @@ Let $\hat\theta\in\arg\max_{\mathcal C}\JA(\cdot;\psi)$. Then $\JH(\hat\theta)\g
 \stmtlinks{thm:rank}
 \noindent The second formula is half the largest \emph{inversion}, the most that a strategy ranked lower by Athena can be worth in excess of one ranked higher. A shift or an increasing distortion of Athena's scores creates no inversion and costs nothing (Figure~\ref{fig:rankshift}). The formula can also be computed from audits, and this leads to a certificate.
 \begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{figures/rank_shift.png}
-\caption{\textbf{Takeaway: a large error is harmless if it preserves the order.} Black: the game; blue: Athena, on a one-dimensional strategy; dotted: best strategy of the game; dashed: Athena's choice. \emph{Left:} shift by $0.2$; \emph{middle:} increasing distortion; in both, $\delta_{\mathrm{rank}}=0$ and the loss is $0$. \emph{Right:} Athena invents a peak; $\delta_{\mathrm{rank}}>0$ and the loss is $0.26$.}\label{fig:rankshift}
+\caption{\textbf{A large error is harmless if it preserves the order.} Black: the game; blue: Athena, on a one-dimensional strategy; dotted: best strategy of the game; dashed: Athena's choice. \emph{Left:} shift by $0.2$; \emph{middle:} increasing distortion; in both, $\delta_{\mathrm{rank}}=0$ and the loss is $0$. \emph{Right:} Athena invents a peak; $\delta_{\mathrm{rank}}>0$ and the loss is $0.26$.}\label{fig:rankshift}
 \end{figure}
 
 \subsection{Certificates from a few games}\label{sec:estimate}

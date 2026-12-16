@@ -73,8 +73,6 @@ ax[0].set_yticks(ys)
 ax[0].set_yticklabels([HUMAN_H4.get(k, k) if k != '__inactive__' else f'Other constants ({n_inactive})' for k in display_keys], fontsize=8.5)
 ax[1].text(chi2.ppf(0.95, 1) * 0.88, ys[2], '$\\chi^2_1$ 95%', fontsize=7.5, color=INK, ha='right')
 ax[1].text(chi2.ppf(1 - 0.05 / mlive, 1) * 1.15, ys[2], f'Bonferroni ({mlive} active)', fontsize=7.5, color=RED)
-fig.suptitle('Takeaway: On the real HOI4 replica, score $T_j$ ranks the hidden constant #1; held-out test skips it when factory speeds absorb its effect.',
-             fontsize=9.3, fontweight='bold', y=1.04)
 fig.tight_layout()
 fig.savefig(os.path.join(FIG, OUTF), dpi=160, bbox_inches='tight')
 print('wrote', os.path.join(FIG, OUTF))

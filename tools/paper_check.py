@@ -101,14 +101,14 @@ for i, m in enumerate(exps):
     end = exps[i + 1].start() if i + 1 < len(exps) else min(x for x in nxt if x > 0)
     block = tex[m.end():end]
     # four paragraphs without run-in labels (the author found the italic labels robotic, 12/12/2026): the first asks a question,
-    # then the setting, the prediction and the result, which cites a figure
+    # then the setting, the prediction and the result, which cites a figure or a table
     paras = [q for q in re.split(r'\n\s*\n', block.split(BS + 'begin{figure}')[0]) if q.strip()]
     if len(paras) < 4:
         errors.append('experiment %s has %d paragraphs, not the four of Question, Setting, Prediction, Result' % (m.group(2), len(paras)))
     elif '?' not in paras[0]:
         errors.append('experiment %s does not open on its question' % m.group(2))
-    if not re.search(re.escape(BS) + r'ref\{fig:', block):
-        errors.append('experiment %s cites no figure' % m.group(2))
+    if not re.search(re.escape(BS) + r'ref\{(fig|tab):', block):
+        errors.append('experiment %s cites no figure or table' % m.group(2))
     if tab and r'\ref{%s}' % m.group(2) not in tab:
         errors.append('experiment %s is missing from tab:explist' % m.group(2))
 

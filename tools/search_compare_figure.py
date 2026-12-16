@@ -60,7 +60,7 @@ def panel(ax, name, game):
     ax.yaxis.set_minor_locator(FixedLocator([0.006, 0.007, 0.008, 0.009, 0.03, 0.04, 0.06, 0.07, 0.08, 0.09, 0.3]))
     ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f'{v:g}')); ax.yaxis.set_minor_formatter(FuncFormatter(lambda v, _: ''))
     ax.grid(which='minor', axis='y', alpha=0.15, lw=0.4)
-    ax.set_ylim(0.006, 0.45)
+    ax.set_ylim(0.006, 0.55)
     ax.grid(alpha=0.25, lw=0.5)
 
 
@@ -80,17 +80,15 @@ panel(axs[1], 'calibrated', True)
 B_all = res['budgets']
 uncal_med = [np.median([res['vopt'] - q['jh'] for q in res['default']['runs'] if q['method'] == 'tree' and q['budget'] == b]) for b in B_all]
 axs[1].plot(B_all, uncal_med, ':', color='#666666', marker='s', mfc='none', ms=5, lw=1.8, label='Tree on uncalibrated Athena')
-axs[1].annotate('uncalibrated Athena:\nmore search worsens $G^\\star$', xy=(3e5, uncal_med[3]), xytext=(1.4e4, 0.36),
+axs[1].annotate('uncalibrated Athena:\nmore search worsens $G^\\star$', xy=(3e5, uncal_med[3]), xytext=(6e3, 0.375),
                 arrowprops=dict(arrowstyle='->', color='#555555', lw=1.1), fontsize=8.2, color='#444444', fontweight='bold')
 axs[1].set_title(r'(b) True gap $G^\star$ in the game (calibrated vs uncalibrated)', fontsize=10)
 axs[1].set_ylabel(r'gap to optimum $G^\star$')
 axs[1].yaxis.set_tick_params(labelleft=True)
 
 h, l = axs[1].get_legend_handles_labels()
-fig.suptitle('Takeaway: At HOI4 budgets the rollout tree wins; without calibration, searching harder exploits simulator errors and worsens G*.',
-             fontsize=10.0, fontweight='bold', y=0.99)
-fig.legend(h, l, loc='lower center', ncol=4, fontsize=8.3, frameon=False, bbox_to_anchor=(0.5, -0.03))
-fig.tight_layout(rect=(0, 0.08, 1, 0.94))
+fig.legend(h, l, loc='lower center', ncol=4, fontsize=9, frameon=False, bbox_to_anchor=(0.5, 0.0))
+fig.tight_layout(rect=(0, 0.13, 1, 1))
 out = os.path.join(ROOT, 'docs', 'figures', 'search_compare.png')
 fig.savefig(out, dpi=170); print(out)
 
