@@ -34,3 +34,8 @@ Tant que la France tient dans presque toutes les parties, les stratégies franç
 
 ## Calage
 `python tools/night_calibration.py output/night_20261216 6 8` joue des parties de 1936 à 1941 en faisant varier onze paramètres et écrit `bilan.md`.
+
+### Résultat du 16 au 17/12/2026 (195 parties, aucune erreur)
+Sur 8 tirages neufs, l'écart passe de 0,197 (origine) à 0,177 (meilleur réglage), soit −0,021 ± 0,006 à tirages égaux. Deux parties du jeu diffèrent de 0,034. Le gain vient des pertes, du nombre de divisions et des réserves d'hommes ; l'industrie et les territoires ne s'améliorent pas.
+
+La France tombe avant 1941 dans 5 parties sur 8 avec les réglages d'origine (médiane 26/09/1940) et dans 2 sur 8 avec le meilleur réglage. Ce réglage n'est donc pas adopté : un score global meilleur y cache une campagne de France moins fidèle. Le calage de ces onze paramètres ne suffit pas, l'écart restant vient de règles manquantes ou fausses.
