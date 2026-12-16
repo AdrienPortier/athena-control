@@ -216,7 +216,7 @@ STYLES
 than an hour. We seek a small \emph{gap to the optimum}
 \[G^\star(\hat\theta)=\sup_{\theta\in\Pi}J_{\mathrm H}(\theta)-J_{\mathrm H}(\hat\theta).\]
 We rewrite the readable rules as a fast replica, \textbf{Athena}, with value $J_{\mathrm A}(\theta;\psi)$ and unknown
-constants $\psi$. We search in Athena and play only a few strategies in the game, to correct $\psi$. Panels 2 to 5 are measured on \Forge, a separate toy game that plays both parts and shares nothing with Athena; panel 6 is about \emph{Hearts of Iron IV}.
+constants $\psi$. We search in Athena and play only a few strategies in the game, to correct $\psi$. Panels 2 to 5 use \Forge, a toy game apart from Athena.
 \end{minipage}\hspace{27mm}\begin{minipage}[c][128mm][c]{550mm}\centering
 \resizebox{540mm}{!}{HERO}
 \end{minipage}\par
