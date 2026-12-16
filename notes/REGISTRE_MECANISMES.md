@@ -34,9 +34,21 @@ Un mécanisme n'entre dans la liste qu'au statut « certifié », avec : formule
 |---|---|---|
 | speed(D) = base × Σ e(D−1) × (1 + M) : la production du jour utilise l'efficacité de la veille | étape 0, 1.20.2.1 ; 64 chaînes sans organisation ni pénurie, dont 13 dont l'efficacité change ; `produced` avance de `speed` chaque jour (189 chaînes sur 189 en février) | la formule oui, l'ordre de mise à jour non trouvé ; détail d'ordonnancement, ne compte pas parmi les mécanismes visés |
 
-## En cours : pénurie de ressources (pilote)
+## Certifié : pénurie de ressources le long de la file de production (16/12/2026, jeu 1.20.2.1)
 
-Formules concurrentes écrites dans `PREDICTIONS_penurie.md`. État : la pénalité s'accumule le long de la file des chaînes (52/58 sur données neuves, contre 37/58 sans report) ; à l'intérieur d'une chaîne la règle est publiée, le report entre chaînes ne l'est pas sur le wiki. Non certifié.
+speed = base · (1 + M) · Σ_j e_j(D−1) · (1 − q)
+q = moyenne simple sur les n usines de min(1 ; 0,05 · D_j · (1 + f)) ; D_j = plus grand manque cumulé, à l'usine j, parmi
+les ressources qui lui manquent, les usines étant comptées chaîne après chaîne dans l'ordre de priorité du pays.
+
+- Publié (wiki Production) : −5 % par unité manquante, usine par usine, dans une chaîne. **Pas trouvé dans la
+  documentation publique** : le cumul d'une chaîne à la suivante, et la moyenne non pondérée par l'efficacité.
+- Certificat : laboratoire 2 (chaînes tirées au sort, graine 2, formule et tolérance figées avant) : 372/373
+  observations, 1 chaîne en échec sur 129 distinctes (69 pays). Au niveau 95 %, proportion de chaînes hors règle ≤ 3,7 %.
+- Concurrentes, chaînes en échec sur 129 : sans cumul (R) 107 ; cumul pondéré par l'efficacité (C-max) 23 ; somme des
+  ressources (C-som) 75.
+- Domaine : sans organisation industrielle, matériel inchangé depuis la veille, pays sans manque d'électricité.
+- Réserves : la tolérance d'arrondi a été fixée après le laboratoire 1 ; lien entre chaînes navales et militaires et
+  plafond de la pénalité non testés à part.
 
 ## Combat (suspendu : le pilote est économique)
 
