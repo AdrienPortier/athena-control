@@ -3,6 +3,12 @@
 Mis à jour le 10 déc. 2026. Le détail des lots J à M est dans `PLAN_V11.md`. HOI4 ne fait pas partie de ce plan.
 Ordre : **R → J → K, avec L et M en parallèle de K**.
 
+## Reconstruire les formules dans le jeu (monde de laboratoire, 16/12/2026)
+Chaque essai est annoncé à l'auteur, avec sa durée, avant d'être lancé.
+- [ ] `python tools/run_probe.py --lab no_dice` : les deux cellules témoins donnent-elles les mêmes relevés ? (2 à 3 min, 7 au plus)
+- [ ] Puis les interrupteurs un par un : `threshold`, `hit_law`, `vanilla` (tools/lab_mod.py), et les hypothèses comparées aux relevés.
+- [ ] Cellules d'économie (industrie identique, sans guerre) pour la construction et la production.
+
 ## À faire en premier (demandé le 16/12/2026) : relancer les expériences pour de vrais résultats
 Les runs peuvent être longs. On veut savoir ce que la méthode atteint quand on lui laisse le budget.
 - [ ] Découverte de règles (exp. 4) : plus d'itérations, d'audits et de parties par audit, plus de runs, jusqu'à voir si les quatre règles cachées sont toutes débloquées (aujourd'hui 2 runs sur 20 en trouvent trois, les raids jamais). Sinon, dire pourquoi (effet sous le bruit, imitation par une fausse règle) et à partir de quel budget.

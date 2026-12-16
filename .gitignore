@@ -38,3 +38,5 @@ docs/*.toc
 sandbox_mod/
 docs/figures/poster_*.pdf
 docs/poster.pdf
+lab_mod/
+sandbox_mod/

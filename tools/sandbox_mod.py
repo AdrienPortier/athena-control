@@ -7,7 +7,7 @@
 Dans le jeu (console) : `event athena_probe.1`, puis `observe`. Le Brésil et l'Uruguay (frontière en plaine sans
 rivière) reçoivent les mêmes divisions, se déclarent la guerre et chaque division est relevée à chaque heure.
 Le mod est séparé de tout autre mod. Rien ici ne lance le jeu ni n'écrit dans le dossier des mods.
-NON ESSAYÉ dans le jeu : syntaxe relue dans la documentation du jeu seulement."""
+Lancement sans console : tools/run_probe.py."""
 import argparse
 import os
 
@@ -15,7 +15,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SIDES = (("BRA", 502), ("URG", 946))        # État frontalier de chaque camp (plaine des deux côtés, sans rivière)
 DIVISIONS = 4                               # par camp
 BATTALIONS = 9
-BITS = 10                                   # précision d'un relevé : 1 / 1024
+BITS = 9                                    # précision d'un relevé : 1 / 512 (le jeu ne lit que trois décimales)
+HOURS = 24 * 45                             # durée relevée ; une échéance par heure, posée dès le départ
 NO_DICE = {"BASE_CHANCE_TO_AVOID_HIT": 0, "CHANCE_TO_AVOID_HIT_AT_NO_DEF": 0,
            "LAND_COMBAT_ORG_DICE_SIZE": 1, "LAND_COMBAT_STR_DICE_SIZE": 1}
 
@@ -24,9 +25,9 @@ def bisect(trigger, name, low, step, depth, indent):
     """Le script ne sait pas lire une valeur d'une division, seulement la comparer : on la cherche par moitiés."""
     pad = "\t" * indent
     if depth == 0:
-        return f"{pad}set_temp_variable = {{ {name} = {low + step:.6f} }}\n"
+        return f"{pad}set_temp_variable = {{ {name} = {low + step:.3f} }}\n"
     middle = low + step
-    return (f"{pad}if = {{\n{pad}\tlimit = {{ {trigger} > {middle:.6f} }}\n"
+    return (f"{pad}if = {{\n{pad}\tlimit = {{ {trigger} > {middle:.3f} }}\n"
             + bisect(trigger, name, middle, step / 2, depth - 1, indent + 1)
             + f"{pad}}}\n{pad}else = {{\n"
             + bisect(trigger, name, low, step / 2, depth - 1, indent + 1)
@@ -89,6 +90,8 @@ def events():
 				}}
 			}}
 """
+    # un événement qui se relance lui-même « dans une heure » boucle dans la même heure : essayé le 16/12/2026
+    schedule = "".join(f"\t\tcountry_event = {{ id = athena_probe.2 hours = {h} }}\n" for h in range(1, HOURS + 1))
     return f"""add_namespace = athena_probe
 
 country_event = {{
@@ -97,8 +100,7 @@ country_event = {{
 	is_triggered_only = yes
 	immediate = {{
 {setup}		log = "PROBE_START|divisions={DIVISIONS}|battalions={BATTALIONS}"
-		country_event = {{ id = athena_probe.2 hours = 1 }}
-	}}
+{schedule}	}}
 }}
 
 country_event = {{
@@ -107,8 +109,7 @@ country_event = {{
 	is_triggered_only = yes
 	immediate = {{
 		hidden_effect = {{
-{hourly}			country_event = {{ id = athena_probe.2 hours = 1 }}
-		}}
+{hourly}		}}
 	}}
 }}
 """
@@ -121,10 +122,16 @@ def write(folder, path, text, bom=False):
         f.write(text)
 
 
-def build(folder, no_dice=False):
+def build(folder, no_dice=False, auto=False):
     write(folder, "descriptor.mod", 'name="Athena Probe"\ntags={ "Utilities" }\nsupported_version="1.20.*"\n')
     write(folder, "common/scripted_effects/athena_probe_effects.txt", effects())
     write(folder, "events/athena_probe.txt", events(), bom=True)
+    start = os.path.join(folder, "common", "on_actions", "zz_athena_probe.txt")
+    if auto:                                # sans joueur ni console (-hands_off) : la bataille part au lancement
+        write(folder, "common/on_actions/zz_athena_probe.txt",
+              "on_actions = {\n\ton_startup = {\n\t\teffect = {\n\t\t\tBRA = { country_event = { id = athena_probe.1 } }\n\t\t}\n\t}\n}\n")
+    elif os.path.exists(start):
+        os.remove(start)
     defines = os.path.join(folder, "common", "defines", "zz_athena_probe.lua")
     if no_dice:
         write(folder, "common/defines/zz_athena_probe.lua",
@@ -138,5 +145,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default=os.path.join(ROOT, "sandbox_mod"))
     ap.add_argument("--no-dice", action="store_true")
+    ap.add_argument("--auto", action="store_true", help="la bataille part toute seule au lancement")
     a = ap.parse_args()
-    print(build(a.out, a.no_dice))
+    print(build(a.out, a.no_dice, a.auto))
