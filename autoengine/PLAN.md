@@ -1,5 +1,16 @@
 # Un moteur d'Athena généré par programme (version 4)
 
+## La méthode en dix lignes (17/12/2026, **proposée, pas encore approuvée** ; rapports : AVIS_AGENTS.md)
+
+1. Copier par le jeu lui-même : comparer à un pas, depuis l'état vrai d'une sauvegarde. Oui pour l'économie ; non, sauf en statistique, pour la guerre et l'IA.
+2. Premier moteur : Athena tel qu'il est, au lieu de repartir de rien (les agents ne le connaissaient pas).
+3. Ne copier que ce dont l'objectif dépend : construction, usines, biens de consommation, focus, recherche.
+4. Variable fausse : chercher ses causes en faisant varier une chose à la fois (mod), puis la formule ; accepter seulement sur des situations neuves.
+5. Copie suffisante quand elle classe les stratégies comme le jeu (au moins 8 paires sur 10).
+6. Stratégie : recherche en masse **dans la copie** (évolution ou arbre), puis les meilleures rejouées dans le jeu ; chaque écart corrige la copie.
+7. La recherche directe dans le jeu n'est qu'un concurrent et une mesure du hasard. On annonce « la meilleure trouvée », jamais « optimale ».
+Pas encore essayés : la découverte des causes par variation, le modèle local, la marche en roue libre, le classement de deux stratégies.
+
 ## Contexte : ce qui ne va pas
 
 Aujourd'hui Athena est écrit à la main, règle par règle, et le papier cherche les règles manquantes à partir du **score d'une campagne entière**. Ce signal est trop pauvre : une partie d'une heure donne un nombre, où toutes les règles et constantes se masquent (dans le papier, l'alarme reste muette quand on cache une constante).
