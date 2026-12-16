@@ -96,3 +96,14 @@ compatibles, proportion d'échecs ≤ ln(1/0,05)/m au niveau 95 %.
 plus basses que l'intervalle d'environ 0,01 % (multiplicateur implicite 1,15988 à 1,15999 pour 1,16) : troncatures en
 virgule fixe. La tolérance d'arrondi est portée à 5·10⁻⁵ · (1 + n), **après lecture de ces données**. Formule et
 tolérance sont figées ici ; le laboratoire 2 (graine 2) les juge sans retouche.
+
+## Formule C-res, écrite avant le laboratoire 3 (16/12/2026)
+
+La relecture a montré que C-moy ratait une chaîne (LIT 295, laboratoire 2) : deux ressources manquantes. C-res :
+pour chaque ressource r, q_r = moyenne sur les n usines de min(1 ; 0,05 · cumul_r(j) · (1 + f)), le terme étant nul si
+l'usine j ne manque pas de r ; la chaîne subit q = max_r q_r. (La règle publiée prend le max par usine, puis la moyenne.)
+speed = base · (1 + M) · Σ e_j(D−1) · (1 − q). **Tirée de l'échec** : elle passe les laboratoires 1 et 2 (394/394 et
+373/373) mais ils ne la confirment pas. Code : variante `C-res` de `tools/queue_penalty.py`.
+
+Laboratoire 3 (graine 3, chaînes tirées au sort et facteur f donné au hasard à un pays sur deux) : certifiée seulement si
+aucune chaîne jugée ne sort de son intervalle (tolérance inchangée).

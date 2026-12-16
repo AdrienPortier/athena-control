@@ -19,7 +19,8 @@ sys.path.insert(0, ROOT)
 from tools import shortage, step0  # noqa: E402
 from tools.save_lines import lines  # noqa: E402
 
-VARIANTS = ("C-max", "C-som", "R", "L-moy", "C-moy", "R-moy")
+VARIANTS = ("C-max", "C-som", "R", "L-moy", "C-moy", "R-moy", "C-res")
+# C-res : la moyenne est prise ressource par ressource, puis la ressource la plus pénalisante est retenue
 # C-moy et R-moy : mêmes pénalités par usine que C-max et R, mais la chaîne subit leur moyenne simple (non pondérée par e)
 
 
@@ -43,6 +44,7 @@ def predictions(queue):
     cumulated, out = collections.Counter(), {}
     for key, x in queue:
         deficits = factory_deficits(x)
+        before_line = collections.Counter(cumulated)
         mean = sum(sum(d.values()) for d in deficits) / x["n"]
         per = {v: [] for v in VARIANTS}
         alone = collections.Counter()              # R : le cumul repart de zéro à chaque chaîne
@@ -54,6 +56,12 @@ def predictions(queue):
             per["C-som"].append(0.05 * sum(cumulated[r] for r in d))
             per["L-moy"].append(0.05 * mean if d else 0.0)
         out[key] = per
+        running, sums = collections.Counter(before_line), collections.Counter()
+        for d in deficits:
+            running.update(d)
+            for r in d:
+                sums[r] += min(1.0, 0.05 * running[r])          # plafond de 100 % par usine
+        per["C-res"] = [max(sums.values(), default=0) / x["n"]] * x["n"]
     return out
 
 
@@ -103,8 +111,8 @@ def judge(folder, log_path):
                 seen.add((country, key[2]))
                 f = said.get((country, "production_lack_of_resource_penalty_factor"), 0.0)
                 for v in VARIANTS:
-                    if v.endswith("-moy") and v != "L-moy":
-                        pen = per[key]["C-max" if v == "C-moy" else "R"]
+                    if v in ("C-moy", "R-moy", "C-res"):
+                        pen = per[key][{"C-moy": "C-max", "R-moy": "R", "C-res": "C-res"}[v]]
                         mean = sum(min(1.0, p * (1 + f)) for p in pen) / len(pen)
                         written = step0.BASE[key[1]] * sum(y["efficiencies"][:x["n"]]) * (1 - mean)
                     else:

@@ -49,6 +49,9 @@ def main():
         if a.lab_lines is not None:
             with open(os.path.join(mod_dir, "common", "on_actions", "zz_athena_lab.txt"), "w", encoding="utf-8") as f:
                 f.write(lab_lines.script(a.lab_lines, lab_lines.countries()))
+            os.makedirs(os.path.join(mod_dir, "common", "ideas"), exist_ok=True)
+            with open(os.path.join(mod_dir, "common", "ideas", "zz_athena_lab.txt"), "w", encoding="utf-8") as f:
+                f.write(lab_lines.ideas())
         replace = 'replace_path="tests"\n'
     elif a.lab:
         lab_mod.build(mod_dir, a.lab)

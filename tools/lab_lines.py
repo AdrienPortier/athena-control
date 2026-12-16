@@ -23,10 +23,21 @@ def draw(seed, countries):
             for c in countries}
 
 
+LACK = (-0.5, -0.25, 0.25)        # valeurs du facteur de pénurie données à un pays sur deux
+
+
+def ideas():
+    """Fichier d'idées : une idée par valeur du facteur de pénurie."""
+    return "ideas = {\n\tcountry = {\n%s\t}\n}\n" % "".join(
+        "\t\tathena_lack_%d = { modifier = { production_lack_of_resource_penalty_factor = %s } }\n" % (i, v)
+        for i, v in enumerate(LACK))
+
+
 def script(seed, countries):
     """Le fichier on_actions : les chaînes tirées, pays par pays."""
-    blocks = []
+    blocks, rng = [], random.Random("f%d" % seed)
     for country, lines in draw(seed, countries).items():
+        idea = "add_ideas = athena_lack_%d " % rng.randrange(len(LACK)) if rng.random() < 0.5 else ""
         total = sum(n for _, n, _ in lines)
         made = "".join(
             "add_equipment_production = { equipment = { type = %s creator = %s } requested_factories = %d efficiency = %d } "
@@ -35,7 +46,7 @@ def script(seed, countries):
             "if = { limit = { country_exists = %s } %s = { set_technology = { %s popup = no } "
             "capital_scope = { add_extra_state_shared_building_slots = %d add_building_construction = "
             "{ type = arms_factory level = %d instant_build = yes } add_resource = { type = coal amount = 200 } } "
-            "%s} }" % (country, country, " ".join(t + " = 1" for t in TECHS), total + 2, total, made))
+            "%s%s} }" % (country, country, " ".join(t + " = 1" for t in TECHS), total + 2, total, idea, made))
     return "on_actions = {\n\ton_startup = {\n\t\teffect = {\n\t\t\t%s\n\t\t}\n\t}\n}\n" % "\n\t\t\t".join(blocks)
 
 
