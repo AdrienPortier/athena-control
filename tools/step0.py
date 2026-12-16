@@ -77,8 +77,8 @@ def read_save(path):
     for x in lines(path):
         n = int(x.get("active_factories", 0))
         eff = sum(x["efficiencies"][:n])
-        if eff > 0 and "speed" in x:
-            found[x["country"], x["kind"], x.get("id")] = dict(x, n=n, eff=eff)
+        if eff > 0:          # une chaîne sans « speed » produit zéro : elle consomme quand même sa place dans la file
+            found[x["country"], x["kind"], x.get("id")] = dict(x, n=n, eff=eff, speed=x.get("speed", 0.0))
     return datetime.date(y, m, d), head.get("version"), found
 
 

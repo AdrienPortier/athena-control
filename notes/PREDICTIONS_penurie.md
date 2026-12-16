@@ -113,3 +113,14 @@ aucune chaîne jugée ne sort de son intervalle (tolérance inchangée).
 C-res 330/380 : le facteur f était appliqué après le plafond. **C-res2** (facteur avant le plafond, choisie après lecture) :
 377/380, 2 chaînes inexpliquées (HUN 435, ROM 450). C-moy 374/380. Aucune n'est certifiée ; `C-res2` reste sans échec
 sur les laboratoires 1 et 2.
+
+## Les exceptions du laboratoire 3 expliquées, puis ce qui est figé avant le laboratoire 4 (16/12/2026)
+
+1. Erreur de lecture : les chaînes sans champ `speed` (production nulle) étaient retirées de la file, alors qu'elles
+   consomment leur part de ressources. Corrigé (`tools/step0.read_save`).
+2. La chaîne restante (ROM 450) fabrique un matériel sous licence (`origin="CZE"`), qui a son propre malus de production,
+   non journalisé. **Le domaine exclut désormais le matériel sous licence** (il reste compté dans la file).
+
+Figé avant le laboratoire 4 (graine 4) : formule `C-res2`, tolérance inchangée, domaine = sans organisation
+industrielle, sans licence, matériel inchangé depuis la veille, pays sans manque d'électricité. **Certifiée seulement si
+aucune chaîne jugée ne sort de son intervalle.**

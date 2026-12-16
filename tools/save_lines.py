@@ -62,6 +62,24 @@ def lines(path, energy=None):
                 stack.pop()
 
 
+def licensed(path):
+    """Numéros des variantes d'équipement produites sous licence (origine différente du producteur)."""
+    out, current, creator, origin = set(), None, None, None
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for text in f:
+            word = text.strip()
+            found = re.match(r"id=\{\s*id=(\d+) type=70\s*\}", word)
+            if found:
+                current, creator, origin = int(found[1]), None, None
+            elif word.startswith("creator="):
+                creator = word[8:].strip('"')
+            elif word.startswith("origin="):
+                origin = word[7:].strip('"')
+            if current is not None and creator and origin and origin not in ("---", creator):
+                out.add(current)
+    return out
+
+
 if __name__ == "__main__":
     wanted = sys.argv[2:]
     for x in lines(sys.argv[1]):

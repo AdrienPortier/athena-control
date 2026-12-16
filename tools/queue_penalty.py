@@ -17,7 +17,7 @@ import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from tools import shortage, step0  # noqa: E402
-from tools.save_lines import lines  # noqa: E402
+from tools.save_lines import licensed, lines  # noqa: E402
 
 VARIANTS = ("C-max", "C-som", "R", "L-moy", "C-moy", "R-moy", "C-res", "C-res2")
 # C-res2 : comme C-res, le facteur de pénurie étant appliqué avant le plafond de 100 % par usine
@@ -73,6 +73,7 @@ def judge(folder, log_path):
     saves, log, pairs = shortage.load(folder, log_path)
     total, ok, wrong = collections.Counter(), collections.Counter(), collections.defaultdict(list)
     seen, bad = set(), collections.defaultdict(set)      # chaînes distinctes jugées, et en échec au moins une fois
+    under_license = {}                            # équipement sous licence : malus de production propre, non journalisé
     energy = {}                                   # pénurie d'électricité : cause distincte, ces pays sont écartés
     for path in glob.glob(folder + "/TEST_FAIL_*.hoi4"):
         found = {}
@@ -80,6 +81,7 @@ def judge(folder, log_path):
             pass
         date = datetime.date(*map(int, path[:-5].rsplit("_", 3)[1:]))
         energy[date] = found
+        under_license[date] = licensed(path)
     for before, after in pairs:
         said = log[after[0]]
         queues = collections.defaultdict(list)
@@ -108,7 +110,7 @@ def judge(folder, log_path):
                     low, high = (m if m > 0 else m - 0.001), (m if m < 0 else m + 0.001)
                 else:
                     continue
-                if x.get("energy_need"):
+                if x.get("energy_need") or x.get("variant") in under_license.get(after[0], ()):
                     continue
                 total["chaînes"] += 1
                 seen.add((country, key[2]))
