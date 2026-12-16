@@ -69,6 +69,8 @@ def _create_unit(ctx, v):
     text = get(v, "division")
     if not isinstance(text, str):
         return
+    if text.endswith('\\'):                  # the reader drops the closing quote of \\"name\\" at the end of the text
+        text += '"'
     block = parse_text(text.replace('\\"', '"'))
     name = get(block, "division_template")
     template = c.templates.get(name)
@@ -78,9 +80,11 @@ def _create_unit(ctx, v):
         return
     fill = num(get(block, "start_equipment_factor", 1.0), 1.0)
     held = {item: need * fill for item, need in template["need"].items()}
-    for item, n in held.items():
-        c.script_gain[item] += n
-    c.divisions.append(dict(template=name, province=spot, held=held, experience=num(get(block, "start_experience_factor", 0.0))))
+    for _ in range(max(1, int(value(ctx, get(v, "count"), 1)))):
+        for item, n in held.items():
+            c.script_gain[item] += n
+        c.divisions.append(dict(template=name, province=spot, held=dict(held),
+                                experience=num(get(block, "start_experience_factor", 0.0))))
 
 
 @country_effect("delete_unit_template_and_units")

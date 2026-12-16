@@ -121,9 +121,61 @@ def resolve(ctx, token):
         return ctx.prevs[0] if ctx.prevs else ctx.this
     if upper == "FROM":
         return ctx.froms[0] if ctx.froms else None
-    if TAG.match(token) and token in w.countries:
-        return w.countries[token]
+    if TAG.match(token):
+        return alias(ctx, token)
     return step(ctx, ctx.this, token)
+
+
+_ALIASES = {}
+
+
+def aliases():
+    """Names the files give to a country recognised by its situation (`common/country_tag_aliases`: SPA, SPD, VIC...)."""
+    if not _ALIASES:
+        from .content import each
+        for _, root in each("common", "country_tag_aliases", "*.txt"):
+            for tag, body in items(root):
+                if isinstance(body, list) and TAG.match(tag):
+                    _ALIASES[tag] = body
+        _ALIASES.setdefault("", [])
+    return _ALIASES
+
+
+def alias(ctx, tag):
+    """The country an alias designates now, or None."""
+    body = aliases().get(tag)
+    if not body:
+        return None
+    w = ctx.w
+    name = get(body, "variable")
+    if name:
+        head, _, rest = name.partition(".")
+        holder = w.countries.get(head) if rest else None
+        return as_scope(ctx.into(holder) if holder else ctx, raw_variable(ctx.into(holder) if holder else ctx, rest or name))
+    target = get(body, "global_event_target")
+    if target:
+        return w.event_targets.get(target)
+    original = get(body, "original_tag")
+    score = get(body, "country_score")
+    condition = [x for x in body if x[0] not in ("original_tag", "country_score", "fallback")]
+    best = None
+    for c in w.countries.values():
+        if c.original_tag != original:
+            continue
+        inner = Ctx(w, c)
+        if condition and check(inner, condition) is not True:
+            continue
+        if score is None:
+            rank = 0.0
+        else:
+            rank = value(inner, get(score, "base"), 0)
+            for _, m in items(score, "modifier"):
+                rest = [x for x in m if x[0] not in ("add", "factor")]
+                if check(inner, rest) is True:
+                    rank = (rank + value(inner, get(m, "add"), 0)) * value(inner, get(m, "factor"), 1)
+        if best is None or (rank, w.exists(c.tag)) > best[0]:
+            best = ((rank, w.exists(c.tag)), c)
+    return best[1] if best else None
 
 
 def step(ctx, obj, part):
@@ -150,7 +202,7 @@ def step(ctx, obj, part):
     if part.isdigit():
         return w.states.get(int(part))
     if TAG.match(part):
-        return w.countries.get(part)
+        return w.countries.get(part) or alias(ctx, part)
     return None
 
 
@@ -221,6 +273,8 @@ def game_variable(ctx, name):
         scope_var, _, rest = name[4:].partition(":")
         head = resolve(ctx, "var:" + scope_var)
         name = rest
+    elif name.startswith("var:"):
+        name = name[4:]
     if "." in name:
         scope, _, name = name.rpartition(".")
         head = resolve(ctx, scope) if scope != "global" else None
@@ -278,6 +332,8 @@ def game_variable(ctx, name):
             return float(len(w.controlled[head.tag]))
         if name in ("capital",):
             return float(head.capital or 0)
+        from . import forces
+        return forces.army_variable(w, head, base, suffix)
     return None
 
 

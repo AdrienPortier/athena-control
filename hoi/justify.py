@@ -100,7 +100,7 @@ def daily(w):
             del c.justifying[target]
             body = types()[job["type"]]
             expire = int(float(get(body, "expire", 0)))
-            c.wargoals[target] = dict(type=job["type"], states=job["states"],
+            c.wargoals[target] = dict(justified=True, type=job["type"], states=job["states"],
                                       expires=w.date + dt.timedelta(days=expire) if expire else None)
             w.add_tension(float(get(body, "threat", 0)) * w.tension_scale(), f"{tag} justifies against {target}")
             w.log(tag, "diplomacy", "wargoal", target, job["type"])

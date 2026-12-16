@@ -14,13 +14,13 @@ from .content import each
 from .script import Ctx, check
 
 ASSUMPTIONS = [
-    "liberté : un score de 0 à 1 par satellite (`Country.freedom`, None = plancher du niveau) ; le niveau occupe la "
+    "liberté : un score de 0 à 1 par satellite (`Country.freedom`, None = milieu du niveau, comme dans les sauvegardes) ; le niveau occupe la "
     "plage [`min_freedom_level`, plancher du niveau supérieur de l'échelle] ; l'échelle est celle du jeu de base "
     "(intégré 0,2, marionnette 0,4, colonie 0,6, dominion 0,8) ; un niveau propre à un DLC (Reichskommissariat...) "
     "monte vers le premier niveau de l'échelle au plancher plus haut ; indépendance à 1,0",
-    "gain de liberté par jour (en points de pourcentage, divisés par 100) = (`autonomy_gain` du niveau et du pays) "
+    "gain de liberté par jour (en points, sur une échelle de 5 000 relevée dans les sauvegardes) = (`autonomy_gain` du niveau et du pays) "
     "x (1 + `autonomy_gain_global_factor` du niveau et du pays + `subjects_autonomy_gain` du suzerain) + "
-    "RESOURCE_SENT_AUTONOMY_DAILY_FACTOR x ressources envoyées ; sans autre source, la liberté ne bouge pas ; "
+    "RESOURCE_SENT_AUTONOMY_DAILY_FACTOR x ressources envoyées, seulement quand le suzerain est en guerre (les sauvegardes ne bougent pas en paix) ; sans autre source, la liberté ne bouge pas ; "
     "ni prêt-bail, ni attachés, ni construction par le suzerain",
     "montée de niveau : quand la liberté atteint le plancher du niveau supérieur et que `ai_subject_wants_higher` "
     "(facteur + modificateurs dont le déclencheur tient) est positif ; sinon la liberté reste plafonnée à ce plancher ; "
@@ -40,7 +40,8 @@ ASSUMPTIONS = [
 
 #: autonomy ladder of the base game, from the most controlled level to the least
 LADDER = ("autonomy_integrated_puppet", "autonomy_puppet", "autonomy_colony", "autonomy_dominion")
-SOURCE_OF_FREEDOM = 100.0           # `autonomy_gain` is in points of percentage
+SOURCE_OF_FREEDOM = 5000.0          # points of the whole ladder: the saves hold 3350 for a colony (0.6) at 0.35 of its level
+RUNG = 0.2                          # one level is 1000 points
 
 _LEVELS = {}
 
@@ -109,8 +110,15 @@ def freedom(country):
     if lv is None:
         return None
     if country.freedom is None:
-        country.freedom = lv.floor
+        start_at(country)
     return country.freedom
+
+
+def start_at(country, share=None):
+    """Freedom of a new subject: `freedom_level` is the share of its level already covered, half of it by default (saves)."""
+    lv = level_of(country)
+    if lv is not None:
+        country.freedom = lv.floor + RUNG * (0.5 if share is None else share)
 
 
 def wants_higher(w, tag):
@@ -145,7 +153,9 @@ def daily_gain(w, tag):
     d = w.c.defines["NDiplomacy"]
     points = lv.modifier.get("autonomy_gain", 0.0) + m["autonomy_gain"]
     factor = 1 + lv.modifier.get("autonomy_gain_global_factor", 0.0) + m["autonomy_gain_global_factor"] + mo["subjects_autonomy_gain"]
-    sent = sum(resources_from(w, tag).values())
+    # the resources sent count only while the overlord is at war: in eleven real saves the score of every colony that
+    # ships them (Burma, Malaya, the Dutch East Indies) stands still in peace and moves by a few tenths a day in war
+    sent = sum(resources_from(w, tag).values()) if w.enemies(country.overlord) else 0.0
     points = points * max(0.0, factor) + d.get("RESOURCE_SENT_AUTONOMY_DAILY_BASE", 0.0) * (1 if sent else 0) \
         + d.get("RESOURCE_SENT_AUTONOMY_DAILY_FACTOR", 0.005) * sent * max(0.0, factor)
     return points / SOURCE_OF_FREEDOM

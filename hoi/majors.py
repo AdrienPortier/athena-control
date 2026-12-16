@@ -86,6 +86,7 @@ def send_volunteers(w, sender, receiver, max_divs=2):
         moved.append(div)
     c_sender.volunteers.add(receiver)
     w.log(sender, "diplomacy", "volunteers", receiver, f"{len(moved)} divisions")
+    w.notices.append(("on_send_volunteers", sender, receiver, None))
     return len(moved)
 
 

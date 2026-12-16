@@ -17,7 +17,8 @@ ASSUMPTIONS = [
     "`stockpile_ratio` du stock passe à la cible ; `size` sert de valeur par défaut",
     "delete_unit : les divisions du modèle et de l'état demandés ; disband = yes rend le matériel et les hommes, sinon ils sont perdus",
     "set_truce : aucune déclaration de guerre entre les deux pays avant l'échéance ; send_embargo : plus de commerce entre les deux pays",
-    "add_autonomy_score : points en pour-cent, positifs vers la liberté ; add_autonomy_ratio : part directe de l'échelle",
+    "add_autonomy_score : points sur une échelle de 5 000, positifs vers la liberté ; add_autonomy_ratio : part d'un "
+    "niveau (1 000 points)",
     "distance_to : distance entre centres d'états, KM_PER_PIXEL km par pixel de la carte (équateur 40 075 km pour 5632 pixels)",
     "add_units_to_division_template : bataillons ajoutés au modèle, les divisions existantes se recomplètent",
 ]
@@ -178,15 +179,13 @@ def _freedom(w, c, gain):
 @country_effect("add_autonomy_score")
 def _autonomy_score(ctx, c, v):
     from .subjects import SOURCE_OF_FREEDOM
-    _freedom(ctx.w, c, value(ctx, get(v, "value") if isinstance(v, list) else v, 0) / SCORE_SCALE / SOURCE_OF_FREEDOM)
+    _freedom(ctx.w, c, value(ctx, get(v, "value") if isinstance(v, list) else v, 0) / SOURCE_OF_FREEDOM)
 
 
 @country_effect("add_autonomy_ratio")
 def _autonomy_ratio(ctx, c, v):
-    _freedom(ctx.w, c, value(ctx, get(v, "value") if isinstance(v, list) else v, 0))
-
-
-SCORE_SCALE = 10.0              # ASSUMED: the scripts use amounts of +-25 to +-200 points on a scale of 1000
+    from .subjects import RUNG
+    _freedom(ctx.w, c, RUNG * value(ctx, get(v, "value") if isinstance(v, list) else v, 0))
 
 
 @country_trigger("compare_autonomy_state")
@@ -217,7 +216,7 @@ def _release_autonomy(ctx, c, v):
         other = ctx.w.countries.get(t)
     if other is not None and other.overlord == c.tag and get(v, "autonomy_state"):
         other.autonomy = get(v, "autonomy_state")
-        other.freedom = num(get(v, "freedom_level"), None) if get(v, "freedom_level") is not None else None
+        subjects.start_at(other, num(get(v, "freedom_level"), None) if get(v, "freedom_level") is not None else None)
 
 
 @country_effect("release_puppet_on_controlled")

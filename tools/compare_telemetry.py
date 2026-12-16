@@ -95,4 +95,6 @@ def main():
 
 
 if __name__ == "__main__":
+    from reproducible import ensure
+    ensure()
     main()

@@ -347,8 +347,11 @@ INHERITED = ("government", "popularity", "elections_allowed", "stability", "war_
 def _dynamic(ctx, v):
     """A new country on a free dynamic tag (D01...), then the block runs in its scope (Vichy)."""
     w = ctx.w
-    original = w.countries.get(get(v, "original_tag"))
-    free = next((t for t in (f"D{n:02d}" for n in range(1, 100)) if not w.owned.get(t)), None) if original else None
+    original = resolve(ctx, get(v, "original_tag"))
+    if not isinstance(original, Country):
+        return
+    free = next((t for t in (f"D{n:02d}" for n in range(1, 100))
+                 if not w.owned.get(t) and not getattr(w.countries.get(t), "reserved", False)), None) if original else None
     if free is None:
         return
     country = w.country(free)
@@ -366,6 +369,23 @@ def _dynamic(ctx, v):
     own = ("original_tag", "save_event_target_as", "save_global_event_target_as")
     run(ctx.into(country), [item for item in v if item[0] not in own])
     w.log(free, "diplomacy", "dynamic_country", country.original_tag)
+
+
+@country_effect("activate_shine_on_focus")
+def _shine(ctx, c, v):
+    """The mark on a focus that somebody works on in the background: the scripts read it (Germany's inner circle)."""
+    c.__dict__.setdefault("shining", set()).add(v)
+
+
+@country_effect("deactivate_shine_on_focus")
+def _no_shine(ctx, c, v):
+    c.__dict__.setdefault("shining", set()).discard(v)
+
+
+@country_effect("reserve_dynamic_country")
+def _reserve(ctx, c, v):
+    """A dynamic country kept for later although it owns nothing (the sides of a civil war)."""
+    c.reserved = v == "yes"
 
 
 @effect("save_event_target_as")
@@ -520,6 +540,9 @@ def _politics(ctx, c, v):
         appoint(ctx.w, c)
     if get(v, "elections_allowed") is not None:
         c.elections_allowed = get(v, "elections_allowed") == "yes"
+    if get(v, "last_election") is not None:
+        from .civil_war import schedule_election
+        schedule_election(ctx.w, c.tag, get(v, "last_election"), value(ctx, get(v, "election_frequency"), 48))
 
 
 @country_effect("set_cosmetic_tag")
@@ -900,6 +923,8 @@ def _set_autonomy(ctx, c, v):
             ctx.w.set_overlord(t, None)
     else:
         ctx.w.set_overlord(t, c.tag, level)
+        from . import subjects
+        subjects.start_at(ctx.w.countries[t], value(ctx, get(v, "freedom_level"), None) if get(v, "freedom_level") else None)
 
 
 @country_effect("end_puppet")
@@ -922,6 +947,7 @@ def release(ctx, c, target, as_puppet):
     if as_puppet:
         w.set_overlord(target, c.tag)
     w.log(c.tag, "diplomacy", "release", target)
+    w.notices.append(("on_release_as_puppet" if as_puppet else "on_release_as_free", target, c.tag, None))
 
 
 @country_effect("release")
@@ -1230,8 +1256,8 @@ def _focus_discount(ctx, c, v):
                 c.focus_discount[name] = c.focus_discount.get(name, 0.0) + amount
 
 
-COSMETIC.update(("unlock_military_industrial_organization_tooltip", "play_song", "activate_shine_on_focus",
-                 "deactivate_shine_on_focus", "character_list_tooltip", "activate_mission_tooltip"))
+COSMETIC.update(("unlock_military_industrial_organization_tooltip", "play_song",
+                 "character_list_tooltip", "activate_mission_tooltip"))
 DEFERRED.update({n: "8" for n in ("add_autonomy_score", "add_autonomy_ratio", "upgrade_intelligence_agency",
                                   "send_equipment", "add_contested_owner", "send_embargo", "release_autonomy",
                                   "start_peace_conference", "release_puppet_on_controlled")})

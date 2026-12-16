@@ -48,6 +48,8 @@ Le papier s'améliore par retouches successives sur une base qui reste potable �
 - les mots interdits et les notations en collision ;
 - que `numbers.tex` est à jour.
 
+Après une compilation du papier ou du résumé (`docs/resume_1page.tex`), lancer `python tools/a_lire.py`, qui recopie les deux PDF dans `A_LIRE/`.
+
 Commit et push à la fin de chaque lot, **sans** ligne Co-Authored-By ni Generated-with.
 
 ## Faire un lot

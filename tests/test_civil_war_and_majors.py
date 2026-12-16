@@ -100,14 +100,16 @@ class CivilWarTests(unittest.TestCase):
         fra.government = "democratic"
         fra.popularity = {"democratic": 0.45, "communism": 0.50, "fascism": 0.05}
 
+        w.__dict__.get("elections_state", {}).pop("FRA", None)          # the date of the files, tested in test_on_actions
+        w.__dict__.get("elections_every", {}).pop("FRA", None)
         # Initial call schedules 4 years ahead
         held0 = civil_war.elections_monthly(w)
-        self.assertEqual(held0, [])
+        self.assertNotIn("FRA", [t for t, _ in held0])
         self.assertEqual(w.elections_state["FRA"], dt.date(1940, 1, 1))
 
         # Before 4 years: no election
         w.date = dt.date(1939, 12, 1)
-        self.assertEqual(civil_war.elections_monthly(w), [])
+        self.assertNotIn("FRA", [t for t, _ in civil_war.elections_monthly(w)])
         self.assertEqual(fra.government, "democratic")
 
         # At 4 years with 50% exact: election occurs, government does NOT flip (must strictly exceed 0.5)

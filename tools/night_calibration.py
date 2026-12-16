@@ -207,4 +207,6 @@ def report(folder, done):
 
 
 if __name__ == "__main__":
+    from reproducible import ensure
+    ensure()
     main()

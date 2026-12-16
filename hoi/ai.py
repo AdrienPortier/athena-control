@@ -9,22 +9,28 @@ from collections import Counter
 
 from clausewitz import items, get, values
 
-from .script import Ctx, check, value, weight
+from .script import Ctx, alias, aliases, check, value, weight
+from .world import Country
 from . import focus as focuses
-from . import forces, industry, logistics, psi, research
+from . import characters, forces, industry, logistics, psi, research
 
 
 OTHER_EVERY = 6        # ASSUMED: one project in six is not a factory; the weights of the game's AI (CONSTRUCTION_PRIO_*) are not all in the files
 FORT_LEVEL = 3         # ASSUMED: level at which the AI stops fortifying a province
 CIVILIAN_MODE_END = dt.date(1938, 1, 1)      # ASSUMED: the recorded games show next to no military factory built before 1938
 NAVY = 100             # ASSUMED: ships from which a country keeps building dockyards
-THREAT_TENSION, THREAT_CAP = 40.0, 1.6       # ASSUMED: "normalized threat" = base + tension / 40, at most 1.6; fitted to the armies of 1936-1940
+# "Normalized threat" of the wanted army, fitted to the divisions of every country in the twelve saves of the recorded games (tools/compare_truth.py):
+# the great powers aim at three times the need from factories and men, a small country at peace hardly recruits
+THREAT_MAJOR, THREAT_WAR, THREAT_NEAR, THREAT_QUIET = 3.0, 1.5, 1.2, 0.35
+ARMY_APPETITE = {"ITA": 2.2, "JAP": 1.9, "USA": 1.6, "CHI": 1.2}          # great powers that aim lower than THREAT_MAJOR, same fit
+RESEARCH_NEED = 0.1    # ASSUMED: weight of one point of a plan's `research` block (fitted on the techs of eight countries in the saves)
+QUEUE = 0.17           # divisions in training per division in the field, same saves
 WAR_ECONOMY = 1.6      # ASSUMED: military factories wanted per civilian one, at war against at peace
 ASSUMPTIONS = [
     "IA, usines : la cible industrial_complex passe d'abord, un chantier sur deux va aux autres cibles (building_target), le reste suit "
     "un rapport militaires / civiles (paramètre ai.mil_per_civ, plus added_military_to_civilian_factory_ratio) et chantiers navals / militaires (ai.dock_per_mil)",
-    "IA, armée : le nombre de divisions voulu somme les trois poids WANTED_UNITS_* ; la menace est la tension mondiale ; les fronts sont "
-    "les provinces au contact d'un pays qui n'est ni allié ni sujet (paramètre ai.wanted_units)",
+    "IA, armée : le nombre de divisions voulu vaut le besoin tiré des usines et des hommes (WANTED_UNITS_*) fois une menace : 3 pour une grande "
+    "puissance (1,2 à 2,2 pour CHI, USA, JAP, ITA), 1,5 pour un petit pays en guerre, 1,2 si un voisin est en guerre, 0,35 sinon (paramètre ai.wanted_units)",
 ]
 
 
@@ -113,6 +119,9 @@ class AI:
         for entry in self._entries(country):
             if wanted(entry):
                 target = get(entry, "id")
+                if target in aliases():                       # SPA, SPD...: the country it names today
+                    found = alias(ctx, target)
+                    target = found.tag if isinstance(found, Country) else target
                 out[target] = out.get(target, 0.0) + value(ctx, get(entry, "value"), 0.0)
         for body in self._reversed.get(country.original_tag, []):
             entries = [v for _, v in items(body, "ai_strategy") if wanted(v) and get(v, "id") == country.original_tag]
@@ -170,29 +179,52 @@ class AI:
 
     # ---------------- decisions ----------------
     def choose_decisions(self, country, candidates):
-        """candidates: (name, body, target) that can be taken now. ASSUMED: each is taken with a
-        probability growing with its weight, at most three at a time."""
+        """candidates: (name, body, target) that can be taken now. They go by `ai_will_do`, shaken by
+        NAI.DECISION_PRIORITY_RANDOMIZER. ASSUMED: at most three at a time."""
         w = self.w
         scored = []
+        shake = w.c.defines.get("NAI", {}).get("DECISION_PRIORITY_RANDOMIZER", 0.1)
         for name, body, target in candidates:
             ctx = Ctx(w, country, froms=(target,) if target else ())
             x = weight(ctx, get(body, "ai_will_do", []), 1.0)
             if x > 0:
-                scored.append((x * w.rng.random(), name, body, target))
+                scored.append((x * (1 + shake * w.rng.random()), name, body, target))
         scored.sort(key=lambda s: -s[0])
         return [(n, b, t) for _, n, b, t in scored[:3]]
 
     # ---------------- industry, army, research ----------------
     def choose_research(self, w, country, options):
+        """Score of each technology after the NAI.RESEARCH_* defines, then a draw among those close to the best one."""
         ctx = Ctx(w, country)
         techs = research.tree(w.c).techs
-        weights = []
+        d = w.c.defines.get("NAI", {})
+        wishes = Counter()                       # `research` blocks of the active plans, by category
+        for _, body in self.active.get(country.tag, []):
+            for k, v in items(get(body, "research", [])):
+                wishes[k] += value(ctx, v, 0.0)
+        asked = self.strategy_values(country, "research_weight_factor")
+        year = w.date.year + w.date.timetuple().tm_yday / 365
+        base_days = d.get("RESEARCH_BASE_DAYS", 60)
+        scores = []
         for name in options:
             body = techs[name]
             ahead = research.years_ahead(w, body)
             x = weight(ctx, get(body, "ai_will_do", []), 1.0) if ahead <= 1 else 0.0
-            weights.append(max(0.0, x) * (0.5 if ahead > 0 else 1.0))
-        return draw(w.rng, options, weights)
+            if x > 0:
+                categories = {k for _, block in items(body, "categories") for k in values(block)}
+                x *= 1 + RESEARCH_NEED * sum(wishes[k] for k in categories)
+                x *= max(0.0, 1 + asked.get(name, 0.0) / 100)
+                behind = max(0.0, year - value(ctx, get(body, "start_year", "1936"), 1936))
+                x *= 1 + d.get("RESEARCH_YEARS_BEHIND_FACTOR", 0.2) * behind
+                x /= 1 + d.get("RESEARCH_AHEAD_OF_TIME_FACTOR", 4.0) * ahead
+                days = 100 * value(ctx, get(body, "research_cost", "1"), 1.0)
+                x *= 1 + d.get("RESEARCH_LENGTH_FACTOR", 3) * (base_days + 100) / (base_days + days)
+            scores.append(x)
+        best = max(scores, default=0.0)
+        if best <= 0:
+            return None
+        close = d.get("RESEARCH_WEIGHT_TRUNCATION_THRESHOLD", 0.75) * best
+        return w.rng.choice([n for n, x in zip(options, scores) if x >= close])
 
     def choose_supply(self, w, country, queued):
         """Railways and hubs of a hungry front come before everything else (CONSTRUCTION_PRIO_RAILWAY)."""
@@ -226,30 +258,60 @@ class AI:
     def wanted_divisions(self, w, country):
         """Size of the army the AI aims at (NAI.WANTED_UNITS_*: weights of factories, manpower and fronts)."""
         d = w.c.defines["NAI"]
-        threats = set(w.enemies(country.tag))
-        front = 0
-        theatre = getattr(w, "theatre", None)
-        if theatre is not None and getattr(theatre, "ctrl", None):
-            if getattr(self, "_fronts_day", None) != w.date:
-                self._fronts_day, self._fronts = w.date, Counter()
-                friends = {}
-                for p, t in theatre.ctrl.items():
-                    if t is None:
-                        continue
-                    near = friends.setdefault(t, {t} | set(w.allies(t)) | set(w.subjects(t)) | {w.countries[t].overlord})
-                    if any(theatre.ctrl.get(q) not in near for q in theatre.geo.near.get(p, ())):
-                        self._fronts[t] += 1
-            front = self._fronts[country.tag]
-        total_men = forces.recruitable(w, country)
         want = (d.get("WANTED_UNITS_WEIGHT_FACTORIES", 0.45) * d.get("WANTED_UNITS_INDUSTRY_FACTOR", 1.6) * country.eco["mil"]
-                + d.get("WANTED_UNITS_WEIGHT_MANPOWER", 0.3) * total_men / d.get("WANTED_UNITS_MANPOWER_DIVISOR", 21000)
-                + d.get("WANTED_UNITS_WEIGHT_FRONTS_WANT", 0.35) * front)
-        want *= min(THREAT_CAP, d.get("WANTED_UNITS_THREAT_BASE", 0.7) + w.tension / THREAT_TENSION)
-        if threats:
-            want *= d.get("WANTED_UNITS_WAR_THREAT_FACTOR", 1.15)
+                + d.get("WANTED_UNITS_WEIGHT_MANPOWER", 0.3) * forces.recruitable(w, country) / d.get("WANTED_UNITS_MANPOWER_DIVISOR", 21000))
+        if w.is_major(country.tag):
+            want *= ARMY_APPETITE.get(country.original_tag, THREAT_MAJOR)
+        elif w.enemies(country.tag):
+            want *= THREAT_WAR
+        else:
+            want *= THREAT_NEAR if any(w.enemies(t) for t in self._neighbours(country.tag)) else THREAT_QUIET
         for v in self.strategy_values(country, "ai_wanted_divisions_factor").values():
             want *= max(0.1, 1 + (v if abs(v) < 1 else v / 100))
         return min(d.get("WANTED_UNITS_MAX_WANTED_CAP", 500), want * psi.literal(w, "ai.wanted_units", 1.0))
+
+    def _neighbours(self, tag):
+        """Countries whose land touches this one's, read once a month on the map."""
+        w = self.w
+        month = (w.date.year, w.date.month)
+        if getattr(self, "_near_month", None) != month:
+            self._near_month, self._near = month, {}
+            ctrl, geo = getattr(getattr(w, "theatre", None), "ctrl", None), getattr(getattr(w, "theatre", None), "geo", None)
+            for p, t in (ctrl or {}).items():
+                for q in geo.near.get(p, ()):
+                    other = ctrl.get(q)
+                    if t is not None and other is not None and other != t:
+                        self._near.setdefault(t, set()).add(other)
+        return self._near.get(tag, ())
+
+    # ---------------- advisors ----------------
+    def choose_advisors(self, w, country):
+        """The AI spends its political power on advisors and companies. ASSUMED: drawn by `ai_will_do`, at most two a month; the
+        engine does not call it while a conscription law is urgent."""
+        for _ in range(2):
+            if country.political_power < characters.MILITARY_ADVISOR_COST:
+                return
+            found, weights = [], []
+            ctx = Ctx(w, country)
+            full = {}
+            for ch in characters.members(w, country):
+                for token, role in ch.advisor_roles.items():
+                    slot = role["slot"]
+                    if token in country.ideas or role["cost"] > country.political_power:
+                        continue
+                    if slot not in full:
+                        full[slot] = len(characters.hired_in_slot(w, country, slot)) >= characters.SLOT_CAPACITY.get(slot, 1)
+                    if full[slot]:
+                        continue
+                    x = weight(ctx, get(characters.advisor_block(ch.name, token), "ai_will_do", []), 1.0)
+                    if x > 0:
+                        found.append(token)
+                        weights.append(x)
+            picked = draw(w.rng, found, weights)
+            if picked is None:
+                return
+            if characters.hire_advisor(w, country, picked) is None:
+                w.log(country.tag, "advisor", "hire", picked)
 
     def choose_construction(self, w, country, queued, civ_until=None, targets=None):
         """(state id, building[, province]) or None. `civ_until` and `targets` are the player's choices."""
@@ -326,7 +388,7 @@ class AI:
 
     def choose_training(self, w, country):
         mix = forces.training_mix(country)
-        if not mix or len(country.training) >= max(2, country.eco["mil"] // 3):
+        if not mix or len(country.training) >= max(2, round(QUEUE * len(country.divisions))):
             return None
         if len(country.divisions) + len(country.training) >= self.wanted_divisions(w, country):
             return None

@@ -99,7 +99,7 @@ def test_autonomy_score(w):
     man = w.countries["MAN"]
     f = subjects.freedom(man)
     effects(w, "MAN", "add_autonomy_score = { value = 100 }")
-    assert man.freedom == pytest.approx(f + 0.1)
+    assert man.freedom == pytest.approx(f + 100 / 5000)
 
 
 def test_volunteers_leave_and_come_home(w):

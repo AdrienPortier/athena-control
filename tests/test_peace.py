@@ -127,7 +127,7 @@ class Subjects(unittest.TestCase):
         w = self.w
         w.set_overlord("DEN", "GER", "autonomy_puppet")
         country = w.countries["DEN"]
-        self.assertAlmostEqual(subjects.freedom(country), 0.4)
+        self.assertAlmostEqual(subjects.freedom(country), 0.5)        # middle of the level, as in the saves
         country.freedom = 0.55
         with mock.patch.object(subjects, "daily_gain", return_value=0.01):
             subjects.weekly(w)                                          # 0.55 + 0.07 passes the colony floor
@@ -143,7 +143,7 @@ class Subjects(unittest.TestCase):
         w.set_overlord("SWE", "GER", "autonomy_puppet")
         with mock.patch.object(subjects, "daily_gain", return_value=0.0):
             subjects.weekly(w)
-        self.assertAlmostEqual(w.countries["SWE"].freedom, 0.4)
+        self.assertAlmostEqual(w.countries["SWE"].freedom, 0.5)
 
     def test_the_capitulation_of_an_overlord_frees_its_subjects(self):
         w = self.w

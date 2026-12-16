@@ -13,24 +13,33 @@ Référence : deux parties du jeu entièrement jouées par l'IA (`output/hoi4_te
 - Une condition comparant un nombre NumPy renvoyait un faux que `check` tenait pour vrai. Dès qu'un pays avait des pertes, ses conditions sur le soutien à la guerre passaient toutes. L'Italie démobilisait ainsi dès octobre 1936, juste après l'Éthiopie.
 - Un `else` placé après un `if` intérieur était rattaché au `if` extérieur, et une chaîne `if / else` dans un `OR` était lue sans son `else`. La conscription élargie était refusée à tous les pays.
 
-## Une partie de contrôle (tirage 1, réglage d'origine)
-| Événement | Athena |
-|---|---|
-| Chute de l'Éthiopie | 20/01/1937 |
-| Guerre en Europe | 03/09/1939 |
-| Chute de la Pologne | 29/09/1939 |
-| Chute des Pays-Bas, de la Belgique | 04/12 et 16/12/1939 (trop tôt) |
-| Chute de la France | pas avant 1941 (été 1940 dans le jeu) |
+## Ajouté le 16/12/2026 après comparaison avec les sauvegardes
+- Référence supplémentaire : des sauvegardes du vrai jeu (`tools/save_truth.py`, `tools/compare_truth.py`), jouées avec une partie des DLC seulement (`HOI4_WITHOUT_DLC=recorded`).
+- IA : conseillers, lois, armées voulues, refonte de la division d'infanterie, choix des recherches, décisions urgentes, délai avant déclaration de guerre.
+- Déclencheurs automatiques branchés : élections (la guerre d'Espagne éclate), fin de guerre civile, libération et soumission, volontaires, conférence de paix, changement de contrôle d'une région. Beaucoup restent à brancher, dont les scripts mensuels par pays.
+- Puissances majeures, variables lues par les scripts, alias de pays, échelle d'autonomie des sujets.
+
+## Quatre parties de contrôle (tirages 1 à 4, 1936 à janvier 1941)
+| Événement | Athena | Jeu |
+|---|---|---|
+| Guerre en Europe | 06/08/1939 (4 sur 4) | 01/09/1939 |
+| Chute de la Pologne | du 27/08 au 02/09/1939 | après le 25/09/1939 (encore debout ce jour-là) |
+| Chute des Pays-Bas et de la Belgique | mars 1940 | mai 1940 |
+| Chute de la France | 1 partie sur 4, en décembre 1940 | été 1940 |
+
+L'écart aux parties du jeu vaut 0,181 à 0,196 (0,194 à 0,202 avant ces corrections) ; deux parties du jeu diffèrent de 0,034.
 
 ## Écarts connus
-- La France ne tombe pas ; l'offensive allemande part trop tôt et coûte trop cher.
-- L'Italie n'entre en guerre qu'en décembre 1940.
-- Le Japon n'avance presque pas en Chine.
-- L'industrie allemande et l'armée britannique sont trop petites en 1939-1941 ; l'armée américaine est trop grande.
-- L'IA ne dépense pas ses points de commandement.
+- La guerre commence trop tôt, la Pologne tombe trop vite et la France tient dans trois parties sur quatre.
+- En février 1938, la tension mondiale est trois fois trop haute (27 contre 9) et la République espagnole a déjà perdu.
+- L'armée française et l'armée britannique sont trop petites en 1938.
 - Non modélisé : combat naval navire par navire, trains, et les modificateurs listés dans `AUDIT_MECANIQUES.md`.
+- Les règles supposées, et comment les mesurer dans le jeu, sont dans `MECANIQUES_INCONNUES.md`.
 
-Tant que la France tient dans presque toutes les parties, les stratégies françaises ne peuvent pas être comparées sur ce moteur.
+Tant que la France tient dans la plupart des parties, les stratégies françaises ne peuvent pas être comparées sur ce moteur.
+
+## Mesures dans le jeu (bac à sable)
+`python tools/sandbox_mod.py` fabrique dans `sandbox_mod/` un mod séparé : Brésil et Uruguay reçoivent les mêmes divisions, se battent, et l'organisation et la force de chaque division sont écrites dans `game.log` à chaque heure (`tools/probe_read.py` en fait un CSV). `--no-dice` retire les tirages de dés et d'esquive. **Pas encore essayé dans le jeu.** À vérifier au premier essai : la console lance bien l'événement, les divisions apparaissent à la frontière, elles attaquent sans ordre, les relevés ne sont pas tous égaux.
 
 ## Calage
 `python tools/night_calibration.py output/night_20261216 6 8` joue des parties de 1936 à 1941 en faisant varier onze paramètres et écrit `bilan.md`.

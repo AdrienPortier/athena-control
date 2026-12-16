@@ -6,6 +6,8 @@ Provides:
 - `elections_monthly(w)`: checks countries with `elections_allowed=True`, holds 4-yearly elections
   when due, updates government if another ideology strictly exceeds 50% popularity, and logs.
 """
+import datetime as dt
+
 from clausewitz import get, values
 
 from .script import Ctx, DEFERRED, check, resolve, value
@@ -102,7 +104,7 @@ def _allocate_dynamic_tag(w):
             return tag
     for n in range(1, 100):
         tag = f"D{n:02d}"
-        if not w.owned.get(tag):
+        if not w.owned.get(tag) and not getattr(w.countries[tag], "reserved", False):
             return tag
     return None
 
@@ -311,8 +313,10 @@ def _faction_accords(w, c, rebel):
         w.join_faction(rebel.tag, faction.leader)
 
 
-def civil_wars_monthly(w):
-    """Close the civil wars whose side vanished, capitulated or made peace; the loser's remnant is annexed."""
+def civil_wars_monthly(w, announce=lambda *a: None):
+    """Close the civil wars whose side vanished, capitulated or made peace; the loser's remnant is annexed.
+
+    `announce(on_action, winner, loser)` runs the scripts of the end of the war, some of them before the annexation."""
     ended = []
     for r in registry(w):
         if not r["active"]:
@@ -331,15 +335,34 @@ def civil_wars_monthly(w):
         r["winner"] = winner
         if w.at_war(a, b):
             w.end_war(a, b)
-        if loser and winner and w.exists(loser) and w.exists(winner):
-            w.annex(winner, loser)
+        if loser and winner and w.exists(winner):
+            announce("on_civil_war_end_before_annexation", winner, loser)
+            if w.exists(loser):
+                w.annex(winner, loser)
+            announce("on_civil_war_end", winner, loser)
         w.log(winner or a, "politics", "civil_war_end", b if winner == a else a, f"winner={winner}")
         ended.append((a, b, winner))
     return ended
 
 
+def schedule_election(w, tag, last, months):
+    """`set_politics` of the files: the next election is `election_frequency` months after the last one (Spain: 16 February 1936)."""
+    try:
+        y, m, d = (int(x) for x in str(last).strip('"').split(".")[:3])
+    except ValueError:
+        return
+    months = max(1, int(months))
+    m += months - 1
+    due = dt.date(y + m // 12, m % 12 + 1, min(d, 28))
+    while due <= w.date:
+        m = due.month - 1 + months
+        due = dt.date(due.year + m // 12, m % 12 + 1, due.day)
+    w.__dict__.setdefault("elections_state", {})[tag] = due
+    w.__dict__.setdefault("elections_every", {})[tag] = months
+
+
 def elections_monthly(w):
-    """Hold 4-yearly elections for existing countries with `elections_allowed=True`."""
+    """Hold the elections that are due, every four years unless the files say otherwise; called every day."""
     state = w.__dict__.setdefault("elections_state", {})
     held = []
     for tag in sorted(w.countries):
@@ -357,6 +380,12 @@ def elections_monthly(w):
                 if top_ideology != country.government and top_share > 0.5:
                     country.government = top_ideology
             w.log(tag, "politics", "election", country.government)
-            state[tag] = _add_years(w.date, ELECTION_PERIOD_YEARS)
+            months = w.__dict__.get("elections_every", {}).get(tag)
+            if months:
+                m = w.date.month - 1 + months
+                state[tag] = dt.date(w.date.year + m // 12, m % 12 + 1, min(w.date.day, 28))
+            else:
+                state[tag] = _add_years(w.date, ELECTION_PERIOD_YEARS)
+            w.notices.append(("on_new_term_election", tag, None, None))
             held.append((tag, country.government))
     return held

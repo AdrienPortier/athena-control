@@ -394,6 +394,39 @@ def battalions(w, tag):
     return sum(len(c.templates[d["template"]]["battalions"]) for d in c.divisions if d["template"] in c.templates)
 
 
+def army_variable(w, c, base, kind):
+    """The game's read-only variables on armies, fleets and stocks (documentation/dynamic_variables_documentation.md), None when unknown.
+    The Anschluss is one use: 50 (thousands) of num_equipment_in_armies_k@infantry_equipment."""
+    a = arsenal(w.c)
+    templates = [c.templates[d["template"]] for d in c.divisions if d["template"] in c.templates] if base.startswith("num_batt") else ()
+    if base in ("num_equipment_in_armies", "num_equipment_in_armies_k"):
+        item = a.archetype(kind)
+        return sum(d["held"].get(item, 0.0) for d in c.divisions) / (1000.0 if base.endswith("_k") else 1.0)
+    if base == "num_equipment":
+        return float(c.equipment.get(a.archetype(kind), 0.0))
+    if base in ("num_armies", "num_divisions"):
+        return float(len(c.divisions))
+    if base == "num_battalions":
+        return float(battalions(w, c.tag))
+    if base == "num_battalions_with_type":
+        return float(sum(list(t["battalions"]).count(kind) for t in templates))
+    if base == "num_deployed_planes":
+        return float(sum(c.air.values()))
+    if base == "num_deployed_planes_with_type":
+        return float(sum(n for name, n in c.air.items() if a.archetype(name) == a.archetype(kind)))
+    if base == "num_ships":
+        return float(sum(c.fleet.values()))
+    if base == "num_core_states":
+        return float(sum(c.tag in s.cores for s in w.states.values()))
+    if base == "deployed_army_manpower_k":
+        return in_army(w, c) / 1000
+    if base in ("max_manpower_k", "max_manpower"):
+        return recruitable(w, c) / (1000 if base.endswith("_k") else 1)
+    if base in ("manpower_k", "max_available_manpower_k"):
+        return manpower_free(w, c) / 1000
+    return None
+
+
 def sized(f):
     """`name > N` or `name = { size > N }` against the current country."""
     def run_(ctx, c, op, v):

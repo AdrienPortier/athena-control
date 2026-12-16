@@ -52,6 +52,8 @@ def summary():
 
 
 if __name__ == "__main__":
+    from reproducible import ensure
+    ensure()
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", type=int, default=4)
     ap.add_argument("--workers", type=int, default=4)

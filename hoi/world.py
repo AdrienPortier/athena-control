@@ -68,11 +68,15 @@ class State:
         return self.slots - self.used_slots()
 
 
+ALWAYS_MAJOR = ("CHI",)          # a major power in the twelve saves of the recorded games, whatever its industry
+
+
 class Country:
     def __setstate__(self, state):
         """A game saved before a mechanism was added starts with that mechanism at rest."""
         rest = dict(balance_sides={}, balance_mods={}, morale_hits={}, casualties_seen=state.get("casualties", 0.0), mobilized=None,
-                    projects_started=0, truck_need=0.0, losses=Counter())
+                    projects_started=0, truck_need=0.0, losses=Counter(),
+                    reserved=False, redesigned={})
         self.__dict__.update({k: v for k, v in rest.items() if k not in state})
         self.__dict__.update(state)
         self.occupation_yield.setdefault("dock", 0.0)
@@ -112,6 +116,7 @@ class Country:
         self.faction = None
         self.overlord = None
         self.autonomy = None
+        self.reserved = False                # dynamic country kept for later (`reserve_dynamic_country`)
         self.freedom = None                   # score of freedom of a subject, 0 to 1 (subjects.py)
         self.autonomy_changed = None          # date of the last change of level (subjects.py)
         self.wargoals = {}                    # target -> dict(type, expires, states)
@@ -161,6 +166,7 @@ class Country:
         self.bombing_support = 0.0            # war support lost to bombing (negative)
         self.training = []
         self.mix = None                       # starting proportions of templates
+        self.redesigned = {}                  # template replaced by the AI -> its new version
         self.air_share = None
         self.construction = []                # queued buildings
         self.research = []                    # technologies in the slots
@@ -225,7 +231,7 @@ class Journal:
 
 class World:
     def __setstate__(self, state):
-        for name, value in dict(truces={}, embargoes=set(), war_tension={}).items():
+        for name, value in dict(truces={}, embargoes=set(), war_tension={}, notices=[]).items():
             self.__dict__[name] = value
         self.__dict__.update(state)
 
@@ -262,6 +268,7 @@ class World:
         self.queue = []                       # (date, order, tag, event id, from tag)
         self._order = 0
         self.fired = Counter()                # event id -> times
+        self.notices = []                     # (on_action, root tag, from tag, state id) the engine has to run
         self.draws = None                     # list of (labels, probabilities, chosen) when recorded
         # coverage: what the interpreter could not evaluate or apply
         self.unknown_triggers = Counter()
@@ -310,9 +317,20 @@ class World:
         return int(total)
 
     def is_major(self, tag):
-        # ASSUMED: the engine's relative-size rule reduced to its minimum factory count
-        minimum = self.c.defines.get("NCountry", {}).get("MAJOR_MIN_FACTORIES", 35)
-        return self.exists(tag) and (self.countries[tag].major or self.factories(tag) >= minimum)
+        """NDiplomacy: the MIN_MAJOR_COUNTRIES countries with most factories, those above a share of their average, and the flagged ones."""
+        if not self.exists(tag):
+            return False
+        if self.countries[tag].major or tag in ALWAYS_MAJOR:
+            return True
+        day, found = getattr(self, "_majors", (None, ()))
+        if day != self.date:
+            d = self.c.defines.get("NDiplomacy", {})
+            size = {t: self.factories(t) for t in self.countries if self.owned.get(t)}
+            top = sorted(size, key=lambda t: (-size[t], t))[:int(d.get("MIN_MAJOR_COUNTRIES", 7))]
+            bar = d.get("ADDITIONAL_MAJOR_COUNTRIES_IC_RATIO", 0.7) * sum(size[t] for t in top) / max(1, len(top))
+            found = frozenset(top) | {t for t, n in size.items() if n > bar}
+            self._majors = (self.date, found)
+        return tag in found
 
     def neighbours(self, tag):
         mine = self.controlled.get(tag, ())
@@ -469,7 +487,7 @@ class World:
 
     def set_overlord(self, subject, overlord, autonomy="autonomy_puppet"):
         country = self.country(subject)
-        country.overlord = overlord
+        former, country.overlord = country.overlord, overlord
         self._subjects_cache = None           # overlord links changed: the date-keyed cache would be stale
         country.autonomy = autonomy if overlord else None
         country.freedom = None                # restarts at the floor of the new level (subjects.py)
@@ -484,6 +502,9 @@ class World:
                 self.factions[theirs].members.append(subject)
                 country.faction = theirs
             self.log(overlord, "diplomacy", "puppet", subject, autonomy or "")
+            self.notices.append(("on_puppet", subject, overlord, None))
+        elif former:
+            self.notices.append(("on_subject_free", subject, former, None))
 
     def annex(self, taker, target):
         """All states of the target change hands; the target stops existing."""

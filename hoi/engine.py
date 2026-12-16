@@ -9,7 +9,7 @@ from heapq import heappop
 
 from clausewitz import items, get, values
 
-from . import psi, balance_of_power, morale
+from . import ai_templates, psi, balance_of_power, morale
 from . import focus as focuses
 from . import factions, justify, view
 from . import armies, civil_war, combat, forces, fuel, industry, intel, lendlease, majors, projects, navy, occupation, operations, subjects, research, sea, supply
@@ -145,8 +145,8 @@ class Engine:
             factions.weekly(w, self.ai, {t for t, p in self.policies.items() if not getattr(p, "ai_wars", False)})
         if w.date.day == 1:
             factions.invitations(w, self.ai)
-            civil_war.elections_monthly(w)
-            civil_war.civil_wars_monthly(w)
+            civil_war.civil_wars_monthly(w, lambda name, a, b: self._on_action(name, w.countries[a], w.countries[b]))
+        civil_war.elections_monthly(w)
         first = w.date.day == 1
         for n, country in enumerate(self.existing()):
             self._politics(country)
@@ -163,6 +163,8 @@ class Engine:
                 week = (w.date.toordinal() + n) // 7
                 if week % (2 if w.is_major(country.tag) else 9) == 0:
                     self._take_decisions(country)
+                elif self.chooser(country.tag) is self.ai:
+                    self._take_decisions(country, urgent=True)
                 self._declare_wars(country)
             self._running_decisions(country)
             if country.eco is not None:
@@ -177,6 +179,7 @@ class Engine:
         self._events()
         self.theatre.day()
         self._notify()
+        self._announce()
         self._events()
 
     def _monthly(self, country):
@@ -187,10 +190,12 @@ class Engine:
                 country.tree = tree
         self.ai.refresh_plans(country)
         chooser = self.chooser(country.tag)
-        if hasattr(chooser, "choose_advisors"):
-            chooser.choose_advisors(w, country)
-        self._drift(country)
         self._laws(country)
+        if hasattr(chooser, "choose_advisors") and (chooser is not self.ai or not self._needs_conscription_pp(country)):
+            chooser.choose_advisors(w, country)
+        if chooser is self.ai:
+            ai_templates.monthly(w, country)
+        self._drift(country)
         self._guarantees(country)
         self._timed_events(country)
         self._on_action("on_monthly", country)
@@ -257,6 +262,11 @@ class Engine:
         if country.mobilized is not None and country.mobilized < d.get(
                 "MOBILIZATION_RATIO_REQUIRED_TO_RAISE_MOBILIZATION_LAW", 0.95) * forces.recruitable(self.w, country):
             return False
+        # ASSUMED: the men of the army the AI aims at count too; the recorded games raise the law before the divisions exist
+        men = [country.templates[d["template"]]["manpower"] for d in country.divisions if d["template"] in country.templates]
+        if self.w.is_major(country.tag) and men and (self.ai.wanted_divisions(self.w, country) * sum(men) / len(men) + forces.crews(self.w, country)
+                                                     > forces.recruitable(self.w, country)):
+            return True
         ratio = psi.literal(self.w, "ai.law_manpower", 0.55)
         return forces.manpower_free(self.w, country) < ratio * (forces.in_army(self.w, country) + forces.crews(self.w, country))
 
@@ -289,9 +299,12 @@ class Engine:
             override = (getattr(chooser, "has_law_policy", False)
                         or (getattr(chooser, "has_law_priorities", False)
                             and (chooser.strategy.get("law_priorities") or {}).get(picked, 0.0) > 0))
-            if slot == "mobilization_laws" and new < URGENT_LAW and not override and not self._short_of_men(country):
+            short = slot == "mobilization_laws" and not override and self._short_of_men(country)
+            if slot == "mobilization_laws" and new < URGENT_LAW and not override and not short:
                 continue
-            if new > old or override:
+            # NAI.CURRENT_LAW_SCORE_BONUS: the law in force keeps an advantage, so a country at peace seldom changes
+            kept = 0.0 if short or getattr(chooser, "has_law_policy", False) else w.c.defines.get("NAI", {}).get("CURRENT_LAW_SCORE_BONUS", 50.0)
+            if new > old + kept or override:
                 country.political_power -= value(ctx, get(body, "cost", "150"), 150)
                 run(ctx, [("add_ideas", "=", picked)])
                 w.log(country.tag, "law", slot, picked)
@@ -511,12 +524,36 @@ class Engine:
                 and "FROM" not in repr(x) and "PREV" not in repr(x)]
         return check(Ctx(self.w, country), part) is True
 
-    def _candidates(self, country):
+    def _critical_score(self):
+        return self.w.c.defines.get("NAI", {}).get("CRITICAL_DECISION_PRIORITY", 200)
+
+    def _may_be_critical(self, name, body, score):
+        """Whether the numbers of `ai_will_do` can reach the score at all (read once per decision)."""
+        known = self.__dict__.setdefault("_critical_decisions", {})
+        if name not in known:
+            best, up = 1.0, 1.0
+            stack = [get(body, "ai_will_do", [])]
+            while stack:
+                for k, v in items(stack.pop() or []):
+                    if isinstance(v, list):
+                        stack.append(v)
+                    elif k in ("base", "factor", "add"):
+                        try:
+                            x = float(v)
+                        except (TypeError, ValueError):
+                            x = float(score)                  # a variable: to be checked each time
+                        best, up = best + max(0.0, x), up * max(1.0, x if k == "factor" else 1.0)
+            known[name] = best * up >= score
+        return known[name]
+
+    def _candidates(self, country, at_least=None):
         w = self.w
         out = []
         open_heads = {}
         for name, head, body in self.decisions_of(country):
             if get(body, "activation") is not None or get(body, "days_mission_timeout") is not None:
+                continue
+            if at_least is not None and not self._may_be_critical(name, body, at_least):
                 continue
             targets = self._targets(country, body)
             if targets == [None]:
@@ -542,16 +579,19 @@ class Engine:
                     if once and w.fired[(country.tag, dkey)]:
                         continue
                 if self.takable(country, name, head, body, target):
+                    if at_least is not None and weight(Ctx(w, country, froms=(target,) if target is not None else ()),
+                                                       get(body, "ai_will_do", []), 1.0) < at_least:
+                        continue
                     out.append((name, body, target))
                     if target is None:
                         break
         return out
 
     def _needs_conscription_pp(self, country):
-        """Reserve 150 PP when at war with low free manpower so small decisions don't starve conscription laws."""
-        if not self.w.enemies(country.tag) or country.political_power >= 150:
+        """Reserve 150 PP when men are short (low reserve at war, or an army short of its target) so small spending doesn't starve the laws."""
+        if country.political_power >= 150:
             return False
-        if forces.manpower_free(self.w, country) >= 350_000:
+        if not (self.w.enemies(country.tag) and forces.manpower_free(self.w, country) < 350_000) and not self._short_of_men(country):
             return False
         ctx = Ctx(self.w, country)
         current = next((i for i in country.ideas if self.w.c.ideas.get(i, (None,))[0] == "mobilization_laws"), None)
@@ -562,10 +602,11 @@ class Engine:
                 return True
         return False
 
-    def _take_decisions(self, country):
+    def _take_decisions(self, country, urgent=False):
+        """`urgent`: between two regular looks, only what reaches NAI.CRITICAL_DECISION_PRIORITY."""
         if self._needs_conscription_pp(country):
             return
-        candidates = self._candidates(country)
+        candidates = self._candidates(country, self._critical_score() if urgent else None)
         if candidates:
             for name, body, target in self.chooser(country.tag).choose_decisions(country, candidates):
                 self.take_decision(country, name, body, target)
@@ -625,9 +666,7 @@ class Engine:
         target = state.get("target")
         ctx = Ctx(self.w, country, froms=(target,) if target is not None else ())
         cancel = get(body, "cancel_trigger")
-        hidden = (get(body, "cancel_if_not_visible") == "yes" and isinstance(get(body, "visible"), list)
-                  and check(ctx, get(body, "visible")) is False)
-        if (cancel and check(ctx, cancel) is True) or hidden:
+        if (cancel and check(ctx, cancel) is True) or self._hidden(ctx, body):
             del country.decisions[dkey]
             self.w.log(country.tag, "decision", "cancelled", name)
             run(ctx, get(body, "cancel_effect", []))
@@ -638,6 +677,12 @@ class Engine:
             return self.w.date
         return state.get("ends")
 
+    @staticmethod
+    def _hidden(ctx, body):
+        """`cancel_if_not_visible`: the decision or the mission goes away with its `visible` conditions."""
+        visible = get(body, "visible")
+        return get(body, "cancel_if_not_visible") == "yes" and isinstance(visible, list) and check(ctx, visible) is False
+
     def _missions(self, country):
         w = self.w
         ctx = Ctx(w, country)
@@ -647,7 +692,7 @@ class Engine:
                 continue
             if get(body, "fire_only_once") == "yes" and w.fired[(country.tag, name)]:
                 continue
-            if check(ctx, activation) is True:
+            if check(ctx, activation) is True and not self._hidden(ctx, body):
                 country.decisions[name] = dict(date=w.date, target=None, active=True)
         for name, state in list(country.decisions.items()):
             found = w.c.decisions.get(name)
@@ -662,7 +707,7 @@ class Engine:
                 state["ends"] = state["date"] + dt.timedelta(days=int(value(ctx, timeout, 0)))
                 w.fired[(country.tag, name)] += 1
             cancel = get(body, "cancel_trigger")
-            if cancel and check(ctx, cancel) is True:
+            if (cancel and check(ctx, cancel) is True) or self._hidden(ctx, body):
                 del country.decisions[name]
                 run(ctx, get(body, "cancel_effect", []))
                 continue
@@ -674,18 +719,48 @@ class Engine:
                 self._cooldown(country, name, body, ctx)
 
     # ---------------------------------------------------------------- on_actions
-    def _on_action(self, name, root, origin=None):
+    def _announce(self):
+        """Runs the on_actions reported since yesterday, then those of the states that changed hands."""
         w = self.w
+        for _ in range(200):                  # a script may report another change
+            if not w.notices:
+                break
+            name, root, origin, state = w.notices.pop(0)
+            if root in w.countries:
+                self._on_action(name, w.countries[root], w.countries.get(origin), w.states.get(state))
+        rev = getattr(w, "ctrl_rev", 0)
+        if rev == getattr(self, "_ctrl_rev", None):
+            return
+        now = {i: s.controller for i, s in w.states.items()}
+        seen = getattr(self, "_ctrl_seen", now)
+        self._ctrl_rev, self._ctrl_seen = rev, now
+        for i, tag in now.items():
+            old = seen.get(i)
+            if tag != old and tag and old:
+                self._on_action("on_state_control_changed", w.countries[tag], w.countries[old], w.states[i])
+
+    def _on_action(self, name, root, origin=None, state=None):
+        w = self.w
+        froms = tuple(x for x in (origin, state) if x is not None)
         for block in w.c.on_actions.get(name, []):
-            ctx = Ctx(w, root, froms=(origin,) if origin is not None else ())
+            ctx = Ctx(w, root, froms=froms)
             for _, effects in items(block, "effect"):
                 run(ctx, effects)
-            draws = get(block, "random_events")
-            if draws:
-                entries = [(float(k), v) for k, v in items(draws) if k.replace(".", "").isdigit()]
+            for _, draws in items(block, "random_events"):
+                entries = [(float(k), v) for k, v in items(draws) if k.replace(".", "").isdigit() and self._may_fire(ctx, v)]
                 picked = draw(w.rng, [v for _, v in entries], [x for x, _ in entries])
                 if picked and picked != "0":
                     w.schedule(ctx.root.tag, picked, 0, ((), {}))
+
+    def _may_fire(self, ctx, ident):
+        """An event of a draw counts only if its own conditions hold ("0" stands for no event)."""
+        found = self.w.c.events.get(ident)
+        if found is None:
+            return True
+        if get(found[1], "fire_only_once") == "yes" and self.w.fired[ident]:
+            return False
+        condition = get(found[1], "trigger")
+        return condition is None or check(ctx, condition) is not False
 
     def _notify(self):
         """on_actions of what changed today."""
@@ -747,7 +822,9 @@ class Engine:
                     or (wish[target] < 0 and stance.get(target, 0) < 500)):
                 continue
             since = goal.setdefault("since", w.date)
-            if (w.date - since).days < 30 or target in w.allies(country.tag) or w.countries[target].overlord == country.tag or country.overlord:
+            # ASSUMED: a goal given by a focus or an event is used at once (recorded games: Danzig done on 30 August 1939, war on 1 September)
+            wait = 30 if goal.get("justified") else 1
+            if (w.date - since).days < wait or target in w.allies(country.tag) or w.countries[target].overlord == country.tag or country.overlord:
                 continue
             if target in country.pacts:
                 if w.date.year >= 1941 and (stance.get(target, 0) >= 200 or goal.get("type") in ("annex_everything", "take_state_focus")):

@@ -19,8 +19,10 @@ ARMY = ("corps_commander", "field_marshal")
 UNIT_KINDS = ("corps_commander", "field_marshal", "navy_leader")
 SKILLS = ("attack", "defense", "planning", "logistics", "maneuvering", "coordination")
 MAX_LEVEL = 9
-SLOT_CAPACITY = {"high_command": 3}          # every other advisor slot holds one advisor
-DEFAULT_ADVISOR_COST = 150.0
+SLOT_CAPACITY = {"high_command": 3, "political_advisor": 3}          # common/idea_tags: every other advisor slot holds one advisor
+DEFAULT_ADVISOR_COST = 150.0         # DEFAULT_PP_COST_FOR_POLITICAL_ADVISOR
+MILITARY_ADVISOR_COST = 50.0         # DEFAULT_PP_COST_FOR_MILITARY_ADVISOR
+MILITARY_SLOTS = ("army_chief", "navy_chief", "air_chief", "high_command", "theorist")
 
 
 # ------------------------------------------------------------------ what the files say
@@ -95,8 +97,8 @@ def leader_role(block):
 
 
 def advisor_role(block, name):
-    return dict(slot=get(block, "slot"), idea_token=get(block, "idea_token", name),
-                cost=number(get(block, "cost", DEFAULT_ADVISOR_COST), DEFAULT_ADVISOR_COST),
+    default = MILITARY_ADVISOR_COST if get(block, "slot") in MILITARY_SLOTS else DEFAULT_ADVISOR_COST
+    return dict(slot=get(block, "slot"), idea_token=get(block, "idea_token", name), cost=number(get(block, "cost", default), default),
                 traits=list(values(get(block, "traits", []))), can_be_fired=get(block, "can_be_fired", "yes") != "no")
 
 
@@ -412,6 +414,13 @@ def deactivate(w, c, token):
     c.idea_expiry.pop(token, None)
 
 
+def advisor_block(name, token):
+    """The advisor entry of a character file, [] for an advisor made by a script."""
+    body = defs().bodies.get(name, [])
+    return next((adv for blk in [body] + [b for _, b in items(body, "instance")] for _, adv in items(blk, "advisor")
+                 if get(adv, "idea_token", name) == token), [])
+
+
 def hire_advisor(w, c, token):
     """The player's way to hire: needs the character recruited, `available` true, a free slot and the political power.
 
@@ -427,9 +436,7 @@ def hire_advisor(w, c, token):
     role = ch.advisor_roles[token]
     if len(hired_in_slot(w, c, role["slot"])) >= SLOT_CAPACITY.get(role["slot"], 1):
         return "slot full"
-    body = defs().bodies[ch.name]
-    block = next((adv for blk in [body] + [b for _, b in items(body, "instance")] for _, adv in items(blk, "advisor")
-                  if get(adv, "idea_token", ch.name) == token), [])
+    block = advisor_block(ch.name, token)
     from .script import Ctx, check
     ctx = Ctx(w, c)
     for key in ("allowed", "available"):

@@ -12,6 +12,8 @@ This repository holds **Athena**, a deterministic, seed-reproducible simulator r
 u=0$, one repetition; script <code>tools/hero_gif.py</code>). Each point is a policy never played in the game. Six rounds of audits correct Athena: the discrepancies fall and the policy Athena prefers becomes the best one.</sub>
 </p>
 
+**À lire :** [`A_LIRE/`](A_LIRE/) (le papier et le résumé en une page).
+
 **Paper:** [`docs/paper_outline.pdf`](docs/paper_outline.pdf) (source: [`docs/paper_outline.tex`](docs/paper_outline.tex)); one-page summary: [`docs/resume_1page.pdf`](docs/resume_1page.pdf).
 
 ## What the paper shows

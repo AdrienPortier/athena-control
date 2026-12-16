@@ -228,6 +228,11 @@ def _exists(ctx, op, v):
     return yes(v, c is not None)
 
 
+@country_trigger("has_shine_effect_on_focus")
+def _has_shine(ctx, c, op, v):
+    return v in getattr(c, "shining", ())
+
+
 @trigger("country_exists")
 def _country_exists(ctx, op, v):
     t = other(ctx, v)
@@ -802,7 +807,7 @@ relation("has_offensive_war_with")(lambda w, c, t: w.at_war(c.tag, t) and c.tag 
 
 DEFERRED.update({"is_power_balance_in_range": "1", "has_power_balance_modifier": "1",
                  "has_added_tension_amount": "1", "has_country_leader_with_trait": "4",
-                 "has_country_leader_ideology": "4", "has_shine_effect_on_focus": "1",
+                 "has_country_leader_ideology": "4",
                  "resistance": "4", "distance_to": "7", "is_in_tech_sharing_group": "3",
                  "compare_autonomy_state": "8", "compare_autonomy_progress_ratio": "8",
                  "has_border_war_with": "4", "has_border_war": "4", "naval_strength_comparison": "7",

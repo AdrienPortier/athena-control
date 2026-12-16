@@ -535,6 +535,7 @@ def _rump(w, loser, winners, main, score, rump, held, result, shares):
 def _settle(w, loser, winners, main, result, factories_before, war_start, frac,
             all_losers=None, all_victors=None, freedom_done=False):
     """Peace with the winners, subjects, faction, exile."""
+    w.notices += [("on_peaceconference_ended", v, loser, None) for v in winners]
     country = w.countries[loser]
     losers_set = all_losers if all_losers is not None else {loser}
     victors_set = all_victors if all_victors is not None else set(winners)

@@ -6,30 +6,29 @@
 \pagestyle{empty}\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
 \newcommand{\JH}{J_{\mathrm H}}\newcommand{\JA}{J_{\mathrm A}}
 \begin{document}
-{\LARGE\bfseries Choosing a strategy through an audited simulator}\par\vspace{2pt}
-{\large A rank-invariant guarantee, with application to a closed-source war game}\par\vspace{2pt}
+\input{sections/numbers}
+\newcommand{\Forge}{\textsc{Forge}}
+{\LARGE\bfseries Optimal Strategy in a Closed Game through an Audited White-Box Replica}\par\vspace{4pt}
 Adrien Portier \hfill \url{https://github.com/AdrienPortier/athena-control}
 
 \medskip\hrule\medskip
-\textbf{Problem.} A game is closed source and slow (about one hour per campaign; only scores are observable). A fast simulator Athena, rebuilt from its script files, is used to search for a policy. A few policies are \emph{audited}, that is played in the game, and the gap between game and simulator is used to correct the simulator's constants. How much value does the returned policy lose with respect to the best policy of the game, and can the loss be certified?
+\textbf{Problem.} A campaign of \emph{Hearts of Iron IV} takes more than an hour, its outcome is random and its engine is closed, so neither black-box optimization nor self-play is affordable. The rules, however, are largely readable.
 
-\begin{center}\includegraphics[width=0.93\textwidth]{figures/hero_two_loops.png}\end{center}
+\textbf{Method.} We write a replica of the game, Athena, search for strategies inside it, and play only a few of them in the real game. These \emph{audits} correct the constants of Athena and, when the remaining errors exceed noise, trigger the addition of a missing rule or of a new kind of choice. An addition is kept only if games not used to propose it confirm it. The score of a game is any function with values in $[0,1]$ chosen by the player.
 
-\textbf{Main result.} Let $\delta=\max|\JH-\JA|$ be the value discrepancy. The classical simulation lemma gives a loss of at most $2\delta$. We define the \emph{rank discrepancy}
+\begin{center}\includegraphics[width=0.9\textwidth]{figures/hero_two_loops.png}\end{center}
+
+\textbf{Guarantees.} With $\JH$ the value in the game and $\JA$ the value in Athena, the strategy preferred by Athena loses at most $2\delta_{\mathrm{rank}}$, where
 \[
-\delta_{\mathrm{rank}}=\inf_{g\ \mathrm{nondecreasing}}\ \max_{\theta}\bigl|\JH(\theta)-g(\JA(\theta))\bigr|=\tfrac12\max_{\JA(a)\le\JA(b)}\bigl(\JH(a)-\JH(b)\bigr)^+ ,
+\delta_{\mathrm{rank}}=\inf_{g\ \mathrm{nondecreasing}}\ \max_{\theta}\bigl|\JH(\theta)-g(\JA(\theta))\bigr|,
 \]
-half the largest ranking inversion. The policy preferred by Athena loses at most $2\delta_{\mathrm{rank}}\le2\delta$ in the game. A simulator wrong by a constant, or by any increasing change of scale, costs nothing.
+half the largest inversion between the two rankings. A replica wrong by any increasing change of scale costs nothing. Certificates computed from the audits alone bound the loss; calibration brings the bound down to twice the error that no constant can remove, and the growth of the strategy accepts useless choices with a controlled probability.
 
-\textbf{From audits to a certificate.} With $n$ games per audited policy among $N$, accuracy $t=\sqrt{\ln(2N/\delta)/(2n)}$, the loss is bounded with probability $1-\delta$ by $2(\hat\delta_{\mathrm{rank}}+t)$. Under realizability up to $\nu$, Lipschitz regularity and audit coverage, the loss falls to $2\nu$ plus explicit terms; coverage cannot be obtained in the mostly categorical decision schema, so the guarantee is in practice local to the audited policies.
+\textbf{Experiments} on \Forge{}, a synthetic game with a known optimum and four rules hidden from its replica. With its list of candidate rules, the loop cuts the gap to the optimum from \numGapStart\ to \numGapEndAuto\ with \numBudget\ games, while calibration alone makes the choice worse. Without a list it recovers three of the four rules across runs. Searching harder in an uncalibrated replica also worsens the result.
 
-\textbf{Method.} Calibration of engine constants (worst case, penalized, or by rank); search by a multi-fidelity funnel or a rollout-scored checkpoint tree with random cut dates, always re-evaluating on fresh seeds; a rule by which engine constants and strategy slots grow; opposing players handled by a covering error.
+\textbf{Not established.} Distribution-free certificates remain loose at this budget. On \emph{Hearts of Iron IV} itself, the method recovers constants hidden in a copy of Athena, but Athena does not yet reproduce a full war.
 
-\textbf{Evidence.} On a copy of the engine with secret constants, the calibrated simulator predicts policies never audited three to six times better than the uncalibrated one (error $0.0265\to0.005$--$0.009$). On a closed-form black box ($D=3,6,12$) the regret falls to about $10^{-3}$ without model error, against $0.12$--$0.14$ without calibration. The certificate is correct in all runs but above $1$ (vacuous) at the budgets used: a useful one needs hundreds of games per audit.
-
-\textbf{Not established.} That Athena reproduces the real game (no audit with the final method has been run in the game), and that the assumptions of the convergence theorem hold for it.
-
-\textbf{Directions.} Spending audits on the ranking; certificates that audit what the simulator underestimates; policies limited to $\kappa$ deviations; leagues of adversaries; value of information.
+\textbf{Next.} Measure in the game the formulas that its files do not give, in controlled battles, and put them into Athena.
 
 \smallskip\hrule\smallskip
 {\small Full paper: \texttt{docs/paper\_outline.pdf}.}
