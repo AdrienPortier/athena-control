@@ -9,13 +9,18 @@ import sys
 QUOTED = re.compile(r'"[^"]*"')
 
 
-def lines(path):
-    """Rend un dictionnaire par chaîne : pays, sorte, usines, speed, cost, efficacités, organisation, manque de ressources."""
+def lines(path, energy=None):
+    """Rend un dictionnaire par chaîne : pays, sorte, usines, speed, cost, efficacités, organisation, manque de ressources.
+    Si `energy` est un dictionnaire, il reçoit par pays l'énergie demandée et manquante."""
     stack, line = [], None
     with open(path, encoding="utf-8", errors="replace") as f:
         for text in f:
             word = QUOTED.sub('""', text.strip())
             opened, closed = word.count("{"), word.count("}")
+            if energy is not None and stack and stack[-1] == "energy_production_cost" and "countries" in stack:
+                key, _, value = word.partition("=")
+                if key in ("amount", "need"):
+                    energy.setdefault(stack[stack.index("countries") + 1], {})[key] = float(value)
             if line:
                 if word.startswith("industrial_manufacturer="):
                     line["manufacturer"] = True
@@ -25,6 +30,10 @@ def lines(path):
                     line["resources"].append([word[9:], 0.0, 0.0])
                 elif word.startswith("amount=") and len(stack) > line["depth"] and stack[line["depth"]] == "resources":
                     line["resources"][-1][1] = float(word[7:])
+                elif word.startswith("equipment_variant_index={"):
+                    line["variant"] = int(re.search(r"id=(\d+)", word[25:]).group(1))
+                elif len(stack) == line["depth"] + 1 and stack[-1] == "equipment_variant_index" and word.startswith("id="):
+                    line["variant"] = int(word[3:])
                 elif word.startswith("need="):
                     line["lack"] += float(word[5:])
                     line["resources"][-1][2] = float(word[5:])
@@ -34,7 +43,7 @@ def lines(path):
                     line["id"] = int(word[3:])
                 elif len(stack) == line["depth"] and not opened and "=" in word:
                     key, value = word.split("=", 1)
-                    if key in ("speed", "cost", "produced", "active_factories"):
+                    if key in ("speed", "cost", "produced", "active_factories", "priority"):
                         line[key] = float(value)
             if opened > closed:
                 name = word.split("={", 1)[0] if "={" in word else ""

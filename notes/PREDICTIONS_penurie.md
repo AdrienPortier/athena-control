@@ -32,3 +32,27 @@ Vu une fois en faveur de G1 (AFG : g = −0,5, p = 0,10, rapport 0,40 au lieu de
 ## Critère
 Une formule est rejetée si une chaîne sans organisation industrielle sort de l'intervalle permis par les décimales
 écrites (M et g à 0,001 près, speed à 0,00001 près). La partie : des paires de jours consécutifs réparties sur 1936.
+
+---
+
+# Tour 2 : la pénalité s'accumule le long de la file
+
+Écrit le 16/12/2026 après la partie d'observation n° 1 et avant la partie n° 2. Les trois formules P1 à P3 sont rejetées
+(compatibles avec 20 chaînes sur 30). Données exploratoires : parties d'étape 0 et n° 1.
+
+Les usines d'un pays sont prises dans l'ordre : chaînes par `priority`, puis usines de la chaîne ; dans une chaîne, les
+unités reçues servent les premières usines. L'usine j subit p_j = 0,05 · D_j et la chaîne produit
+base · (1 + M) · Σ e_j(D−1) · max(0, 1 − p_j). Code : `tools/queue_penalty.py`.
+
+| | D_j |
+|---|---|
+| C-max | plus grand des manques cumulés (file entière, usine comprise) parmi les ressources qui manquent à l'usine |
+| C-som | somme de ces manques cumulés |
+| L-moy (témoin, déjà rejetée) | manque moyen par usine de la seule chaîne |
+
+Sur les données exploratoires : C-max et C-som 47/47, L-moy 33/47.
+
+Ce que la partie n° 2 peut réfuter : une chaîne en manque, sans organisation industrielle, dont `speed` sort de
+l'intervalle de C-max ou de C-som. C-max et C-som diffèrent pour une usine qui manque de deux ressources.
+Non couvert : le facteur `production_lack_of_resource_penalty_factor` non nul (aucun cas observé), les chaînes avec
+organisation (bonus de sortie inconnu), un plafond de la pénalité au-delà de ce qui est observé.

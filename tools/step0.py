@@ -49,9 +49,16 @@ def build(mod_dir, days=None):
     os.makedirs(tests)
     logs = "".join('\t\t\t\tset_temp_variable = { athena_x = modifier@%s }\n'
                    '\t\t\t\tlog = "ATHENA|[This.GetTag]|%s=[?athena_x|3]"\n' % (t, t) for t in TOKENS)
+    window = ""
+    if days:                          # partie longue : ne journaliser qu'autour des sauvegardes
+        spans = [datetime.date(*map(int, d.split("."))) for d in days]
+        week = datetime.timedelta(days=3)
+        window = " OR = { %s }" % " ".join(
+            "AND = { date > %d.%d.%d date < %d.%d.%d }" % (a.year, a.month, a.day, b.year, b.month, b.day)
+            for a, b in ((d - week, d + week) for d in spans))
     with open(os.path.join(on_actions, "zz_athena_step0.txt"), "w", encoding="utf-8") as f:
         f.write("on_actions = {\n\ton_daily = {\n\t\teffect = {\n\t\t\tif = {\n\t\t\t\tlimit = { OR = { "
-                "num_of_military_factories > 0 num_of_naval_factories > 0 } }\n" + logs + "\t\t\t}\n\t\t}\n\t}\n}\n")
+                "num_of_military_factories > 0 num_of_naval_factories > 0 }" + window + " }\n" + logs + "\t\t\t}\n\t\t}\n\t}\n}\n")
     with open(os.path.join(tests, "athena_step0.txt"), "w", encoding="utf-8") as f:
         f.write("last_date = %d.%d.%d\ntests = {\n" % (last.year, last.month, last.day)
                 + "".join("\t%s = { fail = { date > %s } }\n" % kv for kv in wanted.items()) + "}\n")
@@ -120,7 +127,7 @@ def report(folder):
     if os.path.exists(TESTS_LOG):
         with open(TESTS_LOG, encoding="utf-8", errors="replace") as f:
             text = f.read()
-        print("tests du mod chargés :", "athena_j1" in text, "| tests d'origine encore là :",
+        print("tests du mod chargés :", "athena_" in text, "| tests d'origine encore là :",
               len(set(re.findall(r"CONFIG - (?!athena_)(\w+)", text))))
     saves = sorted((read_save(p) for p in glob.glob(os.path.join(folder, "TEST_FAIL_athena_*.hoi4"))), key=lambda s: s[0])
     dates = [s[0] for s in saves]

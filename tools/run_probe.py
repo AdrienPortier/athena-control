@@ -70,8 +70,9 @@ def main():
             time.sleep(3)
             date, rows = None, 0
             if os.path.exists(log):
-                with open(log, encoding="utf-8", errors="replace") as f:
-                    text = f.read()
+                with open(log, "rb") as f:                      # la fin suffit : le journal d'une partie longue est gros
+                    f.seek(max(0, os.path.getsize(log) - 200000))
+                    text = f.read().decode("utf-8", errors="replace")
                 rows = text.count("ATHENA|") if a.step0 else text.count("PROBE|")
                 dates = re.findall(r"\[(\d{4}\.\d\d\.\d\d)\.\d\d\]", text[-4000:])
                 date = dates[-1] if dates else None
