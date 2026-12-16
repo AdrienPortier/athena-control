@@ -10,6 +10,7 @@ Toute partie passe par tools/game_guard.py : sauvegardes et réglages du joueur 
 import glob
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -37,7 +38,7 @@ def _saves():
     return glob.glob(os.path.join(DOC, "save games", "TEST_FAIL_athena_*_*.hoi4"))
 
 
-def run(name, days, load=None, edit=None, timeout=480):
+def run(name, days, load=None, edit=None, timeout=480, flags=None, extra=None):
     out = os.path.join(OUT, name)
     os.makedirs(out, exist_ok=True)
     wait_gap()
@@ -46,6 +47,8 @@ def run(name, days, load=None, edit=None, timeout=480):
     mod_file = mod_dir + ".mod"
     shutil.rmtree(mod_dir, ignore_errors=True)
     step0.build(mod_dir, days)
+    if extra:
+        extra(mod_dir)
     with open(mod_file, "w", encoding="utf-8") as f:
         f.write('name="Athena Probe"\nsupported_version="1.20.*"\npath="mod/athena_probe"\nreplace_path="tests"\n')
     dlc, log = os.path.join(DOC, "dlc_load.json"), os.path.join(DOC, "logs", "game.log")
@@ -57,7 +60,8 @@ def run(name, days, load=None, edit=None, timeout=480):
         data["enabled_mods"] = ["mod/athena_probe.mod"]
         with open(dlc, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2)
-        args = [os.path.join(g.path(), "hoi4.exe"), "-hands_off", "-start_speed=4", "-nolauncher", "-nosound"]
+        args = [os.path.join(g.path(), "hoi4.exe"), "-start_speed=4", "-nolauncher", "-nosound"]
+        args += flags if flags is not None else ["-hands_off"] + (["-start_save=" + LOADED] if load else [])
         if load:
             target = os.path.join(DOC, "save games", LOADED)
             if edit:
@@ -70,7 +74,6 @@ def run(name, days, load=None, edit=None, timeout=480):
             with open(os.path.join(DOC, "continue_game.json"), "w", encoding="utf-8") as f:
                 json.dump({"title": "athena", "desc": "", "date": time.ctime() + "\n", "filename": LOADED,
                            "is_remote": False}, f)
-            args += ["-start_save=" + LOADED, "-continuelastsave"]
         if os.path.exists(log):
             os.remove(log)
         game_guard.mark_launched()
@@ -96,6 +99,9 @@ def run(name, days, load=None, edit=None, timeout=480):
         for source in (log, os.path.join(DOC, "logs", "error.log")):
             if os.path.exists(source) and os.path.getmtime(source) >= started:
                 shutil.copy2(source, out)
+                if source == log:
+                    with open(log, encoding="utf-8", errors="replace") as f:
+                        result["dates"] = sorted(set(re.findall(r"\]\[(\d{4}\.\d\d\.\d\d)", f.read())))
         shutil.rmtree(mod_dir, ignore_errors=True)
         if os.path.exists(mod_file):
             os.remove(mod_file)

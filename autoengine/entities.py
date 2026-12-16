@@ -32,7 +32,7 @@ def extract(tree):
         pairs = _pairs(block)
         me = next((r for k, v in pairs if k == "id" for r in [_ref(v)] if r), None)
         if me:
-            fields, refs = {}, {}
+            fields, refs, lists = {}, {}, {}
             for k, v in pairs:
                 if isinstance(v, str):
                     try:
@@ -41,7 +41,15 @@ def extract(tree):
                         pass
                 elif k != "id" and _ref(v):
                     refs[k] = _ref(v)
-            out[(country, "/".join(path), me)] = {"fields": fields, "refs": refs}
+                elif isinstance(v, list) and v:
+                    bare = [x[-1] if isinstance(x, tuple) and x[0] is None else x for x in v]
+                    try:
+                        numbers = [float(x) for x in bare]
+                    except (ValueError, TypeError):
+                        continue
+                    fields[k + ".somme"], fields[k + ".n"] = sum(numbers), float(len(numbers))
+                    lists[k] = numbers
+            out[(country, "/".join(path), me)] = {"fields": fields, "refs": refs, "lists": lists}
         for k, v in pairs:
             if isinstance(v, list):
                 if path == ("countries",):
@@ -54,7 +62,7 @@ def extract(tree):
 
 
 def read(path):
-    stored = path + ".entities.pickle"
+    stored = path + ".entities4.pickle"
     if os.path.exists(stored) and os.path.getmtime(stored) >= os.path.getmtime(path):
         with open(stored, "rb") as f:
             return pickle.load(f)

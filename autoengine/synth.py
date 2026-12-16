@@ -80,3 +80,30 @@ def best(candidates, target, previous, train, keep=5):
             exact = np.abs(candidates[i][2] - target) <= TOL
         found.append((-v, balanced(exact, ~train), size, text, candidates[i][2]))
     return found
+
+
+def products(factors, target, train, max_factors=4, keep=5, tol=TOL):
+    """Forme « base × modificateurs » : tous les produits et quotients d'au plus `max_factors` facteurs.
+    factors : {nom: vecteur}. Rend [(part exacte sur `train`, part exacte ailleurs, taille, texte, valeurs)]."""
+    names = list(factors)
+    table = np.stack([factors[n] for n in names])
+    scale = np.maximum(1.0, np.abs(target))
+    top = []
+
+    def walk(start, value, used, depth):
+        with np.errstate(all="ignore"):
+            for i in range(start, len(names)):
+                for inverse in (False, True):
+                    result = value / table[i] if inverse else value * table[i]
+                    hit = float(np.mean(np.abs(result[train] - target[train]) <= tol * scale[train]))
+                    text = used + [("/ " if inverse else "* ") + names[i]]
+                    if len(top) < keep or hit > top[-1][0]:
+                        top.append((hit, depth, " ".join(text), result))
+                        top.sort(key=lambda t: (-t[0], t[1]))
+                        del top[keep:]
+                    if depth < max_factors:
+                        walk(i + 1, result, text, depth + 1)
+
+    walk(0, np.ones(len(target)), [], 1)
+    with np.errstate(invalid="ignore"):
+        return [(h, float(np.mean(np.abs(v[~train] - target[~train]) <= tol * scale[~train])), d, t, v) for h, d, t, v in top]
