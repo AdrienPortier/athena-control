@@ -107,3 +107,9 @@ speed = base · (1 + M) · Σ e_j(D−1) · (1 − q). **Tirée de l'échec** : 
 
 Laboratoire 3 (graine 3, chaînes tirées au sort et facteur f donné au hasard à un pays sur deux) : certifiée seulement si
 aucune chaîne jugée ne sort de son intervalle (tolérance inchangée).
+
+### Résultat du laboratoire 3
+
+C-res 330/380 : le facteur f était appliqué après le plafond. **C-res2** (facteur avant le plafond, choisie après lecture) :
+377/380, 2 chaînes inexpliquées (HUN 435, ROM 450). C-moy 374/380. Aucune n'est certifiée ; `C-res2` reste sans échec
+sur les laboratoires 1 et 2.

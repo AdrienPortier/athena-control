@@ -19,7 +19,8 @@ sys.path.insert(0, ROOT)
 from tools import shortage, step0  # noqa: E402
 from tools.save_lines import lines  # noqa: E402
 
-VARIANTS = ("C-max", "C-som", "R", "L-moy", "C-moy", "R-moy", "C-res")
+VARIANTS = ("C-max", "C-som", "R", "L-moy", "C-moy", "R-moy", "C-res", "C-res2")
+# C-res2 : comme C-res, le facteur de pénurie étant appliqué avant le plafond de 100 % par usine
 # C-res : la moyenne est prise ressource par ressource, puis la ressource la plus pénalisante est retenue
 # C-moy et R-moy : mêmes pénalités par usine que C-max et R, mais la chaîne subit leur moyenne simple (non pondérée par e)
 
@@ -39,7 +40,7 @@ def factory_deficits(x):
     return out
 
 
-def predictions(queue):
+def predictions(queue, f=0.0):
     """queue : chaînes d'un pays dans l'ordre. Rend, par clé de chaîne, les pénalités par usine de chaque variante."""
     cumulated, out = collections.Counter(), {}
     for key, x in queue:
@@ -56,12 +57,14 @@ def predictions(queue):
             per["C-som"].append(0.05 * sum(cumulated[r] for r in d))
             per["L-moy"].append(0.05 * mean if d else 0.0)
         out[key] = per
-        running, sums = collections.Counter(before_line), collections.Counter()
+        running, sums, sums2 = collections.Counter(before_line), collections.Counter(), collections.Counter()
         for d in deficits:
             running.update(d)
             for r in d:
                 sums[r] += min(1.0, 0.05 * running[r])          # plafond de 100 % par usine
+                sums2[r] += min(1.0, 0.05 * running[r] * (1 + f))
         per["C-res"] = [max(sums.values(), default=0) / x["n"]] * x["n"]
+        per["C-res2"] = [max(sums2.values(), default=0) / x["n"]] * x["n"]
     return out
 
 
@@ -84,7 +87,7 @@ def judge(folder, log_path):
             queues[key[0]].append((key, x))
         for country, queue in queues.items():
             queue.sort(key=lambda kx: kx[1].get("priority", 0))
-            per = predictions(queue)
+            per = predictions(queue, said.get((country, "production_lack_of_resource_penalty_factor"), 0.0))
             short = any(x["lack"] > 0 for _, x in queue)
             clean = collections.defaultdict(list)
             for key, x in queue:
@@ -111,9 +114,9 @@ def judge(folder, log_path):
                 seen.add((country, key[2]))
                 f = said.get((country, "production_lack_of_resource_penalty_factor"), 0.0)
                 for v in VARIANTS:
-                    if v in ("C-moy", "R-moy", "C-res"):
-                        pen = per[key][{"C-moy": "C-max", "R-moy": "R", "C-res": "C-res"}[v]]
-                        mean = sum(min(1.0, p * (1 + f)) for p in pen) / len(pen)
+                    if v in ("C-moy", "R-moy", "C-res", "C-res2"):
+                        pen = per[key][{"C-moy": "C-max", "R-moy": "R", "C-res": "C-res", "C-res2": "C-res2"}[v]]
+                        mean = sum(min(1.0, p * (1 if v == "C-res2" else 1 + f)) for p in pen) / len(pen)
                         written = step0.BASE[key[1]] * sum(y["efficiencies"][:x["n"]]) * (1 - mean)
                     else:
                         written = step0.BASE[key[1]] * sum(e * max(0.0, 1 - p * (1 + f)) for e, p in zip(y["efficiencies"], per[key][v]))

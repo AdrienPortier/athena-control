@@ -34,21 +34,24 @@ Un mécanisme n'entre dans la liste qu'au statut « certifié », avec : formule
 |---|---|---|
 | speed(D) = base × Σ e(D−1) × (1 + M) : la production du jour utilise l'efficacité de la veille | étape 0, 1.20.2.1 ; 64 chaînes sans organisation ni pénurie, dont 13 dont l'efficacité change ; `produced` avance de `speed` chaque jour (189 chaînes sur 189 en février) | la formule oui, l'ordre de mise à jour non trouvé ; détail d'ordonnancement, ne compte pas parmi les mécanismes visés |
 
-## Précision d'une règle publiée, non certifiée : report de la pénurie le long de la file (16/12/2026, jeu 1.20.2.1)
+## Précision d'une règle publiée, non certifiée : la pénurie le long de la file de production (16/12/2026, jeu 1.20.2.1)
 
-speed = base · (1 + M) · Σ_j e_j(D−1) · (1 − q)
-q = moyenne simple sur les n usines de min(1 ; 0,05 · D_j · (1 + f)) ; D_j = plus grand manque cumulé, à l'usine j, parmi
-les ressources qui lui manquent, les usines étant comptées chaîne après chaîne dans l'ordre de priorité du pays.
+speed = base · (1 + M) · Σ_j e_j(D−1) · (1 − q), avec q = max sur les ressources r de la moyenne, sur les n usines de la
+chaîne, de min(1 ; 0,05 · cumul_r(j) · (1 + f)) — terme nul si l'usine j ne manque pas de r ; cumul_r(j) = manque de r
+additionné chaîne après chaîne, dans l'ordre de priorité, jusqu'à l'usine j. Variante `C-res2`.
 
-- Publié (wiki Production, d'après des résumés de recherche) : −5 % par unité manquante, usine par usine, moyenne sur la
-  chaîne. **Non trouvé** : le report du manque d'une chaîne à la suivante (un message Steam l'évoque sans le chiffrer).
-- Laboratoire 2 (graine 2, formule et tolérance figées avant) : 372/373 observations, 129 chaînes distinctes (69 pays),
-  **une exception inexpliquée** (LIT 295, +1,9 %). Pas de certificat : il exige zéro rejet.
-- Concurrentes, chaînes en échec sur 129 : sans cumul (R) 107 ; cumul pondéré par l'efficacité (C-max) 23 ; somme des
-  ressources (C-som) 75.
-- Domaine : sans organisation industrielle, matériel inchangé depuis la veille, pays sans manque d'électricité.
-- Réserves (relecture) : une seule partie par laboratoire, chaînes historiques mêlées aux injectées, tailles réalisées
-  différentes des tailles tirées ; plafond de 100 %, f ≠ 0 (2 observations) et chaînes navales non testés.
+- Publié (wiki Production, résumés de recherche à relire) : −5 % par unité manquante, usine par usine, moyenne sur la
+  chaîne, ressource la plus pénalisante. **Non trouvé** : le report d'une chaîne à la suivante ; et l'ordre mesuré ici
+  (moyenne par ressource, puis maximum) diffère de la lecture publiée (maximum par usine, puis moyenne).
+- Données : aucune chaîne hors règle sur les parties d'observation n° 1 et 2, l'étape 0 et les laboratoires 1 et 2 ; au
+  laboratoire 3, 2 chaînes sur 134 (HUN 435, ROM 450, une usine, inexpliquées) ; 6 observations sur 163 sur le grand
+  enregistrement (à examiner).
+- Statut : **non certifié**. La forme finale a été retenue après le laboratoire 3 ; un certificat demande un laboratoire
+  neuf sans aucun rejet.
+- Concurrentes rejetées (laboratoire 3, chaînes en échec sur 134) : sans report 114 ; report pondéré par l'efficacité 30 ;
+  somme des ressources 77 ; maximum par usine puis moyenne 5.
+- Domaine : sans organisation industrielle (la majorité des chaînes en ont une), matériel inchangé depuis la veille, pays
+  sans manque d'électricité ; chaînes navales injectées et plafond peu testés.
 
 ## Combat (suspendu : le pilote est économique)
 
