@@ -1,0 +1,138 @@
+{
+ "step0": {
+  "observations": 17,
+  "chains": 15,
+  "countries": 15,
+  "failed": {
+   "C-max": 0,
+   "C-som": 0,
+   "R": 2,
+   "L-moy": 3,
+   "C-moy": 0,
+   "R-moy": 2,
+   "C-res": 0,
+   "C-res2": 0
+  }
+ },
+ "obs1": {
+  "observations": 30,
+  "chains": 11,
+  "countries": 11,
+  "failed": {
+   "C-max": 0,
+   "C-som": 0,
+   "R": 1,
+   "L-moy": 4,
+   "C-moy": 0,
+   "R-moy": 1,
+   "C-res": 0,
+   "C-res2": 0
+  }
+ },
+ "obs2": {
+  "observations": 58,
+  "chains": 31,
+  "countries": 24,
+  "failed": {
+   "C-max": 3,
+   "C-som": 4,
+   "R": 9,
+   "L-moy": 13,
+   "C-moy": 0,
+   "R-moy": 6,
+   "C-res": 0,
+   "C-res2": 0
+  }
+ },
+ "grand1": {
+  "observations": 163,
+  "chains": 95,
+  "countries": 53,
+  "failed": {
+   "C-max": 19,
+   "C-som": 24,
+   "R": 45,
+   "L-moy": 56,
+   "C-moy": 6,
+   "R-moy": 34,
+   "C-res": 6,
+   "C-res2": 6
+  }
+ },
+ "lab1": {
+  "observations": 555,
+  "chains": 171,
+  "countries": 80,
+  "failed": {
+   "C-max": 24,
+   "C-som": 78,
+   "R": 151,
+   "L-moy": 160,
+   "C-moy": 1,
+   "R-moy": 146,
+   "C-res": 0,
+   "C-res2": 0
+  }
+ },
+ "lab2": {
+  "observations": 533,
+  "chains": 169,
+  "countries": 76,
+  "failed": {
+   "C-max": 23,
+   "C-som": 81,
+   "R": 147,
+   "L-moy": 156,
+   "C-moy": 1,
+   "R-moy": 141,
+   "C-res": 0,
+   "C-res2": 0
+  }
+ },
+ "lab3": {
+  "observations": 496,
+  "chains": 166,
+  "countries": 76,
+  "failed": {
+   "C-max": 28,
+   "C-som": 75,
+   "R": 147,
+   "L-moy": 152,
+   "C-moy": 3,
+   "R-moy": 141,
+   "C-res": 28,
+   "C-res2": 0
+  }
+ },
+ "lab4": {
+  "observations": 1172,
+  "chains": 356,
+  "countries": 71,
+  "failed": {
+   "C-max": 68,
+   "C-som": 178,
+   "R": 303,
+   "L-moy": 329,
+   "C-moy": 5,
+   "R-moy": 281,
+   "C-res": 59,
+   "C-res2": 2
+  }
+ },
+ "lab5": {
+  "observations": 1102,
+  "chains": 325,
+  "countries": 69,
+  "failed": {
+   "C-max": 67,
+   "C-som": 157,
+   "R": 284,
+   "L-moy": 304,
+   "C-moy": 2,
+   "R-moy": 255,
+   "C-res": 47,
+   "C-res2": 0
+  },
+  "bound_percent": 0.921763776478151
+ }
+}
