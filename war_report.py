@@ -100,7 +100,7 @@ def main():
     L += ["- no air, navy, supply, forts, doctrines, experience or planning",
           "- Germany fights Poland alone, with every division on that front",
           "- new divisions are fully trained and equipped on day one; production time is not a limit"]
-    with open(os.path.join(HERE, "WAR.md"), "w", encoding="utf-8") as f:
+    with open(os.path.join(HERE, "notes", "WAR.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")
     print("\n".join(L))
 

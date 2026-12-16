@@ -24,7 +24,7 @@ from hoi.world import Settings                    # noqa: E402
 CACHE = os.path.join(os.path.dirname(HERE), "cache")
 RUNS = os.path.join(CACHE, "lot1_runs.jsonl")
 DRAWS = os.path.join(CACHE, "lot1_draws.json")
-OUT = os.path.join(os.path.dirname(HERE), "LOT1.md")
+OUT = os.path.join(os.path.dirname(HERE), "notes", "LOT1.md")
 END = dt.date(1940, 7, 1)
 WORKERS = max(1, (os.cpu_count() or 2) - 1)
 WATCHED = ("ENG", "FRA", "SOV", "USA", "ITA", "JAP", "POL")

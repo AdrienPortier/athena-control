@@ -201,7 +201,7 @@ def main():
           "- build slot bonus does not apply to a state's extra slots",
           "- the economy always has enough energy (check not written)",
           "- construction goes to the state with the best infrastructure, then most free slots"]
-    with open(os.path.join(HERE, "ECONOMY.md"), "w", encoding="utf-8") as f:
+    with open(os.path.join(HERE, "notes", "ECONOMY.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")
     print("\n".join(L))
 

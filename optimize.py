@@ -224,7 +224,7 @@ def main(horizon="1939-09-01", switches=("1936-01-01", "1937-01-01", "1938-01-01
               ", ".join(f"`{k}` x{v}" for k, v in best.assumed.most_common())]
     L += ["", "Absent: decisions, advisors and design companies, law changes, political power, research (two",
           "industry lines at fixed dates), trade, energy, army, war, reactions of other countries."]
-    with open(os.path.join(HERE, "FOCUS_SEARCH.md"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(HERE, "notes", "FOCUS_SEARCH.md"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(L) + "\n")
     print("\n".join(L))
 

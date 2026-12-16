@@ -11,7 +11,7 @@ from clausewitz import items
 from . import script
 from .content import content, each
 
-OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "INTERPRETEUR.md")
+OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "notes", "INTERPRETEUR.md")
 CONTROL = ("if", "else_if", "else", "limit", "and", "or", "not", "hidden_trigger", "hidden_effect")
 
 

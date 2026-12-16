@@ -77,7 +77,7 @@ def main():
              "Une règle fausse que personne n'a déclarée comme hypothèse n'apparaît pas ici."]
     for name, texts in sorted(found.items()):
         lines += ["", f"### `hoi/{name}.py`"] + ["- " + " ".join(t.split()) for t in texts]
-    with open(os.path.join(ROOT, "MECANIQUES_INCONNUES.md"), "w", encoding="utf-8", newline="\n") as f:
+    with open(os.path.join(ROOT, "notes", "MECANIQUES_INCONNUES.md"), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines) + "\n")
     print(sum(map(len, found.values())), "hypothèses,", len(found), "modules")
 

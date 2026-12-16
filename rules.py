@@ -137,7 +137,7 @@ def main():
                     + f" Available: `{text(get(body, 'available', [])) or 'always'}`")
             if line not in L:
                 L.append(line)
-    with open(os.path.join(HERE, "RULES.md"), "w", encoding="utf-8") as f:
+    with open(os.path.join(HERE, "notes", "RULES.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")
     print("\n".join(L[:L.index("## Conditions of each focus (as written in the game)")]))
 

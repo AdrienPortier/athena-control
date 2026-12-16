@@ -166,7 +166,7 @@ def main():
     for d, rows in sorted(by.items(), key=lambda x: -sum(r["mois_pays"] for r in x[1])):
         L += [f"## {d} : {len(rows)} absents", "", "| Modificateur | Mois-pays | Taille max | Origine |", "|---|---:|---:|---|"]
         L += [f"| `{r['nom']}` | {r['mois_pays']} | {r['taille']:g} | {', '.join(r['origines'][:2])} |" for r in rows] + [""]
-    with open(os.path.join(ROOT, "AUDIT_MECANIQUES.md"), "w", encoding="utf-8", newline="\n") as f:
+    with open(os.path.join(ROOT, "notes", "AUDIT_MECANIQUES.md"), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(L))
     print(f"modificateurs : {out['modificateurs']['lus']}/{len(months)} lus, {100 * read_w / max(1, total_w):.1f} % pondéré")
     print({d: len(r) for d, r in by.items()})

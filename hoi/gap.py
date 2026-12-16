@@ -19,7 +19,7 @@ from .plots import OUTPUT, Follow
 MAJORS = [("GER", "Allemagne"), ("ITA", "Italie"), ("FRA", "France"), ("ENG", "Royaume-Uni"), ("SOV", "URSS"),
           ("JAP", "Japon"), ("USA", "États-Unis"), ("POL", "Pologne")]
 MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
-OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ECARTS_FOCUS.md")
+OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "notes", "ECARTS_FOCUS.md")
 
 
 def file_months():

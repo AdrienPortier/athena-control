@@ -440,7 +440,7 @@ def write(w, best, plain, tried):
           "- political conditions of other countries (government, ideology drift) assumed met; political power ignored",
           "- starting armies of the targets plus infantry from their factories; they do not react to Germany",
           "- side effects of the diplomatic focuses on the economy ignored"]
-    with open(os.path.join(HERE, "CAMPAIGN.md"), "w", encoding="utf-8") as f:
+    with open(os.path.join(HERE, "notes", "CAMPAIGN.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")
     figure(w, result)
     print("\n".join(L))

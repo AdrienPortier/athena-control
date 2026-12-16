@@ -79,10 +79,10 @@ cette nouvelle passe. Le calcul de stratégie et la validation de campagne reste
 
 ## Preuves par sous-lot
 
-- [Lots 0–3](output/reconciliation_lots_0_3.md)
-- [Lots 4–5](output/reconciliation_lots_4_5.md)
-- [Lots 7–8](output/reconciliation_lots_7_8.md)
-- [Lots 6, 9 et 10](output/reconciliation_lots_6_9_10.md)
+- [Lots 0–3](../output/reconciliation_lots_0_3.md)
+- [Lots 4–5](../output/reconciliation_lots_4_5.md)
+- [Lots 7–8](../output/reconciliation_lots_7_8.md)
+- [Lots 6, 9 et 10](../output/reconciliation_lots_6_9_10.md)
 
 Les numéros de ligne des rapports sont ceux du relevé et peuvent se décaler après les modifications ; les noms
 des fonctions indiquent le point d'entrée durable. Les dates anciennes dans `PLAN.md`/`NUIT.md` restent celles

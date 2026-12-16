@@ -9,7 +9,7 @@ hausse de production ou une capitulation de petit pays ne remplace pas l'objecti
 Les autres pays doivent reproduire l'IA standard du jeu, avec ses réglages historique/non historique. Ils ne sont
 pas optimisés pour faciliter la victoire allemande. Le code actuel est encore une reconstruction Python d'après
 les fichiers vanilla ; il n'exécute pas l'IA native du moteur. L'écart est détaillé dans
-[l'audit des adversaires](output/ia_vanilla_ecarts.md).
+[l'audit des adversaires](../output/ia_vanilla_ecarts.md).
 
 ## Changements effectivement implémentés
 

@@ -10,7 +10,7 @@ from .content import content, each, named
 from .script import Ctx, check
 from .setup import new_world
 
-OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "INPUTS.md")
+OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "notes", "INPUTS.md")
 TAG = "GER"
 
 

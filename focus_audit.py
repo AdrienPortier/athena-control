@@ -301,7 +301,7 @@ def main():
           "- factories obtained by annexation, puppets or trade;",
           "- decisions unlocked by a focus, and national spirits that change construction speed or consumer goods;",
           "- continuous focuses."]
-    with open(os.path.join(HERE, "FOCUS_AUDIT.md"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(HERE, "notes", "FOCUS_AUDIT.md"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(L) + "\n")
     print("\n".join(L))
 

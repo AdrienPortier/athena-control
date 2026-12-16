@@ -1241,7 +1241,7 @@ def render(a):
 
 def main():
     text = render(Atlas())
-    with open(os.path.join(HERE, "STRATEGIES.md"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(HERE, "notes", "STRATEGIES.md"), "w", encoding="utf-8") as fh:
         fh.write(text)
     print(text[:2500])
 

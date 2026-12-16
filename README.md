@@ -2,6 +2,10 @@
 
 **Choosing a strategy through an audited simulator.** How much value is lost by optimizing in a fast, imperfect copy of a slow closed-source game, and can that loss be certified?
 
+**[Read the paper](Papier.pdf)** · **[See the poster](Poster.pdf)**
+
+<p align="center"><a href="Poster.pdf"><img src="docs/figures/poster.png" width="70%" alt="One-page poster"></a></p>
+
 ![Two loops: search in Athena, audit in the game, calibrate](docs/figures/hero_two_loops.png)
 
 This repository holds **Athena**, a deterministic, seed-reproducible simulator rebuilt from the script files of a grand-strategy game (*Hearts of Iron IV*), and the method and paper built around it. The game takes about an hour per campaign and exposes only scores, so policies are searched in Athena, a few of them are *audited* (played in the game), and the gap between the two is used to correct the simulator.
@@ -11,10 +15,6 @@ This repository holds **Athena**, a deterministic, seed-reproducible simulator r
 <br><sub>Generic black box ($D=3$, $
 u=0$, one repetition; script <code>tools/hero_gif.py</code>). Each point is a policy never played in the game. Six rounds of audits correct Athena: the discrepancies fall and the policy Athena prefers becomes the best one.</sub>
 </p>
-
-**À lire :** [`A_LIRE/`](A_LIRE/) (le papier et le résumé en une page).
-
-**Paper:** [`docs/paper_outline.pdf`](docs/paper_outline.pdf) (source: [`docs/paper_outline.tex`](docs/paper_outline.tex)); one-page summary: [`docs/resume_1page.pdf`](docs/resume_1page.pdf).
 
 ## What the paper shows
 

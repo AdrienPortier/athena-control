@@ -147,7 +147,7 @@ def main():
           f"- land share {LAND_SHARE}, garrison {GARRISON}, training {TRAINING} days, Polish switch {POLISH_SWITCH[:7]}",
           "- Poland: no focus tree, builds civilian then military factories; no allies enter the war",
           "- efficiency starts at 10% and rises towards 50% (law assumed), existing lines included"]
-    with open(os.path.join(HERE, "CHAIN.md"), "w", encoding="utf-8") as f:
+    with open(os.path.join(HERE, "notes", "CHAIN.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")
     print("\n".join(L))
     figure(results, best)

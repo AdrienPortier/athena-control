@@ -74,7 +74,7 @@ def main():
           f"- conditions in state history that could not be evaluated: {dict(triggers.unknown) or 'none'}"]
     bad = unbalanced_files()
     L += [f"- script files with unbalanced braces: {len(bad)}"] + [f"  - `{b}`" for b in bad[:20]]
-    with open(os.path.join(HERE, "COVERAGE.md"), "w", encoding="utf-8") as f:
+    with open(os.path.join(HERE, "notes", "COVERAGE.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")
     print("\n".join(L))
 
