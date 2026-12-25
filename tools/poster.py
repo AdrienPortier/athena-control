@@ -306,10 +306,12 @@ ROWTWO
 \begin{minipage}[c]{1135mm}\centering\sz{8.4}\color{black!80}
 \textbf{Status: Abandoned (December 2026).} Stopped due to computational cost
 ($>$1\,h per real campaign, 38--47\,min in Athena, 200k-term cap in rule synthesis)
-and the limits of reconstructing a compiled engine from external observations alone (without reading or disassembling the binary).\par\vspace{1.5mm}
-\textbf{Hidden-exploit check (\Forge{}):} random explorers find it in 78\% of runs vs.\ 0\% for greedy audits.
+and the limits of reconstructing a compiled engine from external observations alone (without reading or disassembling the binary).\par\vspace{1.3mm}
+\textbf{Disclosure:} almost entirely vibe coded beyond the initial approach; \texttt{Papier.pdf} was only loosely skimmed (not high quality, collects facts and a few decent basic properties).
 \quad$\cdot$\quad
-\textbf{Code:} 420 Python files (\textasciitilde72.8k lines); working notes in French.
+\textbf{Hidden-exploit check (\Forge{}):} 78\% found vs.\ 0\% greedy.
+\quad$\cdot$\quad
+\textbf{Code:} 420 Python files (\textasciitilde72.8k lines).
 \end{minipage}
 \end{minipage}
 \end{minipage}}
