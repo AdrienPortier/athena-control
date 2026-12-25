@@ -1,9 +1,9 @@
 # athena-control
 
 > **Status: Abandoned / Discontinued (December 2026).**
-> This repository is published for transparency as a record of what was designed, implemented, and tested. Development has stopped because replicating and optimizing full campaigns of a closed-source grand-strategy game (*Hearts of Iron IV*) hits two compounding walls without decompiling the binary: **inherent computational complexity** (hour-long stochastic campaigns, slow simulation even in a rebuilt Python engine, and combinatorial blow-up in rule synthesis) and **black-box / non-decompilation limits** (exact engine logic omitted from script files and text saves cannot be reliably recovered and maintained from external observations alone).
+> This repository is published for transparency as a record of what was designed, implemented, and tested. Development stopped because replicating and optimizing full campaigns of *Hearts of Iron IV* runs into two practical barriers: **computational cost** (hour-long stochastic campaigns, 38 to 47 minutes per campaign even in the Python replica, and combinatorial caps in rule synthesis) and **black-box reconstruction limits** (reconstructing the logic of a compiled binary solely from script files, logs, and text saves, without reading or disassembling it, leaves rules underdetermined and internal state hidden).
 
-**Choosing a strategy through an audited simulator.** How much value is lost by optimizing in a fast, imperfect copy of a slow closed-source game, can that loss be certified, and can the copy be built automatically from saved games without decompiling the binary?
+**Choosing a strategy through an audited simulator.** How much value is lost by optimizing in a fast, imperfect copy of a slow closed-source game, can that loss be certified, and can the copy be built automatically from saved games without inspecting the binary?
 
 **[Paper (`Papier.pdf`)](Papier.pdf)** · **[Poster (`Poster.pdf`)](Poster.pdf)** · **[Synthesis draft (`generation.pdf`)](docs/drafts/generation.pdf)** · **[Mechanisms registry](notes/REGISTRE_MECANISMES.md)** · **[Early v1 README](docs/archive/README_v1.md)**
 
@@ -19,12 +19,12 @@ Two structural barriers prevented the project from reaching its original goal on
    - A full campaign (1936–1945) takes more than one hour in the real game at full speed (estimated ~1 h 20 in project notes), so a single audit of 40 games takes ~40 hours of game time.
    - Even the hand-rebuilt Python replica (**Athena**) takes **38–47 minutes** per full campaign (12 parallel runs on a 6-core desktop CPU yield ~16 campaigns/hour), making large-scale search and full multi-iteration audits take weeks on consumer hardware.
    - In the final automated-synthesis pilot (`autoengine/`), enumerating candidate rules hits combinatorial limits (e.g., a 200,000-term ceiling in `autoengine/synth.py`) before recovering formulas on wartime saves once rules involve multiple fields or interactions.
-2. **Black-box / non-decompilation limits.**
-   - Decompilation of `hoi4.exe` was deliberately excluded throughout the project. Script files expose data and constants, but the compiled binary hides modifier stacking, combat resolution, supply propagation, AI decision logic, rounding, and update order.
-   - Even daily text saves do not expose every internal state or cache, and CLI save loading (`-start_save`, `--continuelastsave`) failed under every tested flag combination, blocking save-edit intervention experiments.
-   - Two launches of the same mod do not share the same random seed (2.9% of saved variables already differ by January 12), turning exact diffing into statistical estimation and requiring repeated runs.
+2. **Black-box reconstruction limits.**
+   - The binary (`hoi4.exe`) was never read or disassembled. Reconstructing its behavior solely from external observations works as behavioral reverse engineering: easier in goal than static decompilation (functional equivalence or preserving the ranking of strategies is enough), harder in information (the engine structure is absent from the input).
+   - Script files expose data and constants, while the compiled engine hides modifier stacking, combat resolution, supply propagation, AI decisions, rounding, and update order. Different candidate formulas can fit the same observations (for example, in `C-res2`, priority order and file order coincide on every tested queue).
+   - Even daily text saves omit some internal state and caches, CLI save loading (`-start_save`, `--continuelastsave`) failed under every tested flag combination (blocking save-edit interventions), and two launches of the same mod do not share the same random seed (2.9% of saved variables already differ by January 12).
 
-Rebuilding and maintaining parity with an evolving closed-source game purely from external observations proved intractable relative to the available compute and the methodological constraint of no decompilation.
+Between the cost of running campaigns and the difficulty of identifying hidden rules from partial observations without reading the binary, reaching and maintaining parity with the real game was not tractable with the available compute.
 
 ---
 
@@ -36,7 +36,7 @@ Across 409 commits during active development (December 6–17, 2026), the reposi
 | :--- | :--- | :--- | :--- |
 | **1. Learned-value control (v1)** | Dec 6, 2026 | Reconstruct HOI4 in Python (Athena) and learn a terminal-outcome value function $V_\phi(\mathbf{x}_t, t) \approx E[Z \mid \mathbf{x}_t, t]$ from trajectories. | `hoi/value_learner.py`, [`docs/archive/README_v1.md`](docs/archive/README_v1.md) |
 | **2. Calibrated double loop & paper** | Dec 8–16, 2026 | Treat the game as a black box and Athena as a white box: search in the replica, audit a few policies in the game, calibrate up to a constant shift, grow model rules and strategy choices only on held-out confirmation, and bound loss by the rank discrepancy $2\delta_{\mathrm{rank}}$. | [`Papier.pdf`](Papier.pdf), [`Poster.pdf`](Poster.pdf), `docs/sections/`, `hoi/psi_update.py`, `hoi/control_game.py` (**Forge**) |
-| **3. Controlled mechanism reconstruction** | Dec 16, 2026 | Replace full-campaign score feedback with sandboxed mod experiments and daily save diffs to certify hidden mechanics individually without decompilation. | [`notes/REGISTRE_MECANISMES.md`](notes/REGISTRE_MECANISMES.md), `tools/lab_lines.py`, `tools/queue_penalty.py`, `tools/lab_mod.py` |
+| **3. Controlled mechanism reconstruction** | Dec 16, 2026 | Replace full-campaign score feedback with sandboxed mod experiments and daily save diffs to certify hidden mechanics individually without inspecting the binary. | [`notes/REGISTRE_MECANISMES.md`](notes/REGISTRE_MECANISMES.md), `tools/lab_lines.py`, `tools/queue_penalty.py`, `tools/lab_mod.py` |
 | **4. Automated engine generation & direct search** | Dec 16–17, 2026 | Following four independent agent reviews ([`autoengine/AVIS_AGENTS.md`](autoengine/AVIS_AGENTS.md)), synthesize one small programmatic rule per state family directly from saves (`autoengine/`), alongside a direct in-game search baseline (Step 1 bis). Method v4 remained *proposed, not approved*. | [`autoengine/PLAN.md`](autoengine/PLAN.md), [`docs/drafts/generation.pdf`](docs/drafts/generation.pdf), `autoengine/pilot.py`, `autoengine/search.py` |
 
 ---
@@ -114,7 +114,7 @@ output/                       Subset of tracked JSON results and silent-run logs
 
 Requires Python 3.11+ and a local installation of *Hearts of Iron IV*; **no game asset is distributed here**.
 
-- **Game interaction disclosure:** the Athena simulator (`hoi/`) reads local game script files read-only without launching the game executable. The later probe and `autoengine/` scripts (`tools/run_probe.py`, `autoengine/harness.py`, guarded by `tools/game_guard.py` and `tools/save_guard.py`) **do** launch the local game executable with sandboxed mods to record saves and logs. The binary is never decompiled.
+- **Game interaction disclosure:** the Athena simulator (`hoi/`) reads local game script files read-only without launching the game executable. The later probe and `autoengine/` scripts (`tools/run_probe.py`, `autoengine/harness.py`, guarded by `tools/game_guard.py` and `tools/save_guard.py`) **do** launch the local game executable with sandboxed mods to record saves and logs. The binary is never read or disassembled.
 
 ```powershell
 pip install -e ".[dev]"

@@ -279,7 +279,7 @@ STYLES
 \fcolorbox{warnbg}{warn}{\begin{minipage}[c][26mm][c]{250mm}\centering\color{white}
 \vspace*{0pt}\vfill
 {\sz{11.5}\textbf{ABANDONED $\cdot$ DEC 2026}\par}\vspace{1.8mm}
-{\sz{7.8}compute complexity $\cdot$ no decompilation\par}
+{\sz{7.6}compute cost $\cdot$ black-box reconstruction\par}
 \vfill
 \end{minipage}}
 \end{minipage}%
@@ -304,9 +304,9 @@ ROWTWO
 {\color{navy}\rule{1189mm}{0.7mm}}\par
 \begin{minipage}[c][27mm][c]{1189mm}\centering
 \begin{minipage}[c]{1135mm}\centering\sz{8.4}\color{black!80}
-\textbf{Status: Abandoned (December 2026).} Discontinued due to inherent computational complexity
-($>$1\,h per real campaign, 38--47\,min in Athena, 200k-term ceiling in blind rule synthesis)
-and black-box / non-decompilation limits.\par\vspace{1.5mm}
+\textbf{Status: Abandoned (December 2026).} Stopped due to computational cost
+($>$1\,h per real campaign, 38--47\,min in Athena, 200k-term cap in rule synthesis)
+and the limits of reconstructing a compiled engine from external observations alone (without reading or disassembling the binary).\par\vspace{1.5mm}
 \textbf{Hidden-exploit check (\Forge{}):} random explorers find it in 78\% of runs vs.\ 0\% for greedy audits.
 \quad$\cdot$\quad
 \textbf{Code:} 420 Python files (\textasciitilde72.8k lines); working notes in French.

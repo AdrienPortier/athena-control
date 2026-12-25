@@ -14,4 +14,4 @@ keywords:
   - operations-research
 version: "0.2.0"
 date-released: "2026-12-17"
-abstract: "Abandoned research repository containing Athena (a Python white-box replica of Hearts of Iron IV), a calibrated double-loop methodology with rank-invariant transfer bounds and Forge synthetic benchmarks, controlled mechanism-reconstruction probes, and an automated rule-synthesis pilot from saved games. Discontinued due to inherent computational complexity and black-box / non-decompilation limits."
+abstract: "Abandoned research repository containing Athena (a Python white-box replica of Hearts of Iron IV), a calibrated double-loop methodology with rank-invariant transfer bounds and Forge synthetic benchmarks, controlled mechanism-reconstruction probes, and an automated rule-synthesis pilot from saved games. Stopped due to computational cost and the limits of reconstructing a compiled engine from external observations alone, without reading or disassembling the binary."
