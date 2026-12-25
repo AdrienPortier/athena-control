@@ -9,6 +9,9 @@
 
 **[Paper (`Papier.pdf`)](Papier.pdf)** · **[Poster (`Poster.pdf`)](Poster.pdf)** · **[Synthesis draft (`generation.pdf`)](docs/drafts/generation.pdf)** · **[Mechanisms registry](notes/REGISTRE_MECANISMES.md)** · **[Early v1 README](docs/archive/README_v1.md)**
 
+<p align="center"><img src="docs/figures/athena_beta_dashboard.gif" width="96%" alt="Beta offline dashboard replay of an early Athena campaign from 1936 to December 1943 (40 seconds)"></p>
+<p align="center"><sub><b>Beta replay dashboard (1936 to December 1943, 40 s at 3× speed).</b> This animation is an early beta visualization (<code>hoi/dashboard.py</code>, recorded December 7, 2026) rendered offline from archived snapshots of an early Athena run. It is completely separate from the headless simulation engine itself, from the real game's engine and rendering, and from the later calibration and synthesis work, included here simply so readers can immediately see what the game involves (map, factories, equipment lines, fuel, air superiority, combat, and national focuses). Note that the rendered frames include small local equipment and focus icons read from the game installation during generation; no game asset files are included in the repository.</sub></p>
+
 <p align="center"><a href="Poster.pdf"><img src="docs/figures/poster.png" width="70%" alt="One-page summary poster"></a></p>
 
 ![Double loop: search in the replica, audit in the game, calibrate and grow](docs/figures/hero_two_loops.png)
@@ -135,7 +138,7 @@ $env:PYTHONHASHSEED = "0"
 
 **Reproducibility caveats:**
 - Runs record seeds plus engine/input fingerprints and require `PYTHONHASHSEED=0` for deterministic hashing.
-- `output/` and `*.gif` are ignored by `.gitignore`; consequently, some archived figures (e.g., an earlier `hero_calibration.gif` referenced by a previous README) are absent, and 5 JSON files cited in `docs/sections/numbers.tex` are **not** tracked in git (`output/control/check.json`, `output/control/loop.json`, `output/control/refinements.json`, `output/exp_hidden_exploit.json`, `output/exp_vi6_forge.json`), while `output/control/{allocation,discover,figures_summary,penurie,search,search_summary,strategy}.json` and `output/h4/*.json` **are** tracked.
+- `output/` and `*.gif` are ignored by `.gitignore`; consequently, some archived figures (e.g., an earlier `hero_calibration.gif` referenced by a previous README) are absent (only the beta replay `docs/figures/athena_beta_dashboard.gif` is force-added for preview), and 5 JSON files cited in `docs/sections/numbers.tex` are **not** tracked in git (`output/control/check.json`, `output/control/loop.json`, `output/control/refinements.json`, `output/exp_hidden_exploit.json`, `output/exp_vi6_forge.json`), while `output/control/{allocation,discover,figures_summary,penurie,search,search_summary,strategy}.json` and `output/h4/*.json` **are** tracked.
 - Earlier documentation is preserved in [`docs/archive/`](docs/archive/), and historical working plans (`docs/PLAN*.md`, `docs/ETAT_PLAN.md`, `docs/BILAN.md`) are left unedited as archival records.
 
 ---
