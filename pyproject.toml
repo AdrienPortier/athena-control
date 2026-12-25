@@ -4,8 +4,8 @@ build-backend = "setuptools/build_meta"
 
 [project]
 name = "athena-control"
-version = "0.1.0"
-description = "Athena: headless grand-strategy simulator and learned-value stochastic control framework"
+version = "0.2.0"
+description = "Abandoned research repository: Athena white-box replica of Hearts of Iron IV, calibrated double-loop theory, Forge benchmarks, and automated rule-synthesis pilot"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
